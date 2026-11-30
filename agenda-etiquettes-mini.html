@@ -337,6 +337,7 @@ body {
   <a href="agenda-mois.html" id="navMensuel">📅 Vue mensuelle</a>
   <a href="agenda-etiquettes.html" id="navEtiquette">🏷️ Vue étiquette</a>
   <a href="agenda-etiquettes-mini.html" id="navEtiquetteMini" class="active">🏷️ Vue étiquette mini</a>
+  <a href="agenda-annee.html" id="navAnnee">📆 Vue année</a>
 </div>
 
 <div class="controls">
@@ -375,7 +376,7 @@ body {
   <div class="page" id="page"></div>
 </div>
 
-<footer class="app-footer">© 2026 My-Tools — agenda-etiquettes-mini v2026.10.20.1</footer>
+<footer class="app-footer">© 2026 My-Tools — agenda-etiquettes-mini v2026.11.30.1</footer>
 
 <script>
 const MONTHS_FR = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
@@ -638,6 +639,7 @@ function updateNav(monday) {
   document.getElementById("navHebdo").href   = `agenda.html?week=${monday.getFullYear()}-W${isoWeek}&zone=${zone}`;
   document.getElementById("navMensuel").href = `agenda-mois.html?mois=${mois}&zone=${zone}`;
   document.getElementById("navEtiquette").href = `agenda-etiquettes.html?mois=${mois}&zone=${zone}`;
+  document.getElementById("navAnnee").href = `agenda-annee.html?annee=${monday.getFullYear()}&zone=${zone}`;
 }
 
 async function build() {

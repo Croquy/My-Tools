@@ -368,6 +368,7 @@ body.fmt-b6 .page {
   <a href="agenda-mois.html" id="navMensuel">📅 Vue mensuelle</a>
   <a href="agenda-etiquettes.html" id="navEtiquette">🏷️ Vue étiquette</a>
   <a href="agenda-etiquettes-mini.html" id="navEtiquetteMini">🏷️ Vue étiquette mini</a>
+  <a href="agenda-annee.html" id="navAnnee">📆 Vue année</a>
 </div>
 
 <!-- ════════════════════════════════
@@ -486,7 +487,7 @@ body.fmt-b6 .page {
 </div>
 </div>
 
-<footer class="app-footer">© 2026 My-Tools — agenda v2026.09.29.1</footer>
+<footer class="app-footer">© 2026 My-Tools — agenda v2026.11.30.1</footer>
 
 
 <script>
@@ -870,6 +871,7 @@ function updateNav(monday) {
   document.getElementById("navMensuel").href  = `agenda-mois.html?mois=${mois}&zone=${zone}`;
   document.getElementById("navEtiquette").href = `agenda-etiquettes.html?mois=${mois}&zone=${zone}`;
   document.getElementById("navEtiquetteMini").href = `agenda-etiquettes-mini.html?mois=${mois}&zone=${zone}`;
+  document.getElementById("navAnnee").href = `agenda-annee.html?annee=${monday.getFullYear()}&zone=${zone}`;
 }
 
 
