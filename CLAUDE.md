@@ -8,14 +8,20 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 ## Mobile d'abord (Android)
 - L'utilisateur joue et utilise ses outils sur un **Samsung Galaxy S23 Ultra** (Android), navigateur **Brave**, souvent via l'appli installée (PWA). Pas d'iPhone.
 - Écran de référence pour les tests : environ **384 × 740 px CSS** (Chromium, `isMobile`, `hasTouch`).
-- Brave peut être en mode « site pour ordinateur » (page rendue sur ~980 px puis réduite) : chaque page compense avec un `zoom` sur `body` quand `pointer:coarse` et `innerWidth > 1.4 × screen.width` (voir `pwa.js`, `sable.html`, `bar-de-minuit.html`).
+- Brave peut être en mode « site pour ordinateur » (page rendue sur ~980 px puis réduite) : chaque page compense avec un `zoom` sur `body` quand `pointer:coarse` et `innerWidth > 1.4 × screen.width` (voir `pwa.js`, `jeux/sable.html`, `jeux/bar-de-minuit.html`).
 - Les jeux doivent se comporter comme une **appli mobile** : tout tient dans l'écran, sans défilement de page ; le secondaire (boutique, aide, import…) va dans un panneau qui s'ouvre par-dessus.
 
 ## Pages déjà optimisées en mode appli
-- `sable.html` (Sable chill) : plateau ajusté à la hauteur, bonus et navigation compacte en bas ; import d'image et aide dans le menu Niveaux.
-- `bar-de-minuit.html` (Bar de Minuit) : commande + verre + étagère sur un écran, boutique dans un panneau « 🛒 Boutique ».
-- `sable-de-minuit.html` (Le Sable de Minuit, incrémental) : désert + étal de sabliers sur un écran, achats dans trois panneaux (Creuseurs, Sabliers, Atelier). Toute l'économie est dans `sable-de-minuit.js` (testée : `node --test tests/*.test.js`).
+- `jeux/sable.html` (Sable chill) : plateau ajusté à la hauteur, bonus et navigation compacte en bas ; import d'image et aide dans le menu Niveaux.
+- `jeux/bar-de-minuit.html` (Bar de Minuit) : commande + verre + étagère sur un écran, boutique dans un panneau « 🛒 Boutique ».
+- `jeux/sable-de-minuit.html` (Le Sable de Minuit, incrémental) : désert + étal de sabliers sur un écran, achats dans trois panneaux (Creuseurs, Sabliers, Atelier). Toute l'économie est dans `jeux/sable-de-minuit.js` (testée : `node --test jeux/tests/*.test.js`). Feuille de route : `docs/sable-de-minuit-a-venir.md`.
 - `index.html` (accueil) : lanceur façon écran d'accueil de téléphone, tuiles 4 par ligne (icône + nom), descriptions masquées, tout sur un écran.
+
+## Organisation du dépôt
+- Racine : le socle commun (`index.html`, `style.css`, `gate.js`, `pwa.js`, `sw.js`, `manifest.webmanifest`, `icons/`, `tools/`, `mot-de-passe.html`, config Firebase).
+- Une page par catégorie de l'accueil : `enfant/` (comportement, aventure, quiz), `organisation/` (agenda, calendrier de garde, comptes, morning), `jeux/`, `projet/` (équipe, chiffrage).
+- `docs/` pour les notes et feuilles de route, `archives/` pour les vieux brouillons non reliés.
+- Une page dans un sous-dossier vise le socle avec `../` (ex. `../style.css`, `../gate.js`, `../index.html`). Pas de pages de renvoi depuis les anciennes adresses (décidé le 13/12/2026) : on passe par l'accueil.
 
 ## Divers
 - Site servi par GitHub Pages depuis `main` (pas Firebase). Chemins relatifs (le site vit sous `/My-Tools/`).
