@@ -105,7 +105,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.2.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.2.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -301,17 +301,17 @@ function renderSheet(){
     if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret ne passe pas sous la ${M.STRATA[S.depth-1].n.toLowerCase()}. Améliore-le avec les Éclats d'une tempête de sable (onglet 🌌 Étoiles).</p>`))}
     else if(S.depth<12){const nx=M.STRATA[S.depth];
       const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage en cours vers : ${nx.n}`:`Forer jusqu'à : ${nx.n}`,
-        ()=>S.drill>0?`Encore ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`1 grain = ${fmt(nx.v)} 🪙 · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
+        ()=>S.drill>0?`Encore ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`Son sable vaut ${fmt(nx.v)} 🪙 le grain · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
         ()=>S.drill>0?{t:'En cours',ok:false}:{t:fmt(M.unlockCost(S.depth))+' 🪙',ok:S.coins>=M.unlockCost(S.depth)},()=>{if(M.buy.unlock(S))toast(`Le forage commence : ${dur(S.drill)}.`)});
       if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.drillTime(S,S.depth))).toFixed(1)+'%')}
       B.append(r)}
     else B.append(el(`<p class="note">Tu as atteint le fond du désert : le sable d'étoile.</p>`));
     const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">×1</button><button data-b="10">×10</button><button data-b="0">Max</button></span></div>`);
     head.querySelectorAll('button').forEach(b=>{if(+b.dataset.b===bulk)b.classList.add('on');b.onclick=()=>{bulk=+b.dataset.b;renderSheet()}});B.append(head);
-    B.append(el(`<p class="note">Chaque ouvrier ramasse le sable de sa couche tout seul. Ils travaillent deux fois plus vite à 10, 25, 50, 100… ouvriers.</p>`));
+    B.append(el(`<p class="note">Un ouvrier creuse tout seul le sable de sa strate. Paliers : quand une strate atteint 10, 25, 50, 100… ouvriers, toute son équipe creuse deux fois plus vite.</p>`));
     for(let i=S.depth-1;i>=0;i--){const st=M.STRATA[i];
       B.append(row(st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col,()=>`${st.n} · ${S.workers[i]} ouvrier${S.workers[i]>1?'s':''}`,
-        ()=>{const nm=M.MILESTONES.find(m=>m>S.workers[i]);return `1 grain = ${fmt(st.v)} 🪙 · ${fmt(M.production(S,i))} grains/s${nm?` · ×2 à ${nm}`:''}`},
+        ()=>{const n=S.workers[i],nm=M.MILESTONES.find(m=>m>n),one=n?M.production(S,i)/n:M.production(Object.assign({},S,{workers:S.workers.map((w,j)=>j===i?1:w)}),i);return n?`${fmt(M.production(S,i))} grains/s en tout (${fmt(one)} par ouvrier)${nm?` · prochain palier : ${nm} ouvriers → vitesse ×2`:''}`:`Un ouvrier creuserait ${fmt(one)} grain/s ici.`},
         ()=>{const q=bulkQty(i);return{t:`+${q.n} · ${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}},()=>{const q=bulkQty(i);for(let j=0;j<q.n;j++)M.buy.worker(S,i)}))}
   }
   else if(k==='glass'){
