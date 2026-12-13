@@ -62,6 +62,7 @@ nav svg{width:18px;height:18px}
 .row button{flex:none;min-width:96px;font-size:13px;padding:0 10px}
 .row.owned{opacity:.8}
 .seg{display:flex;gap:4px}.seg button{height:28px;font-size:12px;padding:0 10px;background:transparent;border-color:var(--border)}.seg button.on{background:var(--purple-light);border-color:var(--purple)}
+.bar.pal{height:5px}.bar.pal i{background:linear-gradient(90deg,#8be9fd,#98fbca)}.row.pop{animation:pop .7s ease}@keyframes pop{30%{transform:scale(1.04);box-shadow:0 0 18px #98fbca}}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan))}
 select{font:600 13px var(--font-body);color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--radius-md);height:32px;padding:0 6px}
 textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;user-select:text;-webkit-user-select:text}
@@ -105,7 +106,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.2.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.2.3';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -310,9 +311,12 @@ function renderSheet(){
     head.querySelectorAll('button').forEach(b=>{if(+b.dataset.b===bulk)b.classList.add('on');b.onclick=()=>{bulk=+b.dataset.b;renderSheet()}});B.append(head);
     B.append(el(`<p class="note">Un ouvrier creuse tout seul le sable de sa strate. Paliers : quand une strate atteint 10, 25, 50, 100… ouvriers, toute son équipe creuse deux fois plus vite.</p>`));
     for(let i=S.depth-1;i>=0;i--){const st=M.STRATA[i];
-      B.append(row(st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col,()=>`${st.n} · ${S.workers[i]} ouvrier${S.workers[i]>1?'s':''}`,
+      const wr=row(st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col,()=>`${st.n} · ${S.workers[i]} ouvrier${S.workers[i]>1?'s':''}`,
         ()=>{const n=S.workers[i],nm=M.MILESTONES.find(m=>m>n),one=n?M.production(S,i)/n:M.production(Object.assign({},S,{workers:S.workers.map((w,j)=>j===i?1:w)}),i);return n?`${fmt(M.production(S,i))} grains/s en tout (${fmt(one)} par ouvrier)${nm?` · prochain palier : ${nm} ouvriers → vitesse ×2`:''}`:`Un ouvrier creuserait ${fmt(one)} grain/s ici.`},
-        ()=>{const q=bulkQty(i);return{t:`+${q.n} · ${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}},()=>{const q=bulkQty(i);for(let j=0;j<q.n;j++)M.buy.worker(S,i)}))}
+        ()=>{const q=bulkQty(i);return{t:`+${q.n} · ${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}},()=>{const q=bulkQty(i),before=M.MILESTONES.filter(m=>m<=S.workers[i]).length;for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=M.MILESTONES.filter(m=>m<=S.workers[i]).length;if(after>before){toast(`🎉 Palier ${M.MILESTONES[after-1]} : les ouvriers du ${st.n.toLowerCase()} creusent ${after>before+1?'×'+2**(after-before):'deux fois'} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
+      const pb=el('<div class="bar pal"><i></i></div>');wr.querySelector('.tx').append(pb);
+      upd.push(()=>{const n=S.workers[i],nm=M.MILESTONES.find(m=>m>n),pv=[0,...M.MILESTONES].filter(m=>m<=n).pop();pb.style.display=nm?'':'none';if(nm)pb.firstChild.style.width=(100*(n-pv)/(nm-pv)).toFixed(1)+'%'});
+      B.append(wr)}
   }
   else if(k==='glass'){
     $('stitle').textContent='⏳ Sabliers';
