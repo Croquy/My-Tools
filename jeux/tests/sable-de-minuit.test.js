@@ -76,3 +76,10 @@ test('une constellation exige la précédente, les étoiles à niveaux coûtent 
   const c0 = M.starCost(s, 'sPrix'); M.buyStar(s, 'sPrix'); assert.ok(M.starCost(s, 'sPrix') > c0 || c0 === M.starCost(s, 'sPrix'));
   assert.strictEqual(M.lv(s, 'sPrix'), 1);
 });
+
+test('ouvriers rencontrés : une vieille sauvegarde marque ceux déjà embauchés', () => {
+  const s = M.newState(0); s.depth = 3; s.workers[0] = 4; s.workers[2] = 1;
+  const raw = JSON.parse(JSON.stringify(s)); delete raw.met;
+  assert.deepStrictEqual(M.load(raw, 0).met, [0, 2]);
+  assert.deepStrictEqual(M.load(JSON.parse(JSON.stringify(s)), 0).met, []);
+});
