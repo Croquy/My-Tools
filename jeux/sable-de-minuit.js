@@ -45,7 +45,7 @@
   ];
 
   var RUN = 3;            // secondes pour qu'un sablier plein s'écoule avant d'être vendu
-  var WORKER_RATE = 0.5;  // grains par seconde pour un creuseur, avant bonus
+  var WORKER_RATE = 0.5;  // grains par seconde pour un ouvrier, avant bonus
   var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500];
 
   // Percer jusqu'à la strate suivante prend du temps réel (en secondes), même appli fermée.
@@ -60,15 +60,15 @@
   var PERKS = [
     { id: 'foret1',   n: 'Foret renforcé',      c: 1,  d: 'Percer jusqu\'à la 6e strate (argile grise).' },
     { id: 'forage2',  n: 'Foreuse huilée',      c: 1,  d: 'Le forage va 2 fois plus vite.' },
-    { id: 'depart',   n: 'Équipe de départ',    c: 1,  d: 'Chaque partie commence avec 10 creuseurs de sable blond.' },
+    { id: 'depart',   n: 'Équipe de départ',    c: 1,  d: 'Chaque partie commence avec 10 ouvriers de sable blond.' },
     { id: 'prix1',    n: 'Bouche-à-oreille',    c: 2,  d: 'Les sabliers se vendent 2 fois plus cher.' },
     { id: 'entonnoir',n: 'Entonnoir de voyage', c: 2,  d: 'Chaque partie commence avec l\'entonnoir au niveau 3.' },
-    { id: 'creuse2',  n: 'Chansons de creuseurs', c: 3, d: 'Les creuseurs travaillent 2 fois plus vite.' },
+    { id: 'creuse2',  n: 'Chansons d\'ouvriers', c: 3, d: 'Les ouvriers travaillent 2 fois plus vite.' },
     { id: 'foret2',   n: 'Foret de cristal',    c: 5,  d: 'Percer jusqu\'à la 8e strate (gypse blanc).', req: 'foret1' },
     { id: 'etal',     n: 'Étal permanent',      c: 5,  d: 'Tu gardes tes emplacements de sablier après la tempête.' },
     { id: 'forage4',  n: 'Foreuse à vapeur',    c: 5,  d: 'Le forage va encore 2 fois plus vite.', req: 'forage2' },
-    { id: 'memoire',  n: 'Mémoire du sable',    c: 5,  d: 'Tu gardes 10 % de tes creuseurs après la tempête.' },
-    { id: 'auto',     n: 'Contremaître',        c: 8,  d: 'Embauche des creuseurs tout seul (désactivable).' },
+    { id: 'memoire',  n: 'Mémoire du sable',    c: 5,  d: 'Tu gardes 10 % de tes ouvriers après la tempête.' },
+    { id: 'auto',     n: 'Contremaître',        c: 8,  d: 'Embauche des ouvriers tout seul (désactivable).' },
     { id: 'foret3',   n: 'Foret de lune',       c: 21,  d: 'Percer jusqu\'à la 10e strate (malachite).', req: 'foret2' },
     { id: 'prix2',    n: 'Renommée',            c: 13, d: 'Les sabliers se vendent encore 3 fois plus cher.', req: 'prix1' },
     { id: 'forage8',  n: 'Foreuse lunaire',     c: 13, d: 'Le forage va encore 2 fois plus vite.', req: 'forage4' },
@@ -79,7 +79,7 @@
   // Étoiles à niveaux : rachetables sans fin, de plus en plus chères. Elles font grandir l'arbre avec la partie.
   var STARS = [
     { id: 'sPrix',   n: 'Étoile du commerce',  d: '+50 % sur le prix des sabliers', base: 2, grow: 1.55 },
-    { id: 'sCreuse', n: 'Étoile des creuseurs', d: '+50 % de vitesse pour les creuseurs', base: 2, grow: 1.55 },
+    { id: 'sCreuse', n: 'Étoile des ouvriers', d: '+50 % de vitesse pour les ouvriers', base: 2, grow: 1.55 },
     { id: 'sForage', n: 'Étoile du forage',    d: 'Le forage va 25 % plus vite', base: 3, grow: 1.65 },
     { id: 'sEclat',  n: 'Étoile des tempêtes', d: '+20 % d\'Éclats à chaque tempête', base: 5, grow: 1.75 }
   ];

@@ -6,7 +6,7 @@ Modèle de structure : *Revolution Idle* (remises à zéro imbriquées, système
 
 ## Déjà en place (version 1.1.0)
 
-- **Couche 1 : le désert.** 12 strates, creuseurs, forage en temps réel, sabliers à couches de couleurs, entonnoir, gains hors ligne, histoire en 13 chapitres.
+- **Couche 1 : le désert.** 12 strates, ouvriers, forage en temps réel, sabliers à couches de couleurs, entonnoir, gains hors ligne, histoire en 13 chapitres.
 - **Tempête de sable** (1re remise à zéro). Possible dès la 3e strate, rapporte des Éclats de temps selon la profondeur (suite de Fibonacci) et un petit bonus selon les gains de la partie.
 - **Étoiles.** 17 constellations (achat unique, dont les forets qui ouvrent les strates profondes) et 4 étoiles à niveaux rachetables sans fin.
 - **Sauvegarde.** Fichier téléchargeable, code à copier, rappel hebdomadaire.
@@ -19,7 +19,7 @@ Modèle de structure : *Revolution Idle* (remises à zéro imbriquées, système
 ## Systèmes de côté
 
 - **Le verre.** Faire fondre du sable dans un four pour fabriquer ses propres sabliers (formes et bonus nouveaux). Annoncé par le dernier chapitre de l'histoire.
-- **Les géodes.** Pierres rares trouvées en creusant (à la main ou par les creuseurs), à collectionner, chacune avec un petit bonus permanent.
+- **Les géodes.** Pierres rares trouvées en creusant (à la main ou par les ouvriers), à collectionner, chacune avec un petit bonus permanent.
 - **Les sabliers du zodiaque.** Douze sabliers spéciaux, un par signe, chacun avec un effet permanent ; à remplir avec des recettes précises.
 - **Le catalogue des rêves.** Chaque type de sablier vendu débloque un rêve dans un catalogue ; des séries complètes donnent des bonus.
 - **Les défis.** Parties avec une contrainte (sans entonnoir, une seule couleur, forage lent…) qui rapportent des récompenses uniques.
