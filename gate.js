@@ -1,6 +1,6 @@
 (function(){
   var STORAGE_KEY = 'mytools_unlocked_v1';
-  var PASSWORD_HASH = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
+  var PASSWORD_HASH = '4ea64818aa2c03d8667a6218046b8e9bf8321605aeea0a4b45e5aa2f96b348a6';
 
   // Débloqué seulement pour le mot de passe actuel : le changer redemande le mot de passe.
   if (localStorage.getItem(STORAGE_KEY) === PASSWORD_HASH) return;
