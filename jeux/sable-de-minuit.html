@@ -105,7 +105,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.1.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.2.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';$('app').style.height=(innerHeight/(parseFloat(b.style.zoom)||1))+'px'}
@@ -178,7 +178,7 @@ function drawDesert(now){
     else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;pill(c,DW/2,sky+i*bh+Math.min(lockH/2,16),t,'center');
       // tête de foreuse
       const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()}
-    else pill(c,DW/2,y,S.depth>=M.maxDepth(S)?'🔒 Foret trop faible':'❔ Strate inconnue','center')}
+    else pill(c,DW/2,y,S.depth>=M.maxDepth(S)?'🔒 Foret trop faible':'❔ Strate inconnue · à forer (⛏️ Ouvriers)','center')}
   drawFx(c,now,'d');
   if(stormFx&&now-stormFx<1800){const k=(now-stormFx)/1800;c.globalAlpha=Math.sin(k*Math.PI)*.85;c.fillStyle='#c9a87a';c.fillRect(0,0,DW,DH);c.globalAlpha=1;c.fillStyle=grainPat;c.fillRect(0,0,DW,DH)}
 }
@@ -295,10 +295,11 @@ function renderSheet(){
   const sec=t=>B.append(el(`<div class="sec">${t}</div>`));
   if(k==='dig'){
     $('stitle').textContent='⛏️ Ouvriers et forage';
-    sec('Forage');
+    sec('Découvrir une nouvelle strate');
+    B.append(el(`<p class="note">Sous ton sable se cachent d'autres couches, de couleurs différentes, plus rares et plus chères. Pour en découvrir une, tu paies un forage : le foret descend tout seul dans le puits, en vrai temps (il continue appli fermée). Une fois arrivé, tu peux creuser la nouvelle couche et y embaucher des ouvriers. Les beaux sabliers demandent plusieurs couleurs : c'est pour ça qu'il faut descendre.</p>`));
     if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret ne passe pas sous la ${M.STRATA[S.depth-1].n.toLowerCase()}. Améliore-le avec les Éclats d'une tempête de sable (onglet 🌌 Étoiles).</p>`))}
     else if(S.depth<12){const nx=M.STRATA[S.depth];
-      const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage vers : ${nx.n}`:`Percer jusqu'à : ${nx.n}`,
+      const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage en cours vers : ${nx.n}`:`Forer jusqu'à : ${nx.n}`,
         ()=>S.drill>0?`Encore ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`1 grain = ${fmt(nx.v)} 🪙 · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
         ()=>S.drill>0?{t:'En cours',ok:false}:{t:fmt(M.unlockCost(S.depth))+' 🪙',ok:S.coins>=M.unlockCost(S.depth)},()=>{if(M.buy.unlock(S))toast(`Le forage commence : ${dur(S.drill)}.`)});
       if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.drillTime(S,S.depth))).toFixed(1)+'%')}
@@ -412,7 +413,8 @@ function goalText(){
   if(!S.funnel)return `Objectif : un entonnoir (${fmt(M.funnelCost(0))} 🪙), dans ⏳ Sabliers`;
   if(S.drill>0)return `Forage vers ${M.STRATA[S.depth].n} : ${dur(S.drill)}`;
   if(S.depth<12&&S.depth>=M.maxDepth(S))return S.storms?'Le foret bloque : nouvelle tempête ? (🌌 Étoiles)':'Le foret bloque ici : lance ta première tempête (🌌 Étoiles)';
-  if(S.depth<12)return `Objectif : percer jusqu'à ${M.STRATA[S.depth].n} (${fmt(M.unlockCost(S.depth))} 🪙)`;
+  if(S.depth<12&&S.depth===1&&S.coins<M.unlockCost(1)/2)return `Embauche des ouvriers, puis fore une nouvelle strate (${fmt(M.unlockCost(1))} 🪙)`;
+  if(S.depth<12)return `Objectif : forer jusqu'à ${M.STRATA[S.depth].n} (${fmt(M.unlockCost(S.depth))} 🪙)`;
   if(!S.shapes.includes('etoile'))return `Objectif : le Sablier d'étoile (${fmt(M.shapeOf('etoile').cost)} 🪙)`;
   if(!S.won)return 'Remplis un Sablier d\'étoile avec les 12 couleurs';
   return 'Le désert est à toi ✨';
