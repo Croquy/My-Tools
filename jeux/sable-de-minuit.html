@@ -56,6 +56,7 @@ nav svg{width:18px;height:18px}
 .sec{font:700 12px/16px var(--font-body);color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin:8px 2px 0}
 .row{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 10px}
 .row .sw{width:28px;height:28px;border-radius:8px;flex:none;border:1px solid rgba(255,255,255,.2)}
+.row .sw.por{width:48px;height:48px;border-radius:50%;border:2.5px solid #c9c2e0}
 .row .tx{flex:1;min-width:0}
 .row .tx b{display:block;font-weight:700;font-size:13px}
 .row .tx small{display:block;color:var(--text-dim);font-size:11px;line-height:15px}
@@ -106,7 +107,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.3.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.4.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -169,15 +170,12 @@ function drawDesert(now){
   const sx=DW*.5,sw=16,deep=sky+S.depth*bh,dr=S.drill>0?Math.max(0,1-S.drill/M.drillTime(S,S.depth))*lockH:0;
   c.fillStyle='rgba(13,10,26,.55)';c.fillRect(sx-sw/2,sky-4,sw,deep-sky+4+dr);
   c.strokeStyle='rgba(201,194,224,.45)';c.lineWidth=1;c.beginPath();c.moveTo(sx-4,sky);c.lineTo(sx-4,deep+dr);c.moveTo(sx+4,sky);c.lineTo(sx+4,deep+dr);for(let y=sky+6;y<deep+dr;y+=7){c.moveTo(sx-4,y);c.lineTo(sx+4,y)}c.stroke();
-  // un ouvrier par strate : il grandit et s'équipe à chaque palier
-  const HAT=['#c9c2e0','#8be9fd','#98fbca','#ff79c6','#bd93f9','#ffd479','#ffffff','#ff9ec7','#7fd8ff','#e0b0ff'];
-  for(let i=0;i<S.depth;i++){const L=S.workers[i];if(!L)continue;const t=M.MILESTONES.filter(m=>m<=L).length,sc=1.4+Math.min(t,6)*.15,x=sx-30-(i%2)*18,y=sky+i*bh+Math.min(bh*.62,46),a=Math.sin(now/(180-Math.min(t,6)*15)+i)*.9;
-    c.save();c.translate(x,y);c.scale(sc,sc);
-    if(t>=3){c.globalAlpha=.35+.25*Math.sin(now/300+i);c.fillStyle=HAT[t%HAT.length];c.beginPath();c.arc(0,-4,9,0,7);c.fill();c.globalAlpha=1}
-    c.fillStyle='#f1eefc';c.beginPath();c.arc(0,-7,2.6,0,7);c.fill();c.fillRect(-2,-4.5,4,6);
-    if(t>=1){c.fillStyle=HAT[t%HAT.length];c.beginPath();c.arc(0,-8,2.9,Math.PI,0);c.fill()}
-    c.strokeStyle=t>=2?HAT[(t+3)%HAT.length]:'#c9c2e0';c.lineWidth=1.4+Math.min(t,4)*.3;c.beginPath();c.moveTo(0,-3);c.lineTo(6*Math.cos(a),-3-6*Math.sin(a));c.stroke();
-    c.restore()}
+  // un médaillon par strate : le portrait de son ouvrier, cerclé de la couleur de son palier
+  for(let i=0;i<S.depth;i++){const L=S.workers[i];if(!L)continue;const t=tierOf(L),r=Math.max(9,Math.min(bh*.34,22)),x=sx-16-r-(i%2)*8,y=sky+i*bh+bh*.58+Math.sin(now/600+i)*1.2,im=PORT[i],rc=RING[Math.min(t,RING.length-1)];
+    if(t>=5){c.globalAlpha=.3+.2*Math.sin(now/400+i);c.fillStyle=rc;c.beginPath();c.arc(x,y,r+5,0,7);c.fill();c.globalAlpha=1}
+    c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();if(im.complete&&im.naturalWidth)c.drawImage(im,x-r,y-r,2*r,2*r);else{c.fillStyle=M.STRATA[i].col;c.fill()}c.restore();
+    c.strokeStyle=rc;c.lineWidth=t>=1?2.5:1.5;c.beginPath();c.arc(x,y,r,0,7);c.stroke();
+    if(t>=1){c.fillStyle='#0d0a1a';c.beginPath();c.arc(x+r*.72,y+r*.72,7,0,7);c.fill();c.strokeStyle=rc;c.lineWidth=1.2;c.stroke();c.fillStyle='#fff';c.font='700 9px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x+r*.72,y+r*.72+.5);c.textAlign='left'}}
   // étiquettes
   c.font='600 11px Quicksand, sans-serif';c.textBaseline='middle';
   for(let i=0;i<n;i++){const y=sky+i*bh+Math.min((i<S.depth?bh:lockH)/2,14),st=M.STRATA[i];
@@ -293,6 +291,9 @@ addEventListener('popstate',()=>{if(!$('sheet').hidden){$('sheet').hidden=true;s
 $('sclose').onclick=closeSheet;$('sheet').addEventListener('pointerdown',e=>{if(e.target.id==='sheet')closeSheet()});
 $('tDig').onclick=()=>openSheet('dig');$('tGlass').onclick=()=>openSheet('glass');$('tUp').onclick=()=>openSheet('up');$('tStar').onclick=()=>openSheet('star');$('opt').onclick=()=>openSheet('opt');
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
+const WNAME=['Noé','Lili','Bran','Maëlle','Rosie','Gaspard','Kaï','Blanche','Elio','Jade','Iris','Sélène'],RING=['#c9c2e0','#cd8f5a','#d9dde8','#ffd479','#8be9fd','#98fbca','#ff79c6','#bd93f9','#ffffff','#ffffff'];
+const PORT=WNAME.map((_,i)=>{const im=new Image();im.src='img/ouvriers/o'+i+'.webp';return im});
+const tierOf=L=>M.MILESTONES.filter(m=>m<=L).length;
 function row(sw,title,sub,btnFn,onClick){const r=el(`<div class="row"><div class="sw"></div><div class="tx"><b></b><small></small></div><button></button></div>`);
   r.querySelector('.sw').style.background=sw;const b=r.querySelector('button'),tb=r.querySelector('b'),sm=r.querySelector('small');
   b.onclick=()=>{onClick();save();tickUI(true)};
@@ -315,12 +316,13 @@ function renderSheet(){
     else B.append(el(`<p class="note">Tu as atteint le fond du désert : le sable d'étoile.</p>`));
     const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">+1 niv.</button><button data-b="10">+10</button><button data-b="0">Max</button></span></div>`);
     head.querySelectorAll('button').forEach(b=>{if(+b.dataset.b===bulk)b.classList.add('on');b.onclick=()=>{bulk=+b.dataset.b;renderSheet()}});B.append(head);
-    B.append(el(`<p class="note">Chaque strate a son ouvrier, qui creuse tout seul. Chaque niveau le fait creuser un peu plus. Aux niveaux 10, 25, 50, 100… il passe un palier : il creuse deux fois plus vite et s'équipe (tu le vois dans le désert).</p>`));
+    B.append(el(`<p class="note">Chaque strate a son ouvrier, qui creuse tout seul. Chaque niveau le fait creuser un peu plus. Aux niveaux 10, 25, 50, 100… il passe un palier : il creuse deux fois plus vite, et son médaillon dans le désert change de couleur et affiche le palier.</p>`));
     for(let i=S.depth-1;i>=0;i--){const st=M.STRATA[i];
-      const wr=row(st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col,()=>S.workers[i]?`${st.n} · ouvrier niv. ${S.workers[i]}`:`${st.n} · pas encore d'ouvrier`,
-        ()=>{const n=S.workers[i],nm=M.MILESTONES.find(m=>m>n),one=M.production(Object.assign({},S,{workers:S.workers.map((w,j)=>j===i?1:w)}),i);return n?`${fmt(M.production(S,i))} grains/s${nm?` · prochain palier : niv. ${nm} → vitesse ×2`:''}`:`Au niveau 1, il creuse ${fmt(one)} grain/s.`},
-        ()=>{const q=bulkQty(i);return{t:`${S.workers[i]?'+'+q.n+' niv.':'Embaucher'} · ${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}},()=>{const q=bulkQty(i),before=M.MILESTONES.filter(m=>m<=S.workers[i]).length;for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=M.MILESTONES.filter(m=>m<=S.workers[i]).length;if(after>before){toast(`🎉 ${st.n} : ton ouvrier atteint le niveau ${M.MILESTONES[after-1]} et creuse ${after>before+1?'×'+2**(after-before):'deux fois'} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
-      const pb=el('<div class="bar pal"><i></i></div>');wr.querySelector('.tx').append(pb);
+      const wr=row(st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col,()=>S.workers[i]?`${WNAME[i]} · ${st.n} · niv. ${S.workers[i]}`:`${WNAME[i]} · ${st.n} · à embaucher`,
+        ()=>{const n=S.workers[i],nm=M.MILESTONES.find(m=>m>n),one=M.production(Object.assign({},S,{workers:S.workers.map((w,j)=>j===i?1:w)}),i);return n?`${fmt(M.production(S,i))} grains/s${nm?` · prochain palier : niv. ${nm} → vitesse ×2`:''}`:`Au niveau 1 : ${fmt(one)} grain/s.`},
+        ()=>{const q=bulkQty(i);return{t:`${S.workers[i]?'+'+q.n+' niv.':'Embaucher'} · ${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}},()=>{const q=bulkQty(i),before=M.MILESTONES.filter(m=>m<=S.workers[i]).length;for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=M.MILESTONES.filter(m=>m<=S.workers[i]).length;if(after>before){toast(`🎉 ${WNAME[i]} (${st.n.toLowerCase()}) atteint le niveau ${M.MILESTONES[after-1]} et creuse ${after>before+1?'×'+2**(after-before):'deux fois'} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
+      const sw=wr.querySelector('.sw');sw.classList.add('por');sw.style.background=`center/cover url(img/ouvriers/o${i}.webp)`;
+      const pb=el('<div class="bar pal"><i></i></div>');wr.querySelector('.tx').append(pb);upd.push(()=>{const t=tierOf(S.workers[i]);sw.style.borderColor=RING[Math.min(t,RING.length-1)];sw.style.filter=S.workers[i]?'':'grayscale(.8) brightness(.7)'});
       upd.push(()=>{const n=S.workers[i],nm=M.MILESTONES.find(m=>m>n),pv=[0,...M.MILESTONES].filter(m=>m<=n).pop();pb.style.display=nm?'':'none';if(nm)pb.firstChild.style.width=(100*(n-pv)/(nm-pv)).toFixed(1)+'%'});
       B.append(wr)}
   }
