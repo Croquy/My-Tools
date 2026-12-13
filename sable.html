@@ -25,6 +25,7 @@ h1{font-size:28px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01e
 canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 10px 24px rgba(20,30,60,.12))}
 .over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:16px;text-align:center;padding:20px}
 .over.on{display:flex}.over{overflow:hidden}
+.pipeb[hidden]{display:none}.pipeb{position:absolute;bottom:-4px;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;color:var(--mute);box-shadow:0 2px 6px rgba(20,30,60,.12);z-index:2}.pipeb i{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .conf{position:absolute;inset:0;pointer-events:none}.conf i{position:absolute;top:-12px;width:7px;height:11px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:.2}}
 .star{display:none;font-size:54px;line-height:1;color:#f5b82e;text-shadow:0 3px 0 #d08a12,0 6px 14px rgba(0,0,0,.2)}.star.on{display:block;animation:stardrop .9s cubic-bezier(.3,1.5,.5,1) both}
@@ -88,11 +89,11 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <h3>Créer un niveau avec ton image</h3><div class="row" style="margin-top:0"><label class="imp" for="imp">Importer une image</label><input type="file" id="imp" accept="image/*" hidden>
 <label class="nk">Couleurs <select id="nk"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label></div>
 <h3>Mes niveaux générés</h3><div class="mine" id="mine"></div>
-<h3>Tous les niveaux</h3><div class="mgrid" id="mgrid"></div><div class="row"><button id="more">Afficher plus de niveaux</button></div><h3>Comment jouer</h3><p class="help" style="text-align:left;max-width:none">Fais glisser les blocs dans les cases libres. Un bloc ne commence à aspirer qu'une fois que tu l'as touché ; s'il touche le tableau, il aspire le sable de sa couleur qui est contre lui. Un bloc à deux couleurs aspire d'abord celle du milieu. Les blocs et tableaux gelés fondent quand assez de blocs sont remplis ; un bloc à clé, une fois rempli, ouvre les blocs cadenassés ; ceux reliés par une ficelle bougent ensemble, ceux à flèche ne glissent que dans un sens. Un bloc aspire aussi en diagonale et par les coins. Aides gratuites et illimitées, pas de chrono. Après les 6 premiers, les niveaux sont générés à l'infini ; tu peux aussi importer ta propre image.</p><div class="row" style="margin-top:14px"><button id="reset">Tout effacer et recommencer</button></div></div></div>
+<h3>Tous les niveaux</h3><div class="mgrid" id="mgrid"></div><div class="row"><button id="more">Afficher plus de niveaux</button></div><h3>Comment jouer</h3><p class="help" style="text-align:left;max-width:none">Fais glisser les blocs dans les cases libres. Un bloc ne commence à aspirer qu'une fois que tu l'as touché ; s'il touche le tableau, il aspire le sable de sa couleur qui est contre lui. Un bloc à deux couleurs aspire d'abord celle du milieu. Les blocs et tableaux gelés fondent quand assez de blocs sont remplis ; un bloc à clé, une fois rempli, ouvre les blocs cadenassés ; ceux reliés par une ficelle bougent ensemble, ceux à flèche ne glissent que dans un sens. Le bloc arc-en-ciel mange toutes les couleurs ; le tapis roulant avance d'une case à chaque bloc rempli ; le tuyau fait entrer de nouveaux blocs au fil du niveau. Un bloc aspire aussi en diagonale et par les coins. Aides gratuites et illimitées, pas de chrono. Après les 6 premiers, les niveaux sont générés à l'infini ; tu peux aussi importer ta propre image.</p><div class="row" style="margin-top:14px"><button id="reset">Tout effacer et recommencer</button></div></div></div>
 <div class="bar"><i id="pg"></i></div>
 <div class="wrap" id="wrap">
   <canvas id="c" aria-label="Plateau de jeu"></canvas>
-  <div class="over" id="ov"><div class="conf" id="conf"></div><div class="star" id="ovstar">★</div><p>Tableau vidé</p><small id="ovs"></small><button class="main" id="ovb">Niveau suivant</button></div>
+  <div class="pipeb" id="pipeb" hidden></div><div class="over" id="ov"><div class="conf" id="conf"></div><div class="star" id="ovstar">★</div><p>Tableau vidé</p><small id="ovs"></small><button class="main" id="ovb">Niveau suivant</button></div>
 </div>
 <div class="row tools">
 <button id="tv" class="z1"><i>🌀</i>Aspirateur</button>
@@ -402,6 +403,7 @@ function rot(sh){return sh.map(([r,c])=>[c,-r])}
 function norm(sh){const mr=Math.min(...sh.map(a=>a[0])),mc=Math.min(...sh.map(a=>a[1]));return sh.map(([r,c])=>[r-mr,c-mc]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])}
 const BASE=[[[0,0],[0,1]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[1,1],[1,2]],[[0,1],[1,0],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]]];
 const ALLSH=[];for(const b of BASE){let s=b;for(let i=0;i<4;i++){const n=norm(s),k=JSON.stringify(n);if(!ALLSH.some(a=>a.k===k))ALLSH.push({k,s:n});s=rot(s)}}
+const CROSS={k:'croix',s:[[0,1],[1,0],[1,1],[1,2],[2,1]]},ALLSHX=ALLSH.concat([CROSS]);
 const CH='abcdefghijklmnopqrstuvwxyz0123456789!$%&*+-=?@^_~';
 function solvable(g,B,ropes,picIce,C,Rw){const act=new Set(B);let done=0,keys=0;const isP=(r,c)=>r>=0&&r<Rw&&c>=0&&c<C&&'PQO'.includes(g[r][c]);
   const bot=(r,c)=>isP(r,c)&&!isP(r+1,c)&&done>=(picIce[g[r][c]]||0),touch=(r,c)=>bot(r-1,c)||bot(r,c-1)||bot(r,c+1)||bot(r-1,c-1)||bot(r-1,c+1);
@@ -490,8 +492,8 @@ function simulate(g,B,ropes,picIce,C,Rw,rects,pfs,nc){const H2=7;
   return[...act].every(x=>x.ice)}
 function build(R,li,pal,C,Rw,rects,pfs,name,force,holes){const ri=n=>Math.floor(R()*n),sh=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
   const g=Array.from({length:Rw},()=>Array(C).fill('.'));const PF={};rects.forEach((q,i)=>{const L_='PQO'[i];PF[L_]=pfs[i];for(let r=q.r;r<q.r+q.h;r++)for(let c=q.c;c<q.c+q.w;c++)g[r][c]=L_});(holes||[]).forEach(([r,c,ch])=>{if(g[r]&&g[r][c]==='.')g[r][c]=ch});
-  const own=Array.from({length:Rw},()=>Array(C).fill(-1)),blocks=[];const free=(r,c)=>r>=0&&r<Rw&&c>=0&&c<C&&g[r][c]==='.'&&own[r][c]<0;
-  for(let r=0;r<Rw;r++)for(let c=0;c<C;c++){if(!free(r,c))continue;const opts=sh(ALLSH.slice()).sort((a,b)=>(b.s.length+R()*1.6)-(a.s.length+R()*1.6));let ok=false;
+  const own=Array.from({length:Rw},()=>Array(C).fill(-1)),blocks=[],SHS=li>=70&&R()<.55?ALLSHX:ALLSH;const free=(r,c)=>r>=0&&r<Rw&&c>=0&&c<C&&g[r][c]==='.'&&own[r][c]<0;
+  for(let r=0;r<Rw;r++)for(let c=0;c<C;c++){if(!free(r,c))continue;const opts=sh(SHS.slice()).sort((a,b)=>(b.s.length+R()*1.6)-(a.s.length+R()*1.6));let ok=false;
     for(const o of opts){const[ar,ac]=o.s[0],cells=o.s.map(([a,b])=>[r+a-ar,c+b-ac]);if(cells.every(([a,b])=>free(a,b))){cells.forEach(([a,b])=>own[a][b]=blocks.length);blocks.push(cells);ok=true;break}}
     if(!ok){own[r][c]=blocks.length;blocks.push([[r,c]])}}
   for(let r=0;r<Rw;r++)for(let c=0;c<C;c++)if(g[r][c]==='_')g[r][c]='.';
@@ -525,6 +527,18 @@ function build(R,li,pal,C,Rw,rects,pfs,name,force,holes){const ri=n=>Math.floor(
   {const free=(r,c)=>r>=0&&r<Rw&&c>=0&&c<C&&!'PQO '.includes(g[r][c]);for(const b of B){const dirs=b.ax==='h'?[[0,1],[0,-1]]:b.ax==='v'?[[1,0],[-1,0]]:[[0,1],[0,-1],[1,0],[-1,0]];if(!dirs.some(([a,d])=>b.cells.every(([r,c])=>free(r+a,c+d))))return null}}
   const leg={},ice={},W={};B.forEach((b,i)=>{b.ch=CH[i];b.cells.forEach(([r,c])=>g[r][c]=b.ch);if(b.ice)ice[b.ch]=b.ice;else leg[b.ch]=b.seq?b.seq:(b.ax||b.key||b.lock||b.myst)?{c:b.c,ax:b.ax,key:b.key,lock:b.lock,myst:b.myst}:b.c;if(b.w)W[b.ch]=b.w});
   const out={n:name,p:pal,m:g.map(r=>r.join('')),b:leg,ice,picIce,ropes:ropes.map(([a,b])=>[a.ch,b.ch]),pf:PF,...(cc&&Object.keys(W).length?{w:W,cc}:{})};
+  {const fr=(r,c)=>r>=0&&r<Rw&&c>=0&&c<C&&out.m[r][c]==='.',setm=(r,c,ch)=>{out.m[r]=out.m[r].slice(0,c)+ch+out.m[r].slice(c+1)};
+    // Bloc glouton (arc-en-ciel) : mange n'importe quelle couleur. Petit, en plus des blocs prévus : il ne peut que faciliter.
+    if(li>=180&&(li<182||R()<.45)){const cand=[];for(let r=0;r<Rw;r++)for(let c=0;c<C;c++)if(fr(r,c))cand.push([r,c]);sh(cand);
+      for(const[r,c]of cand){const two=fr(r,c+1)&&R()<.6,cells=two?[[r,c],[r,c+1]]:[[r,c]];const mv=[[0,1],[0,-1],[1,0],[-1,0]].some(([a,d])=>cells.every(([y,x])=>{const yy=y+a,xx=x+d;return cells.some(q=>q[0]===yy&&q[1]===xx)||fr(yy,xx)}));if(mv){out.glu=[cells];cells.forEach(([y,x])=>setm(y,x,'+'));break}}}
+    // Tapis roulant : la rangée du bas avance d'une case à chaque bloc rempli.
+    if(li>=200&&(li<202||R()<.4)){for(let r=Rw-1;r>=Rw-4;r--){let ok=true;for(let c=0;c<C;c++)if(' #PQO'.includes(out.m[r][c]))ok=false;if(ok){out.belt={r,d:R()<.5?1:-1};break}}}
+    // Tuyau : quelques blocs ne sont pas sur le plateau au départ, ils arrivent un par un par le bord.
+    if(li>=220&&(li<222||R()<.45)){const r=Rw-1,side=R()<.5?0:C-1;if(!' #PQO'.includes(out.m[r][side])){const used=new Set(out.ropes.flat());
+      const cand=sh(Object.keys(out.b).filter(ch=>{const v=out.b[ch];return!used.has(ch)&&(typeof v==='number'||Array.isArray(v))&&!(out.ice||{})[ch]}));const q=[];
+      for(const ch of cand.slice(0,2+ri(2))){const cells=[];for(let y=0;y<Rw;y++)for(let x=0;x<C;x++)if(out.m[y][x]===ch){cells.push([y,x]);setm(y,x,'.')}q.push({ch,s:norm(cells)})}
+      if(q.length)out.pipe={r,c:side,q}}}
+    for(let r=0;r<Rw;r++)out.m[r]=out.m[r].replace(/\+/g,'.')}
   if(weak){if(!BEST||weak>BEST.s)BEST={s:weak,lv:out};return null}return out}
 const GC=new Map();var GHOOK=null;function gen(li){if(GC.has(li))return GC.get(li);const v=(GHOOK&&GHOOK(li))||gen0(li);GC.set(li,v);return v}
 var BEST=null,DOVR=null;function genDay(d){const id=1000000+dIdx(d);if(GC.has(id))return GC.get(id);DOVR=seasonalPic(d);try{return gen(id)}finally{DOVR=null}}
@@ -612,10 +626,14 @@ function load(){if(!custom&&!GC.has(li)&&!INFO.has(li)&&WK){const want=li;waitUI
     for(let y=0;y<P.GH;y++)for(let x=0;x<P.GW;x++){const c=fn(x,y,P.GW,P.GH);P.g[y*P.GW+x]=c+1;P.gs[y*P.GW+x]=rnd(7);counts[c]++;total++}
     P.ice=(L.picIce||{})[k]||0;P.off=document.createElement('canvas');P.off.width=P.GW;P.off.height=P.GH;P.octx=P.off.getContext('2d');P.oimg=P.octx.createImageData(P.GW,P.GH);return P});
   shade=L.p.map(h=>Array.from({length:7},(_,s)=>shadeOf(h,s)));rgb=shade.map(a=>a.map(c=>c.match(/\d+/g).map(Number)));
+  (L.glu||[]).forEach((cells,i)=>blocks.push({ch:'*'+i,glu:1,ax:null,key:0,lock:0,myst:0,cells:cells.map(a=>a.slice()),seq:[-1],c:-1,ice:0,armed:false,got:0,shown:0,st:'live',ox:0,oy:0,t:0}));
+  belt=L.belt||null;pipe=L.pipe?{r:L.pipe.r,c:L.pipe.c,q:[],due:0}:null;
+  if(L.pipe)for(const it of L.pipe.q){let v=L.b[it.ch]??0;const b={ch:it.ch,ax:null,key:0,lock:0,myst:0,cells:[],shape:it.s,seq:Array.isArray(v)?v.slice():[v],c:Array.isArray(v)?v[0]:v,ice:0,armed:false,got:0,shown:0,st:'queue',ox:0,oy:0,t:0};blocks.push(b);pipe.q.push(b)}
   for(const b of blocks)b.caps=b.seq.map(()=>0);cnt=counts;
   if(L.w&&L.cc){for(const b of blocks){const w=L.w[b.ch];if(w)b.caps=b.seq.map((c,i)=>Math.max(1,Math.round((w[i]||1)*counts[c]/Math.max(1,L.cc[c]))))}}
   else L.p.forEach((_,c)=>{const st=[];for(const b of blocks)b.seq.forEach((cc,i)=>{if(cc===c)st.push([b,i,b.cells.length*(i<b.seq.length-1?.4:1)])});const T=st.reduce((s,a)=>s+a[2],0);let left=counts[c];
     st.forEach(([b,i,w],k)=>{const v=k===st.length-1?left:Math.round(counts[c]*w/T);b.caps[i]=v;left-=v})});
+  for(const b of blocks)if(b.glu)b.caps=[45*b.cells.length];
   for(const b of blocks)b.bases=b.caps.slice();
   // Le sable que le générateur n'a pas fait absorber est réparti sur les blocs de sa couleur, au lieu d'être aspiré d'un coup à la fin.
   if(L.w&&L.cc)L.p.forEach((_,c)=>{const st=[];for(const b of blocks)b.seq.forEach((cc,i)=>{if(cc===c)st.push([b,i])});const T=st.reduce((t,[b,i])=>t+b.caps[i],0);let ex=counts[c]-T;if(ex<=0||!T)return;const ex0=ex;
@@ -626,7 +644,9 @@ function load(){if(!custom&&!GC.has(li)&&!INFO.has(li)&&WK){const want=li;waitUI
 function reocc(){occ.fill(0);blocks.forEach((b,i)=>{if(b.st==='live')b.cells.forEach(([r,c])=>occ[r*Cc+c]=i+1)})}
 function confetti(star){const c=$('conf');c.innerHTML='';const cols=L.p.concat(['#ffb3c7','#ffe08a','#a7e3ff']);for(let i=0;i<46;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%cols.length];e.style.animationDuration=1.6+Math.random()*1.4+'s';e.style.animationDelay=Math.random()*.6+'s';e.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(e)}
   $('ovstar').classList.toggle('on',!!star);setTimeout(()=>{c.innerHTML=''},3800)}
-function hud(){$('info').textContent=custom?L.n:`Niveau ${li+1} · ${L.n}${doneSet.has(li)?' · terminé ✓':''}`;if(document.activeElement!==$('go'))$('go').value=custom?'':li+1;$('pv').disabled=!custom&&li===0;$('pg').style.width=(100-total/start*100).toFixed(1)+'%'}
+function pipeHud(){const e=$('pipeb');if(!e)return;if(!pipe||!pipe.q.length){e.hidden=true;return}e.hidden=false;e.style.left=pipe.c===0?'6px':'';e.style.right=pipe.c===0?'':'6px';
+  const k=pipe.q.map(b=>b.seq[0]).join();if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML='⤵ à venir '+pipe.q.map(b=>`<i style="background:${L.p[b.seq[0]]}"></i>`).join('')}}
+function hud(){pipeHud();$('info').textContent=custom?L.n:`Niveau ${li+1} · ${L.n}${doneSet.has(li)?' · terminé ✓':''}`;if(document.activeElement!==$('go'))$('go').value=custom?'':li+1;$('pv').disabled=!custom&&li===0;$('pg').style.width=(100-total/start*100).toFixed(1)+'%'}
 function group(b){const s=new Set([b]);let grew=true;while(grew){grew=false;for(const[x,y]of ropes){if(x.st!=='live'||y.st!=='live')continue;if(s.has(x)&&!s.has(y)){s.add(y);grew=true}if(s.has(y)&&!s.has(x)){s.add(x);grew=true}}}return[...s]}
 function canShift(gr,dr,dc){for(const b of gr){if(b.ice||(b.ax==='h'&&dr)||(b.ax==='v'&&dc))return false;for(const[r,c]of b.cells){const R2=r+dr,C2_=c+dc;if(R2<0||R2>=R||C2_<0||C2_>=Cc||!floor[R2*Cc+C2_])return false;const o=occ[R2*Cc+C2_];if(o&&!gr.includes(blocks[o-1]))return false}}return true}
 function shift(gr,dr,dc){const t=performance.now();for(const b of gr){b.cells=b.cells.map(([r,c])=>[r+dr,c+dc]);b.ox-=dc*CS;b.oy-=dr*CS;b.stT=t;b.stH=dc?1:0}reocc()}
@@ -648,20 +668,22 @@ function gravity(P){for(let i=0;i<10;i++)spread(P);const g=P.g,gs=P.gs,GW=P.GW,G
   if(!g[d]){g[d]=g[k];gs[d]=gs[k];g[k]=0;continue}if(Math.random()<.5)continue;const a=Math.random()<.5?-1:1;for(const dx of[a,-a]){const xx=x+dx;if(xx<0||xx>=GW)continue;if(!g[d+dx]&&!g[k+dx]){g[d+dx]=g[k];gs[d+dx]=gs[k];g[k]=0;break}}}}}
 let gAcc=0;
 function update(dt,now){gAcc+=dt;let gs_=0;while(gAcc>=40&&gs_<3){gAcc-=40;gs_++;pics.forEach(gravity)}
-  for(const b of blocks){b.ox*=.6;b.oy*=.6;if(Math.abs(b.ox)<.3)b.ox=0;if(Math.abs(b.oy)<.3)b.oy=0}
+  for(const b of blocks){const e=b.slow&&now<b.slow?.86:.6;b.ox*=e;b.oy*=e;if(Math.abs(b.ox)<.3)b.ox=0;if(Math.abs(b.oy)<.3)b.oy=0}
   for(const b of blocks){if(b.st!=='live'||b.ice||b.lock||b.myst||!b.armed||b.got>=b.cap)continue;let n=RATE;const zs=zones(b);if(!zs.length)continue;
     // Chaque case du bloc aspire à tour de rôle ce qui est contre elle (avant : la case de gauche vidait tout d'abord).
     const take=z=>{const pic=z.pic,g=pic.g,gs=pic.gs,GW=pic.GW,w=z.x1-z.x0,ox=(z.dir==='b'||z.dir==='t')?Math.random()*w|0:0;for(let y=z.y0;y<z.y1;y++){const yy=z.dir==='b'?z.y1-1-(y-z.y0):y;for(let i=0;i<w;i++){const x=z.x0+(ox+i)%w,xx=z.dir==='r'?z.x1-1-(x-z.x0):x,k=yy*GW+xx;
-      if(g[k]-1===b.c){parts.push({b,c:b.c,s:gs[k],x0:M+pic.c*CS+(xx+.5)*CS/S,y0:M+pic.r*CS+(yy+.5)*CS/S,cell:z.cell,t:0,d:520+Math.random()*260});g[k]=0;cnt[b.c]--;b.got++;total--;lastAbs=b.la=now;return true}}}return false};
+      if(g[k]&&(b.glu||g[k]-1===b.c)){const gc=g[k]-1;parts.push({b,c:gc,s:gs[k],x0:M+pic.c*CS+(xx+.5)*CS/S,y0:M+pic.r*CS+(yy+.5)*CS/S,cell:z.cell,t:0,d:520+Math.random()*260});g[k]=0;cnt[gc]--;b.got++;total--;lastAbs=b.la=now;return true}}}return false};
     b.rr=((b.rr||0)+1)%zs.length;let prog=true;while(n>0&&prog&&b.got<b.cap){prog=false;for(let j=0;j<zs.length&&n>0&&b.got<b.cap;j++)if(take(zs[(b.rr+j)%zs.length])){n--;prog=true}}}
   for(const q of parts){q.t+=dt;if(q.t>=q.d){q.b.shown++;q.b.gl=now;q.dead=1}}parts=parts.filter(q=>!q.dead);
   let fin=0;for(const b of blocks){if(b.st!=='live'||b.ice||b.myst||b.shown<b.got)continue;const full=b.got>=b.cap||cnt[b.c]<=0||(b.armed&&b.got>=Math.min(b.cap*.99,b.base)&&now-(b.la||0)>700&&!reach(b));if(full){
     const c=b.c;b.got=b.shown=Math.max(b.got,b.cap);
     if(b.seq.length>1){b.seq.shift();b.caps.shift();b.bases.shift();b.c=b.seq[0];b.cap=b.caps[0];b.base=b.bases[0];b.got=b.shown=0;b.pop=now;burst(b,L.p[c],5)}else{burst(b,L.p[c],9);b.st='fade';b.t=now;fin++;if(b.key)keys++}
-    if(!blocks.some(x=>x.st==='live'&&x!==b&&x.seq.includes(c))&&!(b.st==='live'&&b.seq.includes(c))&&cnt[c]>0)sweep(c,b)}}
-  if(pendSw.length&&!parts.length&&!drag&&now-lastAbs>1200&&!blocks.some(x=>x.st==='live'&&!x.ice&&x.seq.some(c=>cnt[c]>0))){const[c,b]=pendSw.shift();if(cnt[c]>0)sweep(c,b);lastAbs=now}
-  else if(!finished&&total>0&&total<=start*.02&&!parts.length&&!drag&&now-lastAbs>1500&&!blocks.some(x=>x.st==='live'&&!x.ice&&x.seq.some(c=>cnt[c]>0))){const lb=blocks.filter(x=>x.st==='live'&&!x.ice);const any=lb[0]||blocks[0];
+    if(!blocks.some(x=>(x.st==='live'||x.st==='queue')&&x!==b&&x.seq.includes(c))&&!(b.st==='live'&&b.seq.includes(c))&&cnt[c]>0)sweep(c,b)}}
+  if(pendSw.length&&!parts.length&&!drag&&now-lastAbs>1200&&!blocks.some(x=>(x.st==='live'||x.st==='queue')&&!x.ice&&x.seq.some(c=>cnt[c]>0))){const[c,b]=pendSw.shift();if(cnt[c]>0)sweep(c,b);lastAbs=now}
+  else if(!finished&&total>0&&total<=start*.02&&!parts.length&&!drag&&now-lastAbs>1500&&!blocks.some(x=>(x.st==='live'||x.st==='queue')&&!x.ice&&x.seq.some(c=>cnt[c]>0))){const lb=blocks.filter(x=>x.st==='live'&&!x.ice);const any=lb[0]||blocks[0];
     cnt.forEach((v,c)=>{if(v>0){const bb=lb.find(x=>x.seq.includes(c))||any;sweep(c,bb)}});pendSw=[];let f=0;for(const x of lb){x.got=x.shown=x.cap;x.st='fade';x.t=now;f++;if(x.key)keys++}if(f){done+=f;reocc()}lastAbs=now}
+  if(fin){if(belt)moveBelt(now);if(pipe)pipe.due+=fin}
+  if(pipe&&pipe.q.length){if(!drag&&now-lastAbs>6000&&now-(pipe.last||0)>6000){pipe.due=Math.max(pipe.due,1)}if(pipe.due>0&&!drag&&releasePipe(now)){pipe.due--;pipe.last=now;lastAbs=now}}
   if(fin){done+=fin;for(const x of blocks)if(x.lock&&keys>=x.lock){x.lock=0;x.unl=now}for(const P of pics)if(P.ice)P.ice=Math.max(0,P.ice-fin);for(const b of blocks)if(b.myst&&b.st==='live'){b.myst=Math.max(0,b.myst-fin);if(!b.myst)b.rev=now}for(const b of blocks)if(b.ice&&b.st==='live'){b.ice=Math.max(0,b.ice-fin);if(!b.ice){b.st='fade';b.t=now;b.wasIce=1}}reocc();
     if(drag&&drag.gr.some(b=>b.st!=='live'))drag=null}
   for(const b of blocks)if(b.st==='fade'&&now-b.t>400)b.st='gone';
@@ -687,7 +709,7 @@ function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function cellRect(b,r,c,ins){const has=(rr_,cc)=>b.cells.some(([a,d])=>a===rr_&&d===cc);const x=M+c*CS+b.ox,y=M+r*CS+b.oy;
   const l=has(r,c-1)?0:ins,t=has(r-1,c)?0:ins,ri=has(r,c+1)?0:ins,bo=has(r+1,c)?0:ins;return[x+l,y+t,CS-l-ri,CS-t-bo]}
 // --- Côté mignon : bouilles des blocs, étincelles, confettis ---
-let fx=[];
+let fx=[],belt=null,pipe=null;
 function burst(b,col,n){const t=performance.now(),rs=b.cells.map(a=>a[0]),cs=b.cells.map(a=>a[1]),cx=M+(Math.min(...cs)+Math.max(...cs)+1)*CS/2+b.ox,cy=M+(Math.min(...rs)+Math.max(...rs)+1)*CS/2+b.oy;
   for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.5,v=.05+Math.random()*.05;fx.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.03,t:t,d:550+Math.random()*250,c:i%3?col:'#ffffff',h:i%4===0})}}
 function drawFx(now){fx=fx.filter(f=>now-f.t<f.d);for(const f of fx){const k=(now-f.t)/f.d,dt=now-f.t,x=f.x+f.vx*dt,y=f.y+f.vy*dt+.00006*dt*dt,s=(f.h?4:2.6)*(1-k*.6);ctx.globalAlpha=1-k;ctx.fillStyle=f.c;
@@ -701,6 +723,11 @@ function face(b,col,ratio,now){if(b.cells.length<1)return;const r0=Math.min(...b
   ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=1.6;ctx.lineCap='round';const lk=eating?-1:0;
   for(const ex of[x-5.5,x+5.5]){ctx.beginPath();if(done){ctx.moveTo(ex-2.4,y-1);ctx.lineTo(ex,y-3.2);ctx.lineTo(ex+2.4,y-1);ctx.stroke()}else if(closed||(b.ice)){ctx.moveTo(ex-2.2,y-1.5);ctx.lineTo(ex+2.2,y-1.5);ctx.stroke()}else{ctx.arc(ex,y-1.6+lk,2.1,0,7);ctx.fill();if(!dark){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+.7,y-2.4+lk,.75,0,7);ctx.fill();ctx.fillStyle=ink}}}
   ctx.beginPath();if(eating&&!done){ctx.ellipse(x,y+3.6,1.9,2.3,0,0,7);ctx.fill()}else if(b.sad){ctx.arc(x,y+6,2.6,3.6,5.8);ctx.stroke()}else{const r=1.6+ratio*1.8;ctx.arc(x,y+1.6,r,.35,2.79);ctx.stroke()}ctx.lineCap='butt'}
+function rainbow(b,a){const xs=b.cells.map(q=>q[1]),x0=M+Math.min(...xs)*CS+b.ox,x1=M+(Math.max(...xs)+1)*CS+b.ox,gr=ctx.createLinearGradient(x0,0,x1,0);['#ff8fab','#ffc46b','#fff07a','#8fe3a0','#7fc8ff','#c49bff'].forEach((c,i,A)=>gr.addColorStop(i/(A.length-1),a<1?mix(c,'#ffffff',1-a):c));return gr}
+function drawBelt(now){const{r,d}=belt,y=M+r*CS,off=((now/40)%12)*d;ctx.save();ctx.beginPath();for(let c=0;c<Cc;c++)if(floor[r*Cc+c])rr(M+c*CS+2,y+2,CS-4,CS-4,7);ctx.clip();ctx.fillStyle='#d8dce6';ctx.fillRect(M,y,Cc*CS,CS);
+  ctx.strokeStyle='rgba(90,100,125,.35)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();for(let x=M-24+off;x<M+Cc*CS+24;x+=12){ctx.moveTo(x-3*d,y+CS/2-6);ctx.lineTo(x+3*d,y+CS/2);ctx.lineTo(x-3*d,y+CS/2+6)}ctx.stroke();ctx.restore();ctx.lineCap='butt';ctx.fillStyle='rgba(90,100,125,.45)';for(const yy of[y-3,y+CS+1])rr(M-8,yy,Cc*CS+16,2.5,1.2),ctx.fill();ctx.fillStyle='#7d8aa6';for(const xx of[M-9,M+Cc*CS+3]){ctx.beginPath();ctx.arc(xx+3,y+CS/2,5,0,7);ctx.fill()}}
+function drawPipe(now){const{r,c,q}=pipe,fl=c===0,y=M+r*CS+CS/2,x=fl?0:LW-12;ctx.fillStyle='#7d8aa6';rr(x,y-12,12,24,5);ctx.fill();ctx.fillStyle='#4e5872';rr(fl?x+8:x,y-14,4,28,2);ctx.fill();if(q.length&&Math.sin(now/260)>.6){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(fl?x+15:x-3,y,2,0,7);ctx.fill()}
+}
 function draw(now){ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,LW,LH);
   ctx.fillStyle=TH.panel;for(let r=0;r<R;r++)for(let c=0;c<Cc;c++)if(L.m[r][c]!==' '){rr(M+c*CS-8,M+r*CS-8,CS+16,CS+16,16);ctx.fill()}
   for(let r=0;r<R;r++)for(let c=0;c<Cc;c++)if(floor[r*Cc+c]){ctx.fillStyle=TH.cell;rr(M+c*CS+2,M+r*CS+2,CS-4,CS-4,7);ctx.fill()}
@@ -711,7 +738,8 @@ function draw(now){ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,LW,LH);
     if(P.ice){ctx.fillStyle='rgba(198,236,248,.62)';ctx.fillRect(px,py,pw,ph);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=10;ctx.beginPath();for(let t=-ph;t<pw;t+=46){ctx.moveTo(px+t,py+ph);ctx.lineTo(px+t+ph,py)}ctx.stroke();
       ctx.lineWidth=3;ctx.strokeStyle='#86cbe4';rr(px+3,py+3,pw-6,ph-6,8);ctx.stroke();ctx.fillStyle='#1b5e7a';ctx.font='700 30px Outfit,sans-serif';ctx.textAlign='center';ctx.fillText(P.ice,px+pw/2,py+ph/2+10)}
     ctx.restore()}
-  for(const b of blocks){if(b.st==='gone')continue;const al=b.st==='fade'?Math.max(0,1-(now-b.t)/400):1;ctx.globalAlpha=al;
+  if(belt)drawBelt(now);
+  for(const b of blocks){if(b.st==='gone'||b.st==='queue')continue;const al=b.st==='fade'?Math.max(0,1-(now-b.t)/400):1;ctx.globalAlpha=al;
     if(b.ice||b.wasIce){blockPath(b,3,10);ctx.fillStyle='#86cbe4';ctx.fill();blockPath(b,5,8);ctx.fillStyle='#c6ecf8';ctx.fill();
       const[r,c]=b.cells[b.cells.length-1];ctx.fillStyle='#1b5e7a';ctx.font='700 20px Outfit,sans-serif';ctx.textAlign='center';ctx.fillText(b.ice||'',M+c*CS+CS/2,M+r*CS+CS/2+8);if(b.ice)face(b,'#c6ecf8',0,now);ctx.globalAlpha=1;continue}
     if(b.myst){blockPath(b,3,10);ctx.fillStyle='#6f7582';ctx.fill();blockPath(b,5,8);ctx.fillStyle='#9aa0ab';ctx.fill();ctx.save();blockPath(b,5,8);ctx.clip();ctx.fillStyle='rgba(255,255,255,.28)';ctx.font='700 15px Outfit,sans-serif';ctx.textAlign='center';
@@ -724,9 +752,9 @@ function draw(now){ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,LW,LH);
       if(tg<180){const e=(1-tg/180)*.025;sx+=e;sy+=e}
       if(b.st==='fade'){const e=Math.min(1,(now-b.t)/400);sx*=1+e*.18;sy*=1+e*.18}
       ctx.save();ctx.translate(cx,cy);ctx.scale(sx,sy);ctx.translate(-cx,-cy)}
-    const col=L.p[b.c],bord=b.seq.length>1?L.p[b.seq[1]]:lum(col)>.85?mix(col,'#2b3242',.45):lum(col)<.25?'#15171c':mix(col,'#000000',.3);blockPath(b,3,10);ctx.fillStyle=bord;ctx.fill();
-    const bw=b.seq.length>1?5:2.5;ctx.save();blockPath(b,3+bw,Math.max(3,10-bw));ctx.fillStyle=mold(col);ctx.fill();ctx.clip();if(b.st!=='fade'){ctx.strokeStyle=lum(col)>.7?'rgba(40,45,60,.1)':'rgba(255,255,255,.2)';ctx.lineWidth=4;ctx.beginPath();{const rs=b.cells.map(a=>a[0]),cs=b.cells.map(a=>a[1]),x0=M+Math.min(...cs)*CS+b.ox,x1=M+(Math.max(...cs)+1)*CS+b.ox,y0=M+Math.min(...rs)*CS+b.oy,y1=M+(Math.max(...rs)+1)*CS+b.oy,h=y1-y0,st=Math.floor((x0-h)/10)*10;for(let x=st;x<x1;x+=10){ctx.moveTo(x,y1);ctx.lineTo(x+h,y0)}}ctx.stroke()}const ys=b.cells.map(a=>a[0]),y0=M+Math.min(...ys)*CS+b.oy,y1=M+(Math.max(...ys)+1)*CS+b.oy,ratio=b.st==='fade'?1:(b.cap?Math.min(1,b.shown/b.cap):1),fh=(y1-y0)*ratio;
-    ctx.fillStyle=col;ctx.fillRect(0,y1-fh,LW,fh+2);if(fh>1&&ratio<1){ctx.fillStyle=mix(col,'#ffffff',.35);ctx.fillRect(0,y1-fh,LW,1.5)}{const f=b.cells.reduce((a,p)=>p[0]<a[0]||(p[0]===a[0]&&p[1]<a[1])?p:a);ctx.fillStyle='rgba(255,255,255,.32)';ctx.beginPath();ctx.ellipse(M+f[1]*CS+b.ox+11,M+f[0]*CS+b.oy+9,5,2.6,-.5,0,7);ctx.fill()}ctx.restore();
+    const col=b.glu?'#c9a7ff':L.p[b.c],bord=b.glu?'#8c6ad8':b.seq.length>1?L.p[b.seq[1]]:lum(col)>.85?mix(col,'#2b3242',.45):lum(col)<.25?'#15171c':mix(col,'#000000',.3);blockPath(b,3,10);ctx.fillStyle=bord;ctx.fill();
+    const bw=b.seq.length>1?5:2.5;ctx.save();blockPath(b,3+bw,Math.max(3,10-bw));ctx.fillStyle=b.glu?rainbow(b,.78):mold(col);ctx.fill();ctx.clip();if(b.st!=='fade'){ctx.strokeStyle=lum(col)>.7?'rgba(40,45,60,.1)':'rgba(255,255,255,.2)';ctx.lineWidth=4;ctx.beginPath();{const rs=b.cells.map(a=>a[0]),cs=b.cells.map(a=>a[1]),x0=M+Math.min(...cs)*CS+b.ox,x1=M+(Math.max(...cs)+1)*CS+b.ox,y0=M+Math.min(...rs)*CS+b.oy,y1=M+(Math.max(...rs)+1)*CS+b.oy,h=y1-y0,st=Math.floor((x0-h)/10)*10;for(let x=st;x<x1;x+=10){ctx.moveTo(x,y1);ctx.lineTo(x+h,y0)}}ctx.stroke()}const ys=b.cells.map(a=>a[0]),y0=M+Math.min(...ys)*CS+b.oy,y1=M+(Math.max(...ys)+1)*CS+b.oy,ratio=b.st==='fade'?1:(b.cap?Math.min(1,b.shown/b.cap):1),fh=(y1-y0)*ratio;
+    ctx.fillStyle=b.glu?rainbow(b,1):col;ctx.fillRect(0,y1-fh,LW,fh+2);if(fh>1&&ratio<1){ctx.fillStyle=mix(col,'#ffffff',.35);ctx.fillRect(0,y1-fh,LW,1.5)}{const f=b.cells.reduce((a,p)=>p[0]<a[0]||(p[0]===a[0]&&p[1]<a[1])?p:a);ctx.fillStyle='rgba(255,255,255,.32)';ctx.beginPath();ctx.ellipse(M+f[1]*CS+b.ox+11,M+f[0]*CS+b.oy+9,5,2.6,-.5,0,7);ctx.fill()}ctx.restore();
     if(tool){ctx.strokeStyle='#4f5bd5';ctx.lineWidth=2;ctx.setLineDash([4,3]);blockPath(b,1,11);ctx.stroke();ctx.setLineDash([])}
     if(b.ax){const hz_=b.ax==='h',ln={};for(const[r,c]of b.cells){const k=hz_?r:c;(ln[k]=ln[k]||[]).push(hz_?c:r)}const best=+Object.keys(ln).sort((a,z)=>ln[z].length-ln[a].length||(hz_?z-a:a-z))[0],sp=ln[best];const xs=hz_?sp:[best],ys2=hz_?[best]:sp,ax0=M+Math.min(...xs)*CS+b.ox+10,ax1=M+(Math.max(...xs)+1)*CS+b.ox-10,ay0=M+Math.min(...ys2)*CS+b.oy+10,ay1=M+(Math.max(...ys2)+1)*CS+b.oy-10,cx=(ax0+ax1)/2,cy=(ay0+ay1)/2;
       ctx.strokeStyle=lum(col)>.6?'rgba(20,25,35,.6)':'rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();const pts=b.ax==='h'?[[ax0,cy],[ax1,cy],1]:[[cx,ay0],[cx,ay1],0];const[[x1,y1],[x2,y2],hz]=pts;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
@@ -744,7 +772,7 @@ function draw(now){ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,LW,LH);
   for(const p of parts){const b=p.b,k=p.t/p.d,tx=M+p.cell[1]*CS+CS/2+b.ox,ty=M+p.cell[0]*CS+CS/2+b.oy;if(p.cv==null)p.cv=(Math.random()*2-1)*26;
     const at=u=>{const e=u*u*(3-2*u),mx=(p.x0+tx)/2+p.cv,my=(p.y0+ty)/2-Math.abs(p.cv)*.4;return[(1-e)*(1-e)*p.x0+2*(1-e)*e*mx+e*e*tx,(1-e)*(1-e)*p.y0+2*(1-e)*e*my+e*e*ty]};
     const[x,y]=at(k),[x2,y2]=at(Math.max(0,k-.07)),r=1.7*(1-k*.45);ctx.fillStyle=shade[p.c][p.s];ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(x2,y2,r*.8,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
-  drawFx(now)}
+  if(pipe)drawPipe(now);drawFx(now)}
 function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*LW,y:(e.clientY-r.top)/r.height*LH}}
 cv.addEventListener('pointerdown',e=>{if(finished)return;const{x,y}=loc(e),r=Math.floor((y-M)/CS),c=Math.floor((x-M)/CS);if(r<0||r>=R||c<0||c>=Cc)return;const o=occ[r*Cc+c];if(!o)return;const b=blocks[o-1];if(b.ice)return;
   if(tool){useTool(b);return}
@@ -758,7 +786,14 @@ function tornado(){if(finished)return;let any=false;for(const{g,gs,ice}of pics){
 function shake(){if(finished)return;let any=false;for(const P of pics){if(P.ice)continue;const{g,gs,GW,GH}=P,v=[];for(let y=GH-1;y>=0;y--)for(let x=0;x<GW;x++){const k=y*GW+x;if(g[k]){v.push([g[k],gs[k]]);g[k]=0}}
   const old=g.slice();let i=0;for(let y=GH-1;y>=0&&i<v.length;y--){const n=Math.min(GW,v.length-i),x0=Math.floor((GW-n)/2);for(let j=0;j<n;j++){const k=y*GW+x0+j;g[k]=v[i][0];gs[k]=v[i][1];i++}}for(let k=0;k<g.length;k++)if(g[k]!==old[k]){any=true;break}}
   if(any){bump();boing('sh');const w=$('wrap');w.classList.remove('tw');void w.offsetWidth;w.classList.add('tw')}}
-function reach(b){for(const z of zones(b)){const g=z.pic.g,GW=z.pic.GW;for(let y=z.y0;y<z.y1;y++)for(let x=z.x0;x<z.x1;x++)if(g[y*GW+x]-1===b.c)return true}return false}
+// Tapis roulant : les blocs posés sur la rangée avancent d'une case (s'il y a la place).
+function moveBelt(now){const{r,d}=belt,ropeB=new Set(ropes.flat());const on=blocks.filter(b=>b.st==='live'&&!b.ice&&b.ax!=='v'&&!ropeB.has(b)&&b.cells.some(c=>c[0]===r));
+  on.sort((a,z)=>d*(Math.max(...z.cells.map(c=>c[1]))-Math.max(...a.cells.map(c=>c[1]))));for(const b of on)if(canShift([b],0,d)){shift([b],0,d);b.armed=true}}
+// Tuyau : le bloc suivant entre par le bord et glisse jusqu'à la première place libre de la rangée.
+function releasePipe(now){const b=pipe.q[0];if(!b)return false;const h=Math.max(...b.shape.map(a=>a[0]))+1,w=Math.max(...b.shape.map(a=>a[1]))+1,fl=pipe.c===0;
+  for(let r0=pipe.r-h+1;r0>=0;r0--)for(let k=0;k<=Cc-w;k++){const c0=fl?k:Cc-w-k,cells=b.shape.map(([a,c])=>[r0+a,c0+c]);if(cells.every(([y,x])=>floor[y*Cc+x]&&!occ[y*Cc+x])){
+    b.cells=cells;b.st='live';b.armed=true;setTimeout(pipeHud,0);b.ox=fl?-(c0+w)*CS:(Cc-c0)*CS;b.slow=now+900;pipe.q.shift();reocc();return true}}return false}
+function reach(b){for(const z of zones(b)){const g=z.pic.g,GW=z.pic.GW;for(let y=z.y0;y<z.y1;y++)for(let x=z.x0;x<z.x1;x++){const v=g[y*GW+x];if(v&&(b.glu||v-1===b.c))return true}}return false}
 function sweep(c,b,count){const cell=b.cells[0];for(const P of pics){const g=P.g,gs=P.gs;for(let k=0;k<g.length;k++)if(g[k]-1===c){const xx=k%P.GW,yy=k/P.GW|0;
   parts.push({b,c,s:gs[k],x0:M+P.c*CS+(xx+.5)*CS/S,y0:M+P.r*CS+(yy+.5)*CS/S,cell,t:0,d:350+Math.random()*350});g[k]=0;cnt[c]--;total--;if(count)b.got++}}}
 function takeColor(c,n){for(const{g}of pics)for(let k=0;k<g.length&&n>0;k++)if(g[k]-1===c){g[k]=0;cnt[c]--;total--;n--}}
