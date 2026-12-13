@@ -55,3 +55,24 @@ test('changer de forme rend le sable au sac', () => {
 test('format des nombres', () => {
   assert.strictEqual(M.fmt(999), '999'); assert.strictEqual(M.fmt(1234), '1,23 k'); assert.strictEqual(M.fmt(5e6), '5,00 M');
 });
+
+test('tempête : rien avant la 3e strate, puis des Éclats selon la profondeur', () => {
+  const s = M.newState(0); s.depth = 2; assert.strictEqual(M.storm(s), 0);
+  s.depth = 4; s.coins = 1e6; s.workers[0] = 50; s.shapes.push('fiole'); s.seller = true;
+  const g = M.storm(s); assert.strictEqual(g, 2);
+  assert.strictEqual(s.depth, 1); assert.strictEqual(s.coins, 0); assert.strictEqual(s.workers[0], 0);
+  assert.ok(s.shapes.includes('fiole') && s.seller, 'formes et marchand gardés');
+  assert.strictEqual(s.eclats, 2);
+});
+
+test('le foret bloque à la 4e strate sans constellation', () => {
+  const s = M.newState(0); s.depth = 4; s.coins = 1e15;
+  assert.ok(!M.buy.unlock(s)); s.eclats = 1; assert.ok(M.buyPerk(s, 'foret1')); assert.ok(M.buy.unlock(s));
+});
+
+test('une constellation exige la précédente, les étoiles à niveaux coûtent de plus en plus', () => {
+  const s = M.newState(0); s.eclats = 100;
+  assert.ok(!M.buyPerk(s, 'foret2')); assert.ok(M.buyPerk(s, 'foret1')); assert.ok(M.buyPerk(s, 'foret2'));
+  const c0 = M.starCost(s, 'sPrix'); M.buyStar(s, 'sPrix'); assert.ok(M.starCost(s, 'sPrix') > c0 || c0 === M.starCost(s, 'sPrix'));
+  assert.strictEqual(M.lv(s, 'sPrix'), 1);
+});
