@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a1a">
+<title>Le Sable de Minuit</title>
+<link rel="icon" href="icons/sable-de-minuit.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Matemasie&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Valeurs de la charte Croquy (Ref_coding/charte/tokens.css) */
+:root{--bg:#0d0a1a;--bg-glow:#1a1235;--surface:#1a1530;--surface-2:#221c3d;--border:rgba(189,147,249,.18);--text:#f1eefc;--text-mid:#c9c2e0;--text-dim:#8b84a8;
+  --purple:#bd93f9;--purple-light:rgba(189,147,249,.18);--pink:#ff79c6;--cyan:#8be9fd;--mint:#98fbca;--mint-light:rgba(152,251,202,.15);--danger:#ff5555;
+  --grad-violet:#a855f7;--grad-pink:#ec4899;--grad-blue:#38bdf8;--wordmark-stroke:#2e1065;--radius-md:10px;--radius-xl:16px;--radius-2xl:24px;--shadow-pop:0 20px 50px rgba(0,0,0,.4);
+  --font-display:"Matemasie","Quicksand","Segoe UI",sans-serif;--font-body:"Quicksand","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at top,var(--bg-glow) 0%,var(--bg) 60%) fixed,var(--bg);color:var(--text);font:400 13px/20px var(--font-body);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:700 14px/18px var(--font-body);color:var(--text);background:var(--purple-light);border:1px solid var(--purple);border-radius:var(--radius-md);height:36px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button.ghost{background:transparent;border-color:var(--border)}
+.app{display:flex;flex-direction:column;height:100vh;max-width:520px;margin:0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px}
+header{display:flex;align-items:center;gap:8px;height:42px;flex:none}
+header img{width:34px;height:34px;border-radius:6px}
+.wm{font:400 18px/20px var(--font-display);background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px var(--wordmark-stroke);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.coins{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;flex:none}
+.coins b{font-size:18px;font-weight:700}.coins small{font-size:11px;color:var(--text-dim)}
+.icon{width:36px;padding:0;display:grid;place-items:center;flex:none;background:transparent;border-color:var(--border)}
+.icon svg{width:18px;height:18px}
+.goal{flex:none;font-size:12px;color:var(--text-mid);text-align:center;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desert{flex:1;min-height:120px;position:relative;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border)}
+.desert canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.inv{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
+.inv::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 9px 0 5px;height:26px;font-weight:600;font-size:12px}
+.chip i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.25)}
+.glass{flex:none;height:132px;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl)}
+.glass canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav button{height:46px;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border-color:var(--border)}
+nav button .dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--pink);display:none}
+nav button.has .dot{display:block}
+nav svg{width:18px;height:18px}
+/* Panneaux par-dessus */
+.sheet{position:fixed;inset:0;background:rgba(5,3,12,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet[hidden]{display:none}
+.sbox{background:var(--surface);border:1px solid var(--border);border-bottom:0;border-radius:var(--radius-2xl) var(--radius-2xl) 0 0;width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;box-shadow:var(--shadow-pop)}
+.shead{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}
+.shead b{font:700 15px/20px var(--font-body);flex:1}
+.sbody{overflow-y:auto;padding:0 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.sec{font:700 12px/16px var(--font-body);color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin:8px 2px 0}
+.row{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 10px}
+.row .sw{width:28px;height:28px;border-radius:8px;flex:none;border:1px solid rgba(255,255,255,.2)}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;font-weight:700;font-size:13px}
+.row .tx small{display:block;color:var(--text-dim);font-size:11px;line-height:15px}
+.row button{flex:none;min-width:96px;font-size:13px;padding:0 10px}
+.row.owned{opacity:.8}
+.seg{display:flex;gap:4px}.seg button{height:28px;font-size:12px;padding:0 10px;background:transparent;border-color:var(--border)}.seg button.on{background:var(--purple-light);border-color:var(--purple)}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan))}
+select{font:600 13px var(--font-body);color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--radius-md);height:32px;padding:0 6px}
+textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;user-select:text;-webkit-user-select:text}
+.note{color:var(--text-dim);font-size:12px;line-height:17px;margin:0 2px}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--purple);border-radius:14px;padding:10px 14px;z-index:20;max-width:92vw;text-align:center;box-shadow:var(--shadow-pop);font-weight:600;transition:opacity .3s}
+.toast[hidden]{display:none}
+.win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,3,12,.7);z-index:30}
+.win[hidden]{display:none}
+.win div{background:var(--surface);border:1px solid var(--purple);border-radius:var(--radius-2xl);padding:22px;max-width:340px;text-align:center}
+.win p{margin:0 0 12px}.win h2{font:400 22px/1.2 var(--font-display);margin:0 0 10px;background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.back{color:var(--text-dim);text-decoration:none;font-size:18px;padding:0 2px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <a class="back" href="index.html" aria-label="Retour à l'accueil">←</a>
+    <img src="icons/sable-de-minuit.svg" alt="">
+    <div class="wm">Le Sable de Minuit</div>
+    <div class="coins"><b id="coins">0</b><small id="cps">🪙</small></div>
+    <button class="icon" id="opt" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </header>
+  <div class="goal" id="goal"></div>
+  <div class="desert" id="desertBox"><canvas id="desert" aria-label="Le désert : tape sur une couche de sable pour creuser"></canvas></div>
+  <div class="inv" id="inv"></div>
+  <div class="glass" id="glassBox"><canvas id="glass" aria-label="Tes sabliers : tape dessus pour les remplir"></canvas></div>
+  <nav>
+    <button id="tDig"><span>⛏️</span>Creuseurs<span class="dot"></span></button>
+    <button id="tGlass"><span>⏳</span>Sabliers<span class="dot"></span></button>
+    <button id="tUp"><span>✨</span>Atelier<span class="dot"></span></button>
+  </nav>
+</div>
+<div class="sheet" id="sheet" hidden><div class="sbox" role="dialog" aria-modal="true"><div class="shead"><b id="stitle"></b><button class="ghost" id="sclose">Fermer</button></div><div class="sbody" id="sbody"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+<div class="win" id="win" hidden><div><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
+
+<script src="sable-de-minuit.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.0.0';
+
+// ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
+function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';$('app').style.height=(innerHeight/(parseFloat(b.style.zoom)||1))+'px'}
+zoomFix();addEventListener('resize',()=>{zoomFix();sizeCanvases()});
+
+// ---------- Sauvegarde ----------
+let S;
+try { S = M.load(JSON.parse(localStorage.getItem(KEY) || 'null'), Date.now()); } catch (e) { S = M.newState(Date.now()); }
+function save(){ try { S.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+setInterval(save, 5000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else catchUp(); });
+addEventListener('pagehide', save);
+
+function dur(sec){sec=Math.max(0,Math.round(sec));const h=sec/3600|0,m=(sec%3600)/60|0,s=sec%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s).padStart(2,'0')}`:`${s} s`}
+let toastT=0;function toast(t,ms=2600){const e=$('toast');e.textContent=t;e.hidden=false;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,300)},ms)}
+
+function catchUp(){
+  const now=Date.now(),gap=(now-S.last)/1000;
+  if(gap<3)return;
+  const d0=S.depth,r=M.offline(S,now);
+  if(gap>=60){let t=`Pendant ton absence (${dur(gap)}) : +${fmt(r.coins)} 🪙`;if(S.depth>d0)t+=` · forage terminé : ${M.STRATA[S.depth-1].n} !`;
+    if(gap>r.secs+60)t+=` (le Veilleur ne couvre que ${M.OFFLINE_H[S.offline]} h)`;toast(t,5200)}
+  save();
+}
+
+// ---------- Canvases ----------
+const dc=$('desert'),dx=dc.getContext('2d'),gc=$('glass'),gx=gc.getContext('2d');let DW=0,DH=0,GW=0,GH=0;const DPR=Math.min(2,devicePixelRatio||1);
+function sizeCanvases(){DW=dc.offsetWidth;DH=dc.offsetHeight;GW=gc.offsetWidth;GH=gc.offsetHeight;dc.width=DW*DPR;dc.height=DH*DPR;gc.width=GW*DPR;gc.height=GH*DPR}
+// Texture de grains, calculée une fois.
+const grain=document.createElement('canvas');grain.width=grain.height=96;{const g=grain.getContext('2d');for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.16)':'rgba(0,0,0,.2)';g.fillRect(Math.random()*96|0,Math.random()*96|0,1+(Math.random()<.3),1)}}
+let grainPat=null;
+const stars=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.2+.3,p:Math.random()*6}));
+function shadeCol(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=r*k+20*(1-k);g=g*k+14*(1-k);b=b*k+40*(1-k);return `rgb(${r|0},${g|0},${b|0})`}
+
+// Géométrie du désert (sert au dessin ET au toucher).
+function layout(){const sky=Math.max(64,DH*.2),n=Math.min(12,S.depth+(S.depth<12?1:0)),bh=Math.min(64,(DH-sky)/n);return{sky,n,bh}}
+
+const fx=[];        // grains qui volent
+const floats=[];    // textes « +12 » qui montent
+function addFloat(x,y,t,c,where){floats.push({x,y,t,c:c||'#f1eefc',t0:performance.now(),w:where})}
+
+function drawDesert(now){
+  const c=dx;c.setTransform(DPR,0,0,DPR,0,0);const {sky,n,bh}=layout();
+  // ciel
+  const g=c.createLinearGradient(0,0,0,sky);g.addColorStop(0,'#0d0a1a');g.addColorStop(1,'#2a1d4f');c.fillStyle=g;c.fillRect(0,0,DW,sky+2);
+  for(const s of stars){c.globalAlpha=.4+.6*Math.abs(Math.sin(now/1400+s.p));c.fillStyle='#f1eefc';c.fillRect(s.x*DW,s.y*(sky-20),s.r,s.r)}c.globalAlpha=1;
+  c.fillStyle='#f1eefc';c.beginPath();c.arc(DW-34,24,11,0,7);c.fill();c.fillStyle='#160f2b';c.beginPath();c.arc(DW-29,21,10,0,7);c.fill();
+  // dunes
+  c.fillStyle='#3a2c55';c.beginPath();c.moveTo(0,sky);for(let x=0;x<=DW;x+=8)c.lineTo(x,sky-10-8*Math.sin(x/DW*5+.7)-5*Math.sin(x/DW*11));c.lineTo(DW,sky);c.fill();
+  // strates
+  if(!grainPat)grainPat=c.createPattern(grain,'repeat');
+  for(let i=0;i<n;i++){const y=sky+i*bh,st=M.STRATA[i],open=i<S.depth;
+    if(open){c.fillStyle=st.star?rainbow(now,y):shadeCol(st.col,.86);c.fillRect(0,y,DW,bh+1);c.fillStyle=grainPat;c.fillRect(0,y,DW,bh+1);
+      c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,y+bh-2,DW,2)}
+    else{c.fillStyle='#120d22';c.fillRect(0,y,DW,DH-y);c.fillStyle=grainPat;c.globalAlpha=.4;c.fillRect(0,y,DW,DH-y);c.globalAlpha=1}
+  }
+  const bottom=sky+n*bh;if(bottom<DH){c.fillStyle='#120d22';c.fillRect(0,bottom,DW,DH-bottom)}
+  // puits central
+  const sx=DW*.5,sw=16,deep=sky+S.depth*bh,dr=S.drill>0?(1-S.drill/M.DRILL[S.depth])*bh:0;
+  c.fillStyle='rgba(13,10,26,.55)';c.fillRect(sx-sw/2,sky-4,sw,deep-sky+4+dr);
+  c.strokeStyle='rgba(201,194,224,.45)';c.lineWidth=1;c.beginPath();c.moveTo(sx-4,sky);c.lineTo(sx-4,deep+dr);c.moveTo(sx+4,sky);c.lineTo(sx+4,deep+dr);for(let y=sky+6;y<deep+dr;y+=7){c.moveTo(sx-4,y);c.lineTo(sx+4,y)}c.stroke();
+  // creuseurs (jusqu'à 5 petits bonshommes par strate)
+  for(let i=0;i<S.depth;i++){const k=Math.min(5,S.workers[i]);for(let j=0;j<k;j++){const x=(j%2?sx+22+j*16:sx-22-j*16),y=sky+i*bh+bh*.62,a=Math.sin(now/180+j*1.7+i)*.9;
+      c.fillStyle='#f1eefc';c.beginPath();c.arc(x,y-7,2.6,0,7);c.fill();c.fillRect(x-2,y-4.5,4,6);c.strokeStyle='#c9c2e0';c.lineWidth=1.4;c.beginPath();c.moveTo(x,y-3);c.lineTo(x+(j%2?-1:1)*6*Math.cos(a),y-3-6*Math.sin(a));c.stroke()}}
+  // étiquettes
+  c.font='600 11px Quicksand, sans-serif';c.textBaseline='middle';
+  for(let i=0;i<n;i++){const y=sky+i*bh+Math.min(bh/2,14),st=M.STRATA[i];
+    if(i<S.depth){pill(c,6,y,st.n,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`⛏ ${w} · ${fmt(M.production(S,i))}/s`,'right')}
+    else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;pill(c,DW/2,sky+i*bh+Math.min(bh/2,16),t,'center');
+      // tête de foreuse
+      const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()}
+    else pill(c,DW/2,y,'❔ Strate inconnue','center')}
+  drawFx(c,now,'d');
+}
+function rainbow(now,y){const g=dx.createLinearGradient(0,y,DW,y);const h=now/40%360;for(let k=0;k<=5;k++)g.addColorStop(k/5,`hsl(${(h+k*60)%360},70%,72%)`);return g}
+function pill(c,x,y,t,al){const w=c.measureText(t).width+12;let x0=al==='left'?x:al==='right'?x-w:x-w/2;c.fillStyle='rgba(13,10,26,.62)';rrect(c,x0,y-9,w,18,9);c.fill();c.fillStyle='#f1eefc';c.textAlign='left';c.fillText(t,x0+6,y+.5)}
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
+// ---------- Sabliers ----------
+function slotRect(k){const n=S.slots.length,w=Math.min(78,GW/n);const x0=(GW-w*n)/2+k*w;return{x:x0,w,cx:x0+w/2}}
+const FRAME={classique:'#8b84a8',fiole:'#8be9fd',raye:'#bd93f9',double:'#ff79c6',spirale:'#98fbca',lune:'#c9c2e0',couronne:'#e5c3ff',etoile:'#ffffff'};
+// Contour d'un bulbe (haut ou bas) selon la forme.
+function bulb(c,shape,cx,yTop,yBot,hw,neck,down){
+  // down : le bulbe s'élargit vers le bas (bulbe du bas)
+  const wide=down?yBot:yTop,narrow=down?yTop:yBot,mid=(yTop+yBot)/2;c.beginPath();
+  if(shape==='fiole'){c.moveTo(cx-neck,narrow);c.quadraticCurveTo(cx-hw*.8,down?narrow+4:narrow-4,cx-hw*.8,mid);c.lineTo(cx-hw*.8,wide);c.lineTo(cx+hw*.8,wide);c.lineTo(cx+hw*.8,mid);c.quadraticCurveTo(cx+hw*.8,down?narrow+4:narrow-4,cx+neck,narrow)}
+  else if(shape==='double'){const q=(a,b)=>a+(b-a)*.5;const m=q(narrow,wide);c.moveTo(cx-neck,narrow);c.quadraticCurveTo(cx-hw*.85,q(narrow,m),cx-hw*.45,m);c.quadraticCurveTo(cx-hw*1.05,q(m,wide),cx-hw,wide);c.lineTo(cx+hw,wide);c.quadraticCurveTo(cx+hw*1.05,q(m,wide),cx+hw*.45,m);c.quadraticCurveTo(cx+hw*.85,q(narrow,m),cx+neck,narrow)}
+  else{const bel=shape==='classique'?.95:1.02;c.moveTo(cx-neck,narrow);c.bezierCurveTo(cx-hw*bel,narrow+(wide-narrow)*.25,cx-hw*1.05,wide-(wide-narrow)*.25,cx-hw,wide);c.lineTo(cx+hw,wide);c.bezierCurveTo(cx+hw*1.05,wide-(wide-narrow)*.25,cx+hw*bel,narrow+(wide-narrow)*.25,cx+neck,narrow)}
+  c.closePath();
+}
+// Empile des couches (couleur, quantité) dans un bulbe, depuis le bas (fromBottom) ou depuis le goulot.
+function stack(c,layers,cap,yA,yB,cx,hw,now){ // yA = point de départ, yB = direction de remplissage
+  const H=Math.abs(yB-yA),dir=yB<yA?-1:1;let acc=0;
+  for(const L of layers){if(L.n<=0)continue;const h=L.n/cap*H,y0=yA+dir*acc,y1=yA+dir*(acc+h);const st=M.STRATA[L.c];
+    c.fillStyle=st.star?`hsl(${(now/30+acc*3)%360},75%,75%)`:st.col;c.fillRect(cx-hw-2,Math.min(y0,y1),hw*2+4,Math.abs(y1-y0)+.6);acc+=h}
+  if(acc>0){c.fillStyle=grainPat||'transparent';c.fillRect(cx-hw-2,Math.min(yA,yA+dir*acc),hw*2+4,acc)}
+  return yA+dir*acc;
+}
+const anim=[];// par sablier : {flipT}
+function drawGlass(now){
+  const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
+  S.slots.forEach((sl,k)=>{
+    const R=slotRect(k),sh=M.shapeOf(sl.shape),cx=R.cx,top=12,bot=GH-30,mid=(top+bot)/2,hw=Math.min(R.w*.36,24),neck=2.2;
+    const layers=sl.seg.map(g=>({c:g.c,n:g.n}));
+    let rot=0,run=sl.st==='run'?Math.min(1,sl.t/M.RUN):0;const flip=.14;
+    if(sl.st==='run'&&run<flip)rot=Math.PI*(run/flip);
+    c.save();c.translate(cx,mid);c.rotate(rot);c.translate(-cx,-mid);
+    // verre
+    c.fillStyle='rgba(139,233,253,.06)';bulb(c,sh.id,cx,top,mid,hw,neck,false);c.fill();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.fill();
+    if(sl.st!=='run'||run<flip){ // sable dans le bulbe du bas, de bas en haut
+      c.save();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.clip();stack(c,layers,sh.cap,bot,mid,cx,hw,now);c.restore();
+    }else{ // après retournement : le haut se vide par le goulot, le bas se remplit
+      const q=(run-flip)/(1-flip),drained=q*sh.cap;let left=drained;const topL=layers.map(L=>({...L})),botL=[];
+      for(let i=topL.length-1;i>=0&&left>0;i--){const t=Math.min(topL[i].n,left);topL[i].n-=t;left-=t;botL.push({c:topL[i].c,n:t})}
+      c.save();bulb(c,sh.id,cx,top,mid,hw,neck,false);c.clip();stack(c,topL.slice().reverse(),sh.cap,mid,top,cx,hw,now);c.restore();
+      c.save();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.clip();const yy=stack(c,botL,sh.cap,bot,mid,cx,hw,now);c.restore();
+      if(q<.98){const L=topL.filter(x=>x.n>0).pop();c.strokeStyle=L?M.STRATA[L.c].col:'#e8d3a1';c.lineWidth=1.5;c.beginPath();c.moveTo(cx,mid);c.lineTo(cx,yy);c.stroke()}
+    }
+    c.strokeStyle='rgba(241,238,252,.85)';c.lineWidth=1.6;bulb(c,sh.id,cx,top,mid,hw,neck,false);c.stroke();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.stroke();
+    // cadre
+    const fc=FRAME[sh.id]||'#8b84a8';c.fillStyle=fc;rrect(c,cx-hw-5,top-5,hw*2+10,5,2.5);c.fill();rrect(c,cx-hw-5,bot,hw*2+10,5,2.5);c.fill();
+    if(['raye','spirale','lune','couronne','etoile','double'].includes(sh.id)){c.strokeStyle=fc;c.lineWidth=2;c.beginPath();
+      if(sh.id==='spirale'){for(const s of[-1,1]){c.moveTo(cx+s*(hw+3),top);for(let y=top;y<=bot;y+=3)c.lineTo(cx+s*(hw+3)+Math.sin(y/4)*1.6,y)}}
+      else if(sh.id==='lune'){c.arc(cx,mid,(bot-top)/2+2,-Math.PI*.6,Math.PI*.6,false)}
+      else{c.moveTo(cx-hw-3,top);c.lineTo(cx-hw-3,bot);c.moveTo(cx+hw+3,top);c.lineTo(cx+hw+3,bot)}c.stroke()}
+    if(sh.id==='couronne'){c.fillStyle=fc;c.beginPath();c.moveTo(cx-hw-5,top-5);for(let j=0;j<=4;j++){c.lineTo(cx-hw-5+(hw*2+10)*j/4,top-5-(j%2?0:6))}c.lineTo(cx+hw+5,top-5);c.fill()}
+    if(sh.id==='etoile'){c.fillStyle='#ffffff';star(c,cx,top-8,5);c.shadowColor='#8be9fd';c.shadowBlur=10+6*Math.sin(now/300);c.strokeStyle='rgba(139,233,253,.6)';c.lineWidth=1;bulb(c,sh.id,cx,top,mid,hw,neck,false);c.stroke();c.shadowBlur=0}
+    c.restore();
+    // légende
+    c.font='600 10px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
+    if(sl.st==='full'){c.fillStyle=Math.sin(now/220)>0?'#ff79c6':'#f1eefc';c.fillText('Tape : vendre',cx,GH-8)}
+    else if(sl.st==='run'){c.fillStyle='#98fbca';c.fillText(fmt(M.saleValue(S,sl))+' 🪙',cx,GH-8)}
+    else{c.fillStyle='#8b84a8';c.fillText(R.w<70?sh.n.split(' ')[0]:sh.n,cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(Math.floor(sl.fill/sh.cap*100)+' %',cx,GH-6)}
+  });
+  drawFx(c,now,'g');
+}
+function star(c,x,y,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.fill()}
+
+// Grains qui volent (dans le désert ou dans les sabliers) et textes flottants.
+function burst(where,x,y,col,n){for(let i=0;i<n;i++)fx.push({w:where,x,y,vx:(Math.random()-.5)*2.4,vy:-1.5-Math.random()*2.5,c:col,t0:performance.now(),d:450+Math.random()*350})}
+function drawFx(c,now,where){
+  for(let i=fx.length-1;i>=0;i--){const p=fx[i];if(p.w!==where)continue;const t=now-p.t0;if(t>p.d){fx.splice(i,1);continue}const k=t/16;
+    c.globalAlpha=1-t/p.d;c.fillStyle=p.c;c.fillRect(p.x+p.vx*k,p.y+p.vy*k+.045*k*k,2.4,2.4)}
+  c.globalAlpha=1;c.font='700 13px Quicksand, sans-serif';c.textAlign='center';
+  for(let i=floats.length-1;i>=0;i--){const f=floats[i];if(f.w!==where)continue;const t=now-f.t0;if(t>1100){floats.splice(i,1);continue}
+    c.globalAlpha=1-t/1100;c.fillStyle='rgba(13,10,26,.6)';const w=c.measureText(f.t).width+10;rrect(c,f.x-w/2,f.y-t/30-12,w,17,8);c.fill();c.fillStyle=f.c;c.fillText(f.t,f.x,f.y-t/30+1)}
+  c.globalAlpha=1;
+}
+
+// ---------- Toucher ----------
+// Position du doigt en pixels du canvas. Le rapport taille affichée / taille de mise en page absorbe le zoom du mode « site pour ordinateur ».
+function pt(e,cv){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.offsetWidth/r.width,y:(e.clientY-r.top)*cv.offsetHeight/r.height}}
+dc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,dc);const {sky,n,bh}=layout();
+  if(p.y<sky){toast('Creuse dans les couches de sable, en dessous.');return}
+  const i=Math.floor((p.y-sky)/bh);
+  if(i<S.depth&&i<n){const g=M.tapDig(S,i);burst('d',p.x,p.y,M.STRATA[i].col,6);addFloat(p.x,p.y-6,'+'+fmt(g),'#f1eefc','d');refreshInv()}
+  else if(S.drill>0){M.tapDrill(S);burst('d',DW/2,S.depth*bh+sky,'#bd93f9',4)}
+  else openSheet('dig');
+});
+gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);let k=-1;S.slots.forEach((_,j)=>{const R=slotRect(j);if(p.x>=R.x&&p.x<R.x+R.w)k=j});if(k<0)return;
+  const sl=S.slots[k],R=slotRect(k),r=M.tapPour(S,k);
+  if(r===-1){addFloat(R.cx,30,'Retourné !','#98fbca','g');return}
+  if(r>0){const c=sl.seg.length?M.STRATA[sl.seg[sl.seg.length-1].c].col:'#e8d3a1';burst('g',R.cx,20,c,5);refreshInv()}
+  else if(sl.st==='run')addFloat(R.cx,30,'Il s\'écoule…','#c9c2e0','g');
+  else{const sh=M.shapeOf(sl.shape),tot=S.inv.reduce((a,b)=>a+b,0);toast(tot<1?'Ton sac est vide : creuse d\'abord dans le désert.':`Ce sablier veut ${sh.bands} couleurs différentes : creuse une autre couleur.`)}
+});
+
+// ---------- Inventaire ----------
+function refreshInv(){const e=$('inv');let h='';for(let i=0;i<S.depth;i++){const st=M.STRATA[i];h+=`<span class="chip" title="${st.n}"><i style="background:${st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col}"></i>${fmt(S.inv[i])}</span>`}if(e.innerHTML!==h)e.innerHTML=h}
+
+// ---------- Panneaux (construits une fois, puis seulement mis à jour : un bouton remplacé pendant l'appui perd le clic) ----------
+let sheetKind=null,upd=[],sig='',bulk=1;
+function openSheet(k){sheetKind=k;sig='';renderSheet();$('sheet').hidden=false}
+function closeSheet(){$('sheet').hidden=true;sheetKind=null}
+$('sclose').onclick=closeSheet;$('sheet').addEventListener('pointerdown',e=>{if(e.target.id==='sheet')closeSheet()});
+$('tDig').onclick=()=>openSheet('dig');$('tGlass').onclick=()=>openSheet('glass');$('tUp').onclick=()=>openSheet('up');$('opt').onclick=()=>openSheet('opt');
+function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
+function row(sw,title,sub,btnFn,onClick){const r=el(`<div class="row"><div class="sw"></div><div class="tx"><b></b><small></small></div><button></button></div>`);
+  r.querySelector('.sw').style.background=sw;const b=r.querySelector('button'),tb=r.querySelector('b'),sm=r.querySelector('small');
+  b.onclick=()=>{onClick();save();tickUI(true)};
+  upd.push(()=>{tb.textContent=typeof title==='function'?title():title;sm.textContent=typeof sub==='function'?sub():sub;const o=btnFn();b.textContent=o.t;b.disabled=!o.ok;b.hidden=!!o.hide});return r}
+function sheetSig(){return [sheetKind,S.depth,S.drill>0,S.shapes.length,S.slots.length,S.seller,bulk,S.tool,S.offline].join('|')}
+function renderSheet(){
+  const B=$('sbody');B.innerHTML='';upd=[];sig=sheetSig();const k=sheetKind;
+  const sec=t=>B.append(el(`<div class="sec">${t}</div>`));
+  if(k==='dig'){
+    $('stitle').textContent='⛏️ Creuseurs et forage';
+    sec('Forage');
+    if(S.depth<12){const nx=M.STRATA[S.depth];
+      const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage vers : ${nx.n}`:`Percer jusqu'à : ${nx.n}`,
+        ()=>S.drill>0?`Encore ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`1 grain = ${fmt(nx.v)} 🪙 · durée du forage : ${dur(M.DRILL[S.depth])}`,
+        ()=>S.drill>0?{t:'En cours',ok:false}:{t:fmt(M.unlockCost(S.depth))+' 🪙',ok:S.coins>=M.unlockCost(S.depth)},()=>{if(M.buy.unlock(S))toast(`Le forage commence : ${dur(S.drill)}.`)});
+      if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.DRILL[S.depth])).toFixed(1)+'%')}
+      B.append(r)}
+    else B.append(el(`<p class="note">Tu as atteint le fond du désert : le sable d'étoile.</p>`));
+    const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Creuseurs <span class="seg"><button data-b="1">×1</button><button data-b="10">×10</button><button data-b="0">Max</button></span></div>`);
+    head.querySelectorAll('button').forEach(b=>{if(+b.dataset.b===bulk)b.classList.add('on');b.onclick=()=>{bulk=+b.dataset.b;renderSheet()}});B.append(head);
+    B.append(el(`<p class="note">Chaque creuseur ramasse le sable de sa couche tout seul. Ils travaillent deux fois plus vite à 10, 25, 50, 100… creuseurs.</p>`));
+    for(let i=S.depth-1;i>=0;i--){const st=M.STRATA[i];
+      B.append(row(st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col,()=>`${st.n} · ${S.workers[i]} creuseur${S.workers[i]>1?'s':''}`,
+        ()=>{const nm=M.MILESTONES.find(m=>m>S.workers[i]);return `1 grain = ${fmt(st.v)} 🪙 · ${fmt(M.production(S,i))} grains/s${nm?` · ×2 à ${nm}`:''}`},
+        ()=>{const q=bulkQty(i);return{t:`+${q.n} · ${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}},()=>{const q=bulkQty(i);for(let j=0;j<q.n;j++)M.buy.worker(S,i)}))}
+  }
+  else if(k==='glass'){
+    $('stitle').textContent='⏳ Sabliers';
+    sec('Ton étal');
+    if(!S.seller)B.append(row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S)));
+    B.append(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s dans chaque sablier → ${fmt(M.funnelRate(S.funnel+1))} au niveau suivant`:'Verse le sable tout seul dans tes sabliers.',
+      ()=>({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S)));
+    if(S.slots.length<M.MAX_SLOTS)B.append(row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S)));
+    sec('Formes');
+    B.append(el(`<p class="note">Une forme à plusieurs couches veut une couleur différente par couche : il faut donc creuser plusieurs strates. Plus le sablier est beau, plus les rêveurs le paient cher.</p>`));
+    M.SHAPES.forEach(sh=>{if(sh.id==='classique')return;const own=S.shapes.includes(sh.id);
+      const r=row(FRAME[sh.id],sh.n,`${sh.bands>1?sh.bands+' couleurs différentes':'Une couleur'} · ${fmt(sh.cap)} grains · prix ×${String(sh.mult).replace('.',',')}`,
+        ()=>own?{t:'Acheté ✓',ok:false}:sh.bands>S.depth?{t:`${sh.bands} strates`,ok:false}:{t:fmt(sh.cost)+' 🪙',ok:S.coins>=sh.cost},()=>{if(M.buy.shape(S,sh.id))toast(`${sh.n} acheté : il remplace la forme des sabliers vides.`)});if(own)r.classList.add('owned');B.append(r)});
+    if(S.shapes.length>1){sec('Forme de chaque sablier');B.append(el(`<p class="note">Changer de forme rend au sac le sable déjà versé.</p>`));
+      S.slots.forEach((sl,j)=>{const r=el(`<div class="row"><div class="tx"><b>Sablier ${j+1}</b></div><select></select></div>`);const s=r.querySelector('select');
+        S.shapes.forEach(id=>{const sh=M.shapeOf(id);const o=document.createElement('option');o.value=id;o.textContent=sh.n+(sh.bands>S.depth?' (pas assez de strates)':'');s.append(o)});s.value=sl.shape;
+        s.onchange=()=>{if(!M.setShape(S,j,s.value)){toast('Attends qu\'il ait fini de s\'écouler.');s.value=sl.shape}save()};B.append(r)})}
+  }
+  else if(k==='up'){
+    $('stitle').textContent='✨ Atelier';
+    sec('Outil pour creuser à la main');
+    if(S.tool<M.TOOLS.length-1){const nx=M.TOOLS[S.tool+1];B.append(row('#c9c2e0',()=>`${M.TOOLS[S.tool].n} → ${nx.n}`,`${M.TOOLS[S.tool].p} → ${nx.p} grains par tape (et tu verses plus vite à la main)`,()=>({t:fmt(nx.cost)+' 🪙',ok:S.coins>=nx.cost}),()=>M.buy.tool(S)))}
+    else B.append(el(`<p class="note">${M.TOOLS[S.tool].n} : le meilleur outil.</p>`));
+    sec('Commerce');
+    B.append(row('#ff79c6',()=>`Réputation du marchand · niveau ${S.price}`,()=>`Tous les sabliers se vendent ×${fmt(M.priceMult(S.price))} → ×${fmt(M.priceMult(S.price+1))}`,()=>({t:fmt(M.priceCost(S.price))+' 🪙',ok:S.coins>=M.priceCost(S.price)}),()=>M.buy.price(S)));
+    sec('Pendant ton absence');
+    if(S.offline<M.OFFLINE_H.length-1)B.append(row('#8be9fd',()=>`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`,()=>`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)));
+    else B.append(el(`<p class="note">Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.</p>`));
+    B.append(el(`<p class="note">Le forage, lui, continue toujours, même au-delà.</p>`));
+  }
+  else if(k==='opt'){
+    $('stitle').textContent='Réglages';
+    const age=(Date.now()-S.born)/1000;
+    B.append(el(`<div class="row"><div class="tx"><b>Statistiques</b><small>Partie commencée il y a ${dur(age)} · ${fmt(S.sold)} sabliers vendus · meilleure vente ${fmt(S.best)} 🪙 · ${fmt(S.earned)} 🪙 gagnés · ${fmt(S.taps)} coups de pelle</small></div></div>`));
+    sec('Carnet de l\'apprenti');
+    for(let i=0;i<=S.story&&i<STORY.length;i++){const b=el(`<button class="ghost" style="text-align:left;height:auto;min-height:36px;padding:8px 12px"></button>`);b.textContent=(i===12?'Fin · ':`${i+1}. `)+STORY[i][0];b.onclick=()=>{closeSheet();showChapter(i)};B.append(b)}
+    sec('Sauvegarde');
+    B.append(el(`<p class="note">La partie est gardée dans ce navigateur. Pour la passer sur un autre appareil : copie le code ici, colle-le là-bas.</p>`));
+    const ta=el('<textarea aria-label="Code de sauvegarde"></textarea>');B.append(ta);
+    const bx=el('<div style="display:flex;gap:6px;flex-wrap:wrap"><button>Copier mon code</button><button class="ghost">Charger ce code</button></div>');B.append(bx);
+    const [cp,ld]=bx.querySelectorAll('button');
+    cp.onclick=()=>{save();ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));ta.select();try{navigator.clipboard.writeText(ta.value).then(()=>toast('Code copié.'),()=>toast('Code affiché : copie-le à la main.'))}catch(e){toast('Code affiché : copie-le à la main.')}};
+    ld.onclick=()=>{try{const raw=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!raw||typeof raw!=='object'||!('coins' in raw))throw 0;
+      if(ld.dataset.sure!=='1'){ld.dataset.sure='1';ld.textContent='Sûr ? Ça remplace ta partie';return}
+      S=M.load(raw,Date.now());S.last=Date.now();save();closeSheet();toast('Partie chargée.')}catch(e){toast('Ce code ne marche pas : vérifie qu\'il est complet.')}};
+    sec('Recommencer');
+    const rs=el('<button class="ghost">Effacer ma partie</button>');rs.onclick=()=>{if(rs.dataset.sure!=='1'){rs.dataset.sure='1';rs.textContent='Vraiment ? Tout sera perdu';return}S=M.newState(Date.now());save();closeSheet();toast('Nouvelle partie.')};B.append(rs);
+    B.append(el(`<p class="note">Version ${VERSION}</p>`));
+  }
+  upd.forEach(f=>f());
+}
+function bulkQty(i){let n=0,c=0,w=S.workers[i];const max=bulk||1e4;while(n<max){const x=M.workerCost(i,w+n);if(bulk===0&&c+x>S.coins)break;c+=x;n++;if(n>2000)break}if(bulk===0&&n===0){c=M.workerCost(i,w);n=1}return{n,c}}
+
+// Point rose sur les onglets quand un achat est possible.
+function canDig(){if(S.depth<12&&!S.drill&&S.coins>=M.unlockCost(S.depth))return true;for(let i=0;i<S.depth;i++)if(S.coins>=M.workerCost(i,S.workers[i]))return true;return false}
+function canGlass(){if(!S.seller&&S.coins>=M.SELLER_COST)return true;if(S.coins>=M.funnelCost(S.funnel))return true;if(S.slots.length<M.MAX_SLOTS&&S.coins>=M.slotCost(S.slots.length))return true;return M.SHAPES.some(sh=>!S.shapes.includes(sh.id)&&sh.bands<=S.depth&&S.coins>=sh.cost)}
+function canUp(){return (S.tool<M.TOOLS.length-1&&S.coins>=M.TOOLS[S.tool+1].cost)||S.coins>=M.priceCost(S.price)||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
+
+function goalText(){
+  if(S.sold===0&&S.inv.every(x=>x<1)&&S.slots[0].fill===0)return 'Tape sur le sable pour creuser 👇';
+  if(S.sold===0&&S.slots[0].st==='fill')return 'Puis tape sur le sablier pour le remplir';
+  if(S.sold===0&&S.slots[0].st==='full')return 'Il est plein : tape dessus pour le vendre';
+  if(!S.seller)return `Objectif : l'apprenti marchand (${fmt(M.SELLER_COST)} 🪙), dans ⏳ Sabliers`;
+  if(!S.funnel)return `Objectif : un entonnoir (${fmt(M.funnelCost(0))} 🪙), dans ⏳ Sabliers`;
+  if(S.drill>0)return `Forage vers ${M.STRATA[S.depth].n} : ${dur(S.drill)}`;
+  if(S.depth<12)return `Objectif : percer jusqu'à ${M.STRATA[S.depth].n} (${fmt(M.unlockCost(S.depth))} 🪙)`;
+  if(!S.shapes.includes('etoile'))return `Objectif : le Sablier d'étoile (${fmt(M.shapeOf('etoile').cost)} 🪙)`;
+  if(!S.won)return 'Remplis un Sablier d\'étoile avec les 12 couleurs';
+  return 'Le désert est à toi ✨';
+}
+
+// L'histoire : un chapitre au départ, un par strate percée, un à la fin.
+const STORY=[
+ ['Minuit',"Au milieu du désert, tu trouves un étal abandonné, un vieux sablier fêlé et une pelle pas plus grande qu'une cuillère. Sur l'enseigne, à moitié effacé : « Le Marchand de sable ». Il n'est pas là. Et depuis quelque temps, plus personne ne dort vraiment bien."],
+ ['Le sable doré',"Sous le sable blond, le sable doré. Il est tiède, comme une couverture. Dans le registre de l'étal, une écriture penchée : « Sable doré : pour les siestes. Jamais plus de trois grains. »"],
+ ["L'ocre","L'ocre sent la terre après l'orage. Coincé dans la strate, tu trouves un bouton de manteau en bois. Le Marchand est donc passé par ici, en creusant."],
+ ['La terre rouge',"Terre rouge : les rêves d'aventure. Dans le registre : « Trop de grains, et l'enfant ne veut plus se réveiller. Doser avec soin. » La page suivante a été arrachée."],
+ ['Le sable rose',"Le sable rose fait sourire en dormant. Un petit mot est plié dedans : « Si quelqu'un trouve l'étal : continue. Les nuits ne doivent pas s'arrêter. »"],
+ ["L'argile grise","L'argile grise, c'est pour les nuits sans rêve, celles qui reposent vraiment. Les clients de l'étal sont revenus : tu entends leurs pas, sans jamais les voir. Au matin, il y a des pièces sur le comptoir."],
+ ['Le basalte noir',"Le basalte noir est froid : c'est le sable des cauchemars. Le Marchand l'avait caché tout au fond. Tu le vends quand même, mais toujours mélangé à d'autres couleurs. Un cauchemar dilué, c'est juste une histoire qui fait un peu peur."],
+ ['Le gypse blanc',"Le gypse blanc brille sous la lune. Dedans, des empreintes de pas, très anciennes, qui descendent. Quelqu'un a creusé ce puits avant toi, il y a très longtemps."],
+ ["L'azurite","Azurite : le bleu des rêves où l'on vole. Dans le puits, une lanterne éteinte et une écharpe qui sent le vieux bois et la cannelle. Le Marchand est descendu. Il n'est pas remonté."],
+ ['La malachite',"La malachite, ce sont les rêves de forêt. Le registre reprend, d'une écriture tremblante : « Le sable du fond s'épuise. Sans sable d'étoile, plus de sabliers de nuit. Je descends le chercher. »"],
+ ["L'améthyste","L'améthyste chante tout bas quand on la touche. Et tout au fond, sous la musique, tu entends quelqu'un qui ronfle."],
+ ["Le sable d'étoile","Une grotte pleine de sable qui scintille comme un ciel. Au milieu, le Marchand de sable dort, roulé en boule sur un tas d'étoiles. Il a trouvé ce qu'il cherchait… et il s'est endormi, évidemment. On ne réveille pas le Marchand de sable. Mais tu peux finir son travail : un sablier avec les douze couleurs."],
+ ["L'apprenti","Le premier Sablier d'étoile se retourne, et toutes les nuits du monde se remettent à couler. Au fond du puits, le Marchand ouvre un œil, te sourit, et se rendort. Sur l'étal, un mot : « Bon travail, apprenti. Méfie-toi du vent qui se lève. » (La suite, la Tempête de sable, arrive bientôt.)"]
+];
+function storyDue(){return S.won?12:S.depth-1}
+function showChapter(i){$('chn').textContent=i===12?'Fin de la première nuit':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];$('win').hidden=false}
+let lastUI=0,cpsAcc=[];
+function tickUI(force){
+  $('coins').textContent=fmt(S.coins)+' 🪙';
+  const now=Date.now();cpsAcc=cpsAcc.filter(x=>now-x.t<30000);const span=Math.max(5,Math.min(30,(now-(cpsAcc[0]?cpsAcc[0].t:now))/1000));
+  const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;$('cps').textContent=cps>0?`${fmt(cps)} 🪙/s`:'';
+  $('goal').textContent=goalText();refreshInv();
+  $('tDig').classList.toggle('has',canDig());$('tGlass').classList.toggle('has',canGlass());$('tUp').classList.toggle('has',canUp());
+  if(sheetKind&&sheetKind!=='opt'){if(sheetSig()!==sig)renderSheet();else upd.forEach(f=>f())}
+  if($('win').hidden&&S.story<storyDue()){S.story++;save();showChapter(S.story)}
+}
+$('winok').onclick=()=>{$('win').hidden=true};
+
+// ---------- Boucle ----------
+let prev=performance.now();
+function frame(t){
+  const dt=Math.min(.25,(t-prev)/1000);prev=t;
+  if(Date.now()-S.last>3000)catchUp();
+  const sales=M.tick(S,dt);S.last=Date.now();
+  for(const s of sales){const R=slotRect(s.k);addFloat(R.cx,40,'+'+fmt(s.g)+' 🪙','#98fbca','g');cpsAcc.push({t:Date.now(),g:s.g})}
+  drawDesert(t);drawGlass(t);
+  if(t-lastUI>250){lastUI=t;tickUI()}
+  requestAnimationFrame(frame);
+}
+sizeCanvases();catchUp();tickUI(true);requestAnimationFrame(frame);
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>

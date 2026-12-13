@@ -1,0 +1,217 @@
+// Le Sable de Minuit — logique du jeu (sans affichage).
+// Chargé par sable-de-minuit.html (<script> classique) et par les tests Node (require).
+// Tout ce qui touche à l'économie est ici, et seulement ici.
+(function (root) {
+  'use strict';
+
+  // Strates du désert, de la surface vers le fond. v = valeur d'un grain.
+  var STRATA = [
+    { n: 'Sable blond',     col: '#e8d3a1', v: 1 },
+    { n: 'Sable doré',      col: '#d6b25e', v: 4 },
+    { n: 'Ocre',            col: '#c47f45', v: 14 },
+    { n: 'Terre rouge',     col: '#b04a36', v: 50 },
+    { n: 'Sable rose',      col: '#e59bb0', v: 180 },
+    { n: 'Argile grise',    col: '#8d899c', v: 650 },
+    { n: 'Basalte noir',    col: '#3a3447', v: 2400 },
+    { n: 'Gypse blanc',     col: '#f4f1ea', v: 9000 },
+    { n: 'Azurite',         col: '#3f72d6', v: 34000 },
+    { n: 'Malachite',       col: '#2f9e72', v: 130000 },
+    { n: 'Améthyste',       col: '#9b5de5', v: 500000 },
+    { n: "Sable d'étoile",  col: '#ffffff', v: 2000000, star: true }
+  ];
+
+  // Formes de sablier. bands = nombre de couches de couleurs différentes exigées.
+  var SHAPES = [
+    { id: 'classique', n: 'Classique',     bands: 1,  cap: 30,     mult: 1,   cost: 0 },
+    { id: 'fiole',     n: 'Fiole',         bands: 1,  cap: 90,     mult: 1.5, cost: 120 },
+    { id: 'raye',      n: 'Rayé',          bands: 3,  cap: 240,    mult: 3,   cost: 9000 },
+    { id: 'double',    n: 'Double bulbe',  bands: 4,  cap: 700,    mult: 5,   cost: 6e5 },
+    { id: 'spirale',   n: 'Spirale',       bands: 5,  cap: 2000,   mult: 9,   cost: 5e7 },
+    { id: 'lune',      n: 'Croissant',     bands: 6,  cap: 6000,   mult: 16,  cost: 5e9 },
+    { id: 'couronne',  n: 'Couronne',      bands: 8,  cap: 20000,  mult: 32,  cost: 1e12 },
+    { id: 'etoile',    n: "Sablier d'étoile", bands: 12, cap: 80000, mult: 90, cost: 5e14 }
+  ];
+
+  // Outils pour creuser à la main (grains par tape).
+  var TOOLS = [
+    { n: 'Mains nues',       p: 1,    cost: 0 },
+    { n: 'Cuillère',         p: 3,    cost: 25 },
+    { n: 'Petite pelle',     p: 8,    cost: 300 },
+    { n: 'Pelle',            p: 25,   cost: 8000 },
+    { n: 'Pioche',           p: 90,   cost: 4e5 },
+    { n: 'Bêche en cristal', p: 400,  cost: 5e7 },
+    { n: 'Foreuse',          p: 2000, cost: 1e10 },
+    { n: 'Pelle lunaire',    p: 12000, cost: 3e12 }
+  ];
+
+  var RUN = 3;            // secondes pour qu'un sablier plein s'écoule avant d'être vendu
+  var WORKER_RATE = 0.5;  // grains par seconde pour un creuseur, avant bonus
+  var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500];
+
+  // Percer jusqu'à la strate suivante prend du temps réel (en secondes), même appli fermée.
+  // C'est ce qui fait durer la partie : on ne peut pas tout acheter d'un coup en accumulant.
+  var DRILL = [0, 60, 180, 480, 1200, 2700, 5400, 10800, 18000, 28800, 43200, 64800];
+  function unlockCost(i) { return i <= 0 ? 0 : Math.round(60 * Math.pow(17, i - 1)); }
+  function workerCost(i, n) { return Math.ceil(10 * Math.pow(5.5, i) * Math.pow(1.15, n)); }
+  function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
+  function funnelRate(l) { return l <= 0 ? 0 : 3 * Math.pow(2.2, l - 1); }      // grains/s versés par sablier
+  function funnelCost(l) { return Math.round(80 * Math.pow(7, l)); }              // prix pour passer au niveau l+1
+  function slotCost(n) { return Math.round(500 * Math.pow(22, n - 1)); }            // prix du sablier n+1 (n = déjà possédés)
+  var MAX_SLOTS = 6;
+  function priceMult(l) { return Math.pow(1.5, l); }
+  function priceCost(l) { return Math.round(1000 * Math.pow(15, l)); }
+  var OFFLINE_H = [1, 2, 4, 8, 12, 24];
+  function offlineCost(l) { return Math.round(2000 * Math.pow(25, l)); }
+  var SELLER_COST = 150;
+
+  function newState(now) {
+    return {
+      v: 1, coins: 0, earned: 0, inv: STRATA.map(function () { return 0; }),
+      depth: 1, drill: 0, tool: 0, workers: STRATA.map(function () { return 0; }),
+      funnel: 0, seller: false, price: 0, offline: 0,
+      shapes: ['classique'], slots: [newSlot('classique')],
+      sold: 0, taps: 0, best: 0, won: false, story: -1,
+      last: now == null ? Date.now() : now, born: now == null ? Date.now() : now
+    };
+  }
+  function newSlot(shape) { return { shape: shape, fill: 0, seg: [], val: 0, st: 'fill', t: 0 }; }
+  function shapeOf(id) { for (var i = 0; i < SHAPES.length; i++) if (SHAPES[i].id === id) return SHAPES[i]; return SHAPES[0]; }
+
+  // Relit une sauvegarde : tout champ manquant reprend sa valeur par défaut (migration douce).
+  function load(raw, now) {
+    var d = newState(now);
+    if (!raw || typeof raw !== 'object') return d;
+    for (var k in d) if (Object.prototype.hasOwnProperty.call(raw, k)) d[k] = raw[k];
+    var arr = function (a) { a = Array.isArray(a) ? a.slice(0, STRATA.length) : []; while (a.length < STRATA.length) a.push(0); return a.map(function (x) { return +x || 0; }); };
+    d.inv = arr(d.inv); d.workers = arr(d.workers);
+    d.depth = Math.max(1, Math.min(STRATA.length, d.depth | 0));
+    if (!Array.isArray(d.slots) || !d.slots.length) d.slots = [newSlot('classique')];
+    d.slots = d.slots.slice(0, MAX_SLOTS).map(function (s) { var n = newSlot(s && s.shape || 'classique'); for (var k in n) if (s && s[k] !== undefined) n[k] = s[k]; return n; });
+    if (!Array.isArray(d.shapes) || d.shapes.indexOf('classique') < 0) d.shapes = ['classique'];
+    return d;
+  }
+
+  function production(s, i) { return i < s.depth ? s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) : 0; }
+  function tapPower(s) { return TOOLS[s.tool].p; }
+  function tapPourAmount(s) { return Math.max(3, Math.round(tapPower(s) * 1.5)); }
+
+  // Verse jusqu'à `amt` grains dans un sablier, couche par couche, chacune d'une couleur différente
+  // (la plus précieuse dispo). Renvoie ce qui a été versé.
+  function pour(s, slot, amt) {
+    if (slot.st !== 'fill') return 0;
+    var sh = shapeOf(slot.shape), per = sh.cap / sh.bands, done = 0, guard = 0;
+    while (amt - done > 1e-9 && slot.fill < sh.cap - 1e-9 && guard++ < 40) {
+      var band = Math.min(sh.bands - 1, Math.floor(slot.fill / per + 1e-9)), end = (band + 1) * per;
+      // La couleur d'une couche est celle de son premier grain ; les couches gardent des couleurs différentes.
+      // Si cette couleur manque en cours de couche, on complète avec une autre qui n'est la couleur d'aucune couche.
+      var main = {}, cur = -1, k;
+      for (k = 0; k < slot.seg.length; k++) { var sg = slot.seg[k]; if (main[sg.b] === undefined) main[sg.b] = sg.c; if (sg.b === band) cur = sg.c; }
+      var taken = {}; for (k in main) taken[main[k]] = 1;
+      var c = -1;
+      if (cur >= 0 && s.inv[cur] >= 1e-9) c = cur;
+      else for (var j = s.depth - 1; j >= 0; j--) if (!taken[j] && s.inv[j] >= 1e-9) { c = j; break; }
+      if (c < 0) break;
+      var take = Math.min(amt - done, s.inv[c], end - slot.fill);
+      s.inv[c] -= take; slot.fill += take; slot.val += take * STRATA[c].v; done += take;
+      // Un seul morceau par (couche, couleur) : le complément d'une couche se dessine d'un bloc, et la sauvegarde reste petite.
+      var hit = null; for (k = 0; k < slot.seg.length; k++) if (slot.seg[k].b === band && slot.seg[k].c === c) hit = slot.seg[k];
+      if (hit) hit.n += take; else slot.seg.push({ c: c, b: band, n: take });
+    }
+    if (slot.fill >= sh.cap - 1e-6) { slot.fill = sh.cap; slot.st = s.seller ? 'run' : 'full'; slot.t = 0; }
+    return done;
+  }
+
+  function saleValue(s, slot) { return slot.val * shapeOf(slot.shape).mult * priceMult(s.price); }
+  function sell(s, slot) {
+    var g = saleValue(s, slot);
+    s.coins += g; s.earned += g; s.sold++; if (g > s.best) s.best = g;
+    if (slot.shape === 'etoile') s.won = true;
+    var sh = slot.shape; for (var k in slot) delete slot[k]; var n = newSlot(sh); for (k in n) slot[k] = n[k];
+    return g;
+  }
+  function flip(s, slot) { if (slot.st === 'full') { slot.st = 'run'; slot.t = 0; return true; } return false; }
+
+  // Fait avancer le jeu de dt secondes. Renvoie les ventes faites (pour l'affichage).
+  function tick(s, dt) {
+    var sales = [];
+    drillStep(s, dt);
+    for (var i = 0; i < s.depth; i++) s.inv[i] += production(s, i) * dt;
+    var r = funnelRate(s.funnel);
+    for (var k = 0; k < s.slots.length; k++) {
+      var sl = s.slots[k];
+      if (sl.st === 'fill' && r > 0) pour(s, sl, r * dt);
+      if (sl.st === 'full' && s.seller) { sl.st = 'run'; sl.t = 0; }
+      if (sl.st === 'run') { sl.t += dt; if (sl.t >= RUN) sales.push({ k: k, g: sell(s, sl) }); }
+    }
+    return sales;
+  }
+
+  function drillStep(s, dt) { if (s.drill > 0) { s.drill -= dt; if (s.drill <= 0) { s.drill = 0; s.depth++; } } }
+  // Taper sur le forage le fait avancer un peu (1 seconde par tape, plus avec de meilleurs outils).
+  function tapDrill(s) { if (s.drill > 0) { drillStep(s, 1 + s.tool); return true; } return false; }
+
+  // Temps passé hors de l'appli : simulé par pas, plafonné par le Veilleur de nuit.
+  function offline(s, now) {
+    var secs = Math.max(0, Math.min((now - s.last) / 1000, OFFLINE_H[s.offline] * 3600));
+    var before = s.coins, grains = s.inv.reduce(function (a, b) { return a + b; }, 0);
+    // Le forage continue pendant tout le temps écoulé, même au-delà du plafond du Veilleur.
+    var all = Math.max(0, (now - s.last) / 1000);
+    if (s.drill > 0 && all > secs) drillStep(s, Math.min(s.drill, all - secs));
+    var step = secs > 3600 ? 5 : 1, left = secs;
+    while (left > 0) { var d = Math.min(step, left); tick(s, d); left -= d; }
+    s.last = now;
+    return { secs: secs, coins: s.coins - before, grains: s.inv.reduce(function (a, b) { return a + b; }, 0) - grains };
+  }
+
+  function tapDig(s, i) { if (i < 0 || i >= s.depth) return 0; var p = tapPower(s); s.inv[i] += p; s.taps++; return p; }
+  function tapPour(s, k) { var sl = s.slots[k]; if (!sl) return 0; if (sl.st === 'full') { flip(s, sl); return -1; } return pour(s, sl, tapPourAmount(s)); }
+
+  // ---- Achats ----
+  function canAfford(s, c) { return s.coins >= c - 1e-9; }
+  function pay(s, c) { if (!canAfford(s, c)) return false; s.coins -= c; return true; }
+  var buy = {
+    worker: function (s, i) { return i < s.depth && pay(s, workerCost(i, s.workers[i])) && (s.workers[i]++, true); },
+    unlock: function (s) { return s.depth < STRATA.length && !s.drill && pay(s, unlockCost(s.depth)) && (s.drill = DRILL[s.depth], true); },
+    tool: function (s) { return s.tool < TOOLS.length - 1 && pay(s, TOOLS[s.tool + 1].cost) && (s.tool++, true); },
+    funnel: function (s) { return s.funnel < 20 && pay(s, funnelCost(s.funnel)) && (s.funnel++, true); },
+    seller: function (s) { return !s.seller && pay(s, SELLER_COST) && (s.seller = true, true); },
+    slot: function (s) {
+      if (s.slots.length >= MAX_SLOTS || !pay(s, slotCost(s.slots.length))) return false;
+      s.slots.push(newSlot(bestShape(s))); return true;
+    },
+    price: function (s) { return s.price < 30 && pay(s, priceCost(s.price)) && (s.price++, true); },
+    offline: function (s) { return s.offline < OFFLINE_H.length - 1 && pay(s, offlineCost(s.offline)) && (s.offline++, true); },
+    shape: function (s, id) {
+      var sh = shapeOf(id); if (s.shapes.indexOf(id) >= 0 || sh.bands > s.depth || !pay(s, sh.cost)) return false;
+      s.shapes.push(id);
+      // La nouvelle forme remplace l'ancienne dans les sabliers vides.
+      s.slots.forEach(function (sl) { if (sl.fill === 0 && sl.st === 'fill') sl.shape = id; });
+      return true;
+    }
+  };
+  function bestShape(s) { var b = 'classique'; SHAPES.forEach(function (sh) { if (s.shapes.indexOf(sh.id) >= 0 && sh.bands <= s.depth) b = sh.id; }); return b; }
+  // Change la forme d'un sablier. Ce qu'il contenait retourne dans le sac.
+  function setShape(s, k, id) {
+    var sl = s.slots[k]; if (!sl || s.shapes.indexOf(id) < 0 || sl.st === 'run') return false;
+    sl.seg.forEach(function (g) { s.inv[g.c] += g.n; });
+    var n = newSlot(id); for (var key in sl) delete sl[key]; for (key in n) sl[key] = n[key]; return true;
+  }
+
+  var SUF = ['', 'k', 'M', 'Md', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+  function fmt(x) {
+    if (!isFinite(x)) return '∞';
+    if (x < 1000) return x < 10 && x % 1 ? x.toFixed(1).replace('.', ',') : String(Math.floor(x));
+    var e = Math.min(SUF.length - 1, Math.floor(Math.log10(x) / 3)), m = x / Math.pow(1000, e);
+    return (m < 10 ? m.toFixed(2) : m < 100 ? m.toFixed(1) : Math.floor(m).toString()).replace('.', ',') + ' ' + SUF[e];
+  }
+
+  var API = {
+    DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
+    unlockCost: unlockCost, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
+    slotCost: slotCost, priceMult: priceMult, priceCost: priceCost, offlineCost: offlineCost,
+    newState: newState, load: load, production: production, tapPower: tapPower, tapPourAmount: tapPourAmount,
+    pour: pour, tick: tick, offline: offline, tapDig: tapDig, tapPour: tapPour, flip: flip, sell: sell, saleValue: saleValue,
+    buy: buy, setShape: setShape, shapeOf: shapeOf, bestShape: bestShape, fmt: fmt
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SDM = API;
+})(this);
