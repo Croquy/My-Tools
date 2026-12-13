@@ -89,7 +89,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
   <div class="inv" id="inv"></div>
   <div class="glass" id="glassBox"><canvas id="glass" aria-label="Tes sabliers : tape dessus pour les remplir"></canvas></div>
   <nav>
-    <button id="tDig"><span>⛏️</span>Creuseurs<span class="dot"></span></button>
+    <button id="tDig"><span>⛏️</span>Ouvriers<span class="dot"></span></button>
     <button id="tGlass"><span>⏳</span>Sabliers<span class="dot"></span></button>
     <button id="tUp"><span>✨</span>Atelier<span class="dot"></span></button>
     <button id="tStar" hidden><span>🌌</span>Étoiles<span class="dot"></span></button>
@@ -105,7 +105,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.1.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.1.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';$('app').style.height=(innerHeight/(parseFloat(b.style.zoom)||1))+'px'}
@@ -141,14 +141,15 @@ const stars=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),r:Math.
 function shadeCol(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=r*k+20*(1-k);g=g*k+14*(1-k);b=b*k+40*(1-k);return `rgb(${r|0},${g|0},${b|0})`}
 
 // Géométrie du désert (sert au dessin ET au toucher).
-function layout(){const sky=Math.max(64,DH*.2),n=Math.min(12,S.depth+(S.depth<12?1:0)),bh=Math.min(64,(DH-sky)/n);return{sky,n,bh}}
+// Les strates ouvertes se partagent toute la hauteur (une seule au début : elle prend tout), la strate suivante reste une fine bande en bas.
+function layout(){const sky=Math.max(64,DH*.2),n=Math.min(12,S.depth+(S.depth<12?1:0)),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=(avail-lockH)/S.depth;return{sky,n,bh,lockH}}
 
 const fx=[];        // grains qui volent
 const floats=[];    // textes « +12 » qui montent
 function addFloat(x,y,t,c,where){floats.push({x,y,t,c:c||'#f1eefc',t0:performance.now(),w:where})}
 
 function drawDesert(now){
-  const c=dx;c.setTransform(DPR,0,0,DPR,0,0);const {sky,n,bh}=layout();
+  const c=dx;c.setTransform(DPR,0,0,DPR,0,0);const {sky,n,bh,lockH}=layout();
   // ciel
   const g=c.createLinearGradient(0,0,0,sky);g.addColorStop(0,'#0d0a1a');g.addColorStop(1,'#2a1d4f');c.fillStyle=g;c.fillRect(0,0,DW,sky+2);
   for(const s of stars){c.globalAlpha=.4+.6*Math.abs(Math.sin(now/1400+s.p));c.fillStyle='#f1eefc';c.fillRect(s.x*DW,s.y*(sky-20),s.r,s.r)}c.globalAlpha=1;
@@ -164,17 +165,17 @@ function drawDesert(now){
   }
   const bottom=sky+n*bh;if(bottom<DH){c.fillStyle='#120d22';c.fillRect(0,bottom,DW,DH-bottom)}
   // puits central
-  const sx=DW*.5,sw=16,deep=sky+S.depth*bh,dr=S.drill>0?Math.max(0,1-S.drill/M.drillTime(S,S.depth))*bh:0;
+  const sx=DW*.5,sw=16,deep=sky+S.depth*bh,dr=S.drill>0?Math.max(0,1-S.drill/M.drillTime(S,S.depth))*lockH:0;
   c.fillStyle='rgba(13,10,26,.55)';c.fillRect(sx-sw/2,sky-4,sw,deep-sky+4+dr);
   c.strokeStyle='rgba(201,194,224,.45)';c.lineWidth=1;c.beginPath();c.moveTo(sx-4,sky);c.lineTo(sx-4,deep+dr);c.moveTo(sx+4,sky);c.lineTo(sx+4,deep+dr);for(let y=sky+6;y<deep+dr;y+=7){c.moveTo(sx-4,y);c.lineTo(sx+4,y)}c.stroke();
-  // creuseurs (jusqu'à 5 petits bonshommes par strate)
-  for(let i=0;i<S.depth;i++){const k=Math.min(5,S.workers[i]);for(let j=0;j<k;j++){const x=(j%2?sx+22+j*16:sx-22-j*16),y=sky+i*bh+bh*.62,a=Math.sin(now/180+j*1.7+i)*.9;
+  // ouvriers (jusqu'à 5 petits bonshommes par strate)
+  for(let i=0;i<S.depth;i++){const k=Math.min(5,S.workers[i]);for(let j=0;j<k;j++){const x=(j%2?sx+22+j*16:sx-22-j*16),y=sky+i*bh+Math.min(bh*.62,46),a=Math.sin(now/180+j*1.7+i)*.9;
       c.fillStyle='#f1eefc';c.beginPath();c.arc(x,y-7,2.6,0,7);c.fill();c.fillRect(x-2,y-4.5,4,6);c.strokeStyle='#c9c2e0';c.lineWidth=1.4;c.beginPath();c.moveTo(x,y-3);c.lineTo(x+(j%2?-1:1)*6*Math.cos(a),y-3-6*Math.sin(a));c.stroke()}}
   // étiquettes
   c.font='600 11px Quicksand, sans-serif';c.textBaseline='middle';
-  for(let i=0;i<n;i++){const y=sky+i*bh+Math.min(bh/2,14),st=M.STRATA[i];
+  for(let i=0;i<n;i++){const y=sky+i*bh+Math.min((i<S.depth?bh:lockH)/2,14),st=M.STRATA[i];
     if(i<S.depth){pill(c,6,y,st.n,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`⛏ ${w} · ${fmt(M.production(S,i))}/s`,'right')}
-    else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;pill(c,DW/2,sky+i*bh+Math.min(bh/2,16),t,'center');
+    else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;pill(c,DW/2,sky+i*bh+Math.min(lockH/2,16),t,'center');
       // tête de foreuse
       const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()}
     else pill(c,DW/2,y,S.depth>=M.maxDepth(S)?'🔒 Foret trop faible':'❔ Strate inconnue','center')}
@@ -239,7 +240,7 @@ function drawGlass(now){
     c.font='600 10px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
     if(sl.st==='full'){c.fillStyle=Math.sin(now/220)>0?'#ff79c6':'#f1eefc';c.fillText('Tape : vendre',cx,GH-8)}
     else if(sl.st==='run'){c.fillStyle='#98fbca';c.fillText(fmt(M.saleValue(S,sl))+' 🪙',cx,GH-8)}
-    else{c.fillStyle='#8b84a8';c.fillText(R.w<70?sh.n.split(' ')[0]:sh.n,cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(Math.floor(sl.fill/sh.cap*100)+' %',cx,GH-6)}
+    else{c.fillStyle='#8b84a8';c.fillText(R.w<70?sh.n.split(' ')[0]:sh.n,cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(`${fmt(Math.floor(sl.fill))} / ${fmt(sh.cap)}`,cx,GH-6)}
   });
   drawFx(c,now,'g');
 }
@@ -261,7 +262,7 @@ function drawFx(c,now,where){
 function pt(e,cv){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.offsetWidth/r.width,y:(e.clientY-r.top)*cv.offsetHeight/r.height}}
 dc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,dc);const {sky,n,bh}=layout();
   if(p.y<sky){toast('Creuse dans les couches de sable, en dessous.');return}
-  const i=Math.floor((p.y-sky)/bh);
+  const i=p.y>=sky+S.depth*bh?S.depth:Math.floor((p.y-sky)/bh);
   if(i<S.depth&&i<n){const g=M.tapDig(S,i);burst('d',p.x,p.y,M.STRATA[i].col,6);addFloat(p.x,p.y-6,'+'+fmt(g),'#f1eefc','d');refreshInv()}
   else if(S.drill>0){M.tapDrill(S);burst('d',DW/2,S.depth*bh+sky,'#bd93f9',4)}
   else openSheet('dig');
@@ -293,7 +294,7 @@ function renderSheet(){
   const B=$('sbody');B.innerHTML='';upd=[];sig=sheetSig();const k=sheetKind;
   const sec=t=>B.append(el(`<div class="sec">${t}</div>`));
   if(k==='dig'){
-    $('stitle').textContent='⛏️ Creuseurs et forage';
+    $('stitle').textContent='⛏️ Ouvriers et forage';
     sec('Forage');
     if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret ne passe pas sous la ${M.STRATA[S.depth-1].n.toLowerCase()}. Améliore-le avec les Éclats d'une tempête de sable (onglet 🌌 Étoiles).</p>`))}
     else if(S.depth<12){const nx=M.STRATA[S.depth];
@@ -303,11 +304,11 @@ function renderSheet(){
       if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.drillTime(S,S.depth))).toFixed(1)+'%')}
       B.append(r)}
     else B.append(el(`<p class="note">Tu as atteint le fond du désert : le sable d'étoile.</p>`));
-    const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Creuseurs <span class="seg"><button data-b="1">×1</button><button data-b="10">×10</button><button data-b="0">Max</button></span></div>`);
+    const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">×1</button><button data-b="10">×10</button><button data-b="0">Max</button></span></div>`);
     head.querySelectorAll('button').forEach(b=>{if(+b.dataset.b===bulk)b.classList.add('on');b.onclick=()=>{bulk=+b.dataset.b;renderSheet()}});B.append(head);
-    B.append(el(`<p class="note">Chaque creuseur ramasse le sable de sa couche tout seul. Ils travaillent deux fois plus vite à 10, 25, 50, 100… creuseurs.</p>`));
+    B.append(el(`<p class="note">Chaque ouvrier ramasse le sable de sa couche tout seul. Ils travaillent deux fois plus vite à 10, 25, 50, 100… ouvriers.</p>`));
     for(let i=S.depth-1;i>=0;i--){const st=M.STRATA[i];
-      B.append(row(st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col,()=>`${st.n} · ${S.workers[i]} creuseur${S.workers[i]>1?'s':''}`,
+      B.append(row(st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col,()=>`${st.n} · ${S.workers[i]} ouvrier${S.workers[i]>1?'s':''}`,
         ()=>{const nm=M.MILESTONES.find(m=>m>S.workers[i]);return `1 grain = ${fmt(st.v)} 🪙 · ${fmt(M.production(S,i))} grains/s${nm?` · ×2 à ${nm}`:''}`},
         ()=>{const q=bulkQty(i);return{t:`+${q.n} · ${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}},()=>{const q=bulkQty(i);for(let j=0;j<q.n;j++)M.buy.worker(S,i)}))}
   }
@@ -345,7 +346,7 @@ function renderSheet(){
     const top=el(`<div class="row"><div class="sw" style="background:conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)"></div><div class="tx"><b></b><small></small></div></div>`);B.append(top);
     upd.push(()=>{top.querySelector('b').textContent=`${S.eclats} Éclat${S.eclats>1?'s':''} de temps`;top.querySelector('small').textContent=`${S.storms} tempête${S.storms>1?'s':''} · ${S.eclatsTotal} Éclats gagnés en tout`});
     sec('🌪️ Tempête de sable');
-    B.append(el(`<p class="note">La tempête recouvre le désert : tu perds tes pièces, ton sable, tes creuseurs, tes strates, l'entonnoir, la réputation et l'outil. Tu gardes les formes de sablier, l'apprenti marchand, le Veilleur, l'histoire et tes Étoiles. Plus tu es allé profond, plus elle rapporte.</p>`));
+    B.append(el(`<p class="note">La tempête recouvre le désert : tu perds tes pièces, ton sable, tes ouvriers, tes strates, l'entonnoir, la réputation et l'outil. Tu gardes les formes de sablier, l'apprenti marchand, le Veilleur, l'histoire et tes Étoiles. Plus tu es allé profond, plus elle rapporte.</p>`));
     const sb=row('#8be9fd',()=>S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:`Lancer la tempête : +${M.stormGain(S)} Éclat${M.stormGain(S)>1?'s':''}`,
       ()=>{if(S.depth<M.STORM_MIN)return 'Creuse encore un peu.';const nx=S.depth<12?M.FIB[S.depth+1]:0;return nx?`À la strate suivante, elle rapporterait environ ${Math.floor(M.stormGain(S)*M.FIB[S.depth+1]/Math.max(1,M.FIB[S.depth]))}.`:'Tu es au plus profond.'},
       ()=>({t:stormSure?'Sûr ? 🌪️':'Tempête',ok:S.depth>=M.STORM_MIN&&!S.drill,hide:false}),()=>{});
@@ -432,7 +433,7 @@ const STORY=[
  ["L'améthyste","L'améthyste chante tout bas quand on la touche. Et tout au fond, sous la musique, tu entends quelqu'un qui ronfle."],
  ["Le sable d'étoile","Une grotte pleine de sable qui scintille comme un ciel. Au milieu, le Marchand de sable dort, roulé en boule sur un tas d'étoiles. Il a trouvé ce qu'il cherchait… et il s'est endormi, évidemment. On ne réveille pas le Marchand de sable. Mais tu peux finir son travail : un sablier avec les douze couleurs."],
  ["L'apprenti","Le premier Sablier d'étoile se retourne, et toutes les nuits du monde se remettent à couler. Au fond du puits, le Marchand ouvre un œil, te sourit, et se rendort. Sur l'étal, un mot : « Bon travail, apprenti. Le désert est à toi. Mais attention : quand il fait très chaud, le sable fond… » (La suite, le verre, arrivera plus tard.)"],
- ['La tempête',"Le vent s'est levé d'un coup. Le sable a tout recouvert : l'étal, le puits, les creuseurs. Quand il est retombé, il ne restait que toi, tes sabliers… et, dans ta poche, des éclats qui brillent comme des morceaux de nuit. Le registre du Marchand s'est ouvert tout seul sur une carte du ciel. Chaque éclat y allume une étoile."]
+ ['La tempête',"Le vent s'est levé d'un coup. Le sable a tout recouvert : l'étal, le puits, les ouvriers. Quand il est retombé, il ne restait que toi, tes sabliers… et, dans ta poche, des éclats qui brillent comme des morceaux de nuit. Le registre du Marchand s'est ouvert tout seul sur une carte du ciel. Chaque éclat y allume une étoile."]
 ];
 function storyDue(){return Math.min(11,S.won?12:S.depth-1)+(S.won?1:0)}
 function showChapter(i){$('chn').textContent=i===12?'Fin de la première nuit':i===13?'Interlude':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];$('win').hidden=false}

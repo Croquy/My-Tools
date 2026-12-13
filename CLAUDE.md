@@ -14,7 +14,7 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 ## Pages déjà optimisées en mode appli
 - `jeux/sable.html` (Sable chill) : plateau ajusté à la hauteur, bonus et navigation compacte en bas ; import d'image et aide dans le menu Niveaux.
 - `jeux/bar-de-minuit.html` (Bar de Minuit) : commande + verre + étagère sur un écran, boutique dans un panneau « 🛒 Boutique ».
-- `jeux/sable-de-minuit.html` (Le Sable de Minuit, incrémental) : désert + étal de sabliers sur un écran, achats dans trois panneaux (Creuseurs, Sabliers, Atelier). Toute l'économie est dans `jeux/sable-de-minuit.js` (testée : `node --test jeux/tests/*.test.js`). Feuille de route : `docs/sable-de-minuit-a-venir.md`.
+- `jeux/sable-de-minuit.html` (Le Sable de Minuit, incrémental) : désert + étal de sabliers sur un écran, achats dans trois panneaux (Ouvriers, Sabliers, Atelier). Toute l'économie est dans `jeux/sable-de-minuit.js` (testée : `node --test jeux/tests/*.test.js`). Feuille de route : `docs/sable-de-minuit-a-venir.md`.
 - `index.html` (accueil) : lanceur façon écran d'accueil de téléphone, tuiles 4 par ligne (icône + nom), descriptions masquées, tout sur un écran.
 
 ## Organisation du dépôt
