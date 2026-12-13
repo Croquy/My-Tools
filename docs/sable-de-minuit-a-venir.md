@@ -1,0 +1,36 @@
+# Le Sable de Minuit — idées pour la suite
+
+Feuille de route du jeu incrémental `sable-de-minuit.html`. La page « 🔮 À venir » du jeu (⚙ → À venir) en montre une ligne par idée, sans détail : ce fichier garde le détail.
+
+Modèle de structure : *Revolution Idle* (remises à zéro imbriquées, systèmes de côté débloqués au fil du temps). Son défaut à éviter : des phases où l'on reste bloqué trop longtemps.
+
+## Déjà en place (version 1.1.0)
+
+- **Couche 1 : le désert.** 12 strates, creuseurs, forage en temps réel, sabliers à couches de couleurs, entonnoir, gains hors ligne, histoire en 13 chapitres.
+- **Tempête de sable** (1re remise à zéro). Possible dès la 3e strate, rapporte des Éclats de temps selon la profondeur (suite de Fibonacci) et un petit bonus selon les gains de la partie.
+- **Étoiles.** 17 constellations (achat unique, dont les forets qui ouvrent les strates profondes) et 4 étoiles à niveaux rachetables sans fin.
+- **Sauvegarde.** Fichier téléchargeable, code à copier, rappel hebdomadaire.
+
+## Prochaines couches de remise à zéro
+
+1. **L'Éclipse → les Lunes** (2e couche). Efface les tempêtes, les Éclats et les constellations. Les Lunes multiplient tout et débloquent les systèmes de côté. Condition possible : un total d'Éclats gagnés, ou le premier Sablier d'étoile.
+2. **Une 3e couche** plus tard (piste : « l'Aube », qui efface les Lunes). À concevoir quand l'Éclipse aura été jouée.
+
+## Systèmes de côté
+
+- **Le verre.** Faire fondre du sable dans un four pour fabriquer ses propres sabliers (formes et bonus nouveaux). Annoncé par le dernier chapitre de l'histoire.
+- **Les géodes.** Pierres rares trouvées en creusant (à la main ou par les creuseurs), à collectionner, chacune avec un petit bonus permanent.
+- **Les sabliers du zodiaque.** Douze sabliers spéciaux, un par signe, chacun avec un effet permanent ; à remplir avec des recettes précises.
+- **Le catalogue des rêves.** Chaque type de sablier vendu débloque un rêve dans un catalogue ; des séries complètes donnent des bonus.
+- **Les défis.** Parties avec une contrainte (sans entonnoir, une seule couleur, forage lent…) qui rapportent des récompenses uniques.
+
+## Règles d'équilibrage
+
+- Le robot d'équilibrage (scripts de simulation, hors dépôt) mesure la durée totale **et** la plus longue période sans nouvel achat. Un trou de plus de quelques heures se corrige avant de publier.
+- Une nouvelle couche ne se construit qu'après avoir joué la précédente au ressenti.
+- Toute nouveauté garde les anciennes sauvegardes (champs par défaut dans `load()`, jamais d'effacement).
+
+## Histoire
+
+- Chapitres en place : Minuit, les 11 strates, la Tempête (interlude), l'Apprenti (fin).
+- Piste : chaque nouvelle couche ajoute ses chapitres (l'Éclipse, le four à verre…), et le Marchand de sable se réveille peu à peu.

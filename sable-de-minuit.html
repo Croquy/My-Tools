@@ -358,10 +358,17 @@ function renderSheet(){
     B.append(el(`<p class="note">Elles se rachètent sans fin, un peu plus cher à chaque niveau.</p>`));
     M.STARS.forEach(st=>B.append(row('#ff79c6',()=>`${st.n} · niveau ${M.lv(S,st.id)}`,st.d,()=>({t:`${M.starCost(S,st.id)} Éclat${M.starCost(S,st.id)>1?'s':''}`,ok:S.eclats>=M.starCost(S,st.id)}),()=>M.buyStar(S,st.id))));
   }
+  else if(k==='soon'){
+    $('stitle').textContent='🔮 À venir';
+    B.append(el(`<p class="note">Le désert cache encore des choses. Voici ce qui se prépare, sans tout dévoiler.</p>`));
+    SOON.forEach(([ic,n,d])=>B.append(el(`<div class="row"><div class="sw" style="display:grid;place-items:center;font-size:18px;background:rgba(189,147,249,.12)">${ic}</div><div class="tx"><b>${n}</b><small>${d}</small></div></div>`)));
+    B.append(el(`<p class="note">L'ordre peut changer selon ce qui manque le plus en jouant.</p>`));
+  }
   else if(k==='opt'){
     $('stitle').textContent='Réglages';
     const age=(Date.now()-S.born)/1000;
     B.append(el(`<div class="row"><div class="tx"><b>Statistiques</b><small>Partie commencée il y a ${dur(age)} · ${fmt(S.sold)} sabliers vendus · meilleure vente ${fmt(S.best)} 🪙 · ${fmt(S.earned)} 🪙 gagnés · ${fmt(S.taps)} coups de pelle</small></div></div>`));
+    const sn=el('<button class="ghost" style="text-align:left">🔮 À venir dans le désert</button>');sn.onclick=()=>openSheet('soon');B.append(sn);
     sec('Carnet de l\'apprenti');
     const read=[];for(let i=0;i<=S.story&&i<13;i++)read.push(i);if(S.stormSeen)read.splice(Math.min(read.length,4),0,13);
     for(const i of read){const b=el(`<button class="ghost" style="text-align:left;height:auto;min-height:36px;padding:8px 12px"></button>`);b.textContent=(i===12?'Fin · ':i===13?'Interlude · ':`${i+1}. `)+STORY[i][0];b.onclick=()=>{closeSheet();showChapter(i)};B.append(b)}
@@ -427,6 +434,16 @@ const STORY=[
 ];
 function storyDue(){return Math.min(11,S.won?12:S.depth-1)+(S.won?1:0)}
 function showChapter(i){$('chn').textContent=i===12?'Fin de la première nuit':i===13?'Interlude':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];$('win').hidden=false}
+// Page « À venir » : une ligne par idée, sans détail (le détail est dans docs/sable-de-minuit-a-venir.md).
+const SOON=[
+ ['🌑','L\'Éclipse et les Lunes','Une nuit plus longue que les tempêtes.'],
+ ['🔥','Le verre','Quand le sable fond, on fabrique ses propres sabliers.'],
+ ['💎','Les géodes','Des pierres rares cachées dans les strates.'],
+ ['♈','Les sabliers du zodiaque','Douze sabliers, douze signes.'],
+ ['💭','Le catalogue des rêves','Tous les rêves que tu as vendus, à collectionner.'],
+ ['🧩','Les défis','Des nuits avec une règle en plus.'],
+ ['❓','Et plus loin…','D\'autres couches, plus profondes encore.']
+];
 let lastUI=0,cpsAcc=[],remind=false;
 function tickUI(force){
   $('coins').textContent=fmt(S.coins)+' 🪙';
