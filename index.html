@@ -12,6 +12,24 @@
   <meta name="apple-mobile-web-app-title" content="My Tools">
   <script src="pwa.js"></script>
   <link rel="stylesheet" href="style.css">
+  <style>
+  /* Mode appli (téléphone) : un lanceur façon écran d'accueil, tout sur un écran. */
+  body.appm{padding:12px 12px calc(12px + env(safe-area-inset-bottom));min-height:0}
+  body.appm .header{grid-template-columns:1fr auto;gap:8px;margin-bottom:10px;padding-bottom:10px}
+  body.appm .header-center{display:none}
+  body.appm .header h1{font-size:22px}body.appm .header-subtitle{font-size:11px;margin:0}
+  body.appm .categories{gap:10px}
+  body.appm .category{padding:10px 10px 12px;border-radius:16px}
+  body.appm .category-header{margin-bottom:8px;padding-bottom:6px;gap:8px}
+  body.appm .category-icon{width:24px;height:24px;font-size:.85rem;border-radius:8px}
+  body.appm .category-desc{display:none}
+  body.appm .cards-grid{grid-template-columns:repeat(4,1fr);gap:6px}
+  body.appm .card{padding:8px 0 6px;align-items:center;text-align:center;gap:4px;border-radius:14px;min-height:76px;justify-content:flex-start}
+  body.appm .card-icon{font-size:1.75rem;margin:0;line-height:1.15}
+  body.appm .card-title{font-size:10.5px;line-height:1.15;letter-spacing:-.3px;align-self:stretch;overflow-wrap:normal!important;word-break:keep-all!important;hyphens:manual}
+  body.appm .card-sub,body.appm .card-arrow{display:none}
+  body.appm .card:hover{transform:none}body.appm .card:active{transform:scale(.94)}
+  </style>
 </head>
 <body>
   <div class="page">
@@ -157,5 +175,9 @@
 
     </div>
   </div>
+  <script>
+  // Mode appli sur téléphone (y compris Brave en « site pour ordinateur », compensé par pwa.js).
+  (function(){var f=function(){var z=parseFloat(document.body.style.zoom)||1;document.body.classList.toggle('appm',innerWidth/z<700)};addEventListener('resize',f);addEventListener('DOMContentLoaded',f);f()})();
+  </script>
 </body>
 </html>

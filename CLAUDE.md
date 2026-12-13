@@ -1,5 +1,10 @@
 # My Tools — consignes pour Claude
 
+## Référentiel commun
+Lire `PROJECT_GUIDELINES.md` du dépôt `croquy/Ref_coding` avant de coder
+(et `charte/README.md` pour toute interface d'un projet perso).
+Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit là-bas (§ 9) avec son snippet `snippets/mobile-app-mode.js`.
+
 ## Mobile d'abord (Android)
 - L'utilisateur joue et utilise ses outils sur un **Samsung Galaxy S23 Ultra** (Android), navigateur **Brave**, souvent via l'appli installée (PWA). Pas d'iPhone.
 - Écran de référence pour les tests : environ **384 × 740 px CSS** (Chromium, `isMobile`, `hasTouch`).
@@ -9,7 +14,7 @@
 ## Pages déjà optimisées en mode appli
 - `sable.html` (Sable chill) : plateau ajusté à la hauteur, bonus et navigation compacte en bas ; import d'image et aide dans le menu Niveaux.
 - `bar-de-minuit.html` (Bar de Minuit) : commande + verre + étagère sur un écran, boutique dans un panneau « 🛒 Boutique ».
-- `index.html` : compensation du mode ordinateur seulement.
+- `index.html` (accueil) : lanceur façon écran d'accueil de téléphone, tuiles 4 par ligne (icône + nom), descriptions masquées, tout sur un écran.
 
 ## Divers
 - Site servi par GitHub Pages depuis `main` (pas Firebase). Chemins relatifs (le site vit sous `/My-Tools/`).
