@@ -482,7 +482,7 @@ function build(R,li,pal,C,Rw,rects,pfs,name,force,holes){const ri=n=>Math.floor(
     if(!ok){own[r][c]=blocks.length;blocks.push([[r,c]])}}
   for(let r=0;r<Rw;r++)for(let c=0;c<C;c++)if(g[r][c]==='_')g[r][c]='.';
   let floorN=0;for(let r=0;r<Rw;r++)for(let c=0;c<C;c++)if(g[r][c]==='.')floorN++;
-  const isSplit=(holes||[]).some(h=>h[2]==='_'),E=Math.round(floorN*(isSplit?.13:.16))+2;let empty=0;const keep=blocks.map(()=>true);
+  const isSplit=!!(holes&&holes.split),E=Math.round(floorN*(isSplit?.13:.16))+2;let empty=0;const keep=blocks.map(()=>true);
   for(const i of sh(blocks.map((_,i)=>i)).sort((a,b)=>blocks[a].length-blocks[b].length)){if(empty>=E)break;if(blocks[i].length===1||R()<.5){keep[i]=false;empty+=blocks[i].length}}
   for(const i of sh(blocks.map((_,i)=>i))){if(empty>=E)break;if(keep[i]){keep[i]=false;empty+=blocks[i].length}}
   const B=blocks.filter((_,i)=>keep[i]).map(cells=>({cells}));
@@ -542,8 +542,8 @@ function genTry(li,att){const R=rng(li*7919+101+att*7777),ri=n=>Math.floor(R()*n
   else{if(rects.length===1&&k>=2&&R()<.5){const w=3+ri(2),h=Math.min(Rw-4,6+ri(2));rects.splice(0,1,{r:0,c:ri(C-w+1),w,h})}const nCol=k<10?3+ri(2):4+ri(3);pal=genPal(R,nCol,{hue});const ns=[];pfs=rects.map(()=>{const[nm,f]=pat(nCol);ns.push(nm);return f});name=[...new Set(ns)].join(' et ')}
 
   if(split){const base=genPal(R,3,{avoid:pal}),n2=3,off=pal.length,[nm2,f2]=pat(n2);pal=pal.concat(base.slice(0,n2));pfs[1]=(x,y,W,H)=>off+f2(x,y,W,H);name=name.replace(' et motifs','')+' et '+nm2}
-  let holes;if(split){const{w,top}=split;holes=[];for(let r=0;r<Rw;r++)holes.push([r,w,' ']);for(const c0 of[0,w+1]){const mid=c0+Math.floor(w/2)-1;
-      for(let r=0;r<top;r++)for(let c=c0;c<c0+w;c++)holes.push([r,c,r===0&&(c<mid||c>mid+1)?' ':'_']);
+  let holes;if(split){const{w,top}=split;holes=[];holes.split=1;for(let r=0;r<Rw;r++)holes.push([r,w,' ']);for(const c0 of[0,w+1]){const mid=c0+Math.floor(w/2)-1;
+      for(let r=0;r<top;r++)for(let c=c0;c<c0+w;c++)holes.push([r,c,' ']);
       const sb=1+ri(2),side=R()<.5;for(let r=Rw-sb;r<Rw;r++)for(let j=0;j<1+(r-(Rw-sb));j++)holes.push([r,side?c0+j:c0+w-1-j,' '])}}else holes=mkHoles(rects);
   return build(R,li,sepPal(pal),C,Rw,rects,pfs,name,att===39,holes)}
 /*GENEND*/
@@ -596,7 +596,11 @@ function load(){if(!custom&&!GC.has(li)&&!INFO.has(li)&&WK){const want=li;waitUI
   if(L.w&&L.cc){for(const b of blocks){const w=L.w[b.ch];if(w)b.caps=b.seq.map((c,i)=>Math.max(1,Math.round((w[i]||1)*counts[c]/Math.max(1,L.cc[c]))))}}
   else L.p.forEach((_,c)=>{const st=[];for(const b of blocks)b.seq.forEach((cc,i)=>{if(cc===c)st.push([b,i,b.cells.length*(i<b.seq.length-1?.4:1)])});const T=st.reduce((s,a)=>s+a[2],0);let left=counts[c];
     st.forEach(([b,i,w],k)=>{const v=k===st.length-1?left:Math.round(counts[c]*w/T);b.caps[i]=v;left-=v})});
-  for(const b of blocks){b.cap=b.caps[0]||0}
+  for(const b of blocks)b.bases=b.caps.slice();
+  // Le sable que le générateur n'a pas fait absorber est réparti sur les blocs de sa couleur, au lieu d'être aspiré d'un coup à la fin.
+  if(L.w&&L.cc)L.p.forEach((_,c)=>{const st=[];for(const b of blocks)b.seq.forEach((cc,i)=>{if(cc===c)st.push([b,i])});const T=st.reduce((t,[b,i])=>t+b.caps[i],0);let ex=counts[c]-T;if(ex<=0||!T)return;const ex0=ex;
+    st.forEach(([b,i],k)=>{const v=k===st.length-1?ex:Math.round(ex0*b.caps[i]/T);b.caps[i]+=v;ex-=v})});
+  for(const b of blocks){b.cap=b.caps[0]||0;b.base=b.bases[0]||0}
   ropes=(L.ropes||[]).map(([a,b])=>[by[a],by[b]]);
   start=total;done=0;keys=0;tool=null;bon=0;bshow();if($('hint'))setTool(null);parts=[];drag=null;finished=false;$('ov').classList.remove('on');reocc();hud()}
 function reocc(){occ.fill(0);blocks.forEach((b,i)=>{if(b.st==='live')b.cells.forEach(([r,c])=>occ[r*Cc+c]=i+1)})}
@@ -626,12 +630,12 @@ function update(dt,now){gAcc+=dt;let gs_=0;while(gAcc>=40&&gs_<3){gAcc-=40;gs_++
   for(const b of blocks){if(b.st!=='live'||b.ice||b.lock||b.myst||!b.armed||b.got>=b.cap)continue;let n=RATE;const zs=zones(b);if(!zs.length)continue;
     // Chaque case du bloc aspire à tour de rôle ce qui est contre elle (avant : la case de gauche vidait tout d'abord).
     const take=z=>{const pic=z.pic,g=pic.g,gs=pic.gs,GW=pic.GW,w=z.x1-z.x0,ox=(z.dir==='b'||z.dir==='t')?Math.random()*w|0:0;for(let y=z.y0;y<z.y1;y++){const yy=z.dir==='b'?z.y1-1-(y-z.y0):y;for(let i=0;i<w;i++){const x=z.x0+(ox+i)%w,xx=z.dir==='r'?z.x1-1-(x-z.x0):x,k=yy*GW+xx;
-      if(g[k]-1===b.c){parts.push({b,c:b.c,s:gs[k],x0:M+pic.c*CS+(xx+.5)*CS/S,y0:M+pic.r*CS+(yy+.5)*CS/S,cell:z.cell,t:0,d:520+Math.random()*260});g[k]=0;cnt[b.c]--;b.got++;total--;lastAbs=now;return true}}}return false};
+      if(g[k]-1===b.c){parts.push({b,c:b.c,s:gs[k],x0:M+pic.c*CS+(xx+.5)*CS/S,y0:M+pic.r*CS+(yy+.5)*CS/S,cell:z.cell,t:0,d:520+Math.random()*260});g[k]=0;cnt[b.c]--;b.got++;total--;lastAbs=b.la=now;return true}}}return false};
     b.rr=((b.rr||0)+1)%zs.length;let prog=true;while(n>0&&prog&&b.got<b.cap){prog=false;for(let j=0;j<zs.length&&n>0&&b.got<b.cap;j++)if(take(zs[(b.rr+j)%zs.length])){n--;prog=true}}}
   for(const q of parts){q.t+=dt;if(q.t>=q.d){q.b.shown++;q.dead=1}}parts=parts.filter(q=>!q.dead);
-  let fin=0;for(const b of blocks){if(b.st!=='live'||b.ice||b.myst||b.shown<b.got)continue;const full=b.got>=b.cap||cnt[b.c]<=0||(b.armed&&b.got>=b.cap*.99&&!reach(b));if(full){
+  let fin=0;for(const b of blocks){if(b.st!=='live'||b.ice||b.myst||b.shown<b.got)continue;const full=b.got>=b.cap||cnt[b.c]<=0||(b.armed&&b.got>=Math.min(b.cap*.99,b.base)&&now-(b.la||0)>700&&!reach(b));if(full){
     const c=b.c;b.got=b.shown=Math.max(b.got,b.cap);
-    if(b.seq.length>1){b.seq.shift();b.caps.shift();b.c=b.seq[0];b.cap=b.caps[0];b.got=b.shown=0;b.pop=now}else{b.st='fade';b.t=now;fin++;if(b.key)keys++}
+    if(b.seq.length>1){b.seq.shift();b.caps.shift();b.bases.shift();b.c=b.seq[0];b.cap=b.caps[0];b.base=b.bases[0];b.got=b.shown=0;b.pop=now}else{b.st='fade';b.t=now;fin++;if(b.key)keys++}
     if(!blocks.some(x=>x.st==='live'&&x!==b&&x.seq.includes(c))&&!(b.st==='live'&&b.seq.includes(c))&&cnt[c]>0)sweep(c,b)}}
   if(pendSw.length&&!parts.length&&!drag&&now-lastAbs>1200&&!blocks.some(x=>x.st==='live'&&!x.ice&&x.seq.some(c=>cnt[c]>0))){const[c,b]=pendSw.shift();if(cnt[c]>0)sweep(c,b);lastAbs=now}
   else if(!finished&&total>0&&total<=start*.02&&!parts.length&&!drag&&now-lastAbs>1500&&!blocks.some(x=>x.st==='live'&&!x.ice&&x.seq.some(c=>cnt[c]>0))){const lb=blocks.filter(x=>x.st==='live'&&!x.ice);const any=lb[0]||blocks[0];
@@ -718,7 +722,7 @@ function useTool(b){const now=performance.now();if(b.myst)return;
     const conn=ix=>{if(!ix.length)return false;const set=new Set(ix),seen=new Set([ix[0]]),st=[ix[0]];while(st.length){const a=st.pop();for(const k of set)if(!seen.has(k)&&Math.abs(cs[a][0]-cs[k][0])+Math.abs(cs[a][1]-cs[k][1])===1){seen.add(k);st.push(k)}}return seen.size===ix.length};
     let best=null,bs=1e9;for(let m=1;m<(1<<n)-1;m++){if(!(m&1))continue;const A=[],B_=[];for(let k=0;k<n;k++)(m>>k&1?A:B_).push(k);if(!conn(A)||!conn(B_))continue;
       const sc=Math.abs(A.length-B_.length)*10+(new Set(A.map(k=>cs[k][0])).size===1||new Set(A.map(k=>cs[k][1])).size===1?0:1)+(new Set(B_.map(k=>cs[k][0])).size===1||new Set(B_.map(k=>cs[k][1])).size===1?0:1);if(sc<bs){bs=sc;best=[A,B_]}}
-    if(!best)return;best.sort((a,z)=>z.length-a.length);const nb=best.map((ix,i)=>{const f=ix.length/n;return{...b,cells:ix.map(k=>cs[k].slice()),seq:b.seq.slice(),key:i===0?b.key:0,lock:b.lock,caps:b.caps.map(v=>i===0?v-Math.floor(v*(1-f)):Math.floor(v*f)),got:0,shown:0,ox:0,oy:0}});
+    if(!best)return;best.sort((a,z)=>z.length-a.length);const nb=best.map((ix,i)=>{const f=ix.length/n;return{...b,cells:ix.map(k=>cs[k].slice()),seq:b.seq.slice(),key:i===0?b.key:0,lock:b.lock,caps:b.caps.map(v=>i===0?v-Math.floor(v*(1-f)):Math.floor(v*f)),bases:b.bases.map(v=>Math.round(v*f)),base:Math.round(b.base*f),got:0,shown:0,ox:0,oy:0}});
     nb.forEach((x,i)=>{x.cap=x.caps[0];const g=i===0?b.got-Math.floor(b.got*(1-best[0].length/n)):Math.floor(b.got*best[1].length/n);x.got=x.shown=Math.min(x.cap,g)});
     blocks.splice(blocks.indexOf(b),1,...nb);ropes=ropes.filter(([x,y])=>x!==b&&y!==b);reocc()}
   if(used)bump();setTool(null)}
