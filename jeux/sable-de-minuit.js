@@ -137,7 +137,7 @@
       depth: 1, drill: 0, tool: 0, workers: STRATA.map(function () { return 0; }),
       funnel: 0, seller: false, price: 0, offline: 0,
       shapes: ['classique'], slots: [newSlot('classique')],
-      sold: 0, taps: 0, best: 0, won: false, story: -1,
+      sold: 0, taps: 0, best: 0, won: false, story: -1, met: [],
       eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
       last: now == null ? Date.now() : now, born: now == null ? Date.now() : now
     };
@@ -159,6 +159,8 @@
     if (!Array.isArray(d.perks)) d.perks = [];
     if (!d.lv || typeof d.lv !== 'object') d.lv = {};
     d.eclats = Math.max(0, +d.eclats || 0);
+    // ouvriers déjà rencontrés (leur présentation ne s'affiche qu'une fois) ; vieilles sauvegardes : ceux déjà embauchés
+    if (!Array.isArray(raw.met)) d.met = d.workers.map(function (w, i) { return w > 0 ? i : -1; }).filter(function (i) { return i >= 0; });
     return d;
   }
 

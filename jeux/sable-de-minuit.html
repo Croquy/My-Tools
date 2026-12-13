@@ -99,7 +99,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 </div>
 <div class="sheet" id="sheet" hidden><div class="sbox" role="dialog" aria-modal="true"><div class="shead"><b id="stitle"></b><button class="ghost" id="sclose">Fermer</button></div><div class="sbody" id="sbody"></div></div></div>
 <div class="toast" id="toast" hidden></div>
-<div class="win" id="win" hidden><div><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
+<div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
 
 <script src="sable-de-minuit.js"></script>
 <script>
@@ -107,7 +107,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.4.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.5.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -291,7 +291,7 @@ addEventListener('popstate',()=>{if(!$('sheet').hidden){$('sheet').hidden=true;s
 $('sclose').onclick=closeSheet;$('sheet').addEventListener('pointerdown',e=>{if(e.target.id==='sheet')closeSheet()});
 $('tDig').onclick=()=>openSheet('dig');$('tGlass').onclick=()=>openSheet('glass');$('tUp').onclick=()=>openSheet('up');$('tStar').onclick=()=>openSheet('star');$('opt').onclick=()=>openSheet('opt');
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
-const WNAME=['Noé','Lili','Bran','Maëlle','Rosie','Gaspard','Kaï','Blanche','Elio','Jade','Iris','Sélène'],RING=['#c9c2e0','#cd8f5a','#d9dde8','#ffd479','#8be9fd','#98fbca','#ff79c6','#bd93f9','#ffffff','#ffffff'];
+const WNAME=['Tao','Lili','Bran','Maëlle','Rosie','Gaspard','Kaï','Blanche','Elio','Jade','Iris','Sélène'],RING=['#c9c2e0','#cd8f5a','#d9dde8','#ffd479','#8be9fd','#98fbca','#ff79c6','#bd93f9','#ffffff','#ffffff'];
 const PORT=WNAME.map((_,i)=>{const im=new Image();im.src='img/ouvriers/o'+i+'.webp';return im});
 const tierOf=L=>M.MILESTONES.filter(m=>m<=L).length;
 function row(sw,title,sub,btnFn,onClick){const r=el(`<div class="row"><div class="sw"></div><div class="tx"><b></b><small></small></div><button></button></div>`);
@@ -389,6 +389,7 @@ function renderSheet(){
     sec('Carnet de l\'apprenti');
     const read=[];for(let i=0;i<=S.story&&i<13;i++)read.push(i);if(S.stormSeen)read.splice(Math.min(read.length,4),0,13);
     for(const i of read){const b=el(`<button class="ghost" style="text-align:left;height:auto;min-height:36px;padding:8px 12px"></button>`);b.textContent=(i===12?'Fin · ':i===13?'Interlude · ':`${i+1}. `)+STORY[i][0];b.onclick=()=>{closeSheet();showChapter(i)};B.append(b)}
+    if(S.met.length){sec('L\'équipe');for(const i of [...S.met].sort((a,b)=>a-b)){const b=el(`<button class="ghost" style="text-align:left;height:auto;min-height:36px;padding:8px 12px"></button>`);b.textContent=`${WNAME[i]} · ${M.STRATA[i].n}`;b.onclick=()=>{closeSheet();showWorker(i)};B.append(b)}}
     sec('Sauvegarde');
     B.append(el(`<p class="note">La partie est gardée dans ce navigateur : les mises à jour du jeu ne l'effacent pas, mais vider les données du site dans Brave, si. Garde une copie de temps en temps.</p>`));
     const fb=el('<div style="display:flex;gap:6px;flex-wrap:wrap"><button>⬇️ Télécharger ma sauvegarde</button><button class="ghost">Charger un fichier</button><input type="file" accept=".json,application/json" hidden></div>');B.append(fb);
@@ -451,7 +452,23 @@ const STORY=[
  ['La tempête',"Le vent s'est levé d'un coup. Le sable a tout recouvert : l'étal, le puits, les ouvriers. Quand il est retombé, il ne restait que toi, tes sabliers… et, dans ta poche, des éclats qui brillent comme des morceaux de nuit. Le registre du Marchand s'est ouvert tout seul sur une carte du ciel. Chaque éclat y allume une étoile."]
 ];
 function storyDue(){return Math.min(11,S.won?12:S.depth-1)+(S.won?1:0)}
-function showChapter(i){$('chn').textContent=i===12?'Fin de la première nuit':i===13?'Interlude':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];$('win').hidden=false}
+function showChapter(i){$('chp').hidden=true;$('chn').textContent=i===12?'Fin de la première nuit':i===13?'Interlude':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];$('win').hidden=false}
+// Une ligne d'histoire par ouvrier, montrée la première fois qu'on l'embauche.
+const WLINE=[
+ "Tao est arrivé le premier, une pelle sur l'épaule. « J'ai vu de la lumière à l'étal. Ça faisait longtemps. » Il ne parle pas beaucoup, mais il siffle en creusant.",
+ "Lili garde une poignée de sable doré dans sa poche. « Pour les nuits où je n'arrive pas à dormir. » Elle en a déjà pris quatre grains. Personne ne lui dit rien.",
+ "Bran a connu le Marchand. « Il me doit encore un bouton de manteau », dit-il en riant. Quand tu lui montres celui trouvé dans l'ocre, il ne rit plus.",
+ "Maëlle creuse la terre rouge avec des gants épais. « Les rêves d'aventure, ça brûle les doigts. » Elle partira un jour, dit-elle. Pas tout de suite.",
+ "Rosie fredonne toute la journée. Depuis qu'elle travaille le sable rose, les autres ouvriers sourient aussi, sans savoir pourquoi.",
+ "Gaspard est le plus vieux mineur du désert : il creusait ici avant le Marchand. « Le gris, c'est le sable des gens fatigués. Faut le respecter. »",
+ "Kaï n'a pas peur du basalte. « Les cauchemars, je les connais par cœur. » Il garde son écharpe rouge même quand il fait chaud, pour se souvenir d'un beau rêve.",
+ "Blanche étudie les empreintes du gypse à la loupe. « Elles sont plus vieilles que le désert », note-t-elle. Elle ne dit pas à qui elles appartiennent.",
+ "Elio a rallumé la lanterne trouvée dans le puits. Elle éclaire en bleu. « Comme ça, si le Marchand remonte, il verra le chemin. »",
+ "Jade parle aux grains de malachite et jure qu'ils lui répondent. Depuis qu'elle est là, de la mousse pousse sur les parois du puits.",
+ "Iris entend la chanson de l'améthyste mieux que personne. Elle l'a apprise par cœur et la chante tout bas, pour couvrir les ronflements du fond.",
+ "Sélène est descendue du ciel, ou remontée du fond : personne ne sait. Elle connaît le Marchand. « Laisse-le dormir. Il a assez veillé pour tout le monde. »"
+];
+function showWorker(i){$('chp').src='img/ouvriers/o'+i+'.webp';$('chp').hidden=false;$('chn').textContent='Nouvel ouvrier · '+M.STRATA[i].n;$('cht').textContent=WNAME[i];$('chx').textContent=WLINE[i];$('win').hidden=false}
 // Page « À venir » : une ligne par idée, sans détail (le détail est dans docs/sable-de-minuit-a-venir.md).
 const SOON=[
  ['🌑','L\'Éclipse et les Lunes','Une nuit plus longue que les tempêtes.'],
@@ -475,6 +492,7 @@ function tickUI(force){
   if(sheetKind&&sheetKind!=='opt'){if(sheetSig()!==sig)renderSheet();else upd.forEach(f=>f())}
   if($('win').hidden&&S.storms>0&&!S.stormSeen){S.stormSeen=true;save();showChapter(13)}
   else if($('win').hidden&&S.story<storyDue()){S.story++;save();showChapter(S.story)}
+  else if($('win').hidden){const w=S.workers.findIndex((n,i)=>n>0&&!S.met.includes(i));if(w>=0){S.met.push(w);save();showWorker(w)}}
 }
 $('winok').onclick=()=>{$('win').hidden=true};
 
