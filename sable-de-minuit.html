@@ -25,7 +25,7 @@ button.ghost{background:transparent;border-color:var(--border)}
 .app{display:flex;flex-direction:column;height:100vh;max-width:520px;margin:0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px}
 header{display:flex;align-items:center;gap:8px;height:42px;flex:none}
 header img{width:34px;height:34px;border-radius:6px}
-.wm{font:400 18px/20px var(--font-display);background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px var(--wordmark-stroke);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wm{font:400 16px/20px var(--font-display);background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px var(--wordmark-stroke);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .coins{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;flex:none}
 .coins b{font-size:18px;font-weight:700}.coins small{font-size:11px;color:var(--text-dim)}
 .icon{width:36px;padding:0;display:grid;place-items:center;flex:none;background:transparent;border-color:var(--border)}
@@ -39,7 +39,9 @@ header img{width:34px;height:34px;border-radius:6px}
 .chip i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.25)}
 .glass{flex:none;height:132px;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl)}
 .glass canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
-nav{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+nav{flex:none;display:grid;grid-template-columns:repeat(var(--tabs,3),1fr);gap:6px}
+nav button{font-size:13px;padding:0 4px;flex-direction:column;gap:0!important;line-height:16px}
+nav button[hidden]{display:none}
 nav button{height:46px;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border-color:var(--border)}
 nav button .dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--pink);display:none}
 nav button.has .dot{display:block}
@@ -90,6 +92,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
     <button id="tDig"><span>⛏️</span>Creuseurs<span class="dot"></span></button>
     <button id="tGlass"><span>⏳</span>Sabliers<span class="dot"></span></button>
     <button id="tUp"><span>✨</span>Atelier<span class="dot"></span></button>
+    <button id="tStar" hidden><span>🌌</span>Étoiles<span class="dot"></span></button>
   </nav>
 </div>
 <div class="sheet" id="sheet" hidden><div class="sbox" role="dialog" aria-modal="true"><div class="shead"><b id="stitle"></b><button class="ghost" id="sclose">Fermer</button></div><div class="sbody" id="sbody"></div></div></div>
@@ -100,7 +103,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.0.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.1.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';$('app').style.height=(innerHeight/(parseFloat(b.style.zoom)||1))+'px'}
@@ -159,7 +162,7 @@ function drawDesert(now){
   }
   const bottom=sky+n*bh;if(bottom<DH){c.fillStyle='#120d22';c.fillRect(0,bottom,DW,DH-bottom)}
   // puits central
-  const sx=DW*.5,sw=16,deep=sky+S.depth*bh,dr=S.drill>0?(1-S.drill/M.DRILL[S.depth])*bh:0;
+  const sx=DW*.5,sw=16,deep=sky+S.depth*bh,dr=S.drill>0?Math.max(0,1-S.drill/M.drillTime(S,S.depth))*bh:0;
   c.fillStyle='rgba(13,10,26,.55)';c.fillRect(sx-sw/2,sky-4,sw,deep-sky+4+dr);
   c.strokeStyle='rgba(201,194,224,.45)';c.lineWidth=1;c.beginPath();c.moveTo(sx-4,sky);c.lineTo(sx-4,deep+dr);c.moveTo(sx+4,sky);c.lineTo(sx+4,deep+dr);for(let y=sky+6;y<deep+dr;y+=7){c.moveTo(sx-4,y);c.lineTo(sx+4,y)}c.stroke();
   // creuseurs (jusqu'à 5 petits bonshommes par strate)
@@ -172,8 +175,9 @@ function drawDesert(now){
     else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;pill(c,DW/2,sky+i*bh+Math.min(bh/2,16),t,'center');
       // tête de foreuse
       const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()}
-    else pill(c,DW/2,y,'❔ Strate inconnue','center')}
+    else pill(c,DW/2,y,S.depth>=M.maxDepth(S)?'🔒 Foret trop faible':'❔ Strate inconnue','center')}
   drawFx(c,now,'d');
+  if(stormFx&&now-stormFx<1800){const k=(now-stormFx)/1800;c.globalAlpha=Math.sin(k*Math.PI)*.85;c.fillStyle='#c9a87a';c.fillRect(0,0,DW,DH);c.globalAlpha=1;c.fillStyle=grainPat;c.fillRect(0,0,DW,DH)}
 }
 function rainbow(now,y){const g=dx.createLinearGradient(0,y,DW,y);const h=now/40%360;for(let k=0;k<=5;k++)g.addColorStop(k/5,`hsl(${(h+k*60)%360},70%,72%)`);return g}
 function pill(c,x,y,t,al){const w=c.measureText(t).width+12;let x0=al==='left'?x:al==='right'?x-w:x-w/2;c.fillStyle='rgba(13,10,26,.62)';rrect(c,x0,y-9,w,18,9);c.fill();c.fillStyle='#f1eefc';c.textAlign='left';c.fillText(t,x0+6,y+.5)}
@@ -272,28 +276,29 @@ gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);let k=
 function refreshInv(){const e=$('inv');let h='';for(let i=0;i<S.depth;i++){const st=M.STRATA[i];h+=`<span class="chip" title="${st.n}"><i style="background:${st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col}"></i>${fmt(S.inv[i])}</span>`}if(e.innerHTML!==h)e.innerHTML=h}
 
 // ---------- Panneaux (construits une fois, puis seulement mis à jour : un bouton remplacé pendant l'appui perd le clic) ----------
-let sheetKind=null,upd=[],sig='',bulk=1;
+let sheetKind=null,upd=[],sig='',bulk=1,stormSure=false,stormFx=0;
 function openSheet(k){sheetKind=k;sig='';renderSheet();$('sheet').hidden=false}
 function closeSheet(){$('sheet').hidden=true;sheetKind=null}
 $('sclose').onclick=closeSheet;$('sheet').addEventListener('pointerdown',e=>{if(e.target.id==='sheet')closeSheet()});
-$('tDig').onclick=()=>openSheet('dig');$('tGlass').onclick=()=>openSheet('glass');$('tUp').onclick=()=>openSheet('up');$('opt').onclick=()=>openSheet('opt');
+$('tDig').onclick=()=>openSheet('dig');$('tGlass').onclick=()=>openSheet('glass');$('tUp').onclick=()=>openSheet('up');$('tStar').onclick=()=>openSheet('star');$('opt').onclick=()=>openSheet('opt');
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
 function row(sw,title,sub,btnFn,onClick){const r=el(`<div class="row"><div class="sw"></div><div class="tx"><b></b><small></small></div><button></button></div>`);
   r.querySelector('.sw').style.background=sw;const b=r.querySelector('button'),tb=r.querySelector('b'),sm=r.querySelector('small');
   b.onclick=()=>{onClick();save();tickUI(true)};
   upd.push(()=>{tb.textContent=typeof title==='function'?title():title;sm.textContent=typeof sub==='function'?sub():sub;const o=btnFn();b.textContent=o.t;b.disabled=!o.ok;b.hidden=!!o.hide});return r}
-function sheetSig(){return [sheetKind,S.depth,S.drill>0,S.shapes.length,S.slots.length,S.seller,bulk,S.tool,S.offline].join('|')}
+function sheetSig(){return [sheetKind,S.depth,S.drill>0,S.shapes.length,S.slots.length,S.seller,bulk,S.tool,S.offline,S.perks.length,S.storms,M.maxDepth(S),JSON.stringify(S.lv)].join('|')}
 function renderSheet(){
   const B=$('sbody');B.innerHTML='';upd=[];sig=sheetSig();const k=sheetKind;
   const sec=t=>B.append(el(`<div class="sec">${t}</div>`));
   if(k==='dig'){
     $('stitle').textContent='⛏️ Creuseurs et forage';
     sec('Forage');
-    if(S.depth<12){const nx=M.STRATA[S.depth];
+    if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret ne passe pas sous la ${M.STRATA[S.depth-1].n.toLowerCase()}. Améliore-le avec les Éclats d'une tempête de sable (onglet 🌌 Étoiles).</p>`))}
+    else if(S.depth<12){const nx=M.STRATA[S.depth];
       const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage vers : ${nx.n}`:`Percer jusqu'à : ${nx.n}`,
-        ()=>S.drill>0?`Encore ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`1 grain = ${fmt(nx.v)} 🪙 · durée du forage : ${dur(M.DRILL[S.depth])}`,
+        ()=>S.drill>0?`Encore ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`1 grain = ${fmt(nx.v)} 🪙 · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
         ()=>S.drill>0?{t:'En cours',ok:false}:{t:fmt(M.unlockCost(S.depth))+' 🪙',ok:S.coins>=M.unlockCost(S.depth)},()=>{if(M.buy.unlock(S))toast(`Le forage commence : ${dur(S.drill)}.`)});
-      if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.DRILL[S.depth])).toFixed(1)+'%')}
+      if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.drillTime(S,S.depth))).toFixed(1)+'%')}
       B.append(r)}
     else B.append(el(`<p class="note">Tu as atteint le fond du désert : le sable d'étoile.</p>`));
     const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Creuseurs <span class="seg"><button data-b="1">×1</button><button data-b="10">×10</button><button data-b="0">Max</button></span></div>`);
@@ -333,18 +338,46 @@ function renderSheet(){
     else B.append(el(`<p class="note">Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.</p>`));
     B.append(el(`<p class="note">Le forage, lui, continue toujours, même au-delà.</p>`));
   }
+  else if(k==='star'){
+    $('stitle').textContent='🌌 Étoiles';
+    const top=el(`<div class="row"><div class="sw" style="background:conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)"></div><div class="tx"><b></b><small></small></div></div>`);B.append(top);
+    upd.push(()=>{top.querySelector('b').textContent=`${S.eclats} Éclat${S.eclats>1?'s':''} de temps`;top.querySelector('small').textContent=`${S.storms} tempête${S.storms>1?'s':''} · ${S.eclatsTotal} Éclats gagnés en tout`});
+    sec('🌪️ Tempête de sable');
+    B.append(el(`<p class="note">La tempête recouvre le désert : tu perds tes pièces, ton sable, tes creuseurs, tes strates, l'entonnoir, la réputation et l'outil. Tu gardes les formes de sablier, l'apprenti marchand, le Veilleur, l'histoire et tes Étoiles. Plus tu es allé profond, plus elle rapporte.</p>`));
+    const sb=row('#8be9fd',()=>S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:`Lancer la tempête : +${M.stormGain(S)} Éclat${M.stormGain(S)>1?'s':''}`,
+      ()=>{if(S.depth<M.STORM_MIN)return 'Creuse encore un peu.';const nx=S.depth<12?M.FIB[S.depth+1]:0;return nx?`À la strate suivante, elle rapporterait environ ${Math.floor(M.stormGain(S)*M.FIB[S.depth+1]/Math.max(1,M.FIB[S.depth]))}.`:'Tu es au plus profond.'},
+      ()=>({t:stormSure?'Sûr ? 🌪️':'Tempête',ok:S.depth>=M.STORM_MIN&&!S.drill,hide:false}),()=>{});
+    const bt=sb.querySelector('button');bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();closeSheet();toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les dans 🌌 Étoiles.`,4200);stormFx=performance.now()};
+    B.append(sb);
+    sec('Constellations');
+    B.append(el(`<p class="note">Une constellation s'achète une fois et reste pour toujours.</p>`));
+    M.PERKS.forEach(p=>{const r=row('#bd93f9',p.n,()=>p.d+(p.req&&!M.has(S,p.req)?` (il faut d'abord : ${M.perkOf(p.req).n})`:''),
+      ()=>M.has(S,p.id)?{t:'Acquise ✓',ok:false}:{t:`${p.c} Éclat${p.c>1?'s':''}`,ok:M.canPerk(S,p.id)},()=>{if(M.buyPerk(S,p.id))toast(`${p.n} : acquise.`)});if(M.has(S,p.id))r.classList.add('owned');B.append(r)});
+    if(M.has(S,'auto')){const r=el(`<label class="row"><div class="tx"><b>Contremaître actif</b><small>Embauche tout seul dans la strate la moins chère.</small></div><input type="checkbox" style="width:22px;height:22px"></label>`);const cb=r.querySelector('input');cb.checked=S.autoBuy!==false;cb.onchange=()=>{S.autoBuy=cb.checked;save()};B.append(r)}
+    sec('Étoiles à niveaux');
+    B.append(el(`<p class="note">Elles se rachètent sans fin, un peu plus cher à chaque niveau.</p>`));
+    M.STARS.forEach(st=>B.append(row('#ff79c6',()=>`${st.n} · niveau ${M.lv(S,st.id)}`,st.d,()=>({t:`${M.starCost(S,st.id)} Éclat${M.starCost(S,st.id)>1?'s':''}`,ok:S.eclats>=M.starCost(S,st.id)}),()=>M.buyStar(S,st.id))));
+  }
   else if(k==='opt'){
     $('stitle').textContent='Réglages';
     const age=(Date.now()-S.born)/1000;
     B.append(el(`<div class="row"><div class="tx"><b>Statistiques</b><small>Partie commencée il y a ${dur(age)} · ${fmt(S.sold)} sabliers vendus · meilleure vente ${fmt(S.best)} 🪙 · ${fmt(S.earned)} 🪙 gagnés · ${fmt(S.taps)} coups de pelle</small></div></div>`));
     sec('Carnet de l\'apprenti');
-    for(let i=0;i<=S.story&&i<STORY.length;i++){const b=el(`<button class="ghost" style="text-align:left;height:auto;min-height:36px;padding:8px 12px"></button>`);b.textContent=(i===12?'Fin · ':`${i+1}. `)+STORY[i][0];b.onclick=()=>{closeSheet();showChapter(i)};B.append(b)}
+    const read=[];for(let i=0;i<=S.story&&i<13;i++)read.push(i);if(S.stormSeen)read.splice(Math.min(read.length,4),0,13);
+    for(const i of read){const b=el(`<button class="ghost" style="text-align:left;height:auto;min-height:36px;padding:8px 12px"></button>`);b.textContent=(i===12?'Fin · ':i===13?'Interlude · ':`${i+1}. `)+STORY[i][0];b.onclick=()=>{closeSheet();showChapter(i)};B.append(b)}
     sec('Sauvegarde');
-    B.append(el(`<p class="note">La partie est gardée dans ce navigateur. Pour la passer sur un autre appareil : copie le code ici, colle-le là-bas.</p>`));
+    B.append(el(`<p class="note">La partie est gardée dans ce navigateur : les mises à jour du jeu ne l'effacent pas, mais vider les données du site dans Brave, si. Garde une copie de temps en temps.</p>`));
+    const fb=el('<div style="display:flex;gap:6px;flex-wrap:wrap"><button>⬇️ Télécharger ma sauvegarde</button><button class="ghost">Charger un fichier</button><input type="file" accept=".json,application/json" hidden></div>');B.append(fb);
+    const [dl,up,fi]=fb.children;
+    dl.onclick=()=>{S.lastBackup=Date.now();save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`sable-de-minuit-${new Date().toISOString().slice(0,10)}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Sauvegarde téléchargée.')};
+    up.onclick=()=>fi.click();
+    fi.onchange=()=>{const f=fi.files[0];if(!f)return;f.text().then(t=>{const raw=JSON.parse(t);if(!raw||typeof raw!=='object'||!('coins' in raw))throw 0;
+      if(!confirm('Charger ce fichier ? Il remplace ta partie actuelle.'))return;S=M.load(raw,Date.now());S.last=Date.now();save();closeSheet();toast('Partie chargée.')}).catch(()=>toast('Ce fichier n\'est pas une sauvegarde du Sable de Minuit.'));fi.value=''};
+    B.append(el(`<p class="note">Ou avec un code, à copier-coller :</p>`));
     const ta=el('<textarea aria-label="Code de sauvegarde"></textarea>');B.append(ta);
     const bx=el('<div style="display:flex;gap:6px;flex-wrap:wrap"><button>Copier mon code</button><button class="ghost">Charger ce code</button></div>');B.append(bx);
     const [cp,ld]=bx.querySelectorAll('button');
-    cp.onclick=()=>{save();ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));ta.select();try{navigator.clipboard.writeText(ta.value).then(()=>toast('Code copié.'),()=>toast('Code affiché : copie-le à la main.'))}catch(e){toast('Code affiché : copie-le à la main.')}};
+    cp.onclick=()=>{S.lastBackup=Date.now();save();ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));ta.select();try{navigator.clipboard.writeText(ta.value).then(()=>toast('Code copié.'),()=>toast('Code affiché : copie-le à la main.'))}catch(e){toast('Code affiché : copie-le à la main.')}};
     ld.onclick=()=>{try{const raw=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!raw||typeof raw!=='object'||!('coins' in raw))throw 0;
       if(ld.dataset.sure!=='1'){ld.dataset.sure='1';ld.textContent='Sûr ? Ça remplace ta partie';return}
       S=M.load(raw,Date.now());S.last=Date.now();save();closeSheet();toast('Partie chargée.')}catch(e){toast('Ce code ne marche pas : vérifie qu\'il est complet.')}};
@@ -368,6 +401,7 @@ function goalText(){
   if(!S.seller)return `Objectif : l'apprenti marchand (${fmt(M.SELLER_COST)} 🪙), dans ⏳ Sabliers`;
   if(!S.funnel)return `Objectif : un entonnoir (${fmt(M.funnelCost(0))} 🪙), dans ⏳ Sabliers`;
   if(S.drill>0)return `Forage vers ${M.STRATA[S.depth].n} : ${dur(S.drill)}`;
+  if(S.depth<12&&S.depth>=M.maxDepth(S))return S.storms?'Le foret bloque : nouvelle tempête ? (🌌 Étoiles)':'Le foret bloque ici : lance ta première tempête (🌌 Étoiles)';
   if(S.depth<12)return `Objectif : percer jusqu'à ${M.STRATA[S.depth].n} (${fmt(M.unlockCost(S.depth))} 🪙)`;
   if(!S.shapes.includes('etoile'))return `Objectif : le Sablier d'étoile (${fmt(M.shapeOf('etoile').cost)} 🪙)`;
   if(!S.won)return 'Remplis un Sablier d\'étoile avec les 12 couleurs';
@@ -388,19 +422,24 @@ const STORY=[
  ['La malachite',"La malachite, ce sont les rêves de forêt. Le registre reprend, d'une écriture tremblante : « Le sable du fond s'épuise. Sans sable d'étoile, plus de sabliers de nuit. Je descends le chercher. »"],
  ["L'améthyste","L'améthyste chante tout bas quand on la touche. Et tout au fond, sous la musique, tu entends quelqu'un qui ronfle."],
  ["Le sable d'étoile","Une grotte pleine de sable qui scintille comme un ciel. Au milieu, le Marchand de sable dort, roulé en boule sur un tas d'étoiles. Il a trouvé ce qu'il cherchait… et il s'est endormi, évidemment. On ne réveille pas le Marchand de sable. Mais tu peux finir son travail : un sablier avec les douze couleurs."],
- ["L'apprenti","Le premier Sablier d'étoile se retourne, et toutes les nuits du monde se remettent à couler. Au fond du puits, le Marchand ouvre un œil, te sourit, et se rendort. Sur l'étal, un mot : « Bon travail, apprenti. Méfie-toi du vent qui se lève. » (La suite, la Tempête de sable, arrive bientôt.)"]
+ ["L'apprenti","Le premier Sablier d'étoile se retourne, et toutes les nuits du monde se remettent à couler. Au fond du puits, le Marchand ouvre un œil, te sourit, et se rendort. Sur l'étal, un mot : « Bon travail, apprenti. Le désert est à toi. Mais attention : quand il fait très chaud, le sable fond… » (La suite, le verre, arrivera plus tard.)"],
+ ['La tempête',"Le vent s'est levé d'un coup. Le sable a tout recouvert : l'étal, le puits, les creuseurs. Quand il est retombé, il ne restait que toi, tes sabliers… et, dans ta poche, des éclats qui brillent comme des morceaux de nuit. Le registre du Marchand s'est ouvert tout seul sur une carte du ciel. Chaque éclat y allume une étoile."]
 ];
-function storyDue(){return S.won?12:S.depth-1}
-function showChapter(i){$('chn').textContent=i===12?'Fin de la première nuit':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];$('win').hidden=false}
-let lastUI=0,cpsAcc=[];
+function storyDue(){return Math.min(11,S.won?12:S.depth-1)+(S.won?1:0)}
+function showChapter(i){$('chn').textContent=i===12?'Fin de la première nuit':i===13?'Interlude':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];$('win').hidden=false}
+let lastUI=0,cpsAcc=[],remind=false;
 function tickUI(force){
   $('coins').textContent=fmt(S.coins)+' 🪙';
   const now=Date.now();cpsAcc=cpsAcc.filter(x=>now-x.t<30000);const span=Math.max(5,Math.min(30,(now-(cpsAcc[0]?cpsAcc[0].t:now))/1000));
   const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;$('cps').textContent=cps>0?`${fmt(cps)} 🪙/s`:'';
   $('goal').textContent=goalText();refreshInv();
+  if(!remind&&now-S.born>2*864e5&&now-(S.lastBackup||0)>7*864e5){remind=true;setTimeout(()=>toast('Petit rappel : télécharge ta sauvegarde de temps en temps (⚙ → Sauvegarde).',5000),4000)}
   $('tDig').classList.toggle('has',canDig());$('tGlass').classList.toggle('has',canGlass());$('tUp').classList.toggle('has',canUp());
+  const showStar=S.storms>0||S.depth>=M.STORM_MIN;$('tStar').hidden=!showStar;document.querySelector('nav').style.setProperty('--tabs',showStar?4:3);
+  $('tStar').classList.toggle('has',M.PERKS.some(p=>M.canPerk(S,p.id))||M.STARS.some(st=>S.eclats>=M.starCost(S,st.id))||(S.storms===0&&S.depth>=M.maxDepth(S)));
   if(sheetKind&&sheetKind!=='opt'){if(sheetSig()!==sig)renderSheet();else upd.forEach(f=>f())}
-  if($('win').hidden&&S.story<storyDue()){S.story++;save();showChapter(S.story)}
+  if($('win').hidden&&S.storms>0&&!S.stormSeen){S.stormSeen=true;save();showChapter(13)}
+  else if($('win').hidden&&S.story<storyDue()){S.story++;save();showChapter(S.story)}
 }
 $('winok').onclick=()=>{$('win').hidden=true};
 

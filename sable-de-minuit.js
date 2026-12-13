@@ -51,6 +51,73 @@
   // Percer jusqu'à la strate suivante prend du temps réel (en secondes), même appli fermée.
   // C'est ce qui fait durer la partie : on ne peut pas tout acheter d'un coup en accumulant.
   var DRILL = [0, 60, 180, 480, 1200, 2700, 5400, 10800, 18000, 28800, 43200, 64800];
+  // ---- Tempête de sable (ascension) ----
+  // On peut la lancer dès la strate 3. Elle rapporte des Éclats de temps selon la strate atteinte (suite de Fibonacci),
+  // et chaque Éclat achète une Constellation : une seule évolution, gardée pour toujours.
+  var STORM_MIN = 3;
+  var FIB = [0, 0, 0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
+  var BASE_MAX_DEPTH = 4;   // sans foret amélioré, on ne perce pas plus bas que la terre rouge
+  var PERKS = [
+    { id: 'foret1',   n: 'Foret renforcé',      c: 1,  d: 'Percer jusqu\'à la 6e strate (argile grise).' },
+    { id: 'forage2',  n: 'Foreuse huilée',      c: 1,  d: 'Le forage va 2 fois plus vite.' },
+    { id: 'depart',   n: 'Équipe de départ',    c: 1,  d: 'Chaque partie commence avec 10 creuseurs de sable blond.' },
+    { id: 'prix1',    n: 'Bouche-à-oreille',    c: 2,  d: 'Les sabliers se vendent 2 fois plus cher.' },
+    { id: 'entonnoir',n: 'Entonnoir de voyage', c: 2,  d: 'Chaque partie commence avec l\'entonnoir au niveau 3.' },
+    { id: 'creuse2',  n: 'Chansons de creuseurs', c: 3, d: 'Les creuseurs travaillent 2 fois plus vite.' },
+    { id: 'foret2',   n: 'Foret de cristal',    c: 5,  d: 'Percer jusqu\'à la 8e strate (gypse blanc).', req: 'foret1' },
+    { id: 'etal',     n: 'Étal permanent',      c: 5,  d: 'Tu gardes tes emplacements de sablier après la tempête.' },
+    { id: 'forage4',  n: 'Foreuse à vapeur',    c: 5,  d: 'Le forage va encore 2 fois plus vite.', req: 'forage2' },
+    { id: 'memoire',  n: 'Mémoire du sable',    c: 5,  d: 'Tu gardes 10 % de tes creuseurs après la tempête.' },
+    { id: 'auto',     n: 'Contremaître',        c: 8,  d: 'Embauche des creuseurs tout seul (désactivable).' },
+    { id: 'foret3',   n: 'Foret de lune',       c: 21,  d: 'Percer jusqu\'à la 10e strate (malachite).', req: 'foret2' },
+    { id: 'prix2',    n: 'Renommée',            c: 13, d: 'Les sabliers se vendent encore 3 fois plus cher.', req: 'prix1' },
+    { id: 'forage8',  n: 'Foreuse lunaire',     c: 13, d: 'Le forage va encore 2 fois plus vite.', req: 'forage4' },
+    { id: 'profond',  n: 'Départ en profondeur',c: 13, d: 'Chaque partie commence directement à la 3e strate.' },
+    { id: 'foret4',   n: 'Foret d\'étoile',     c: 89, d: 'Percer jusqu\'au sable d\'étoile.', req: 'foret3' },
+    { id: 'eclat',    n: 'Sablier du temps',    c: 21, d: 'La tempête rapporte 50 % d\'Éclats en plus.' }
+  ];
+  // Étoiles à niveaux : rachetables sans fin, de plus en plus chères. Elles font grandir l'arbre avec la partie.
+  var STARS = [
+    { id: 'sPrix',   n: 'Étoile du commerce',  d: '+50 % sur le prix des sabliers', base: 2, grow: 1.55 },
+    { id: 'sCreuse', n: 'Étoile des creuseurs', d: '+50 % de vitesse pour les creuseurs', base: 2, grow: 1.55 },
+    { id: 'sForage', n: 'Étoile du forage',    d: 'Le forage va 25 % plus vite', base: 3, grow: 1.65 },
+    { id: 'sEclat',  n: 'Étoile des tempêtes', d: '+20 % d\'Éclats à chaque tempête', base: 5, grow: 1.75 }
+  ];
+  function lv(s, id) { return (s.lv && s.lv[id]) | 0; }
+  function starCost(s, id) { var st = null; STARS.forEach(function (x) { if (x.id === id) st = x; }); return st ? Math.round(st.base * Math.pow(st.grow, lv(s, id))) : Infinity; }
+  function buyStar(s, id) { var c = starCost(s, id); if (s.eclats < c) return false; s.eclats -= c; s.lv[id] = lv(s, id) + 1; return true; }
+  function has(s, id) { return s.perks.indexOf(id) >= 0; }
+  function perkOf(id) { for (var i = 0; i < PERKS.length; i++) if (PERKS[i].id === id) return PERKS[i]; return null; }
+  function maxDepth(s) { return has(s, 'foret4') ? 12 : has(s, 'foret3') ? 10 : has(s, 'foret2') ? 8 : has(s, 'foret1') ? 6 : BASE_MAX_DEPTH; }
+  function drillSpeed(s) { return Math.pow(1.25, lv(s, 'sForage')) * (has(s, 'forage2') ? 2 : 1) * (has(s, 'forage4') ? 2 : 1) * (has(s, 'forage8') ? 2 : 1); }
+  function drillTime(s, i) { return DRILL[i] / drillSpeed(s); }
+  function perkPrice(s) { return Math.pow(1.5, lv(s, 'sPrix')) * (has(s, 'prix1') ? 2 : 1) * (has(s, 'prix2') ? 3 : 1); }
+  // Base : la strate atteinte. Bonus : un Éclat par puissance de 10 gagnée au-delà du million pendant la partie.
+  function stormGain(s) { if (s.depth < STORM_MIN) return 0; var g = FIB[s.depth] + Math.max(0, Math.floor(Math.log10((s.runEarned || 0) + 1)) - 5);
+    return Math.floor(g * (1 + 0.2 * lv(s, 'sEclat')) * (has(s, 'eclat') ? 1.5 : 1)); }
+  function canPerk(s, id) { var p = perkOf(id); return !!p && !has(s, id) && (!p.req || has(s, p.req)) && s.eclats >= p.c; }
+  function buyPerk(s, id) { if (!canPerk(s, id)) return false; var p = perkOf(id); s.eclats -= p.c; s.perks.push(id); return true; }
+  // Ce que la tempête efface et ce qu'elle laisse.
+  function storm(s) {
+    var g = stormGain(s); if (!g) return 0;
+    s.eclats += g; s.eclatsTotal += g; s.storms++;
+    var keep = has(s, 'memoire') ? s.workers.map(function (w) { return Math.floor(w * 0.1); }) : null;
+    var slots = has(s, 'etal') ? s.slots.length : 1;
+    s.coins = 0; s.inv = STRATA.map(function () { return 0; }); s.workers = keep || STRATA.map(function () { return 0; });
+    s.depth = has(s, 'profond') ? 3 : 1; s.drill = 0; s.tool = 0; s.price = 0;
+    s.funnel = has(s, 'entonnoir') ? 3 : 0;
+    if (has(s, 'depart')) s.workers[0] = Math.max(s.workers[0], 10);
+    s.slots = []; for (var k = 0; k < slots; k++) s.slots.push(newSlot(bestShape(s)));
+    s.runStart = s.last; s.runEarned = 0;
+    return g;
+  }
+  // Contremaître : embauche dans la strate la moins chère tant que ça coûte moins d'un quart des pièces.
+  function autoHire(s) {
+    if (!has(s, 'auto') || !s.autoBuy) return;
+    for (var n = 0; n < 40; n++) { var bi = -1, bc = Infinity; for (var i = 0; i < s.depth; i++) { var c = workerCost(i, s.workers[i]); if (c < bc) { bc = c; bi = i; } }
+      if (bi < 0 || bc > s.coins * 0.25) break; s.coins -= bc; s.workers[bi]++; }
+  }
+
   function unlockCost(i) { return i <= 0 ? 0 : Math.round(60 * Math.pow(17, i - 1)); }
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(5.5, i) * Math.pow(1.15, n)); }
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
@@ -71,6 +138,7 @@
       funnel: 0, seller: false, price: 0, offline: 0,
       shapes: ['classique'], slots: [newSlot('classique')],
       sold: 0, taps: 0, best: 0, won: false, story: -1,
+      eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
       last: now == null ? Date.now() : now, born: now == null ? Date.now() : now
     };
   }
@@ -88,10 +156,13 @@
     if (!Array.isArray(d.slots) || !d.slots.length) d.slots = [newSlot('classique')];
     d.slots = d.slots.slice(0, MAX_SLOTS).map(function (s) { var n = newSlot(s && s.shape || 'classique'); for (var k in n) if (s && s[k] !== undefined) n[k] = s[k]; return n; });
     if (!Array.isArray(d.shapes) || d.shapes.indexOf('classique') < 0) d.shapes = ['classique'];
+    if (!Array.isArray(d.perks)) d.perks = [];
+    if (!d.lv || typeof d.lv !== 'object') d.lv = {};
+    d.eclats = Math.max(0, +d.eclats || 0);
     return d;
   }
 
-  function production(s, i) { return i < s.depth ? s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) : 0; }
+  function production(s, i) { return i < s.depth ? s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
   function tapPower(s) { return TOOLS[s.tool].p; }
   function tapPourAmount(s) { return Math.max(3, Math.round(tapPower(s) * 1.5)); }
 
@@ -121,10 +192,10 @@
     return done;
   }
 
-  function saleValue(s, slot) { return slot.val * shapeOf(slot.shape).mult * priceMult(s.price); }
+  function saleValue(s, slot) { return slot.val * shapeOf(slot.shape).mult * priceMult(s.price) * perkPrice(s); }
   function sell(s, slot) {
     var g = saleValue(s, slot);
-    s.coins += g; s.earned += g; s.sold++; if (g > s.best) s.best = g;
+    s.coins += g; s.earned += g; s.runEarned = (s.runEarned || 0) + g; s.sold++; if (g > s.best) s.best = g;
     if (slot.shape === 'etoile') s.won = true;
     var sh = slot.shape; for (var k in slot) delete slot[k]; var n = newSlot(sh); for (k in n) slot[k] = n[k];
     return g;
@@ -135,6 +206,7 @@
   function tick(s, dt) {
     var sales = [];
     drillStep(s, dt);
+    autoHire(s);
     for (var i = 0; i < s.depth; i++) s.inv[i] += production(s, i) * dt;
     var r = funnelRate(s.funnel);
     for (var k = 0; k < s.slots.length; k++) {
@@ -171,7 +243,7 @@
   function pay(s, c) { if (!canAfford(s, c)) return false; s.coins -= c; return true; }
   var buy = {
     worker: function (s, i) { return i < s.depth && pay(s, workerCost(i, s.workers[i])) && (s.workers[i]++, true); },
-    unlock: function (s) { return s.depth < STRATA.length && !s.drill && pay(s, unlockCost(s.depth)) && (s.drill = DRILL[s.depth], true); },
+    unlock: function (s) { return s.depth < maxDepth(s) && !s.drill && pay(s, unlockCost(s.depth)) && (s.drill = drillTime(s, s.depth), true); },
     tool: function (s) { return s.tool < TOOLS.length - 1 && pay(s, TOOLS[s.tool + 1].cost) && (s.tool++, true); },
     funnel: function (s) { return s.funnel < 20 && pay(s, funnelCost(s.funnel)) && (s.funnel++, true); },
     seller: function (s) { return !s.seller && pay(s, SELLER_COST) && (s.seller = true, true); },
@@ -206,6 +278,7 @@
   }
 
   var API = {
+    PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
     slotCost: slotCost, priceMult: priceMult, priceCost: priceCost, offlineCost: offlineCost,
