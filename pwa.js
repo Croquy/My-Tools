@@ -1,7 +1,9 @@
 // Rend My Tools installable comme une application (PWA).
+// Le service worker est à côté de pwa.js (racine du site), même quand la page est dans un sous-dossier.
+var SW_URL = new URL('sw.js', document.currentScript ? document.currentScript.src : location.href).href;
 (function () {
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register(SW_URL).catch(function () {}); });
   }
   var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   var deferred = null;

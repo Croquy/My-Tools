@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0a1a">
 <title>Le Sable de Minuit</title>
-<link rel="icon" href="icons/sable-de-minuit.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/sable-de-minuit.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Matemasie&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -78,8 +78,8 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <body>
 <div class="app" id="app">
   <header>
-    <a class="back" href="index.html" aria-label="Retour à l'accueil">←</a>
-    <img src="icons/sable-de-minuit.svg" alt="">
+    <a class="back" href="../index.html" aria-label="Retour à l'accueil">←</a>
+    <img src="../icons/sable-de-minuit.svg" alt="">
     <div class="wm">Le Sable de Minuit</div>
     <div class="coins"><b id="coins">0</b><small id="cps">🪙</small></div>
     <button class="icon" id="opt" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -473,6 +473,6 @@ function frame(t){
 }
 sizeCanvases();catchUp();tickUI(true);requestAnimationFrame(frame);
 </script>
-<script src="pwa.js"></script>
+<script src="../pwa.js"></script>
 </body>
 </html>
