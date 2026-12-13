@@ -21,3 +21,13 @@
     });
   });
 })();
+
+// Mode « site pour ordinateur » sur téléphone (Brave, Chrome…) : la page est rendue sur ~980 px puis réduite. On recompense avec un zoom.
+(function () {
+  var f = function () {
+    var sw = Math.min(screen.width, screen.height) || 0, iw = innerWidth, b = document.body;
+    if (!b) return;
+    b.style.zoom = matchMedia('(pointer:coarse)').matches && sw && iw > sw * 1.4 ? (iw / sw).toFixed(3) : '';
+  };
+  addEventListener('DOMContentLoaded', f); addEventListener('resize', f);
+})();

@@ -94,6 +94,10 @@ button:focus-visible{outline:3px solid #5b8fb9;outline-offset:2px}
 <p class="help">Fais glisser les blocs dans les cases libres. Un bloc ne commence à aspirer qu'une fois que tu l'as touché ; s'il touche le tableau, il aspire le sable de sa couleur qui est contre lui. Un bloc à deux couleurs aspire d'abord celle du milieu. Les blocs et tableaux gelés fondent quand assez de blocs sont remplis ; un bloc à clé, une fois rempli, ouvre les blocs cadenassés ; ceux reliés par une ficelle bougent ensemble, ceux à flèche ne glissent que dans un sens. Un bloc aspire aussi en diagonale et par les coins. Aides gratuites et illimitées, pas de chrono. Après les 6 premiers, les niveaux sont générés à l'infini ; tu peux aussi importer ta propre image.</p>
 </main>
 <script>
+// Mode « site pour ordinateur » sur téléphone (Brave, Chrome…) : la page est rendue sur ~980 px puis réduite, tout devient minuscule. On recompense avec un zoom.
+(function(){const f=()=>{const sw=Math.min(screen.width,screen.height)||0,iw=innerWidth,b=document.body;if(!b)return;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&iw>sw*1.4?(iw/sw).toFixed(3):''};addEventListener('DOMContentLoaded',f);addEventListener('resize',f)})();
+</script>
+<script>
 {
 /*GEN*/const S=14,D=5,RATE=2,CS=34,M=14;
 const C2=(x,y,cx,cy,r)=>(x-cx)**2+(y-cy)**2<=r*r;
