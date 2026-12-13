@@ -397,10 +397,10 @@ const GARNISH_POSITION = {
 
 const BONUS_ITEMS = [
   {id:'shaker',   name:'Shaker',            icon:'🍸',       type:'shaken',  baseCost:250,  costScale:1.6, maxLevel:5},
-  {id:'paille',   name:'Paille',            icon:STRAW_ICON, type:'flat',    baseCost:625,  costScale:1.6, maxLevel:5},
-  {id:'ombrelle', name:'Ombrelle',          icon:'☂️',       type:'flat',    baseCost:1550, costScale:1.6, maxLevel:5},
-  {id:'rondelle', name:"Rondelle d'agrume", icon:'🍋',       type:'flat',    baseCost:3900, costScale:1.6, maxLevel:5},
-  {id:'tip',      name:'Pourboires',        icon:'💬',       type:'percent', baseCost:9750, costScale:1.6, maxLevel:null},
+  {id:'paille',   name:'Paille',            icon:STRAW_ICON, type:'flat',    baseCost:120,  costScale:1.6, maxLevel:5, per:2},
+  {id:'ombrelle', name:'Ombrelle',          icon:'☂️',       type:'flat',    baseCost:300,  costScale:1.6, maxLevel:5, per:4},
+  {id:'rondelle', name:"Rondelle d'agrume", icon:'🍋',       type:'flat',    baseCost:700,  costScale:1.6, maxLevel:5, per:6},
+  {id:'tip',      name:'Pourboires',        icon:'💬',       type:'percent', baseCost:1500, costScale:1.6, maxLevel:null},
 ];
 
 let state = {
@@ -531,7 +531,8 @@ function startTimer(){
 function renderOrder(){
   el('orderName').textContent = currentOrder.name;
   el('orderPrice').textContent = currentOrder.tip + ' 💰';
-  el('shakeFlag').classList.toggle('show', !!currentOrder.shaken);
+  const shakerOwned = (state.bonusLevels.shaker||0) > 0;
+  el('shakeFlag').classList.toggle('show', !!currentOrder.shaken && shakerOwned);
   el('orderQuote').textContent = currentOrder.quote;
   const list = el('recipeList');
   list.innerHTML = '';
@@ -543,7 +544,7 @@ function renderOrder(){
     line.innerHTML = `<span>${ING_MAP[id].name}</span><span class="${cls}">${have} / ${qty}</span>`;
     list.appendChild(line);
   });
-  if(currentOrder.shaken){
+  if(currentOrder.shaken && shakerOwned){
     const line = document.createElement('div');
     line.className = 'line';
     line.innerHTML = `<span>Secoué</span><span class="${shakenDone?'have-ok':'have-neutral'}">${shakenDone?'oui':'non'}</span>`;
@@ -665,6 +666,7 @@ function refreshGlassDependentUI(){
     return;
   }
   updateServeAvailability();
+  el('emptyBtn').disabled = Object.values(poured).reduce((a,b)=>a+b,0) === 0;
   renderShakeButton();
   renderGarnishButtons();
 }
@@ -776,7 +778,7 @@ function computeBonus(){
     bonus += Math.round(currentOrder.tip * 0.05 * shakerLevel);
   }
   ['paille','ombrelle','rondelle'].forEach(id=>{
-    if(garnishAdded[id]) bonus += (state.bonusLevels[id] || 0);
+    if(garnishAdded[id]) bonus += (state.bonusLevels[id] || 0) * BONUS_ITEMS.find(i=>i.id===id).per;
   });
   return bonus;
 }
@@ -818,12 +820,21 @@ function serveOrder(){
   setTimeout(startNewOrder, 700);
 }
 
+// Boutons d'achat : on met juste à jour leur état chaque seconde, sans reconstruire les listes (sinon les taps se perdent).
+let costBtns = [], shopLevel = -1;
+function trackCost(btn, cost){ costBtns.push({btn, cost}); }
+function refreshShops(){
+  const lvl = levelFromXp(state.xp).level;
+  if(lvl !== shopLevel){ renderUpgrades(); renderRecipesTab(); renderBonusShop(); return; }
+  costBtns.forEach(({btn, cost})=>{ btn.disabled = state.coins < cost; });
+}
 function upgradeCost(base, level, scale){ return Math.round(base * Math.pow(scale || 1.7, level)); }
 
 function renderUpgrades(){
   const box = el('upgrades');
   box.innerHTML = '';
   const lvl = levelFromXp(state.xp).level;
+  costBtns = costBtns.filter(c=>!box.contains(c.btn) && c.btn.isConnected); shopLevel = lvl;
 
   const timeCost = upgradeCost(200, state.timeLevel, 1.5);
   const reserveCost = upgradeCost(200, state.reserveLevel, 1.5);
@@ -879,7 +890,7 @@ function renderUpgrades(){
       <button ${r.owned || !levelOk ? 'disabled' : ''}>${label}</button>
     `;
     const btn = row.querySelector('button');
-    if(!r.owned && levelOk){ btn.disabled = state.coins < r.cost; btn.addEventListener('click', r.action); }
+    if(!r.owned && levelOk){ btn.disabled = state.coins < r.cost; trackCost(btn, r.cost); btn.addEventListener('click', r.action); }
     box.appendChild(row);
   });
 }
@@ -888,6 +899,7 @@ function renderRecipesTab(){
   const box = el('recipeShop');
   box.innerHTML = '';
   const lvl = levelFromXp(state.xp).level;
+  costBtns = costBtns.filter(c=>c.btn.isConnected); shopLevel = lvl;
 
   RECIPES.filter(r => r.cost > 0).forEach(r=>{
     const owned = state.unlockedRecipes[r.id];
@@ -906,7 +918,7 @@ function renderRecipesTab(){
     `;
     const btn = row.querySelector('button');
     if(!owned && levelOk){
-      btn.disabled = state.coins < r.cost;
+      btn.disabled = state.coins < r.cost; trackCost(btn, r.cost);
       btn.addEventListener('click', ()=>{
         if(state.coins >= r.cost){
           state.coins -= r.cost;
@@ -924,6 +936,7 @@ function renderRecipesTab(){
 function renderBonusShop(){
   const box = el('bonusShop');
   box.innerHTML = '';
+  costBtns = costBtns.filter(c=>c.btn.isConnected);
 
   BONUS_ITEMS.forEach((item, index)=>{
     const level = state.bonusLevels[item.id] || 0;
@@ -944,8 +957,8 @@ function renderBonusShop(){
         : `${item.icon} +${15*level}% de pourboire, toujours actif (niv. ${level})`;
     }else{
       desc = level === 0
-        ? `${item.icon} Débloque cette garniture — +1 pièce par niveau si ajoutée avant de servir`
-        : `${item.icon} +${level} pièce(s) si ajoutée sur le cocktail (niv. ${level})`;
+        ? `${item.icon} Débloque cette garniture — +${item.per} pièces par niveau si ajoutée avant de servir`
+        : `${item.icon} +${level*item.per} pièces si ajoutée sur le cocktail (niv. ${level})`;
     }
 
     const row = document.createElement('div');
@@ -956,7 +969,7 @@ function renderBonusShop(){
     `;
     const btn = row.querySelector('button');
     if(!maxed){
-      btn.disabled = state.coins < cost;
+      btn.disabled = state.coins < cost; trackCost(btn, cost);
       btn.addEventListener('click', ()=>{
         if(state.coins >= cost){
           state.coins -= cost;
@@ -1026,6 +1039,20 @@ el('resetBtn').addEventListener('click', ()=>{
 });
 
 loadState();
+(function offline(){
+  const now = Date.now();
+  if(state.lastSeen && now > state.lastSeen){
+    const start = Math.max(state.lastSeen, state.freezeUntil);
+    const secs = Math.min(Math.floor((now - start)/1000), Math.floor(state.bankSeconds));
+    if(secs > 5){
+      state.bankSeconds -= secs;
+      const coins = secs * (state.passiveLevel||0), xp = secs * (state.xpPassiveLevel||0) * 0.5;
+      state.coins += coins; state.xp += xp;
+      if(coins || xp) setTimeout(()=>toast(`Pendant ton absence : +${coins} 💰${xp ? ' · +'+Math.round(xp)+' XP' : ''}`), 600);
+    }
+  }
+  state.lastSeen = now; saveState();
+})();
 renderAll();
 startNewOrder();
 
@@ -1037,11 +1064,10 @@ setInterval(()=>{
     if(state.xpPassiveLevel > 0) state.xp += state.xpPassiveLevel * 0.5;
   }
   saveState();
+  state.lastSeen = now;
   renderHeader();
   renderFreezeBanner();
-  renderUpgrades();
-  renderRecipesTab();
-  renderBonusShop();
+  refreshShops();
 }, 1000);
 </script>
 </body>
