@@ -1,5 +1,5 @@
 // Service worker de My Tools : réseau d'abord, cache en secours (hors ligne).
-const CACHE = 'mytools-v1';
+const CACHE = 'mytools-v2'; // v2 : rangement en dossiers (13/12/2026), on jette les anciens chemins
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
