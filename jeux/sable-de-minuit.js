@@ -50,7 +50,7 @@
 
   // Percer jusqu'à la strate suivante prend du temps réel (en secondes), même appli fermée.
   // C'est ce qui fait durer la partie : on ne peut pas tout acheter d'un coup en accumulant.
-  var DRILL = [0, 60, 180, 480, 1200, 2700, 5400, 10800, 18000, 28800, 43200, 64800];
+  var DRILL = [0, 300, 900, 1800, 3600, 5400, 9000, 14400, 21600, 32400, 43200, 64800];
   // ---- Tempête de sable (ascension) ----
   // On peut la lancer dès la strate 3. Elle rapporte des Éclats de temps selon la strate atteinte (suite de Fibonacci),
   // et chaque Éclat achète une Constellation : une seule évolution, gardée pour toujours.
@@ -58,22 +58,22 @@
   var FIB = [0, 0, 0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
   var BASE_MAX_DEPTH = 4;   // sans foret amélioré, on ne perce pas plus bas que la terre rouge
   var PERKS = [
-    { id: 'foret1',   n: 'Foret renforcé',      c: 1,  d: 'Percer jusqu\'à la 6e strate (argile grise).' },
+    { id: 'foret1',   n: 'Foret renforcé',      c: 1,  d: 'Forer jusqu\'à la 6e strate (argile grise).' },
     { id: 'forage2',  n: 'Foreuse huilée',      c: 1,  d: 'Le forage va 2 fois plus vite.' },
     { id: 'depart',   n: 'Équipe de départ',    c: 1,  d: 'Chaque partie commence avec 10 ouvriers de sable blond.' },
     { id: 'prix1',    n: 'Bouche-à-oreille',    c: 2,  d: 'Les sabliers se vendent 2 fois plus cher.' },
     { id: 'entonnoir',n: 'Entonnoir de voyage', c: 2,  d: 'Chaque partie commence avec l\'entonnoir au niveau 3.' },
     { id: 'creuse2',  n: 'Chansons d\'ouvriers', c: 3, d: 'Les ouvriers travaillent 2 fois plus vite.' },
-    { id: 'foret2',   n: 'Foret de cristal',    c: 5,  d: 'Percer jusqu\'à la 8e strate (gypse blanc).', req: 'foret1' },
+    { id: 'foret2',   n: 'Foret de cristal',    c: 5,  d: 'Forer jusqu\'à la 8e strate (gypse blanc).', req: 'foret1' },
     { id: 'etal',     n: 'Étal permanent',      c: 5,  d: 'Tu gardes tes emplacements de sablier après la tempête.' },
     { id: 'forage4',  n: 'Foreuse à vapeur',    c: 5,  d: 'Le forage va encore 2 fois plus vite.', req: 'forage2' },
     { id: 'memoire',  n: 'Mémoire du sable',    c: 5,  d: 'Tu gardes 10 % de tes ouvriers après la tempête.' },
     { id: 'auto',     n: 'Contremaître',        c: 8,  d: 'Embauche des ouvriers tout seul (désactivable).' },
-    { id: 'foret3',   n: 'Foret de lune',       c: 21,  d: 'Percer jusqu\'à la 10e strate (malachite).', req: 'foret2' },
+    { id: 'foret3',   n: 'Foret de lune',       c: 21,  d: 'Forer jusqu\'à la 10e strate (malachite).', req: 'foret2' },
     { id: 'prix2',    n: 'Renommée',            c: 13, d: 'Les sabliers se vendent encore 3 fois plus cher.', req: 'prix1' },
     { id: 'forage8',  n: 'Foreuse lunaire',     c: 13, d: 'Le forage va encore 2 fois plus vite.', req: 'forage4' },
     { id: 'profond',  n: 'Départ en profondeur',c: 13, d: 'Chaque partie commence directement à la 3e strate.' },
-    { id: 'foret4',   n: 'Foret d\'étoile',     c: 89, d: 'Percer jusqu\'au sable d\'étoile.', req: 'foret3' },
+    { id: 'foret4',   n: 'Foret d\'étoile',     c: 89, d: 'Forer jusqu\'au sable d\'étoile.', req: 'foret3' },
     { id: 'eclat',    n: 'Sablier du temps',    c: 21, d: 'La tempête rapporte 50 % d\'Éclats en plus.' }
   ];
   // Étoiles à niveaux : rachetables sans fin, de plus en plus chères. Elles font grandir l'arbre avec la partie.
@@ -118,7 +118,7 @@
       if (bi < 0 || bc > s.coins * 0.25) break; s.coins -= bc; s.workers[bi]++; }
   }
 
-  function unlockCost(i) { return i <= 0 ? 0 : Math.round(60 * Math.pow(17, i - 1)); }
+  function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(16, i - 1)); }
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(5.5, i) * Math.pow(1.15, n)); }
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
   function funnelRate(l) { return l <= 0 ? 0 : 3 * Math.pow(2.2, l - 1); }      // grains/s versés par sablier
