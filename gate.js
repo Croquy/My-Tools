@@ -2,7 +2,8 @@
   var STORAGE_KEY = 'mytools_unlocked_v1';
   var PASSWORD_HASH = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
 
-  if (localStorage.getItem(STORAGE_KEY) === 'true') return;
+  // Débloqué seulement pour le mot de passe actuel : le changer redemande le mot de passe.
+  if (localStorage.getItem(STORAGE_KEY) === PASSWORD_HASH) return;
 
   document.documentElement.style.visibility = 'hidden';
 
@@ -43,7 +44,7 @@
     function tryUnlock(){
       sha256(input.value).then(function(hash){
         if (hash === PASSWORD_HASH) {
-          localStorage.setItem(STORAGE_KEY, 'true');
+          localStorage.setItem(STORAGE_KEY, PASSWORD_HASH);
           gate.remove();
         } else {
           error.textContent = 'Mot de passe incorrect.';

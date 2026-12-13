@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>My Tools – nouveau mot de passe</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0d0a1a;color:#f0ecff;font-family:system-ui,sans-serif}
+  .box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:28px;max-width:460px;width:90%}
+  h1{font-size:18px;margin:0 0 8px}p{color:#b8a8e8;font-size:14px;line-height:1.5}
+  input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#f0ecff;font-size:15px;margin:6px 0}
+  code{display:block;word-break:break-all;background:#1a1428;padding:12px;border-radius:8px;font-size:13px;margin-top:10px;user-select:all}
+  button{margin-top:10px;padding:9px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,#ff79c6,#bd93f9);color:#1a1428;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>🔑 Changer le mot de passe de My Tools</h1>
+  <p>Tape ton nouveau mot de passe deux fois. Le calcul se fait uniquement dans ton navigateur : rien n'est envoyé nulle part.</p>
+  <input id="a" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password">
+  <input id="b" type="password" placeholder="Encore une fois" autocomplete="new-password">
+  <p id="msg"></p>
+  <div id="out" hidden>
+    <p>Dans <b>gate.js</b>, remplace la ligne <b>PASSWORD_HASH</b> par celle-ci (ou envoie-la à Claude) :</p>
+    <code id="line"></code>
+    <button id="copy">Copier la ligne</button>
+  </div>
+</div>
+<script>
+  const $ = id => document.getElementById(id);
+  async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  async function upd(){
+    const a=$('a').value,b=$('b').value;$('out').hidden=true;
+    if(!a){$('msg').textContent='';return}
+    if(a!==b){$('msg').textContent=b?'Les deux ne sont pas identiques.':'';return}
+    $('msg').textContent='';$('line').textContent="var PASSWORD_HASH = '"+await sha256(a)+"';";$('out').hidden=false;
+  }
+  $('a').oninput=upd;$('b').oninput=upd;
+  $('copy').onclick=()=>navigator.clipboard.writeText($('line').textContent).then(()=>{$('copy').textContent='Copié ✓'});
+</script>
+</body>
+</html>
