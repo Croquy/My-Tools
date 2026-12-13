@@ -13,6 +13,6 @@ self.addEventListener('fetch', e => {
     fetch(r).then(res => {
       if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put(r, c)); }
       return res;
-    }).catch(() => caches.match(r).then(m => m || caches.match('/index.html')))
+    }).catch(() => caches.match(r).then(m => m || caches.match(new URL('index.html', self.registration.scope).href)))
   );
 });
