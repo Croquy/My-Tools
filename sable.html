@@ -28,7 +28,11 @@ canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
 button{font:500 15px Outfit,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;box-shadow:0 1px 2px rgba(20,30,60,.06)}
 button.main{background:var(--acc);border-color:var(--acc);color:#fff}
-.tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:72px;height:72px;border-radius:22px;padding:0;font-size:12px}
+.tools{gap:6px}.tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:68px;height:72px;border-radius:22px;padding:0;font-size:12px;font-weight:600;border:2px solid transparent;transition:transform .12s}
+.tools button i{font-style:normal;font-size:27px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}.tools button:active{transform:scale(.9) rotate(-5deg)}.tools button.boing{animation:boing .45s}
+@keyframes boing{0%{transform:scale(1)}30%{transform:scale(1.15) rotate(6deg)}60%{transform:scale(.95) rotate(-4deg)}100%{transform:scale(1)}}
+.z1{background:light-dark(#dcefff,#1d2c3d)}.z2{background:light-dark(#fff0cc,#3a3020)}.z3{background:light-dark(#ffdde8,#3d2230)}.z4{background:light-dark(#e6defe,#2b2540)}.z5{background:light-dark(#d6f5e3,#1d3528)}
+.tools button.main{background:var(--acc);border-color:var(--acc);color:#fff}
 .tools svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:3px solid #5b8fb9;outline-offset:2px}
@@ -58,6 +62,10 @@ button:focus-visible{outline:3px solid #5b8fb9;outline-offset:2px}
 @keyframes tw{0%{transform:rotate(0)}25%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}75%{transform:rotate(-.8deg)}100%{transform:rotate(0)}}.wrap.tw{animation:tw .45s ease}
 .help{color:var(--mute);font-size:14px;text-align:center;max-width:440px;margin:12px 0 0}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="/pwa.js"></script>
 </head>
 <body>
 <main>
@@ -73,11 +81,13 @@ button:focus-visible{outline:3px solid #5b8fb9;outline-offset:2px}
   <div class="over" id="ov"><p>Tableau vidé</p><small id="ovs"></small><button class="main" id="ovb">Niveau suivant</button></div>
 </div>
 <div class="row tools">
-<button id="tv"><svg viewBox="0 0 24 24"><path d="M5 18h9a4 4 0 0 0 0-8H9"/><path d="M9 10V5h4"/><circle cx="7" cy="18" r="2"/></svg>Aspirateur</button>
-<button id="tf"><svg viewBox="0 0 24 24"><path d="M14 4l6 6"/><path d="M17 7l-7 7"/><path d="M10 14l-4 1-2 5 5-2 1-4z"/></svg>Pelle</button>
-<button id="tc"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 18M8.5 15.5L20 6"/></svg>Ciseaux</button></div>
+<button id="tv" class="z1"><i>🌀</i>Aspirateur</button>
+<button id="tf" class="z2"><i>🪣</i>Pelle</button>
+<button id="tc" class="z3"><i>✂️</i>Ciseaux</button>
+<button id="tt" class="z4"><i>🌪️</i>Tornade</button>
+<button id="sh" class="z5"><i>📳</i>Secouer</button></div>
 <p class="help" id="bcnt" style="margin:6px 0 0">Bonus utilisés : 0</p><p class="help" id="hint" style="min-height:1.5em;margin:2px 0 0"></p>
-<div class="row" style="margin-top:4px"><button id="sh">🌪️ Tornade</button><button id="re">Recommencer</button></div>
+<div class="row" style="margin-top:4px"><button id="re">↺ Recommencer</button></div>
 <div class="row nav"><button id="pv" aria-label="Niveau précédent">‹ Précédent</button><label class="go">Niveau <input id="go" type="number" min="1" inputmode="numeric"></label><button id="sk" aria-label="Niveau suivant">Suivant ›</button></div>
 <div class="row"><label class="imp" for="imp">Importer une image</label><input type="file" id="imp" accept="image/*" hidden>
 <label class="nk">Couleurs <select id="nk"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label></div>
@@ -603,7 +613,7 @@ function update(dt,now){gAcc+=dt;let gs_=0;while(gAcc>=40&&gs_<3){gAcc-=40;gs_++
   if(fin){done+=fin;for(const x of blocks)if(x.lock&&keys>=x.lock){x.lock=0;x.unl=now}for(const P of pics)if(P.ice)P.ice=Math.max(0,P.ice-fin);for(const b of blocks)if(b.myst&&b.st==='live'){b.myst=Math.max(0,b.myst-fin);if(!b.myst)b.rev=now}for(const b of blocks)if(b.ice&&b.st==='live'){b.ice=Math.max(0,b.ice-fin);if(!b.ice){b.st='fade';b.t=now;b.wasIce=1}}reocc();
     if(drag&&drag.gr.some(b=>b.st!=='live'))drag=null}
   for(const b of blocks)if(b.st==='fade'&&now-b.t>400)b.st='gone';
-  if(!finished&&total===0&&!parts.length){finished=true;{const k=bKey();if(k!=null){bst[k]=k in bst?Math.min(bst[k],bon):bon;wrJ('sc2-bon',bst)}}if(!custom){doneSet.add(li);wrJ('sc2-done',[...doneSet])}else if(custom.daily){daily.add(custom.daily);wrJ('sc2-daily',[...daily])}else if(custom.mineId){const it=mine.find(m=>m.id===custom.mineId);if(it){it.done=1;wrJ('sc2-mine',mine)}}$('ovs').textContent=`${L.n} : plus un grain, ${bon?'avec '+bon+' bonus':'sans aucun bonus ★'}. Prends ton temps pour le suivant.`;$('ov').classList.add('on')}
+  if(!finished&&total===0&&!parts.length){finished=true;{const k=bKey();if(k!=null){bst[k]=k in bst?Math.min(bst[k],bon):bon;wrJ('sc2-bon',bst)}}if(!custom){doneSet.add(li);wrJ('sc2-done',[...doneSet])}else if(custom.daily){daily.add(custom.daily);wrJ('sc2-daily',[...daily])}else if(custom.mineId){const it=mine.find(m=>m.id===custom.mineId);if(it){it.done=1;wrJ('sc2-mine',mine)}}$('ovb').textContent=nextDay()?'Jour suivant':'Niveau suivant';$('ovs').textContent=`${L.n} : plus un grain, ${bon?'avec '+bon+' bonus':'sans aucun bonus ★'}. Prends ton temps pour le suivant.`;$('ov').classList.add('on')}
   hud()}
 function blockPath(b,ins,rad){ctx.beginPath();const has=(a,d)=>b.cells.some(([p,q])=>p===a&&q===d);
   for(const[r,c]of b.cells){const U=has(r-1,c),Dn=has(r+1,c),Lf=has(r,c-1),Rt=has(r,c+1),x=M+c*CS+b.ox,y=M+r*CS+b.oy;
@@ -666,9 +676,11 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const p=loc(e),tr=Math.rou
   for(let i=0;i<40;i++){const er=tr-drag.dr,ec=tc-drag.dc;if(!er&&!ec)break;const opts=Math.abs(er)>=Math.abs(ec)?[[Math.sign(er),0],[0,Math.sign(ec)]]:[[0,Math.sign(ec)],[Math.sign(er),0]];let moved=false;
     for(const[a,d]of opts){if(!a&&!d)continue;if(canShift(drag.gr,a,d)){shift(drag.gr,a,d);drag.dr+=a;drag.dc+=d;moved=true;break}}if(!moved)break}});
 const end=()=>drag=null;cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+function boing(id){const e=$(id);e.classList.remove('boing');void e.offsetWidth;e.classList.add('boing')}
+function tornado(){if(finished)return;let any=false;for(const{g,gs,ice}of pics){if(ice)continue;const idx=[],vals=[];for(let k=0;k<g.length;k++)if(g[k]){idx.push(k);vals.push([g[k],gs[k]])}if(vals.length>1)any=true;for(let i=vals.length-1;i>0;i--){const j=rnd(i+1);[vals[i],vals[j]]=[vals[j],vals[i]]}idx.forEach((k,i)=>{g[k]=vals[i][0];gs[k]=vals[i][1]})}if(any){bump();boing('tt');const w=$('wrap');w.classList.remove('tw');void w.offsetWidth;w.classList.add('tw')}}
 function shake(){if(finished)return;let any=false;for(const P of pics){if(P.ice)continue;const{g,gs,GW,GH}=P,v=[];for(let y=GH-1;y>=0;y--)for(let x=0;x<GW;x++){const k=y*GW+x;if(g[k]){v.push([g[k],gs[k]]);g[k]=0}}
   const old=g.slice();let i=0;for(let y=GH-1;y>=0&&i<v.length;y--){const n=Math.min(GW,v.length-i),x0=Math.floor((GW-n)/2);for(let j=0;j<n;j++){const k=y*GW+x0+j;g[k]=v[i][0];gs[k]=v[i][1];i++}}for(let k=0;k<g.length;k++)if(g[k]!==old[k]){any=true;break}}
-  if(any){bump();const w=$('wrap');w.classList.remove('tw');void w.offsetWidth;w.classList.add('tw')}}
+  if(any){bump();boing('sh');const w=$('wrap');w.classList.remove('tw');void w.offsetWidth;w.classList.add('tw')}}
 function reach(b){for(const z of zones(b)){const g=z.pic.g,GW=z.pic.GW;for(let y=z.y0;y<z.y1;y++)for(let x=z.x0;x<z.x1;x++)if(g[y*GW+x]-1===b.c)return true}return false}
 function sweep(c,b,count){const cell=b.cells[0];for(const P of pics){const g=P.g,gs=P.gs;for(let k=0;k<g.length;k++)if(g[k]-1===c){const xx=k%P.GW,yy=k/P.GW|0;
   parts.push({b,c,s:gs[k],x0:M+P.c*CS+(xx+.5)*CS/S,y0:M+P.r*CS+(yy+.5)*CS/S,cell,t:0,d:350+Math.random()*350});g[k]=0;cnt[c]--;total--;if(count)b.got++}}}
@@ -686,7 +698,8 @@ function useTool(b){const now=performance.now();if(b.myst)return;
   if(used)bump();setTool(null)}
 function setTool(t){tool=t;for(const[id,k]of[['tv','vac'],['tf','fill'],['tc','cut']])$(id).classList.toggle('main',tool===k);$('hint').textContent=tool?{vac:'Touche un bloc : toute sa couleur est aspirée du tableau.',fill:'Touche un bloc : il se remplit d\'un coup.',cut:'Touche un bloc : il est coupé en deux. Recoupe si besoin.'}[tool]:'';}
 function save(){try{localStorage.setItem('sc2-level',li)}catch(e){}}
-$('sh').onclick=shake;$('tv').onclick=()=>setTool(tool==='vac'?null:'vac');$('tf').onclick=()=>setTool(tool==='fill'?null:'fill');$('tc').onclick=()=>setTool(tool==='cut'?null:'cut');$('re').onclick=load;const next=()=>{if(custom)custom=null;else li++;save();load()};$('sk').onclick=next;
+$('sh').onclick=shake;$('tt').onclick=tornado;$('tv').onclick=()=>setTool(tool==='vac'?null:'vac');$('tf').onclick=()=>setTool(tool==='fill'?null:'fill');$('tc').onclick=()=>setTool(tool==='cut'?null:'cut');$('re').onclick=load;const nextDay=()=>{if(!custom||!custom.daily)return null;const now=new Date(),y=now.getFullYear(),m=now.getMonth(),cur=+custom.daily.split('-')[2],td=now.getDate(),c=[];for(let d=cur+1;d<=td;d++)c.push(d);for(let d=1;d<cur;d++)c.push(d);for(const d of c){const dt=new Date(y,m,d);if(!daily.has(dKey(dt)))return dt}return null};
+const next=()=>{const nd=nextDay();if(nd)custom=dailyLevel(nd);else if(custom)custom=null;else li++;save();load()};$('sk').onclick=next;
 function dailyLevel(d=new Date()){const lv={...genDay(d)};const ds=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});lv.n=(dKey(d)===dKey(new Date())?'Niveau du jour · '+ds:'Jour du '+ds)+' · '+lv.n;lv.daily=dKey(d);return lv}
 function saveMine(lv){const id=Date.now(),n=mine.length?Math.max(...mine.map(m=>m.num||0))+1:1;lv.n='Mon niveau '+n;lv.mineId=id;
   const{pf,PF,img,...rest}=lv;mine.unshift({id,num:n,date:id,lvl:rest,img});if(mine.length>30)mine.length=30;
