@@ -193,3 +193,10 @@ test('entonnoir : ne s\'achète plus quand il verse déjà 1,5 fois plus que les
   assert.ok(M.funnelEnough(s)); assert.ok(!M.buy.funnel(s)); assert.strictEqual(s.funnel, 3);
   s.workers[0] = 400; assert.ok(!M.funnelEnough(s)); assert.ok(M.buy.funnel(s));
 });
+
+test('constellations de départ : effet immédiat sur la partie en cours', () => {
+  const s = M.newState(0); s.eclats = 50; s.funnel = 0; s.hand = 3; s.storms = 1;
+  assert.ok(M.buyPerk(s, 'entonnoir')); assert.strictEqual(s.funnel, 3);
+  assert.ok(M.buyPerk(s, 'outil')); assert.strictEqual(s.hand, 20);
+  assert.ok(M.buyPerk(s, 'depart')); assert.strictEqual(s.workers[0], 10);
+});
