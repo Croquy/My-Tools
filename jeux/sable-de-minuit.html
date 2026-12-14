@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.20.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.21.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -261,10 +261,12 @@ function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,
 function auxW(){const a=S.funnel>0,b=!!S.seller;return a&&b?32:(a?32:54)+(b?32:54)}
 // En flux, on ne montre que 3 sabliers (plus grands) : les suivants donnent leur bonus de prix.
 function visN(){return M.flowMode(S)?Math.min(3,S.slots.length):S.slots.length}
-function auxItems(){const x0=visN()*slotW(),a=S.funnel>0,b=!!S.seller,y=GH/2-8;
+function auxItems(){const x0=gOff()+visN()*slotW(),a=S.funnel>0,b=!!S.seller,y=GH/2-8;
   if(a&&b)return{w:32,items:[{k:'f',cx:x0+16,cy:20,r:12,full:false},{k:'m',cx:x0+16,cy:54,r:12,full:false}]};
   const items=[];let x=x0;for(const k of['f','m']){const on=k==='f'?a:b,w=on?32:54;items.push({k,cx:x+w/2,cy:y,r:on?12:18,full:!on});x+=w}return{w:x-x0,items}}
-function slotW(){return Math.max(40,Math.min(cmpMode()?(M.flowMode(S)?96:72):58,(DW-12-auxW())/Math.max(1,visN())))}const MERCH=new Image();MERCH.src='img/marchand.webp';function slotRect(k){const w=slotW();const x0=k*w;return{x:x0,w,cx:x0+w/2}}
+function slotW(){return Math.max(40,Math.min(cmpMode()?(M.flowMode(S)?96:72):58,(DW-12-auxW())/Math.max(1,visN())))}const MERCH=new Image();MERCH.src='img/marchand.webp';// En flux, la rangée (3 sabliers + entonnoir et marchand) est centrée dans une boîte pleine largeur : le sablier qui se retourne a de la place.
+function gOff(){return M.flowMode(S)?Math.max(0,(DW-8-(visN()*slotW()+auxW()))/2):0}
+function slotRect(k){const w=slotW();const x0=gOff()+k*w;return{x:x0,w,cx:x0+w/2}}
 const FRAME={classique:'#c79a6b',fiole:'#8be9fd',raye:'#bd93f9',double:'#ff79c6',spirale:'#98fbca',lune:'#c9c2e0',couronne:'#e5c3ff',etoile:'#ffffff'};
 // Contour d'un bulbe (haut ou bas) selon la forme.
 function bulb(c,shape,cx,yTop,yBot,hw,neck,down){
@@ -305,24 +307,25 @@ function glassFrame(c,id,cx,top,bot,hw){if(!(hw>2))return;
     if(!up){c.fillStyle=dk;for(const fx of[x0+4,x0+W-4]){c.beginPath();c.arc(fx,y+ph,1.9,0,Math.PI);c.fill()}}}}
 // Décor du mode flux : un cycle par sablier (7 à 13 s), avec un retournement lent et des couleurs tirées parmi tes sables.
 const flowVis=[],FLIP_MS=1600;
+let look=[];try{look=JSON.parse(localStorage.getItem('sdm-look')||'[]')||[]}catch(_){} // style choisi pour chaque sablier en flux
 function newVis(sh,now){const av=[];for(let i=0;i<S.depth;i++)if(S.workers[i]||S.inv[i]>1)av.push(i);if(!av.length)av.push(0);
   const pool=av.slice(),cols=[];for(let b=0;b<sh.bands;b++){if(!pool.length)pool.push(...av);cols.push(pool.splice(Math.random()*pool.length|0,1)[0])}
   return{sh:sh.id,t0:now,P:7000+Math.random()*6000,layers:cols.map(c=>({c,n:sh.cap/sh.bands})),spark:0}}
 function drawGlass(now){
-  {const L=layout(),h=L.cmp?Math.round(Math.max(86,Math.min(130,L.sky-26))):86,gb=$('glassBox'),w=visN()*slotW()+auxW()+'px',hh=h+'px',tp=(L.cmp?Math.round(L.sky-h-4-dScroll):4)+'px';
+  {const L=layout(),h=L.cmp?Math.round(Math.max(86,Math.min(130,L.sky-26))):86,gb=$('glassBox'),w=(M.flowMode(S)?DW-8:visN()*slotW()+auxW())+'px',hh=h+'px',tp=(L.cmp?Math.round(L.sky-h-4-dScroll):4)+'px';
     // en mode tassé, les sabliers sont posés sur la dune, en bas du ciel
     if(gb.style.top!==tp)gb.style.top=tp;if(gb.style.width!==w||gb.style.height!==hh){gb.style.width=w;gb.style.height=hh;sizeCanvases()}}
   const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
   const flow=M.flowMode(S);
   S.slots.forEach((sl,k)=>{
     if(k>=visN())return;
-    const R=slotRect(k),sh=M.shapeOf(flow?M.bestShape(S):sl.shape),cx=R.cx,top=9,bot=GH-32,mid=(top+bot)/2,hw=Math.min(R.w*.36,(bot-top)*.4),neck=2.2;
+    const R=slotRect(k),sh=M.shapeOf(flow?(look[k]&&S.shapes.includes(look[k])?look[k]:M.bestShape(S)):sl.shape),cx=R.cx,top=9,bot=GH-32,mid=(top+bot)/2,hw=Math.min(R.w*.36,(bot-top)*.4),neck=2.2;
     if(dScroll>8){c.fillStyle='rgba(13,10,26,.55)';rrect(c,R.x+2,0,R.w-4,GH,10);c.fill()}
     if(flow){ // en flux : chaque sablier vit son propre cycle, lent et décalé (pur décor : la vente, elle, est continue)
       let V=flowVis[k];if(!V||V.sh!==sh.id){V=flowVis[k]=newVis(sh,now);V.t0=now-Math.random()*V.P}
       let q=(now-V.t0)/V.P;if(q>=1){flowVis[k]=V=newVis(sh,now);q=0}
       const f=FLIP_MS/V.P;let rot=0;
-      c.save();c.translate(cx,mid);if(q<f){const e=q/f;rot=Math.PI*(e<.5?2*e*e:1-2*(1-e)*(1-e));c.rotate(rot);const z=1-.32*Math.sin(rot);c.scale(z,z)} /* rétréci pendant le retournement : il ne déborde pas */c.translate(-cx,-mid);
+      c.save();c.translate(cx,mid);if(q<f){const e=q/f;rot=Math.PI*(e<.5?2*e*e:1-2*(1-e)*(1-e));c.rotate(rot)}c.translate(-cx,-mid);
       glassBack(c,sh.id,cx,top,mid,bot,hw,neck);
       if(q<f){c.save();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.clip();stack(c,V.layers,sh.cap,bot,mid,cx,hw,now);c.restore()}
       else{const qq=(q-f)/(1-f);let left=qq*sh.cap;const topL=V.layers.map(L=>({...L})),botL=[];
@@ -415,10 +418,13 @@ dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;con
   else if(S.drill>0){M.tapDrill(S);burst('d',DW/2,S.depth*bh+sky,'#bd93f9',4)}
   else openSheet('drill');
 });
-gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(tryStar(p.x+4,p.y+4))return;if(p.x>=visN()*slotW()){const A=auxItems(),it=A.items.reduce((a,b)=>Math.abs(b.cx-p.x)<Math.abs(a.cx-p.x)?b:a),fun=it.k==='f';
-    if(fun&&S.funnel<20&&S.coins>=M.funnelCost(S.funnel)){M.buy.funnel(S);toast(`Entonnoir niveau ${S.funnel} : ${fmt(M.funnelRate(S.funnel))} grains/s`);save()}
+gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(tryStar(p.x+4,p.y+4))return;if(p.x>=gOff()+visN()*slotW()){const A=auxItems(),it=A.items.reduce((a,b)=>Math.abs(b.cx-p.x)<Math.abs(a.cx-p.x)?b:a),fun=it.k==='f';
+    if(fun&&M.buy.funnel(S)){toast(`Entonnoir niveau ${S.funnel} : ${fmt(M.funnelRate(S.funnel))} grains/s`);save()}
     else if(!fun&&!S.seller&&S.coins>=M.SELLER_COST){M.buy.seller(S);toast('L\'apprenti marchand vend désormais tout seul.');save()}
     else openSheet('up');return}let k=-1;S.slots.forEach((_,j)=>{const R=slotRect(j);if(p.x>=R.x&&p.x<R.x+R.w)k=j});if(k<0)return;
+  if(M.flowMode(S)){ // en flux, toucher un sablier change son style (pur décor), parmi les formes que tu possèdes
+    const own=M.SHAPES.filter(x=>S.shapes.includes(x.id)).map(x=>x.id),cur=look[k]||M.bestShape(S),nx=own[(own.indexOf(cur)+1)%own.length];
+    look[k]=nx;try{localStorage.setItem('sdm-look',JSON.stringify(look))}catch(_){}toast(`Style : ${M.shapeOf(nx).n}`,1200);return}
   const sl=S.slots[k],R=slotRect(k),r=M.tapPour(S,k);
   if(r===-1){addFloat(R.cx,30,'Retourné !','#98fbca','g');return}
   if(r>0){const c=sl.seg.length?M.STRATA[sl.seg[sl.seg.length-1].c].col:'#e8d3a1';burst('g',R.cx,20,c,5);refreshInv()}
@@ -521,7 +527,7 @@ function renderSheet(){
     if(S.slots.length<M.MAX_SLOTS)B.append(swIcon(row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,()=>S.slots.length>=3?`En mode flux : +10 % sur le prix de vente${M.flowBonus(S)>1?` (aujourd'hui ×${fmt(M.flowBonus(S))})`:''}.`:'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S)),'⏳'));
     else B.append(el(`<p class="note">Ton étal est plein : ${M.MAX_SLOTS} sabliers (en mode flux : prix ×${fmt(1+0.1*(M.MAX_SLOTS-3))}).</p>`));
     sec('Formes');
-    help(`Tes sabliers prennent tout seuls la plus belle forme que tu possèdes. Une forme à plusieurs couches veut une couleur différente par couche : il faut un ouvrier qui creuse sur autant de strates (3 ouvriers pour le Rayé). Plus le sablier est beau, plus il se vend cher. L'entonnoir puise d'abord dans le sable le plus abondant, complète avec une autre couleur s'il en manque une, et garde toujours une petite réserve de chaque sable pour les commandes. Mode flux : avec au moins 3 sabliers et un entonnoir assez rapide, les sabliers ne se retournent plus, le sable coule en continu au prix de ta plus belle forme, et chaque sablier au-delà du 3e ajoute +10 % au prix.`);
+    help(`Tes sabliers prennent tout seuls la plus belle forme que tu possèdes. Une forme à plusieurs couches veut une couleur différente par couche : il faut un ouvrier qui creuse sur autant de strates (3 ouvriers pour le Rayé). Plus le sablier est beau, plus il se vend cher. L'entonnoir puise d'abord dans le sable le plus abondant, complète avec une autre couleur s'il en manque une, et garde toujours une petite réserve de chaque sable pour les commandes. Mode flux : avec au moins 3 sabliers et un entonnoir assez rapide, le sable coule en continu au prix de ta plus belle forme (touche un sablier pour changer son style, c'est juste pour le plaisir des yeux), et chaque sablier au-delà du 3e ajoute +10 % au prix.`);
     M.SHAPES.forEach(sh=>{if(sh.id==='classique')return;const own=S.shapes.includes(sh.id);
       const r=row(FRAME[sh.id],sh.n,`${sh.bands>1?sh.bands+' couleurs différentes':'Une couleur'} · ${fmt(sh.cap)} grains · prix ×${String(sh.mult).replace('.',',')}`,
         ()=>own?(sh.bands>M.colorsAvail(S)?{t:'Acheté ✓',s:`${sh.bands} ouvriers`,ok:false}:{t:'Acheté ✓',ok:false}):sh.bands>M.colorsAvail(S)?{t:'🔒',s:`${sh.bands} ouvriers`,ok:false}:{t:fmt(sh.cost)+' 🪙',ok:S.coins>=sh.cost},()=>{if(M.buy.shape(S,sh.id))toast(`${sh.n} acheté : tes sabliers vides prennent cette forme.`)});if(own)r.classList.add('owned');B.append(r)});
