@@ -45,6 +45,7 @@ header img{width:34px;height:34px;border-radius:6px;cursor:pointer;flex:none}
 .icon{width:36px;padding:0;display:grid;place-items:center;flex:none;background:transparent;border-color:var(--border)}
 .icon svg{width:18px;height:18px}
 .icon{font-size:18px;color:var(--text-mid);text-decoration:none;height:36px;border:1px solid var(--border);border-radius:var(--radius-md)}
+.goal.early{color:#ffe9b0;font-weight:700;font-size:13px;animation:gPulse 2s ease-in-out infinite}@keyframes gPulse{50%{opacity:.6}}
 .goal{flex:none;font-size:12px;color:var(--text-mid);text-align:center;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dreamer{position:absolute;right:48px;top:0;height:auto;min-height:0;width:auto;z-index:4;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;color:#ffe9b0;font:700 11px var(--font-body);font-variant-numeric:tabular-nums;animation:dIn .5s ease-out,dBob 3s ease-in-out .5s infinite}
 .dreamer[hidden]{display:none}.dreamer svg{width:54px;height:62px;display:block;flex:none}.dreamer span{background:rgba(13,10,26,.7);border:1px solid #ffd479;border-radius:9px;padding:0 6px;margin-top:-3px;line-height:16px}
@@ -113,7 +114,8 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 .win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,3,12,.7);z-index:30}
 .win[hidden],#chp[hidden]{display:none!important}
 .win div{background:var(--surface);border:1px solid var(--purple);border-radius:var(--radius-2xl);padding:22px;max-width:340px;text-align:center}
-.win p{margin:0 0 12px}.win h2{font:400 22px/1.2 var(--font-display);margin:0 0 10px;background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.win p{margin:0 0 12px}
+.win .howto{text-align:left;background:rgba(189,147,249,.1);border:0;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:13px;line-height:19px;max-width:none}.win .howto b{display:block;margin-bottom:4px}.win .howto span{display:flex;gap:8px;align-items:center;margin:3px 0}.win h2{font:400 22px/1.2 var(--font-display);margin:0 0 10px;background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
 .stats span{white-space:nowrap}
 </style>
 </head>
@@ -145,16 +147,16 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
   </nav>
 </div>
 <div class="toast" id="toast" hidden></div>
-<div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
+<div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.27.2"></script>
+<script src="sable-de-minuit.js?v=2.28.0"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.27.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.28.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -336,6 +338,8 @@ function drawGlass(now){
   const flow=M.flowMode(S);
   S.slots.forEach((sl,k)=>{
     if(k>=visN())return;
+    /* Début de partie : halo doré qui pulse sur le sablier à toucher (le remplir, puis le vendre). */
+    if(k===0&&S.sold<3&&!flow&&(sl.st==='full'||S.inv.some(x=>x>=1))){const R0=slotRect(0);c.fillStyle=`rgba(255,212,121,${(.16+.14*Math.sin(now/280)).toFixed(3)})`;rrect(c,R0.x+3,2,R0.w-6,GH-6,12);c.fill()}
     const R=slotRect(k),sh=M.shapeOf(flow?(look[k]&&S.shapes.includes(look[k])?look[k]:M.bestShape(S)):sl.shape),cx=R.cx,top=9,bot=GH-32,mid=(top+bot)/2,hw=Math.min(R.w*.36,(bot-top)*.4),neck=2.2;
     if(dScroll>8){c.fillStyle='rgba(13,10,26,.55)';rrect(c,R.x+2,0,R.w-4,GH,10);c.fill()}
     if(flow){ // en flux : chaque sablier vit son propre cycle, lent et décalé (pur décor : la vente, elle, est continue)
@@ -708,10 +712,11 @@ function canGlass(){if(S.offer||S.order)return true;if(S.slots.length<M.MAX_SLOT
 function canUp(){return M.UPGRADES.some(u=>M.canUp(S,u.id))||(!S.seller&&S.coins>=M.SELLER_COST)||(S.funnel<20&&!M.funnelEnough(S)&&S.coins>=M.funnelCost(S.funnel))||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
 
 function goalText(){
-  if(S.sold===0&&S.inv.every(x=>x<1)&&S.slots[0].fill===0)return 'Tape sur le sable pour creuser';
-  if(S.sold===0&&S.slots[0].st==='fill')return 'Puis tape sur le sablier pour le remplir';
-  if(S.sold===0&&S.slots[0].st==='full')return 'Il est plein : tape dessus pour le vendre';
-  if(M.taoLocked(S))return `Outil niveau ${M.TAO_HAND} → un 1er ouvrier`;
+  if(S.sold<3&&S.slots[0].st==='full')return 'Sablier plein : tape dessus pour le vendre';
+  if(S.sold<3&&S.slots[0].st==='run')return 'Il se retourne et se vend…';
+  if(S.sold<3&&S.inv.every(x=>x<1))return 'Tape sur le sable pour creuser';
+  if(S.sold<3&&S.slots[0].st==='fill')return 'Tape sur le sablier pour y verser ton sable';
+  if(M.taoLocked(S))return S.coins>=M.handCost(S.hand)?`Améliore ton outil : onglet Ouvriers (niv. ${S.hand}/${M.TAO_HAND})`:`Creuse, remplis, vends… (outil niv. ${S.hand}/${M.TAO_HAND})`;
   if(!S.seller)return `L'apprenti marchand (${fmt(M.SELLER_COST)} 🪙, Mon étal)`;
   if(!S.funnel)return `Un entonnoir (${fmt(M.funnelCost(0))} 🪙, Mon étal)`;
   if(S.depth<12&&S.depth===1&&S.coins<M.unlockCost(1)/2)return `Monte ton ouvrier, puis fore (${fmt(M.unlockCost(1))} 🪙)`;
@@ -737,7 +742,10 @@ const STORY=[
  ['La tempête',"Le vent s'est levé d'un coup. Le sable a tout recouvert : l'étal, le puits, les ouvriers. Quand il est retombé, il ne restait que toi, tes sabliers… et, dans ta poche, des éclats qui brillent comme des morceaux de nuit. Le registre du Marchand s'est ouvert tout seul sur une carte du ciel. Chaque éclat y allume une étoile."]
 ];
 function storyDue(){return Math.min(11,S.won?12:S.depth-1)+(S.won?1:0)}
-function showChapter(i){$('chp').hidden=true;$('chn').textContent=i===12?'Fin de la première nuit':i===13?'Interlude':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];$('win').hidden=false}
+function showChapter(i){$('chp').hidden=true;$('chn').textContent=i===12?'Fin de la première nuit':i===13?'Interlude':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];
+  /* Premier chapitre : la boucle du jeu en trois gestes (vécu : une testeuse ne savait pas qu'il fallait remplir puis vendre le sablier). */
+  $('chh').hidden=i!==0;if(i===0)$('chh').innerHTML=`<b>Comment jouer</b><span>${ico('tap',16)} Tape sur le sable pour creuser.</span><span>${ico('glass',16)} Tape sur le sablier pour y verser ton sable.</span><span><i style="font-style:normal;width:16px;flex:none;text-align:center;font-size:14px">🪙</i>Plein, tape encore : il se retourne et se vend.</span><span>${ico('pick',16)} Avec tes pièces, améliore ton outil (onglet Ouvriers).</span>`;
+  $('win').hidden=false}
 // Une ligne d'histoire par ouvrier, montrée la première fois qu'on l'embauche.
 const WLINE=[
  "Tao est arrivé le premier, une pelle sur l'épaule. « J'ai vu de la lumière à l'étal. Ça faisait longtemps. » Il ne parle pas beaucoup, mais il siffle en creusant.",
@@ -778,7 +786,7 @@ function tickUI(force){
   $('coins').textContent=fmt(S.coins)+' 🪙';
   const now=Date.now();cpsAcc=cpsAcc.filter(x=>now-x.t<30000);const span=Math.max(5,Math.min(30,(now-(cpsAcc[0]?cpsAcc[0].t:now))/1000));
   const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;lastCps=cps;$('cps').innerHTML=[cps>0?`${fmt(cps)}/s`:'',S.rep>0?`${ico('rep',12)}×${fmt(M.repMult(S))}`:''].filter(Boolean).join(' · ');
-  {const g=goalText();$('goal').textContent=g;$('goal').hidden=!g}refreshInv();
+  {const g=goalText();$('goal').textContent=g;$('goal').hidden=!g;$('goal').classList.toggle('early',S.sold<3||M.taoLocked(S))}refreshInv();
   if(!remind&&now-S.born>2*864e5&&now-(S.lastBackup||0)>7*864e5){remind=true;setTimeout(()=>toast('Petit rappel : télécharge ta sauvegarde de temps en temps (Réglages → Sauvegarde).',5000),4000)}
   $('tDig').classList.toggle('has',canDig());$('tDrill').classList.toggle('has',canDrill());$('tGlass').classList.toggle('has',canGlass());$('tUp').classList.toggle('has',canUp());
   const showStar=S.storms>0||S.depth>=M.STORM_MIN;$('tStar').hidden=!showStar;document.querySelector('nav').style.setProperty('--tabs',showStar?5:4);
