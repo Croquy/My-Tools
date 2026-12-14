@@ -20,6 +20,7 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 | Enfant : comportement, aventure, quiz | `enfant/` | pas encore de fiche |
 | Organisation : agenda (+ variantes), calendrier de garde, comptes, carnet, morning | `organisation/` | pas encore de fiche |
 | Projet : équipe, chiffrage | `projet/` | pas encore de fiche |
+| Idées de jeux à venir (feuille de route, ordre conseillé) | — | `docs/idees-jeux.md` |
 | Images générées (Flux) : consignes, prompts, quota | `jeux/img/` | `docs/images-flux.md` |
 
 Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs/<outil>.md`) et l'ajouter ici.
