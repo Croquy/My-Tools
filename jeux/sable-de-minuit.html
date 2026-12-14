@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.7';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.16.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -183,7 +183,12 @@ function shadeCol(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&25
 // Géométrie du désert (sert au dessin ET au toucher).
 // Les strates ouvertes se partagent toute la hauteur (une seule au début : elle prend tout), la strate suivante reste une fine bande en bas.
 // Chaque strate garde au moins 34 px : au-delà, le désert défile (glisser du doigt).
-function layout(){const sky=Math.max(92,DH*.2),n=Math.min(12,S.depth+(S.depth<12?1:0)),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=Math.max(34,(avail-lockH)/S.depth),maxS=Math.max(0,sky+S.depth*bh+lockH-DH);return{sky,n,bh,lockH,maxS}}
+// Une fois l'entonnoir et le marchand achetés, il n'y a plus besoin de taper dans les strates :
+// elles se tassent en fines lignes en bas, et le ciel (sabliers, lune, étoiles filantes) prend la place.
+function cmpMode(){return S.funnel>0&&!!S.seller}
+function layout(){const n=Math.min(12,S.depth+(S.depth<12?1:0));
+  if(cmpMode()){const lockH=S.depth<12?22:0,bh=Math.max(20,Math.min(28,(DH*.48-lockH)/S.depth)),sky=Math.max(DH*.5,DH-S.depth*bh-lockH);return{sky,n,bh,lockH,maxS:Math.max(0,sky+S.depth*bh+lockH-DH),cmp:true}}
+  const sky=Math.max(92,DH*.2),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=Math.max(34,(avail-lockH)/S.depth),maxS=Math.max(0,sky+S.depth*bh+lockH-DH);return{sky,n,bh,lockH,maxS}}
 let dScroll=0,dDepth=0,dGest=null;
 const SHOOT_MS=7000;let shoot=null,shootNext=performance.now()+45000;
 function shootPos(now){const k=(now-shoot.t0)/SHOOT_MS;return{x:shoot.x0+k*DW*.55,y:shoot.y0+k*Math.min(40,DH*.12)}}
@@ -256,7 +261,7 @@ function auxW(){const a=S.funnel>0,b=!!S.seller;return a&&b?32:(a?32:54)+(b?32:5
 function auxItems(){const x0=S.slots.length*slotW(),a=S.funnel>0,b=!!S.seller,y=GH/2-8;
   if(a&&b)return{w:32,items:[{k:'f',cx:x0+16,cy:20,r:12,full:false},{k:'m',cx:x0+16,cy:54,r:12,full:false}]};
   const items=[];let x=x0;for(const k of['f','m']){const on=k==='f'?a:b,w=on?32:54;items.push({k,cx:x+w/2,cy:y,r:on?12:18,full:!on});x+=w}return{w:x-x0,items}}
-function slotW(){return Math.max(40,Math.min(58,(DW-12-auxW())/Math.max(1,S.slots.length)))}const MERCH=new Image();MERCH.src='img/marchand.webp';function slotRect(k){const w=slotW();const x0=k*w;return{x:x0,w,cx:x0+w/2}}
+function slotW(){return Math.max(40,Math.min(cmpMode()?72:58,(DW-12-auxW())/Math.max(1,S.slots.length)))}const MERCH=new Image();MERCH.src='img/marchand.webp';function slotRect(k){const w=slotW();const x0=k*w;return{x:x0,w,cx:x0+w/2}}
 const FRAME={classique:'#c79a6b',fiole:'#8be9fd',raye:'#bd93f9',double:'#ff79c6',spirale:'#98fbca',lune:'#c9c2e0',couronne:'#e5c3ff',etoile:'#ffffff'};
 // Contour d'un bulbe (haut ou bas) selon la forme.
 function bulb(c,shape,cx,yTop,yBot,hw,neck,down){
@@ -296,7 +301,9 @@ function glassFrame(c,id,cx,top,bot,hw){if(!(hw>2))return;
     c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x0+ph/2,y+.8,W-ph,1);
     if(!up){c.fillStyle=dk;for(const fx of[x0+4,x0+W-4]){c.beginPath();c.arc(fx,y+ph,1.9,0,Math.PI);c.fill()}}}}
 function drawGlass(now){
-  {const w=S.slots.length*slotW()+auxW()+'px',gb=$('glassBox');if(gb.style.width!==w){gb.style.width=w;sizeCanvases()}}
+  {const L=layout(),h=L.cmp?Math.round(Math.max(86,Math.min(130,L.sky-26))):86,gb=$('glassBox'),w=S.slots.length*slotW()+auxW()+'px',hh=h+'px',tp=(L.cmp?Math.round(L.sky-h-4-dScroll):4)+'px';
+    // en mode tassé, les sabliers sont posés sur la dune, en bas du ciel
+    if(gb.style.top!==tp)gb.style.top=tp;if(gb.style.width!==w||gb.style.height!==hh){gb.style.width=w;gb.style.height=hh;sizeCanvases()}}
   const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
   S.slots.forEach((sl,k)=>{
     const R=slotRect(k),sh=M.shapeOf(sl.shape),cx=R.cx,top=9,bot=GH-32,mid=(top+bot)/2,hw=Math.min(R.w*.36,(bot-top)*.4),neck=2.2;
@@ -488,7 +495,7 @@ function renderSheet(){
     if(S.slots.length<M.MAX_SLOTS)B.append(swIcon(row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S)),'⏳'));
     else B.append(el(`<p class="note">Ton étal est plein : ${M.MAX_SLOTS} sabliers.</p>`));
     sec('Formes');
-    help(`Tes sabliers prennent tout seuls la plus belle forme que tu possèdes. Une forme à plusieurs couches veut une couleur différente par couche : il faut un ouvrier qui creuse sur autant de strates (3 ouvriers pour le Rayé). S'il manque une couleur, l'entonnoir complète avec une autre plutôt que d'attendre. Plus le sablier est beau, plus il se vend cher.`);
+    help(`Tes sabliers prennent tout seuls la plus belle forme que tu possèdes. Une forme à plusieurs couches veut une couleur différente par couche : il faut un ouvrier qui creuse sur autant de strates (3 ouvriers pour le Rayé). S'il manque une couleur, l'entonnoir complète avec une autre plutôt que d'attendre. Il puise d'abord dans le sable le plus abondant et garde toujours une petite réserve de chaque sable pour les commandes. Plus le sablier est beau, plus il se vend cher.`);
     M.SHAPES.forEach(sh=>{if(sh.id==='classique')return;const own=S.shapes.includes(sh.id);
       const r=row(FRAME[sh.id],sh.n,`${sh.bands>1?sh.bands+' couleurs différentes':'Une couleur'} · ${fmt(sh.cap)} grains · prix ×${String(sh.mult).replace('.',',')}`,
         ()=>own?(sh.bands>M.colorsAvail(S)?{t:'Acheté ✓',s:`${sh.bands} ouvriers`,ok:false}:{t:'Acheté ✓',ok:false}):sh.bands>M.colorsAvail(S)?{t:'🔒',s:`${sh.bands} ouvriers`,ok:false}:{t:fmt(sh.cost)+' 🪙',ok:S.coins>=sh.cost},()=>{if(M.buy.shape(S,sh.id))toast(`${sh.n} acheté : tes sabliers vides prennent cette forme.`)});if(own)r.classList.add('owned');B.append(r)});
@@ -723,7 +730,7 @@ function frame(t){
   const dt=Math.min(.25,(t-prev)/1000);prev=t;
   if(Date.now()-S.last>3000)catchUp();
   const sales=M.tick(S,dt);S.last=Date.now();
-  for(const s of sales){const R=slotRect(s.k);addFloat(R.cx,40,'+'+fmt(s.g)+' 🪙','#98fbca','g');cpsAcc.push({t:Date.now(),g:s.g})}
+  for(const s of sales)cpsAcc.push({t:Date.now(),g:s.g}); // le prix s'affiche déjà sous le sablier pendant qu'il s'écoule
   // Les rêveurs ne passent que quand le jeu est à l'écran (rien pendant l'absence).
   if(!document.hidden){const had=!!S.offer;if(M.orderStep(S,dt)==='fail'){toast(`⌛ Commande ratée : −${M.REP_LOSS} ⭐ de réputation. Ton sable est revenu.`,3200);save();if(sheetKind==='craft')openSheet(lastTab);else if(sheetKind==='glass')renderSheet()}else if(!had&&S.offer&&sheetKind!=='craft')toast('💭 Un rêveur passe commande ! Touche pour la voir.',4000,()=>openSheet('craft'))}
   drawDesert(t);drawGlass(t);
