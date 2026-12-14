@@ -49,7 +49,7 @@ header img{width:34px;height:34px;border-radius:6px}
 .goal{flex:none;font-size:12px;color:var(--text-mid);text-align:center;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .desert{flex:1.2 1 0;min-height:130px;position:relative;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border)}
 .desert canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.inv[hidden]{display:none}.inv{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
+.inv[hidden],.goal[hidden]{display:none}.inv{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
 .inv::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 9px 0 5px;height:26px;font-weight:600;font-size:12px}
 .chip.hot{border-color:#ffd479;color:#ffe9b0}
@@ -135,7 +135,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.9.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.10.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -149,7 +149,9 @@ setInterval(save, 5000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else catchUp(); });
 addEventListener('pagehide', save);
 
-function dur(sec){sec=Math.max(0,Math.round(sec));const h=sec/3600|0,m=(sec%3600)/60|0,s=sec%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(s).padStart(2,'0')}`:`${s} s`}
+// Durées au format chrono : 0:42, 14:56, 1:05:12 ; au-delà d'un jour, 2 j 03 h.
+function dur(sec){sec=Math.max(0,Math.round(sec));const d=sec/86400|0,h=(sec%86400)/3600|0,m=(sec%3600)/60|0,s=sec%60,p=n=>String(n).padStart(2,'0');
+  return d?`${d}\u00a0j\u00a0${p(h)}\u00a0h`:h?`${h}:${p(m)}:${p(s)}`:`${m}:${p(s)}`}
 let toastT=0;function mmss(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 function toast(t,ms=2600){const e=$('toast');e.textContent=t;e.hidden=false;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,300)},ms)}
 
@@ -405,13 +407,13 @@ function renderSheet(){
     if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret s'arrête à la strate ${S.depth} (${M.STRATA[S.depth-1].n}). Améliore-le avec les Éclats d'une tempête de sable (onglet 🌌 Étoiles).</p>`))}
     else if(S.depth<12){const nx=M.STRATA[S.depth];
       const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage en cours vers : ${nx.n}`:`Forer jusqu'à : ${nx.n}`,
-        ()=>S.drill>0?`Encore ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`Son sable vaut ${fmt(nx.v)} 🪙 le grain · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
+        ()=>S.drill>0?`⏱ ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`Son sable vaut ${fmt(nx.v)} 🪙 le grain · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
         ()=>S.drill>0?{t:'En cours',ok:false}:{t:fmt(M.unlockCost(S.depth))+' 🪙',ok:S.coins>=M.unlockCost(S.depth)},()=>{if(M.buy.unlock(S))toast(`Le forage commence : ${dur(S.drill)}.`)});
       if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.drillTime(S,S.depth))).toFixed(1)+'%')}
       B.append(r)}
     else B.append(el(`<p class="note">Tu as atteint le fond du désert : le sable d'étoile.</p>`));
     sec(`Tes strates (${S.depth}/12)`);
-    for(let i=S.depth-1;i>=0;i--){const st=M.STRATA[i],w=S.workers[i];
+    for(let i=0;i<S.depth;i++){const st=M.STRATA[i],w=S.workers[i];
       const r=el(`<div class="row"><div class="sw"></div><div class="tx"><b></b><small></small></div></div>`);
       r.querySelector('.sw').style.background=st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col;r.querySelector('b').textContent=`${i+1}. ${st.n}`;
       const sm=r.querySelector('small');upd.push(()=>{sm.textContent=`${fmt(st.v)} 🪙 le grain · ${w||S.workers[i]?`${WNAME[i]} niv.\u00a0${S.workers[i]} · ${fmt(M.production(S,i))}/s`:'pas d\'ouvrier'} · réserve ${fmt(S.inv[i])}`});B.append(r)}
@@ -555,13 +557,10 @@ function goalText(){
   if(S.sold===0&&S.slots[0].st==='full')return 'Il est plein : tape dessus pour le vendre';
   if(!S.seller)return `Objectif : l'apprenti marchand (${fmt(M.SELLER_COST)} 🪙), dans ✨ Mon étal`;
   if(!S.funnel)return `Objectif : un entonnoir (${fmt(M.funnelCost(0))} 🪙), dans ✨ Mon étal`;
-  if(S.drill>0)return `Forage vers ${M.STRATA[S.depth].n} : ${dur(S.drill)}`;
-  if(S.depth<12&&S.depth>=M.maxDepth(S))return S.storms?'Le foret bloque : nouvelle tempête ? (🌌 Étoiles)':'Le foret bloque ici : lance ta première tempête (🌌 Étoiles)';
+  if(S.depth<12&&S.depth>=M.maxDepth(S)&&!S.storms)return 'Le foret bloque ici : lance ta première tempête (🌌 Étoiles)';
   if(S.depth<12&&S.depth===1&&S.coins<M.unlockCost(1)/2)return `Fais monter ton ouvrier en niveau, puis fore une nouvelle strate (${fmt(M.unlockCost(1))} 🪙)`;
-  if(S.depth<12)return `Objectif : forer jusqu'à ${M.STRATA[S.depth].n} (${fmt(M.unlockCost(S.depth))} 🪙)`;
-  if(!S.shapes.includes('etoile'))return `Objectif : le Sablier d'étoile (${fmt(M.shapeOf('etoile').cost)} 🪙)`;
-  if(!S.won)return 'Remplis un Sablier d\'étoile avec les 12 couleurs';
-  return 'Le désert est à toi ✨';
+  if(S.depth===1)return `Objectif : forer une 2e strate (${fmt(M.unlockCost(1))} 🪙), dans 🔩 Forage`;
+  return ''; // ensuite, les points roses des onglets suffisent
 }
 
 // L'histoire : un chapitre au départ, un par strate percée, un à la fin.
@@ -622,8 +621,8 @@ let lastUI=0,cpsAcc=[],remind=false;
 function tickUI(force){
   $('coins').textContent=fmt(S.coins)+' 🪙';
   const now=Date.now();cpsAcc=cpsAcc.filter(x=>now-x.t<30000);const span=Math.max(5,Math.min(30,(now-(cpsAcc[0]?cpsAcc[0].t:now))/1000));
-  const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;$('cps').textContent=cps>0?`${fmt(cps)} 🪙/s`:'';
-  $('goal').textContent=goalText();refreshInv();
+  const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;$('cps').textContent=cps>0?`${fmt(cps)}/s`:'';
+  {const g=goalText();$('goal').textContent=g;$('goal').hidden=!g}refreshInv();
   if(!remind&&now-S.born>2*864e5&&now-(S.lastBackup||0)>7*864e5){remind=true;setTimeout(()=>toast('Petit rappel : télécharge ta sauvegarde de temps en temps (⚙ → Sauvegarde).',5000),4000)}
   $('tDig').classList.toggle('has',canDig());$('tDrill').classList.toggle('has',canDrill());$('tGlass').classList.toggle('has',canGlass());$('tUp').classList.toggle('has',canUp());
   const showStar=S.storms>0||S.depth>=M.STORM_MIN;$('tStar').hidden=!showStar;document.querySelector('nav').style.setProperty('--tabs',showStar?5:4);
