@@ -102,12 +102,26 @@ test('étoile filante : ×2 pendant 2 minutes', () => {
   M.tick(s, 121); assert.strictEqual(s.boost, null); assert.strictEqual(M.production(s, 0), base);
 });
 
-test('commande : la bonne forme est payée ×3, puis la commande se termine', () => {
-  const s = M.newState(0); s.seller = true; s.funnel = 0;
-  s.order = { shape: 'classique', n: 1, done: 0, m: 3, t: 600 };
-  const sl = s.slots[0]; sl.fill = 30; sl.val = 30; sl.st = 'run'; sl.t = 0;
-  const before = s.coins; M.tick(s, M.RUN + 0.1);
-  assert.strictEqual(s.coins - before, 90); assert.strictEqual(s.order, null); assert.strictEqual(s.ordersDone, 1);
+test('commande : proposée, acceptée, fabriquée à la main couche par couche, payée ×3 et +1 réputation', () => {
+  const s = M.newState(0); s.depth = 3; s.shapes.push('raye'); s.inv = s.inv.map((_, i) => i < 3 ? 1000 : 0);
+  s.orderCd = 1; M.orderStep(s, 2, () => 0.99);
+  assert.ok(s.offer && s.offer.cols.length >= 1);
+  assert.ok(M.acceptOrder(s)); assert.strictEqual(s.offer, null);
+  const o = s.order, first = o.cols[0], wrong = [0, 1, 2].find(c => c !== first);
+  if (o.cols.length > 1) assert.strictEqual(M.craftPour(s, wrong), -1);   // pas la couleur de la couche en cours
+  const value = M.orderValue(s, o); let r, guard = 0;
+  while (s.order && guard++ < 100) r = M.craftPour(s, s.order.cols[M.orderBand(s.order)]);
+  assert.ok(r && r.g > 0); assert.strictEqual(Math.round(r.g), Math.round(value));
+  assert.strictEqual(s.rep, 1); assert.strictEqual(s.ordersDone, 1);
+});
+
+test('commande ratée : réputation en baisse sans passer sous 0, sable rendu ; refuser ne coûte rien ; tempête remet à 0', () => {
+  const s = M.newState(0); s.inv[0] = 100; s.rep = 1;
+  s.offer = { shape: 'classique', cols: [0], t: 90 }; assert.ok(M.declineOrder(s)); assert.strictEqual(s.rep, 1);
+  s.offer = { shape: 'classique', cols: [0], t: 90 }; M.acceptOrder(s); M.craftPour(s, 0);
+  M.orderStep(s, 9999); assert.strictEqual(s.order, null); assert.strictEqual(s.rep, 0); assert.strictEqual(s.inv[0], 100);
+  assert.strictEqual(M.load({ price: 3 }, 0).rep, 9);       // ancienne réputation achetée convertie
+  s.rep = 5; s.depth = 5; M.storm(s); assert.strictEqual(s.rep, 0);
 });
 
 test('outil à niveaux : migration, premier ouvrier verrouillé, puissance', () => {
