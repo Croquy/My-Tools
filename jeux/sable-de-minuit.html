@@ -81,10 +81,10 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 .row.owned{opacity:.8}
 .row button.two{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:16px;padding:0 8px}.row button.two em{font-style:normal;font-size:12px;font-weight:600;opacity:.9}
 .row .pf{position:relative;width:52px;height:52px;flex:none;border-radius:12px;border:2.5px solid #c9c2e0;background:center/cover no-repeat}
-.row .pf.me{display:grid;place-items:center;font-size:28px;background:#2e2748}
+.row .pf.me{background-color:#2e2748}
 .row .pf b{position:absolute;left:-4px;bottom:-6px;font:700 11px/14px var(--font-body);background:#0d0a1a;border:1px solid currentColor;border-radius:7px;padding:0 4px;white-space:nowrap}
 .row .pf.unk{filter:brightness(0) opacity(.55)}
-.row .stats{display:flex;gap:12px;font-size:12px;color:var(--text-mid);font-weight:600;margin-top:2px}
+.row .stats{display:flex;flex-wrap:wrap;gap:0 12px;font-size:12px;color:var(--text-mid);font-weight:600;margin-top:2px}
 .col2{display:flex;gap:6px}
 .bench{display:flex;gap:12px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px}.bench canvas{width:120px;height:160px;flex:none}.rec{flex:1;min-width:0}.rec small{display:block;color:var(--text-mid);font-size:12px;margin:3px 0 6px}.rec ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:4px}.rec li span{display:flex;flex-direction:column;min-width:0}.rec li b{font-weight:600}.rec li small{margin:0;font-size:11px;color:var(--text-dim)}.rec li.miss small{color:#ff8fa3}.rec li{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 6px;border-radius:8px;border:1px solid transparent}.rec li i{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(255,255,255,.25)}.rec li.cur{border-color:#ffd479;background:rgba(255,212,121,.08)}.rec li.ok{opacity:.55;text-decoration:line-through}
 .send{width:100%;height:46px;font-size:16px}.send[hidden]{display:none}.send:disabled{opacity:.5}.pal2[hidden],.sec[hidden]{display:none}
@@ -108,6 +108,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 .win[hidden],#chp[hidden]{display:none!important}
 .win div{background:var(--surface);border:1px solid var(--purple);border-radius:var(--radius-2xl);padding:22px;max-width:340px;text-align:center}
 .win p{margin:0 0 12px}.win h2{font:400 22px/1.2 var(--font-display);margin:0 0 10px;background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.4';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.5';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -450,10 +451,10 @@ function renderSheet(){
       const hr=row('',()=>`Toi · ${tl().n}`,'',
         ()=>{const q=bulkQty(-1);return{t:`+${q.n} niv.`,s:`${fmt(q.c)} 🪙`,ok:S.coins>=q.c}},
         ()=>{const q=bulkQty(-1),before=M.toolTier(S);for(let j=0;j<q.n;j++)M.buy.hand(S);if(M.toolTier(S)>before){toast(`🎉 Nouvel outil : ${tl().n} !`,2600);hr.classList.add('pop');setTimeout(()=>hr.classList.remove('pop'),700)}});
-      const pf=el(`<div class="pf me">🫵<b></b></div>`);hr.querySelector('.sw').replaceWith(pf);
+      const pf=el(`<div class="pf me"><b></b></div>`);hr.querySelector('.sw').replaceWith(pf);
       const stt=el('<div class="stats"><span></span><span></span></div>');hr.querySelector('small').replaceWith(stt);
       const pb=el('<div class="bar pal"><i></i></div>');hr.querySelector('.tx').append(pb);
-      upd.push(()=>{const n=S.hand,t=nx(),pv=M.TOOLS[M.toolTier(S)].lv;pf.querySelector('b').textContent=`Niv.${n}`;
+      upd.push(()=>{const n=S.hand,t=nx(),pv=M.TOOLS[M.toolTier(S)].lv;pf.querySelector('b').textContent=`Niv.${n}`;pf.style.backgroundImage=`url(img/outils/o${M.toolTier(S)}.webp)`;
         const [a1,a2]=stt.children;a1.textContent=`👆 ${fmt(M.handPower(n))}/tape`;a2.textContent=t?`🏅 ${t.n} niv.\u00a0${t.lv}`:'🏅 au max';
         pb.style.visibility=t?'visible':'hidden';if(t)pb.firstChild.style.width=(100*(n-pv)/(t.lv-pv)).toFixed(1)+'%'});
       B.append(hr)}
