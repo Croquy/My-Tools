@@ -49,7 +49,7 @@ header img{width:34px;height:34px;border-radius:6px}
 .goal{flex:none;font-size:12px;color:var(--text-mid);text-align:center;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .desert{flex:1.2 1 0;min-height:130px;position:relative;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border)}
 .desert canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.inv{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
+.inv[hidden]{display:none}.inv{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
 .inv::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 9px 0 5px;height:26px;font-weight:600;font-size:12px}
 .chip.hot{border-color:#ffd479;color:#ffe9b0}
@@ -134,7 +134,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.7.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.7.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -219,7 +219,7 @@ function drawDesert(now){
   // étiquettes
   c.font='600 11px Quicksand, sans-serif';c.textBaseline='middle';
   for(let i=0;i<n;i++){const y=sky+i*bh+Math.min((i<S.depth?bh:lockH)/2,14),st=M.STRATA[i];
-    if(i<S.depth){pill(c,S.workers[i]?16+2*Math.max(9,Math.min(bh*.34,22)):6,y,st.n,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`⛏ niv. ${w} · ${fmt(M.production(S,i))}/s`,'right')}
+    if(i<S.depth){pill(c,S.workers[i]?16+2*Math.max(9,Math.min(bh*.34,22)):6,y,`${st.n} · ${fmt(S.inv[i])}`,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`⛏ niv. ${w} · ${fmt(M.production(S,i))}/s`,'right')}
     else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;pill(c,DW/2,sky+i*bh+Math.min(lockH/2,16),t,'center');
       // tête de foreuse
       const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()}
@@ -241,7 +241,12 @@ function pill(c,x,y,t,al){const w=c.measureText(t).width+12;let x0=al==='left'?x
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 
 // ---------- Sabliers ----------
-const AUX_W=54;function slotW(){return Math.max(40,Math.min(58,(DW-12-2*AUX_W)/Math.max(1,S.slots.length)))}const MERCH=new Image();MERCH.src='img/marchand.webp';function slotRect(k){const w=slotW();const x0=k*w;return{x:x0,w,cx:x0+w/2}}
+// Entonnoir et marchand à côté des sabliers : grands avec leur prix tant qu'ils ne sont pas achetés, puis une petite tête.
+function auxW(){const a=S.funnel>0,b=!!S.seller;return a&&b?32:(a?32:54)+(b?32:54)}
+function auxItems(){const x0=S.slots.length*slotW(),a=S.funnel>0,b=!!S.seller,y=GH/2-8;
+  if(a&&b)return{w:32,items:[{k:'f',cx:x0+16,cy:20,r:12,full:false},{k:'m',cx:x0+16,cy:54,r:12,full:false}]};
+  const items=[];let x=x0;for(const k of['f','m']){const on=k==='f'?a:b,w=on?32:54;items.push({k,cx:x+w/2,cy:y,r:on?12:18,full:!on});x+=w}return{w:x-x0,items}}
+function slotW(){return Math.max(40,Math.min(58,(DW-12-auxW())/Math.max(1,S.slots.length)))}const MERCH=new Image();MERCH.src='img/marchand.webp';function slotRect(k){const w=slotW();const x0=k*w;return{x:x0,w,cx:x0+w/2}}
 const FRAME={classique:'#8b84a8',fiole:'#8be9fd',raye:'#bd93f9',double:'#ff79c6',spirale:'#98fbca',lune:'#c9c2e0',couronne:'#e5c3ff',etoile:'#ffffff'};
 // Contour d'un bulbe (haut ou bas) selon la forme.
 function bulb(c,shape,cx,yTop,yBot,hw,neck,down){
@@ -261,7 +266,7 @@ function stack(c,layers,cap,yA,yB,cx,hw,now){ // yA = point de départ, yB = dir
   return yA+dir*acc;
 }
 function drawGlass(now){
-  {const w=S.slots.length*slotW()+2*AUX_W+'px',gb=$('glassBox');if(gb.style.width!==w){gb.style.width=w;sizeCanvases()}}
+  {const w=S.slots.length*slotW()+auxW()+'px',gb=$('glassBox');if(gb.style.width!==w){gb.style.width=w;sizeCanvases()}}
   const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
   S.slots.forEach((sl,k)=>{
     const R=slotRect(k),sh=M.shapeOf(sl.shape),cx=R.cx,top=9,bot=GH-32,mid=(top+bot)/2,hw=Math.min(R.w*.36,(bot-top)*.4),neck=2.2;
@@ -298,21 +303,18 @@ function drawGlass(now){
     else{c.fillStyle='#8b84a8';if(R.w>=54)c.fillText(sh.n.split(' ')[0],cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(`${fmt(Math.floor(sl.fill))} / ${fmt(sh.cap)}`,cx,GH-6)}
   });
   // l'entonnoir et l'apprenti marchand, à côté des sabliers (façon managers)
-  {const x0=S.slots.length*slotW(),y=GH/2-8,r=18;
-    const med=(cx,on,draw,lab,sub,badge,can)=>{
+  {const A=auxItems();
+    const med=(it,on,draw,lab,sub,badge,can)=>{const cx=it.cx,y=it.cy,r=it.r;
       if(can){c.globalAlpha=.35+.3*Math.sin(now/250);c.fillStyle='#98fbca';c.beginPath();c.arc(cx,y,r+5,0,7);c.fill();c.globalAlpha=1}
-      if(dScroll>8){c.fillStyle='rgba(13,10,26,.55)';rrect(c,cx-AUX_W/2+2,0,AUX_W-4,GH,10);c.fill()}
-      c.save();c.globalAlpha=on?1:.45;c.beginPath();c.arc(cx,y,r,0,7);c.fillStyle='#241a40';c.fill();c.clip();draw(cx,y);c.restore();
-      c.strokeStyle=on?'#ffd479':'#5b5378';c.lineWidth=2;c.beginPath();c.arc(cx,y,r,0,7);c.stroke();
-      if(badge){c.font='700 9px Quicksand, sans-serif';const w=c.measureText(badge).width+8;c.fillStyle='#0d0a1a';rrect(c,cx+r*.35,y+r*.45,w,13,6);c.fill();c.strokeStyle='#ffd479';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(badge,cx+r*.35+w/2,y+r*.45+7)}
-      c.textAlign='center';c.textBaseline='alphabetic';c.font='600 10px Quicksand, sans-serif';c.fillStyle=on?'#f1eefc':'#8b84a8';c.fillText(lab,cx,GH-17);c.fillStyle=on||can?'#98fbca':'#c9c2e0';c.fillText(sub,cx,GH-6)};
-    const fx0=x0+AUX_W/2;
-    med(fx0,S.funnel>0,(x,yy)=>{c.fillStyle='#8be9fd';c.beginPath();c.moveTo(x-10,yy-8);c.lineTo(x+10,yy-8);c.lineTo(x+2.5,yy+1);c.lineTo(x+2.5,yy+8);c.lineTo(x-2.5,yy+8);c.lineTo(x-2.5,yy+1);c.closePath();c.fill();
-      if(S.funnel>0){c.fillStyle='#e8d3a1';for(let k=0;k<3;k++){const t=((now/300+k/3)%1);c.fillRect(x-1,yy+8+t*9,2,2)}}},
-      'Entonnoir',S.funnel>0?fmt(M.funnelRate(S.funnel))+'/s':fmt(M.funnelCost(0))+' 🪙',S.funnel>0?'niv.'+S.funnel:'',S.funnel<20&&S.coins>=M.funnelCost(S.funnel));
-    const mx0=x0+AUX_W*1.5;
-    med(mx0,!!S.seller,(x,yy)=>{if(MERCH.complete&&MERCH.naturalWidth){if(!S.seller)c.filter='grayscale(1) brightness(.6)';c.drawImage(MERCH,x-r,yy-r,2*r,2*r);c.filter='none'}},
-      'Marchand',S.seller?'vend seul':fmt(M.SELLER_COST)+' 🪙',S.seller?'✓':'',!S.seller&&S.coins>=M.SELLER_COST);
+      c.save();c.globalAlpha=on?1:.45;c.beginPath();c.arc(cx,y,r,0,7);c.fillStyle='#241a40';c.fill();c.clip();draw(cx,y,r);c.restore();
+      c.strokeStyle=on?'#ffd479':'#5b5378';c.lineWidth=on&&!it.full?1.5:2;c.beginPath();c.arc(cx,y,r,0,7);c.stroke();
+      if(badge){c.font='700 8px Quicksand, sans-serif';const w=Math.max(12,c.measureText(badge).width+6);c.fillStyle='#0d0a1a';rrect(c,cx+r*.4,y+r*.35,w,11,5);c.fill();c.strokeStyle='#ffd479';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(badge,cx+r*.4+w/2,y+r*.35+6)}
+      if(it.full){c.textAlign='center';c.textBaseline='alphabetic';c.font='600 10px Quicksand, sans-serif';c.fillStyle='#8b84a8';c.fillText(lab,cx,GH-17);c.fillStyle=can?'#98fbca':'#c9c2e0';c.fillText(sub,cx,GH-6)}};
+    const F=A.items.find(i=>i.k==='f'),Mi=A.items.find(i=>i.k==='m');
+    med(F,S.funnel>0,(x,yy,r)=>{const z=r/18;c.fillStyle='#8be9fd';c.beginPath();c.moveTo(x-10*z,yy-8*z);c.lineTo(x+10*z,yy-8*z);c.lineTo(x+2.5*z,yy+z);c.lineTo(x+2.5*z,yy+8*z);c.lineTo(x-2.5*z,yy+8*z);c.lineTo(x-2.5*z,yy+z);c.closePath();c.fill()},
+      'Entonnoir',fmt(M.funnelCost(0))+' 🪙',S.funnel>0?String(S.funnel):'',S.funnel<20&&S.coins>=M.funnelCost(S.funnel));
+    med(Mi,!!S.seller,(x,yy,r)=>{if(MERCH.complete&&MERCH.naturalWidth){if(!S.seller)c.filter='grayscale(1) brightness(.6)';c.drawImage(MERCH,x-r,yy-r,2*r,2*r);c.filter='none'}},
+      'Marchand',fmt(M.SELLER_COST)+' 🪙','',!S.seller&&S.coins>=M.SELLER_COST);
     if(S.funnel>0){const k0=S.slots.findIndex(sl=>sl.st==='fill');if(k0>=0)[S.slots[k0]].forEach((sl)=>{const k=k0;const R=slotRect(k);c.strokeStyle='rgba(232,211,161,.7)';c.setLineDash([2,3]);c.lineDashOffset=-now/40;c.lineWidth=1.5;c.beginPath();c.moveTo(R.cx,0);c.lineTo(R.cx,8);c.stroke();c.setLineDash([])})}
   }
   drawFx(c,now,'g');
@@ -338,10 +340,13 @@ dc.addEventListener('pointerdown',e=>{e.preventDefault();dGest={id:e.pointerId,y
 dc.addEventListener('pointermove',e=>{if(!dGest||e.pointerId!==dGest.id)return;const r=dc.getBoundingClientRect(),dy=(e.clientY-dGest.y)*dc.offsetHeight/r.height;
   if(!dGest.drag&&Math.abs(dy)>8&&layout().maxS>0)dGest.drag=true;if(dGest.drag)dScroll=Math.max(0,Math.min(layout().maxS,dGest.s-dy))});
 $('inv').addEventListener('click',e=>{if(e.target.closest('[data-o]'))openSheet('glass')});
+// Attraper l'étoile filante (x, y : position dans le désert visible, sans le défilement).
+function tryStar(x,y){if(!shoot)return false;const q=shootPos(performance.now());if(Math.hypot(x-q.x,y-q.y)>=34)return false;
+  const b=M.catchStar(S,Math.random()<.5?'w':'p');burst('d',q.x,q.y+dScroll,'#ffd479',14);shoot=null;shootNext=performance.now()+M.BOOST_SECS*1000+180000+Math.random()*180000;save();toast(`🌠 Étoile attrapée ! ${M.BOOSTS[b.k]} pendant 2 min.`,3200);refreshInv();return true}
 dc.addEventListener('pointercancel',()=>{dGest=null});
 dc.addEventListener('wheel',e=>{e.preventDefault();dScroll=Math.max(0,Math.min(layout().maxS,dScroll+e.deltaY))},{passive:false});
 dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;const drag=dGest.drag;dGest=null;if(drag)return;const p=pt(e,dc);
-  if(shoot){const q=shootPos(performance.now());if(Math.hypot(p.x-q.x,p.y-q.y)<34){const b=M.catchStar(S,Math.random()<.5?'w':'p');burst('d',q.x,q.y+dScroll,'#ffd479',14);shoot=null;shootNext=performance.now()+M.BOOST_SECS*1000+180000+Math.random()*180000;save();toast(`🌠 Étoile attrapée ! ${M.BOOSTS[b.k]} pendant 2 min.`,3200);refreshInv();return}}
+  if(tryStar(p.x,p.y))return;
   p.y+=dScroll;const {sky,n,bh}=layout();
   if(p.y<sky){toast('Creuse dans les couches de sable, en dessous.');return}
   const i=p.y>=sky+S.depth*bh?S.depth:Math.floor((p.y-sky)/bh);
@@ -349,7 +354,7 @@ dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;con
   else if(S.drill>0){M.tapDrill(S);burst('d',DW/2,S.depth*bh+sky,'#bd93f9',4)}
   else openSheet('drill');
 });
-gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(p.x>=S.slots.length*slotW()){const fun=p.x<S.slots.length*slotW()+AUX_W;
+gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(tryStar(p.x+4,p.y+4))return;if(p.x>=S.slots.length*slotW()){const A=auxItems(),it=A.items.reduce((a,b)=>Math.abs(b.cx-p.x)<Math.abs(a.cx-p.x)?b:a),fun=it.k==='f';
     if(fun&&S.funnel<20&&S.coins>=M.funnelCost(S.funnel)){M.buy.funnel(S);toast(`Entonnoir niveau ${S.funnel} : ${fmt(M.funnelRate(S.funnel))} grains/s`);save()}
     else if(!fun&&!S.seller&&S.coins>=M.SELLER_COST){M.buy.seller(S);toast('L\'apprenti marchand vend désormais tout seul.');save()}
     else openSheet('glass');return}let k=-1;S.slots.forEach((_,j)=>{const R=slotRect(j);if(p.x>=R.x&&p.x<R.x+R.w)k=j});if(k<0)return;
@@ -363,7 +368,7 @@ gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(p.x
 // ---------- Inventaire ----------
 function refreshInv(){const e=$('inv');let h='';
   if(S.boost)h+=`<span class="chip hot">🌠 ${S.boost.k==='w'?'⛏':'🪙'}×2 · ${mmss(S.boost.t)}</span>`;
-  if(S.order)h+=`<span class="chip hot" data-o="1">💭 ${S.order.done}/${S.order.n} ${M.shapeOf(S.order.shape).n} ×${S.order.m} · ${mmss(S.order.t)}</span>`;for(let i=0;i<S.depth;i++){const st=M.STRATA[i];h+=`<span class="chip" title="${st.n}"><i style="background:${st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col}"></i>${fmt(S.inv[i])}</span>`}if(e.innerHTML!==h)e.innerHTML=h}
+  if(S.order)h+=`<span class="chip hot" data-o="1">💭 ${S.order.done}/${S.order.n} ${M.shapeOf(S.order.shape).n} ×${S.order.m} · ${mmss(S.order.t)}</span>`;if(e.innerHTML!==h)e.innerHTML=h;e.hidden=!h} // le sable en réserve s'affiche sur chaque strate du désert
 
 // ---------- Panneaux (construits une fois, puis seulement mis à jour : un bouton remplacé pendant l'appui perd le clic) ----------
 const helpOpen=new Set();let sheetKind=null,upd=[],sig='',bulk=1,stormSure=false,stormFx=0;
