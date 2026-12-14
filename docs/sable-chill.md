@@ -7,6 +7,14 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
   jouable les premiers jours), mode infini, création de niveau à partir d'une image, tous les niveaux par pages de 20.
 - 5 ★ par niveau ; les bonus en font perdre (1 / 2 / 3) ; 4 ★ minimum pour débloquer le suivant (sauf calendrier et niveaux perso).
 - Un nouveau type de bloc ou de mécanisme tous les 20 niveaux environ ; la notice les liste dans l'ordre d'apparition.
+- Courbe de difficulté du générateur (`LVR`, `pentoP`, `emptyF`, `mkHoles`, `SPc`/`XC` dans `build`/`genTry`) : blocs de 5 cases à partir
+  du niveau 51 (de plus en plus nombreux), formes miroir dès le 31, remplissage qui monte, plateaux avec escaliers, encoches, îlots (dès 121)
+  et sorties d'aspiration réduites (dès 161), plus de blocs spéciaux à la fois. Après 60 essais ratés, `RELAX` allège (sans îlots, moins de
+  pentominos) pour toujours finir par un niveau jouable ; `gen0x` refuse les niveaux « faibles » au-delà du 50 (jusqu'à 320 essais).
+  Les niveaux du jour gardent un réglage moyen (`LVR` = 120).
+- Un niveau difficile (flamme) tous les 10 niveaux (`BOSS`) : dessin plus grand, plateau plus serré, plus de blocs spéciaux. Le réussir
+  (4 ★ minimum, une seule fois par niveau) donne 1 crédit de création (`sc2-cred`, `sc2-boss`) ; importer une image en coûte 1.
+- `sc2-ver` : quand la courbe change, mettre une nouvelle valeur pour remettre la progression des niveaux à zéro une fois (le calendrier et les niveaux créés sont gardés).
 - Les blocs ont une bouille (endormis tant qu'on ne les a pas touchés, repus, ennuyés…).
 - Génération des niveaux dans un Worker, avec une file (le niveau ouvert passe devant les vignettes), un cache dans le
   `localStorage` (`sable-gen`, effacé tout seul quand le générateur change) et la préparation à l'avance du niveau
