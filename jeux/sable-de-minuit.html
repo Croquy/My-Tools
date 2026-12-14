@@ -150,13 +150,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.28.4"></script>
+<script src="sable-de-minuit.js?v=2.28.5"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.28.4';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.28.5';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -208,7 +208,8 @@ function layout(){const n=Math.min(12,S.depth+(S.depth<12?1:0));
   const sky=Math.max(92,DH*.2),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=Math.max(34,(avail-lockH)/S.depth),maxS=Math.max(0,sky+S.depth*bh+lockH-DH);return{sky,n,bh,lockH,maxS}}
 let dScroll=0,dDepth=0,dGest=null;
 const SHOOT_MS=7000;let shoot=null,shootNext=performance.now()+45000;
-function shootPos(now){const k=(now-shoot.t0)/SHOOT_MS;return{x:shoot.x0+k*DW*.55,y:shoot.y0+k*Math.min(40,DH*.12)}}
+/* l'étoile filante traverse tout l'écran, d'un bord à l'autre (sens tiré au hasard) */
+function shootPos(now){const k=(now-shoot.t0)/SHOOT_MS,w=DW+80;return{x:shoot.d>0?-40+k*w:DW+40-k*w,y:shoot.y0+k*Math.min(50,DH*.14)}}
 
 const fx=[];        // grains qui volent
 const floats=[];    // textes « +12 » qui montent
@@ -261,9 +262,9 @@ function drawDesert(now){
   c.setTransform(DPR,0,0,DPR,0,0);
   // étoile filante
   if(!shoot&&now>shootNext&&!S.boost&&!document.hidden){ // jamais pendant un bonus d'étoile
-    shoot={t0:now,x0:DW*(.15+Math.random()*.3),y0:8+Math.random()*Math.max(8,sky*.25)}}
+    shoot={t0:now,d:Math.random()<.5?1:-1,y0:8+Math.random()*Math.max(8,sky*.25)}}
   if(shoot){const k=(now-shoot.t0)/SHOOT_MS;if(k>1){shoot=null;shootNext=now+180000+Math.random()*180000}else{const p=shootPos(now);
-    const g2=c.createLinearGradient(p.x-46,p.y-14,p.x,p.y);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(1,'rgba(255,240,200,.9)');c.strokeStyle=g2;c.lineWidth=3;c.beginPath();c.moveTo(p.x-46,p.y-14);c.lineTo(p.x,p.y);c.stroke();
+    const tx=p.x-46*shoot.d,g2=c.createLinearGradient(tx,p.y-14,p.x,p.y);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(1,'rgba(255,240,200,.9)');c.strokeStyle=g2;c.lineWidth=3;c.beginPath();c.moveTo(tx,p.y-14);c.lineTo(p.x,p.y);c.stroke();
     c.fillStyle='#fff6d8';c.shadowColor='#ffd479';c.shadowBlur=14;c.beginPath();for(let q=0;q<10;q++){const a=q*Math.PI/5-Math.PI/2+now/300,rr=q%2?3.5:8;c.lineTo(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr)}c.fill();c.shadowBlur=0}}
   if(maxS>0){const th=Math.max(24,DH*DH/(DH+maxS)),ty=(DH-th)*dScroll/maxS;c.fillStyle='rgba(241,238,252,.35)';c.beginPath();c.roundRect(DW-5,ty+2,3,th-4,2);c.fill();
     if(dScroll<maxS-4){c.globalAlpha=.75;pill(c,DW/2,DH-12,'▼ glisse pour descendre','center');c.globalAlpha=1}}
