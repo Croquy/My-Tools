@@ -138,3 +138,14 @@ test('outil à niveaux : migration, premier ouvrier verrouillé, puissance', () 
   assert.strictEqual(M.handPower(25), 50);
   assert.strictEqual(M.TOOLS[M.toolTier(s)].n, 'Petite pelle');
 });
+
+test('entonnoir : garde une réserve de chaque sable pour les commandes et puise dans le plus abondant', () => {
+  const s = M.newState(0); s.depth = 2; s.funnel = 3; s.inv[0] = 1000; s.inv[1] = 200;
+  const keep = M.orderReserve(s);
+  assert.strictEqual(keep, 30);
+  M.tick(s, 5);
+  assert.ok(s.inv[0] >= keep - 1e-6 && s.inv[1] >= keep - 1e-6);
+  assert.ok(s.inv[0] < 1000);
+  const t = M.newState(0); t.depth = 2; t.inv[0] = 5; t.inv[1] = 0;
+  assert.ok(M.tapPour(t, 0) > 0);   // tes tapes, elles, peuvent tout verser
+});

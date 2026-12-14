@@ -323,8 +323,12 @@
 
   // Verse jusqu'à `amt` grains dans un sablier, couche par couche, chacune d'une couleur différente
   // (la plus précieuse dispo). Renvoie ce qui a été versé.
-  function pour(s, slot, amt) {
+  // Réserve gardée pour les commandes : une couche de la plus grande forme utilisable, pour chaque sable.
+  // Seul l'entonnoir la respecte ; tes tapes peuvent tout verser.
+  function orderReserve(s) { var r = 0; usableShapes(s).forEach(function (sh) { r = Math.max(r, sh.cap / sh.bands); }); return r; }
+  function pour(s, slot, amt, keep) {
     if (slot.st !== 'fill') return 0;
+    keep = keep || 0;
     var sh = shapeOf(slot.shape), per = sh.cap / sh.bands, done = 0, guard = 0;
     while (amt - done > 1e-9 && slot.fill < sh.cap - 1e-9 && guard++ < 40) {
       var band = Math.min(sh.bands - 1, Math.floor(slot.fill / per + 1e-9)), end = (band + 1) * per;
@@ -333,14 +337,15 @@
       var main = {}, cur = -1, k;
       for (k = 0; k < slot.seg.length; k++) { var sg = slot.seg[k]; if (main[sg.b] === undefined) main[sg.b] = sg.c; if (sg.b === band) cur = sg.c; }
       var taken = {}; for (k in main) taken[main[k]] = 1;
-      var c = -1;
-      if (cur >= 0 && s.inv[cur] >= 1e-9) c = cur;
-      else for (var j = s.depth - 1; j >= 0; j--) if (!taken[j] && s.inv[j] >= 1e-9) { c = j; break; }
+      // On puise dans le sable le plus abondant (au-delà de la réserve) : les strates se vident de façon équilibrée.
+      var c = -1, best = 1e-9, j;
+      if (cur >= 0 && s.inv[cur] - keep >= 1e-9) c = cur;
+      else for (j = 0; j < s.depth; j++) if (!taken[j] && s.inv[j] - keep > best) { c = j; best = s.inv[j] - keep; }
       // Plus aucune couleur libre : on reprend une couleur déjà utilisée plutôt que de bloquer l'entonnoir
       // (sinon le sable d'une seule strate s'entasse pendant que le sablier attend).
-      if (c < 0) for (j = s.depth - 1; j >= 0; j--) if (s.inv[j] >= 1e-9) { c = j; break; }
+      if (c < 0) for (j = 0; j < s.depth; j++) if (s.inv[j] - keep > best) { c = j; best = s.inv[j] - keep; }
       if (c < 0) break;
-      var take = Math.min(amt - done, s.inv[c], end - slot.fill);
+      var take = Math.min(amt - done, s.inv[c] - keep, end - slot.fill);
       s.inv[c] -= take; slot.fill += take; slot.val += take * STRATA[c].v; done += take;
       // Un seul morceau par (couche, couleur) : le complément d'une couche se dessine d'un bloc, et la sauvegarde reste petite.
       var hit = null; for (k = 0; k < slot.seg.length; k++) if (slot.seg[k].b === band && slot.seg[k].c === c) hit = slot.seg[k];
@@ -371,7 +376,7 @@
     var r = funnelRate(s.funnel) * upMult(s, 'f');
     // Un seul entonnoir : il remplit le premier sablier disponible, puis passe au suivant.
     var left = r * dt;
-    for (var f = 0; f < s.slots.length && left > 1e-9; f++) if (s.slots[f].st === 'fill') left -= pour(s, s.slots[f], left);
+    for (var f = 0; f < s.slots.length && left > 1e-9; f++) if (s.slots[f].st === 'fill') left -= pour(s, s.slots[f], left, orderReserve(s));
     for (var k = 0; k < s.slots.length; k++) {
       var sl = s.slots[k];
       if (sl.st === 'full' && s.seller) { sl.st = 'run'; sl.t = 0; }
@@ -444,7 +449,7 @@
     return (m < 10 ? m.toFixed(2) : m < 100 ? m.toFixed(1) : Math.floor(m).toString()).replace('.', ',') + ' ' + SUF[e];
   }
 
-  var API = {
+  var API = { orderReserve: orderReserve,
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
