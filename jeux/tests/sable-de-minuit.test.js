@@ -61,14 +61,15 @@ test('format des nombres', () => {
   assert.strictEqual(M.fmt(999), '999'); assert.strictEqual(M.fmt(1234), '1,23 k'); assert.strictEqual(M.fmt(5e6), '5,00 M');
 });
 
-test('tempête : rien avant la 3e strate, puis des Éclats selon les pièces gagnées', () => {
-  const s = M.newState(0); s.depth = 2; assert.strictEqual(M.storm(s), 0);
+test('tempête : rien avant la 2e strate, puis des Éclats selon les pièces gagnées', () => {
+  const s = M.newState(0); s.depth = 1; s.runEarned = 1e9; assert.strictEqual(M.storm(s), 0);
+  assert.strictEqual(M.stormBase(3.2e5), 1); assert.strictEqual(M.stormBase(1e6), 2);
   s.depth = 4; s.coins = 1e6; s.runEarned = 1e8; s.workers[0] = 50; s.shapes.push('fiole'); s.seller = true;
-  assert.strictEqual(M.stormGain(s, 1e12), 12);
-  const g = M.storm(s); assert.strictEqual(g, 4);
+  assert.strictEqual(M.stormGain(s, 1e12), 14);
+  const g = M.storm(s); assert.strictEqual(g, 6);
   assert.strictEqual(s.depth, 1); assert.strictEqual(s.coins, 0); assert.strictEqual(s.workers[0], 0);
   assert.ok(!s.shapes.includes('fiole') && s.shapes.includes('classique') && s.seller, 'formes remises à zéro, marchand gardé');
-  assert.strictEqual(s.eclats, 4);
+  assert.strictEqual(s.eclats, 6);
 });
 
 test('le foret bloque à la 4e strate sans constellation', () => {
@@ -94,14 +95,17 @@ test('améliorations : achat unique, niveau de l\'étal, effacées par la tempê
   const s = M.newState(0); s.coins = 1e9; s.depth = 2;
   assert.ok(!M.buyUp(s, 'u_siffle'));                     // Tao pas encore recruté
   s.workers[0] = 1; s.workers[1] = 1;
+  assert.ok(!M.buyUp(s, 'u_siffle'));                     // son amélioration attend son palier 25
+  s.workers[0] = 25;
   assert.ok(M.buyUp(s, 'u_siffle')); assert.ok(!M.buyUp(s, 'u_siffle'));
   assert.strictEqual(M.upMult(s, 'w', 0), 2); assert.strictEqual(M.upMult(s, 'w', 1), 1);
   assert.ok(!M.canUp(s, 'u_bouton'));                       // niveau 2 pas encore visible
-  M.UPGRADES.filter(u => u.t === 1).forEach(u => M.buyUp(s, u.id));
+  s.workers[1] = 25; M.UPGRADES.filter(u => u.t === 1).forEach(u => M.buyUp(s, u.id));
   assert.strictEqual(M.stallLevel(s), 2);
   assert.ok(!M.canUp(s, 'u_bouton'));                       // visible, mais il faut la 3e strate
   s.depth = 3; assert.ok(!M.canUp(s, 'u_bouton'));            // et que Bran soit recruté
-  s.workers[2] = 1; assert.ok(M.canUp(s, 'u_bouton'));
+  s.workers[2] = 1; assert.ok(!M.canUp(s, 'u_bouton'));      // et qu'il atteigne le niveau 25
+  s.workers[2] = 25; assert.ok(M.canUp(s, 'u_bouton'));
   s.runEarned = 1e9; M.storm(s); assert.deepStrictEqual(s.up, []); assert.ok(s.lastStorm && s.lastStorm.depth === 3);
 });
 

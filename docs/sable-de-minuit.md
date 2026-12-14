@@ -25,8 +25,9 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
   Livré : payé ×3 et +1 réputation (×1,15 sur toutes les ventes). Accepté puis raté : −2 réputation (jamais sous 0).
   Refuser ne coûte rien.
 - **Étoile filante** : passe de temps en temps, ×2 pendant 2 min si on la touche (pas d'autre étoile pendant un bonus).
-- **Tempête** (onglet Étoiles, dès la 3e strate) : remet la partie à zéro contre des **Éclats de temps**, calculés sur les
-  pièces gagnées depuis la dernière tempête (+2 Éclats à chaque ×10). Elle efface pièces, sable, ouvriers, strates,
+- **Tempête** (onglet Étoiles, dès la 2e strate) : remet la partie à zéro contre des **Éclats de temps**, calculés sur les
+  pièces gagnées depuis la dernière tempête (+2 Éclats à chaque ×10 : 316 k → 1, 1 M → 2, 100 M → 6). La 1re est possible
+  vers 30 min de jeu pour 1 Éclat. L'écran conseille d'attendre que la tempête double les Éclats déjà gagnés. Elle efface pièces, sable, ouvriers, strates,
   améliorations, entonnoir, emplacements, **formes**, réputation et outil. On garde : marchand, Veilleur, histoire, Éclats,
   constellations et étoiles à niveaux. Les constellations « chaque partie commence avec… » agissent aussi tout de suite.
 
@@ -72,5 +73,7 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - Réglages qui en découlent (version 2.30) : ouvriers ×1,10 par niveau (×1,15 donnait ~50 min de ROI après 2 h),
   paliers ×2 aux niveaux 10/25/50 puis ×1,5 tous les 25, forage ×30 par strate, +5 % de prix par Éclat gagné,
   +10 % de creusage tant que le joueur tape (`TAP_HEAT` = 2 s).
+- Version 2.31 : tempête dès la 2e strate (`STORM_MIN`), et les améliorations « ×2 sur un ouvrier » attendent son
+  niveau 25 (`UP_LV`) : elles accompagnent un palier au lieu d'arriver dès son recrutement.
 - Le robot ne sait pas bien juger le forage (il préfère monter ses ouvriers) : sa 2e partie est plus lente qu'un vrai joueur.
 - Méthode générale : `Ref_coding/guides/jeu-incremental.md`.

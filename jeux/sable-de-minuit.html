@@ -108,6 +108,7 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 select{font:600 13px var(--font-body);color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--radius-md);height:32px;padding:0 6px}
 textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;user-select:text;-webkit-user-select:text}
 .note{color:var(--text-dim);font-size:12px;line-height:17px;margin:0 2px}
+.note.adv{color:#ffb86c;font-weight:600}.note.adv.ok{color:#98fbca}
 .toast.act{pointer-events:auto;cursor:pointer;border-color:#ffd479}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));pointer-events:none;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--purple);border-radius:14px;padding:10px 14px;z-index:20;max-width:92vw;text-align:center;box-shadow:var(--shadow-pop);font-weight:600;transition:opacity .3s}
 .toast[hidden]{display:none}
@@ -150,13 +151,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.30.0"></script>
+<script src="sable-de-minuit.js?v=2.31.0"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.30.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.31.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -550,7 +551,7 @@ function renderSheet(){
       const known=()=>S.workers[i]>0||S.met.includes(i);
       const wr=row('',()=>known()?`${WNAME[i]} · ${st.n}`:`???? · ${st.n}`,'',
         ()=>{const q=bulkQty(i);return S.workers[i]?{t:`+${q.n} niv.`,s:`${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}:i===0&&M.taoLocked(S)?{t:'🔒',s:`Toi niv.\u00a0${M.TAO_HAND}`,ok:false}:{t:'Recruter',s:`${fmt(q.c)} 🪙`,ok:S.coins>=q.c}},
-        ()=>{const q=bulkQty(i),before=tierOf(S.workers[i]);for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=tierOf(S.workers[i]);if(after>before&&before+S.workers[i]>1){toast(`${WNAME[i]} atteint le niveau ${M.MILESTONES[after-1]} et creuse ${(x=>x===2?'deux fois':'×'+(Math.round(x*10)/10).toString().replace('.',','))(M.workerMult(S.workers[i])/M.workerMult(S.workers[i]-q.n))} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
+        ()=>{const q=bulkQty(i),before=tierOf(S.workers[i]);for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=tierOf(S.workers[i]);if(after>before&&before+S.workers[i]>1){toast(`${WNAME[i]} atteint le niveau ${M.MILESTONES[after-1]} et creuse ${(x=>x===2?'deux fois':'×'+(Math.round(x*10)/10).toString().replace('.',','))(M.workerMult(S.workers[i])/M.workerMult(S.workers[i]-q.n))} plus vite !${M.UPGRADES.some(u=>u.k==='w'&&u.a===i&&!M.hasUp(S,u.id)&&S.workers[i]>=M.upLevelNeed(u)&&S.workers[i]-q.n<M.upLevelNeed(u))?' Nouvelle amélioration dans Mon étal.':''}`,3600);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
       const pf=el(`<div class="pf" style="background-image:url(img/ouvriers/o${i}.webp)"></div>`);wr.querySelector('.sw').replaceWith(pf);const wl=lvlPill(wr);
       const stt=el('<div class="stats"><span></span><span></span></div>');wr.querySelector('small').replaceWith(stt);
       const pb=el('<div class="bar pal"><i></i></div>');wr.querySelector('.tx').append(pb);
@@ -578,7 +579,7 @@ function renderSheet(){
     const KN={w:u=>`${S.workers[u.a]>0?WNAME[u.a]:"????"} creuse ×${fmt(u.m)}`,wa:u=>`Tous les ouvriers creusent ×${fmt(u.m)}`,p:u=>`Les sabliers se vendent ×${fmt(u.m)}`,t:u=>`Ta pelle ramasse ×${fmt(u.m)}`,f:u=>`L'entonnoir verse ×${fmt(u.m)}`,d:u=>`Le forage va ×${fmt(u.m)} plus vite`};
     /* Celles qu'on peut débloquer d'abord (par prix), les bloquées (strate ou ouvrier manquant) ensuite. */
     const open=u=>S.depth>=u.dep&&M.upReady(S,u),list=M.UPGRADES.filter(u=>M.upVisible(S,u)&&!M.hasUp(S,u.id)).sort((a,b)=>(open(b)-open(a))||(a.c-b.c));
-    list.forEach(u=>{const who=u.a??u.who,hid=!(S.workers[u.who]>0);const r=row('',u.n,KN[u.k](u),()=>S.depth<u.dep?{t:'🔒',s:`strate ${u.dep}`,ok:false}:!M.upReady(S,u)?{t:'🔒',s:S.workers[who]>0?`${WNAME[u.who]} à recruter`:'ouvrier à recruter',ok:false}:{t:'Débloquer',s:`${fmt(u.c)} 🪙`,ok:S.coins>=u.c},
+    list.forEach(u=>{const who=u.a??u.who,hid=!(S.workers[u.who]>0);const r=row('',u.n,KN[u.k](u),()=>S.depth<u.dep?{t:'🔒',s:`strate ${u.dep}`,ok:false}:!M.upReady(S,u)?{t:'🔒',s:!(S.workers[u.who]>0)?'ouvrier à recruter':u.a!=null&&!(S.workers[u.a]>0)?`${WNAME[u.a]} à recruter`:u.a!=null?`${WNAME[u.a]} niv. ${M.upLevelNeed(u)}`:`${WNAME[u.who]} à recruter`,ok:false}:{t:'Débloquer',s:`${fmt(u.c)} 🪙`,ok:S.coins>=u.c},
         ()=>{if(M.buyUp(S,u.id)){const L2=M.stallLevel(S);toast(L2>L?`L'étal passe au niveau ${L2} : +10 % sur les ventes !`:`${WNAME[u.who]} : ${u.q}`,3600)}});
       const sw=r.querySelector('.sw');sw.classList.add('por');sw.style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;kindBadge(sw,u.k);
       if(hid)sw.style.filter='brightness(0) opacity(.55)';
@@ -596,13 +597,19 @@ function renderSheet(){
   }
   else if(k==='star'){
     sec('Tempête de sable');
-    help(`La tempête recouvre le désert. Tu perds : pièces, sable, niveaux des ouvriers, strates, améliorations, entonnoir, emplacements, formes de sablier, réputation et outil. Tu gardes : apprenti marchand, Veilleur, histoire, Éclats et tout ce que tu as acheté avec (certaines constellations te rendent une partie de ce qui est perdu). Chaque Éclat gagné ajoute aussi 5 % au prix de tes ventes, pour toujours, même une fois dépensé. Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (100 M → 4, 1 Md → 6, 1 T → 12). Possible dès la 3e strate.`);
+    help(`La tempête recouvre le désert. Tu perds : pièces, sable, niveaux des ouvriers, strates, améliorations, entonnoir, emplacements, formes de sablier, réputation et outil. Tu gardes : apprenti marchand, Veilleur, histoire, Éclats et tout ce que tu as acheté avec (certaines constellations te rendent une partie de ce qui est perdu). Chaque Éclat gagné ajoute aussi 5 % au prix de tes ventes, pour toujours, même une fois dépensé. Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (1 M → 2, 100 M → 6, 1 T → 14). Possible dès la 2e strate : la toute première rapporte peu, juste de quoi acheter une constellation. Une tempête vaut le coup quand elle double au moins les Éclats que tu as déjà gagnés.`);
     const big=el(`<div class="big"><div><small>Éclats de temps à obtenir</small><div class="n"></div><small class="nx"></small></div><button>Tempête</button></div>`);B.append(big);
+    const adv=el('<p class="note adv"></p>');B.append(adv);
     const last=el('<p class="note"></p>');B.append(last);
     const bt=big.querySelector('button');
     upd.push(()=>{const g=M.stormGain(S);big.querySelector('.n').textContent=S.depth<M.STORM_MIN?'—':'+'+g;
       const nx=S.depth>=M.STORM_MIN?M.stormGain(S,Math.max(1e7,(S.runEarned||0)*10)):0;
-      big.querySelector('.nx').textContent=S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:`${fmt(S.runEarned||0)} 🪙 gagnées depuis la dernière tempête · à ${fmt(Math.max(1e7,(S.runEarned||0)*10))} 🪙 : +${nx}`;
+      big.querySelector('.nx').textContent=S.depth<M.STORM_MIN?`Possible dès la 2e strate (le sable doré)`:`${fmt(S.runEarned||0)} 🪙 gagnées depuis la dernière tempête · à ${fmt(Math.max(1e7,(S.runEarned||0)*10))} 🪙 : +${nx}`;
+      /* indication : ce que la tempête change sur le bonus passif, et si elle vaut le coup (doubler ses Éclats) */
+      {const tot=S.eclatsTotal||0,need=Math.max(1,tot),x=v=>(Math.round((1+0.05*v)*100)/100).toString().replace('.',',');
+       adv.hidden=S.depth<M.STORM_MIN;adv.classList.toggle('ok',g>=need);
+       adv.textContent=g>=need?`Bon moment : ${tot?'tu doubles au moins tes Éclats gagnés':'ta première tempête'}. Ventes ×${x(tot)} → ×${x(tot+g)} pour toujours.`
+         :`Pas encore rentable : vise au moins ${need} Éclat${need>1?'s':''} à gagner (de quoi doubler les ${tot} déjà gagnés). Ventes ×${x(tot)} → ×${x(tot+g)}.`}
       bt.textContent=stormSure?'Sûr ? Touche encore':'Tempête';bt.disabled=!(S.depth>=M.STORM_MIN&&!S.drill);
       const ls=S.lastStorm,eb=M.eclatBonus(S);last.textContent=`Tu as ${S.eclats} Éclat${S.eclats>1?'s':''} · ${S.storms} tempête${S.storms>1?'s':''}`+(eb>1?` · tes ${S.eclatsTotal} Éclats gagnés : ventes ×${(Math.round(eb*100)/100).toString().replace('.',',')}`:'')+(ls?` · la dernière : +${ls.g} à la strate ${ls.depth}${ls.secs?` après ${dur(ls.secs)}`:''}`:'')});
     bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();openSheet('star');toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les ci-dessous.`,4200);stormFx=performance.now()};
