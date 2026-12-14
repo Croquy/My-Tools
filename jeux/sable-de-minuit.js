@@ -76,6 +76,58 @@
     { id: 'foret4',   n: 'Foret d\'étoile',     c: 89, d: 'Forer jusqu\'au sable d\'étoile.', req: 'foret3' },
     { id: 'eclat',    n: 'Sablier du temps',    c: 21, d: 'La tempête rapporte 50 % d\'Éclats en plus.' }
   ];
+  // ---- Améliorations (achat unique, perdues à la tempête) ----
+  // Rangées par niveau d'étal : tout acheter d'un niveau fait monter l'étal (+25 % au prix de vente) et révèle le suivant.
+  // k : w = un ouvrier (a = strate), wa = tous les ouvriers, p = prix de vente, t = pelle, f = entonnoir, d = forage. who = qui parle.
+  var UPGRADES = [
+    { id: 'u_gants',    t: 1, dep: 1, c: 60,     k: 't',  m: 2,   who: 0, n: 'Gants de toile',        q: 'Mes mains te disent merci.' },
+    { id: 'u_siffle',   t: 1, dep: 1, c: 200,    k: 'w',  a: 0, m: 2, who: 0, n: 'Sifflet de Tao',   q: 'Je siffle faux, mais je siffle vite.' },
+    { id: 'u_nappe',    t: 1, dep: 1, c: 400,    k: 'p',  m: 1.25, who: 1, n: 'Nappe brodée',          q: 'Les gens paient plus cher quand c\'est joli. Même pour du sable.' },
+    { id: 'u_poche',    t: 1, dep: 2, c: 900,    k: 'w',  a: 1, m: 2, who: 1, n: 'Poche secrète',    q: 'Promis, je n\'en mange pas. Presque pas.' },
+    { id: 'u_poli',     t: 1, dep: 1, c: 1500,   k: 'f',  m: 1.5, who: 0, n: 'Entonnoir poli',        q: 'Ça glisse tout seul, maintenant.' },
+    { id: 'u_the',      t: 1, dep: 2, c: 3000,   k: 'wa', m: 1.25, who: 1, n: 'Thermos de thé',        q: 'Le thé, c\'est le carburant du désert.' },
+    { id: 'u_bouton',   t: 2, dep: 3, c: 1.5e4,  k: 'w',  a: 2, m: 2, who: 2, n: 'Bouton porte-bonheur', q: 'Il lui portait chance. Maintenant, c\'est à moi.' },
+    { id: 'u_enseigne', t: 2, dep: 3, c: 3e4,    k: 'p',  m: 1.25, who: 2, n: 'Enseigne repeinte',     q: '« Marchand de sable ». Sans faute, cette fois.' },
+    { id: 'u_affute',   t: 2, dep: 3, c: 6e4,    k: 't',  m: 3,   who: 2, n: 'Pelles affûtées',       q: 'Attention aux doigts.' },
+    { id: 'u_graisse',  t: 2, dep: 3, c: 1e5,    k: 'd',  m: 1.5, who: 2, n: 'Graisse de foret',      q: 'Ça sent la frite, mais ça tourne.' },
+    { id: 'u_gouter',   t: 2, dep: 3, c: 2e5,    k: 'wa', m: 1.25, who: 1, n: 'Pause goûter',          q: 'On creuse mieux le ventre plein.' },
+    { id: 'u_entonnoir2', t: 2, dep: 3, c: 3.5e5, k: 'f', m: 2,   who: 0, n: 'Double entonnoir',      q: 'Deux trous, deux fois plus de sable. Logique.' },
+    { id: 'u_ignifuge', t: 3, dep: 4, c: 2e6,    k: 'w',  a: 3, m: 2, who: 3, n: 'Gants ignifugés', q: 'La terre rouge ne me brûlera plus les doigts.' },
+    { id: 'u_carnet',   t: 3, dep: 4, c: 5e6,    k: 'p',  m: 1.25, who: 3, n: 'Carnet de voyage',      q: 'Chaque sablier a son histoire. Les clients adorent.' },
+    { id: 'u_radio',    t: 3, dep: 5, c: 1.2e7,  k: 'w',  a: 4, m: 2, who: 4, n: 'Radio à manivelle', q: 'Une chanson, et tout le monde creuse en rythme !' },
+    { id: 'u_ruban',    t: 3, dep: 5, c: 3e7,    k: 'p',  m: 1.25, who: 4, n: 'Ruban rose',            q: 'Un nœud sur chaque sablier. La touche Rosie.' },
+    { id: 'u_echaf',    t: 3, dep: 4, c: 6e7,    k: 'wa', m: 1.25, who: 2, n: 'Échafaudage',           q: 'Plus besoin de sauter pour atteindre le haut.' },
+    { id: 'u_diamant',  t: 3, dep: 5, c: 1e8,    k: 'd',  m: 2,   who: 3, n: 'Mèche de diamant',      q: 'Elle traverse tout. Même mes doutes.' },
+    { id: 'u_lampe',    t: 4, dep: 6, c: 1e9,    k: 'w',  a: 5, m: 2, who: 5, n: 'Lampe frontale',  q: 'De mon temps, on creusait à la bougie.' },
+    { id: 'u_contrats', t: 4, dep: 6, c: 3e9,    k: 'p',  m: 1.4,   who: 5, n: 'Vieux contrats',        q: 'Les vieux clients reviennent toujours.' },
+    { id: 'u_echarpe',  t: 4, dep: 7, c: 1e10,   k: 'w',  a: 6, m: 2, who: 6, n: 'Écharpe rouge',   q: 'Elle porte bonheur. Je l\'ai toujours dit.' },
+    { id: 'u_veilleuse',t: 4, dep: 7, c: 3e10,   k: 'p',  m: 1.25, who: 6, n: 'Veilleuse',             q: 'Les cauchemars détestent la lumière. Moi aussi, un peu.' },
+    { id: 'u_gravees',  t: 4, dep: 6, c: 6e10,   k: 't',  m: 5,   who: 5, n: 'Pioches gravées',       q: 'Chaque pioche porte le nom d\'un ancien.' },
+    { id: 'u_sieste',   t: 4, dep: 7, c: 1.5e11, k: 'wa', m: 1.4,   who: 1, n: 'Sieste réglementaire',  q: 'Trois grains de sable doré. Pas un de plus.' },
+    { id: 'u_loupe',    t: 5, dep: 8, c: 5e11,   k: 'w',  a: 7, m: 2, who: 7, n: 'Loupe de Blanche', q: 'Chaque grain a son empreinte.' },
+    { id: 'u_lanterne', t: 5, dep: 9, c: 2e12,   k: 'w',  a: 8, m: 2, who: 8, n: 'Lanterne bleue',  q: 'Elle éclaire le chemin. Et le travail.' },
+    { id: 'u_etiquette',t: 5, dep: 8, c: 6e12,   k: 'p',  m: 1.4,   who: 7, n: 'Étiquettes calligraphiées', q: 'Une belle écriture, et le prix double.' },
+    { id: 'u_carte',    t: 5, dep: 9, c: 2e13,   k: 'd',  m: 2,   who: 8, n: 'Carte des étoiles',     q: 'Le Marchand avait tout noté. Il suffisait de lire.' },
+    { id: 'u_rails',    t: 5, dep: 8, c: 5e13,   k: 'f',  m: 3,   who: 5, n: 'Rails dans le puits',   q: 'J\'aurais dû les poser il y a quarante ans.' },
+    { id: 'u_fete',     t: 5, dep: 9, c: 1.5e14, k: 'wa', m: 1.4,   who: 4, n: 'Fête des ouvriers',     q: 'Une soirée de musique, et tout le monde repart en chantant !' },
+    { id: 'u_mousse',   t: 6, dep: 10, c: 5e14,  k: 'w',  a: 9, m: 2, who: 9, n: 'Mousse de Jade',  q: 'La mousse garde le sable au frais. Ne demande pas comment.' },
+    { id: 'u_chant',    t: 6, dep: 11, c: 3e15,  k: 'w',  a: 10, m: 2, who: 10, n: 'Chant d\'Iris', q: 'Tout bas, pour ne pas le réveiller.' },
+    { id: 'u_vitrine',  t: 6, dep: 10, c: 1e16,  k: 'p',  m: 1.4,   who: 9, n: 'Vitrine de forêt',      q: 'Les rêveurs y viennent comme dans un sous-bois.' },
+    { id: 'u_diapason', t: 6, dep: 11, c: 5e16,  k: 'wa', m: 1.4,   who: 10, n: 'Diapason d\'améthyste', q: 'Tout le désert creuse sur la même note.' },
+    { id: 'u_poussiere',t: 6, dep: 12, c: 3e17,  k: 'w',  a: 11, m: 2, who: 11, n: 'Poussière de lune', q: 'Une pincée, et le sable d\'étoile se laisse faire.' },
+    { id: 'u_marchand', t: 6, dep: 12, c: 1e18,  k: 'p',  m: 1.6,   who: 11, n: 'Sablier du Marchand',  q: 'Il l\'aurait vendu bien plus cher. Mais il dort.' }
+  ];
+  var UP_TIERS = 6;
+  function hasUp(s, id) { return s.up.indexOf(id) >= 0; }
+  function upOf(id) { for (var i = 0; i < UPGRADES.length; i++) if (UPGRADES[i].id === id) return UPGRADES[i]; return null; }
+  // Niveau de l'étal : 1 + nombre de niveaux d'améliorations entièrement achetés.
+  function stallLevel(s) { var L = 1; for (var t = 1; t <= UP_TIERS; t++) { var all = UPGRADES.every(function (u) { return u.t !== t || hasUp(s, u.id); }); if (all) L = t + 1; else break; } return L; }
+  function upVisible(s, u) { return u.t <= stallLevel(s); }
+  function canUp(s, id) { var u = upOf(id); return !!u && !hasUp(s, id) && upVisible(s, u) && s.depth >= u.dep && s.coins >= u.c - 1e-9; }
+  function buyUp(s, id) { if (!canUp(s, id)) return false; s.coins -= upOf(id).c; s.up.push(id); return true; }
+  // Produit des bonus d'un type (et d'une strate pour k = 'w').
+  function upMult(s, k, a) { var m = 1; for (var i = 0; i < s.up.length; i++) { var u = upOf(s.up[i]); if (u && u.k === k && (k !== 'w' || u.a === a)) m *= u.m; } return m; }
+  function stallMult(s) { return Math.pow(1.1, stallLevel(s) - 1); }
   // Étoiles à niveaux : rachetables sans fin, de plus en plus chères. Elles font grandir l'arbre avec la partie.
   var STARS = [
     { id: 'sPrix',   n: 'Étoile du commerce',  d: '+50 % sur le prix des sabliers', base: 2, grow: 1.55 },
@@ -89,7 +141,7 @@
   function has(s, id) { return s.perks.indexOf(id) >= 0; }
   function perkOf(id) { for (var i = 0; i < PERKS.length; i++) if (PERKS[i].id === id) return PERKS[i]; return null; }
   function maxDepth(s) { return has(s, 'foret4') ? 12 : has(s, 'foret3') ? 10 : has(s, 'foret2') ? 8 : has(s, 'foret1') ? 6 : BASE_MAX_DEPTH; }
-  function drillSpeed(s) { return Math.pow(1.25, lv(s, 'sForage')) * (has(s, 'forage2') ? 2 : 1) * (has(s, 'forage4') ? 2 : 1) * (has(s, 'forage8') ? 2 : 1); }
+  function drillSpeed(s) { return upMult(s, 'd') * Math.pow(1.25, lv(s, 'sForage')) * (has(s, 'forage2') ? 2 : 1) * (has(s, 'forage4') ? 2 : 1) * (has(s, 'forage8') ? 2 : 1); }
   function drillTime(s, i) { return DRILL[i] / drillSpeed(s); }
   function perkPrice(s) { return Math.pow(1.5, lv(s, 'sPrix')) * (has(s, 'prix1') ? 2 : 1) * (has(s, 'prix2') ? 3 : 1); }
   // Base : la strate atteinte. Bonus : un Éclat par puissance de 10 gagnée au-delà du million pendant la partie.
@@ -100,7 +152,8 @@
   // Ce que la tempête efface et ce qu'elle laisse.
   function storm(s) {
     var g = stormGain(s); if (!g) return 0;
-    s.eclats += g; s.eclatsTotal += g; s.storms++;
+    s.lastStorm = { g: g, depth: s.depth, secs: Math.max(0, (s.last - (s.runStart || s.last)) / 1000) };
+    s.eclats += g; s.eclatsTotal += g; s.storms++; s.up = [];
     var keep = has(s, 'memoire') ? s.workers.map(function (w) { return Math.floor(w * 0.1); }) : null;
     var slots = has(s, 'etal') ? s.slots.length : 1;
     s.coins = 0; s.inv = STRATA.map(function () { return 0; }); s.workers = keep || STRATA.map(function () { return 0; });
@@ -138,7 +191,7 @@
       funnel: 0, seller: false, price: 0, offline: 0,
       shapes: ['classique'], slots: [newSlot('classique')],
       sold: 0, taps: 0, best: 0, won: false, story: -1, met: [],
-      eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
+      up: [], lastStorm: null, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
       last: now == null ? Date.now() : now, born: now == null ? Date.now() : now
     };
   }
@@ -158,14 +211,15 @@
     if (!Array.isArray(d.shapes) || d.shapes.indexOf('classique') < 0) d.shapes = ['classique'];
     if (!Array.isArray(d.perks)) d.perks = [];
     if (!d.lv || typeof d.lv !== 'object') d.lv = {};
+    if (!Array.isArray(d.up)) d.up = [];
     d.eclats = Math.max(0, +d.eclats || 0);
     // ouvriers déjà rencontrés (leur présentation ne s'affiche qu'une fois) ; vieilles sauvegardes : ceux déjà embauchés
     if (!Array.isArray(raw.met)) d.met = d.workers.map(function (w, i) { return w > 0 ? i : -1; }).filter(function (i) { return i >= 0; });
     return d;
   }
 
-  function production(s, i) { return i < s.depth ? s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
-  function tapPower(s) { return TOOLS[s.tool].p; }
+  function production(s, i) { return i < s.depth ? s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
+  function tapPower(s) { return TOOLS[s.tool].p * upMult(s, 't'); }
   function tapPourAmount(s) { return Math.max(3, Math.round(tapPower(s) * 1.5)); }
 
   // Verse jusqu'à `amt` grains dans un sablier, couche par couche, chacune d'une couleur différente
@@ -194,7 +248,7 @@
     return done;
   }
 
-  function saleValue(s, slot) { return slot.val * shapeOf(slot.shape).mult * priceMult(s.price) * perkPrice(s); }
+  function saleValue(s, slot) { return slot.val * shapeOf(slot.shape).mult * priceMult(s.price) * perkPrice(s) * upMult(s, 'p') * stallMult(s); }
   function sell(s, slot) {
     var g = saleValue(s, slot);
     s.coins += g; s.earned += g; s.runEarned = (s.runEarned || 0) + g; s.sold++; if (g > s.best) s.best = g;
@@ -210,7 +264,7 @@
     drillStep(s, dt);
     autoHire(s);
     for (var i = 0; i < s.depth; i++) s.inv[i] += production(s, i) * dt;
-    var r = funnelRate(s.funnel);
+    var r = funnelRate(s.funnel) * upMult(s, 'f');
     for (var k = 0; k < s.slots.length; k++) {
       var sl = s.slots[k];
       if (sl.st === 'fill' && r > 0) pour(s, sl, r * dt);
@@ -280,6 +334,7 @@
   }
 
   var API = {
+    UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,

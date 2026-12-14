@@ -11,6 +11,8 @@ Modèle de structure : *Revolution Idle* (remises à zéro imbriquées, système
 - **Étoiles.** 17 constellations (achat unique, dont les forets qui ouvrent les strates profondes) et 4 étoiles à niveaux rachetables sans fin.
 - **Sauvegarde.** Fichier téléchargeable, code à copier, rappel hebdomadaire.
 
+- Version 2.0 : un ouvrier nommé par strate (portrait, niveaux, paliers, bulles de dialogue, présentation dans le carnet), 36 améliorations à achat unique avec répliques et niveau de l'étal (effacées par la tempête), panneau Tempête façon « Renaissance » (gain en gros, dernière tempête, bonus avant ▶ après), menu toujours ouvert en bas.
+
 ## Prochaines couches de remise à zéro
 
 1. **L'Éclipse → les Lunes** (2e couche). Efface les tempêtes, les Éclats et les constellations. Les Lunes multiplient tout et débloquent les systèmes de côté. Condition possible : un total d'Éclats gagnés, ou le premier Sablier d'étoile.
