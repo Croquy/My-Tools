@@ -11,7 +11,7 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - **Toi** (onglet Ouvriers, en tête) : ton outil monte en niveau ; le nom change (mains nues → pelle lunaire). Le clic sert
   à démarrer (5-10 premières minutes), pas à jouer toute la partie : il doit rester **peu cher**.
 - **Ouvriers** : un par strate (Tao, Lili, Bran…), à niveaux, ×2 aux paliers 10, 25 et 50, puis ×1,5 tous les 25 niveaux (75, 100, 125… jusqu'à 500) Le 1er (Tao) arrive quand
-  ton outil atteint le niveau 20. Les prix montent fort d'une strate à l'autre (×18 ; ×40 rendait les ouvriers profonds hors de prix, puisque leur sable ne vaut que ×3,6 de plus) pour que tout ne se débloque pas d'un coup.
+  ton outil atteint le niveau 20. Les prix montent fort d'une strate à l'autre (ouvriers ×18 par strate et ×1,10 par niveau, forage ×30 par strate ; voir « Équilibrage » plus bas) pour que tout ne se débloque pas d'un coup.
 - **Forage** : ouvrir la strate suivante coûte des pièces et du temps (de 1 min à 18 h) ; il continue appli fermée.
   Le foret est limité (4 strates au départ) : il faut une tempête et des Éclats pour aller plus bas.
 - **Sabliers** : l'entonnoir les remplit un par un, l'apprenti marchand les vend. À partir de 3 sabliers et d'un entonnoir
@@ -32,6 +32,7 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 
 ## Début de partie (guidage)
 
+  Chaque Éclat gagné donne aussi +5 % au prix de vente, pour toujours (bonus passif de prestige, même dépensé).
 - Le chapitre 1 affiche un encadré « Comment jouer » : creuser, verser dans le sablier, le vendre, améliorer l'outil.
 - La ligne de consigne (sous le désert) est dorée et pulse tant que le joueur débute (3 premières ventes, puis jusqu'au
   1er ouvrier) ; un halo doré pulse sur le sablier à toucher. Vécu : une testeuse ne comprenait pas qu'il fallait
@@ -62,3 +63,14 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
   Pour comparer un réglage : copier `sable-de-minuit.js`, le modifier, lancer avec `SDM=chemin/copie.js`.
 - Après chaque changement de prix ou de vitesse, relancer le robot : aucun temps mort de plus de ~15 min.
 - Le robot joue sans s'arrêter ; un vrai joueur va plusieurs fois plus lentement.
+
+## Équilibrage (méthode « temps pour acheter » et ROI)
+- Mesures avec le robot : `TTB=1 node jeux/tests/sim/robot.js 1200 16` (temps pour acheter = prix / revenu ;
+  ROI = prix / revenu gagné grâce à l'achat), par phase de partie.
+- Cibles : quelques secondes entre deux achats au début, 30 s à 3 min en milieu de partie ; ROI d'un ouvrier
+  de quelques minutes, jamais plus de ~10 min avant un palier.
+- Réglages qui en découlent (version 2.30) : ouvriers ×1,10 par niveau (×1,15 donnait ~50 min de ROI après 2 h),
+  paliers ×2 aux niveaux 10/25/50 puis ×1,5 tous les 25, forage ×30 par strate, +5 % de prix par Éclat gagné,
+  +10 % de creusage tant que le joueur tape (`TAP_HEAT` = 2 s).
+- Le robot ne sait pas bien juger le forage (il préfère monter ses ouvriers) : sa 2e partie est plus lente qu'un vrai joueur.
+- Méthode générale : `Ref_coding/guides/jeu-incremental.md`.

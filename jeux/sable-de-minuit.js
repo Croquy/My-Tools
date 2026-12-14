@@ -153,7 +153,9 @@
   function maxDepth(s) { return has(s, 'foret4') ? 12 : has(s, 'foret3') ? 10 : has(s, 'foret2') ? 8 : has(s, 'foret1') ? 6 : BASE_MAX_DEPTH; }
   function drillSpeed(s) { return upMult(s, 'd') * Math.pow(1.25, lv(s, 'sForage')) * (has(s, 'forage2') ? 2 : 1) * (has(s, 'forage4') ? 2 : 1) * (has(s, 'forage8') ? 2 : 1); }
   function drillTime(s, i) { return DRILL[i] / drillSpeed(s); }
-  function perkPrice(s) { return Math.pow(1.5, lv(s, 'sPrix')) * (has(s, 'prix1') ? 2 : 1) * (has(s, 'prix2') ? 3 : 1); }
+  // Bonus passif de prestige : chaque Éclat gagné (dépensé ou non) ajoute 5 % au prix de vente.
+  function eclatBonus(s) { return 1 + 0.05 * (s.eclatsTotal || 0); }
+  function perkPrice(s) { return eclatBonus(s) * Math.pow(1.5, lv(s, 'sPrix')) * (has(s, 'prix1') ? 2 : 1) * (has(s, 'prix2') ? 3 : 1); }
   // Base : la strate atteinte. Bonus : un Éclat par puissance de 10 gagnée au-delà du million pendant la partie.
   // Les Éclats dépendent des pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois qu'on gagne 10 fois plus
   // (1 M → 0, 100 M → 4, 1 T → 12). La tempête reste possible dès la 3e strate.
@@ -193,8 +195,10 @@
 
   // Les prix montent fort d'une strate à l'autre (×60 le forage, ×40 l'ouvrier) pour suivre tes revenus :
   // une nouvelle strate se paie et se développe petit à petit, au lieu de tout débloquer d'un coup.
-  function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(60, i - 1)); }
-  function workerCost(i, n) { return Math.ceil(10 * Math.pow(18, i) * Math.pow(1.15, n)); } // ×18 par strate (×40 rendait les ouvriers profonds hors de prix face à leur sable, qui ne vaut que ×3,6)
+  function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(30, i - 1)); } // ×30 par strate (×60 avec des ouvriers à ×1,10 par niveau : le forage devenait le mur)
+  // ×1,10 par niveau : un palier (×1,5 tous les 25 niveaux) suffit alors à relancer le retour sur investissement ;
+  // à ×1,15 le prix montait de ×33 tous les 25 niveaux et un ouvrier mettait ~50 min à se rembourser.
+  function workerCost(i, n) { return Math.ceil(10 * Math.pow(18, i) * Math.pow(1.10, n)); } // ×18 par strate (×40 rendait les ouvriers profonds hors de prix face à leur sable, qui ne vaut que ×3,6)
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= milestoneX(k); return m; }
   function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(4, l - 1); }      // grains/s versés (un sablier à la fois), sans les bonus
   // Débit réel de l'entonnoir, améliorations comprises (au niveau l, par défaut le niveau actuel) : c'est lui qu'on affiche.
@@ -218,6 +222,9 @@
   var BOOST_SECS = 120;
   var BOOSTS = { w: 'Les ouvriers creusent ×2', p: 'Les sabliers se vendent ×2' };
   function boostMult(s, k) { return s.boost && s.boost.k === k && s.boost.t > 0 ? 2 : 1; }
+  // Clic actif : tant que le joueur tape (moins de TAP_HEAT s depuis la dernière tape), les ouvriers creusent +10 %.
+  var TAP_HEAT = 2, TAP_BONUS = 1.1;
+  function tapMult(s) { return s.tapHeat > 0 ? TAP_BONUS : 1; }
   function catchStar(s, k) { s.boost = { k: k === 'p' ? 'p' : 'w', t: BOOST_SECS }; s.stars = (s.stars || 0) + 1; return s.boost; }
 
   // ---- Commandes des rêveurs (seulement appli ouverte : la page appelle orderStep, pas tick) ----
@@ -341,7 +348,7 @@
     return d;
   }
 
-  function production(s, i) { return i < s.depth ? boostMult(s, 'w') * s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
+  function production(s, i) { return i < s.depth ? boostMult(s, 'w') * tapMult(s) * s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
   function toolTier(s) { for (var t = TOOLS.length - 1; t > 0; t--) if (s.hand >= TOOLS[t].lv) return t; return 0; }
   function handPower(l) { var m = 1; for (var k = 0; k < HAND_X2.length; k++) if (l >= HAND_X2[k]) m *= 1.5; return Math.round(l * m); }
   // Prix pour passer du niveau l à l+1. Le clic ne sert qu'en début de partie : il doit rester bon marché
@@ -413,6 +420,7 @@
     var sales = [];
     drillStep(s, dt);
     if (s.boost) { s.boost.t -= dt; if (s.boost.t <= 0) s.boost = null; }
+    if (s.tapHeat > 0) s.tapHeat = Math.max(0, s.tapHeat - dt);
     autoHire(s); applyBest(s);
     for (var i = 0; i < s.depth; i++) s.inv[i] += production(s, i) * dt;
     var r = funnelFlow(s);
@@ -468,8 +476,8 @@
   // Plus une strate est profonde, plus son sable est dur : une tape y rapporte autant de pièces qu'en surface, mais moins de grains
   // (divisé par la valeur du grain). Le clic reste utile au début et pour amorcer une strate, sans dépasser les ouvriers.
   function tapYield(s, i) { return tapPower(s) / STRATA[i].v; }
-  function tapDig(s, i) { if (i < 0 || i >= s.depth) return 0; var p = tapYield(s, i); s.inv[i] += p; s.taps++; return p; }
-  function tapPour(s, k) { var sl = s.slots[k]; if (!sl) return 0; if (sl.st === 'full') { flip(s, sl); return -1; } return pour(s, sl, tapPourAmount(s)); }
+  function tapDig(s, i) { if (i < 0 || i >= s.depth) return 0; var p = tapYield(s, i); s.inv[i] += p; s.taps++; s.tapHeat = TAP_HEAT; return p; }
+  function tapPour(s, k) { var sl = s.slots[k]; if (!sl) return 0; s.tapHeat = TAP_HEAT; if (sl.st === 'full') { flip(s, sl); return -1; } return pour(s, sl, tapPourAmount(s)); }
 
   // ---- Achats ----
   function canAfford(s, c) { return s.coins >= c - 1e-9; }
@@ -520,7 +528,7 @@
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
-    unlockCost: unlockCost, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
+    unlockCost: unlockCost, eclatBonus: eclatBonus, tapMult: tapMult, TAP_BONUS: TAP_BONUS, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
     slotCost: slotCost, repMult: repMult, offlineCost: offlineCost,
     newState: newState, load: load, production: production, tapPower: tapPower, tapYield: tapYield, tapPourAmount: tapPourAmount,
     pour: pour, tick: tick, offline: offline, tapDig: tapDig, tapPour: tapPour, sell: sell, saleValue: saleValue,
