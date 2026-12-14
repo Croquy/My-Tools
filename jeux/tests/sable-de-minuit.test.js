@@ -175,3 +175,9 @@ test('flux : +10 % par sablier au-delà du 3e', () => {
   assert.ok(Math.abs(M.flowBonus(s) - 1.2) < 1e-9);
   s.seller = false; assert.strictEqual(M.flowBonus(s), 1);
 });
+
+test('entonnoir : ne s\'achète plus quand il verse déjà 1,5 fois plus que les ouvriers', () => {
+  const s = M.newState(0); s.coins = 1e12; s.funnel = 3; s.workers[0] = 1;
+  assert.ok(M.funnelEnough(s)); assert.ok(!M.buy.funnel(s)); assert.strictEqual(s.funnel, 3);
+  s.workers[0] = 400; assert.ok(!M.funnelEnough(s)); assert.ok(M.buy.funnel(s));
+});

@@ -26,6 +26,10 @@ Modèle de structure : *Revolution Idle* (remises à zéro imbriquées, système
 - **Le catalogue des rêves.** Chaque type de sablier vendu débloque un rêve dans un catalogue ; des séries complètes donnent des bonus.
 - **Les défis.** Parties avec une contrainte (sans entonnoir, une seule couleur, forage lent…) qui rapportent des récompenses uniques.
 
+## À refaire
+
+- Image de la **pioche** (`jeux/img/outils/o4.webp`) : elle ressemble à une hache. À régénérer avec Flux (Cloudflare) dans le même style que les autres outils, quand le quota du jour est disponible.
+
 ## Idées en attente (à décider après avoir joué)
 
 - **Vendre le sable en vrac.** Écouler à petit prix le sable qui s'accumule quand les ouvriers creusent plus vite que l'entonnoir ne verse (ex. le sable blond). Mis de côté le 14/12/2026 : à revoir quand le jeu aura été plus éprouvé.
