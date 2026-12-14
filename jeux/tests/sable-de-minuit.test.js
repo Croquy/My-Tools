@@ -200,3 +200,10 @@ test('constellations de départ : effet immédiat sur la partie en cours', () =>
   assert.ok(M.buyPerk(s, 'outil')); assert.strictEqual(s.hand, 20);
   assert.ok(M.buyPerk(s, 'depart')); assert.strictEqual(s.workers[0], 10);
 });
+
+test('entonnoir : chaque sable part selon ce que creuse son ouvrier (pas toujours le plus abondant)', () => {
+  const s = M.newState(0); s.depth = 2; s.funnel = 1; s.workers[0] = 30; s.workers[1] = 10;
+  s.inv[0] = 500; s.inv[1] = 400;           // plus de blond, mais Tao en creuse bien plus vite : le doré a plus d'avance
+  M.tick(s, 1);
+  assert.ok(s.slots[0].seg.length > 0 && s.slots[0].seg[0].c === 1, 'la couche prend le sable doré');
+});
