@@ -196,8 +196,10 @@
   // Réputation : gagnée en livrant les commandes, perdue en ratant une commande acceptée (jamais sous 0).
   var REP_BASE = 1.15, REP_LOSS = 2;
   function repMult(s) { return Math.pow(REP_BASE, s.rep || 0); }
-  var OFFLINE_H = [1, 2, 4, 8, 12, 24];
-  function offlineCost(l) { return Math.round(2000 * Math.pow(25, l)); }
+  // Gains hors ligne : rien tant que le Veilleur de nuit n'est pas embauché (comme dans la plupart des jeux idle,
+  // le désert ne travaille seul qu'après un premier achat), puis de 1 h à 24 h.
+  var OFFLINE_H = [0, 1, 2, 4, 8, 12, 24];
+  function offlineCost(l) { return l <= 0 ? 5000 : Math.round(2000 * Math.pow(25, l)); }
   var SELLER_COST = 1000;
 
   // ---- Étoile filante : un bonus de 2 minutes quand on la touche ----
@@ -284,7 +286,7 @@
     return {
       v: 1, coins: 0, earned: 0, inv: STRATA.map(function () { return 0; }),
       depth: 1, drill: 0, hand: 1, workers: STRATA.map(function () { return 0; }),
-      funnel: 0, seller: false, rep: 0, offline: 0,
+      funnel: 0, seller: false, rep: 0, offline: 0, off2: 1,
       shapes: ['classique'], slots: [newSlot('classique')],
       sold: 0, taps: 0, best: 0, won: false, story: -1, met: [],
       up: [], lastStorm: null, boost: null, stars: 0, order: null, offer: null, orderCd: 60, ordersDone: 0, ordersFailed: 0, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
@@ -308,6 +310,9 @@
     if (raw.rep == null && raw.price) d.rep = Math.round(raw.price * Math.log(1.5) / Math.log(REP_BASE));
     d.rep = Math.max(0, +d.rep || 0);
     if (d.order && !Array.isArray(d.order.cols)) d.order = null;   // ancien format de commande
+    // vieilles sauvegardes : le palier 0 du Veilleur valait 1 h, il vaut maintenant 0 h ; on garde les heures déjà achetées
+    if (raw.off2 == null && (raw.offline | 0) > 0) d.offline = (raw.offline | 0) + 1;
+    d.off2 = 1; d.offline = Math.max(0, Math.min(OFFLINE_H.length - 1, d.offline | 0));
     applyBest(d);
     d.depth = Math.max(1, Math.min(STRATA.length, d.depth | 0));
     if (!Array.isArray(d.slots) || !d.slots.length) d.slots = [newSlot('classique')];

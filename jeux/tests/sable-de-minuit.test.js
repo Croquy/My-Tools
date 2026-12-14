@@ -36,8 +36,13 @@ test('le forage prend du temps et continue au-delà du plafond hors ligne', () =
 
 test('gains hors ligne plafonnés par le Veilleur', () => {
   const s = M.newState(0); s.workers[0] = 10; s.funnel = 0;
-  const r = M.offline(s, 5 * 3600 * 1000);
+  assert.strictEqual(M.offline(s, 5 * 3600 * 1000).secs, 0);        // sans Veilleur, le désert dort
+  s.coins = 1e6; assert.ok(M.buy.offline(s));
+  const r = M.offline(s, 10 * 3600 * 1000);
   assert.strictEqual(r.secs, 3600);
+  const old = M.load({ offline: 2, last: 0 }, 0);                     // vieille sauvegarde : 4 h gardées
+  assert.strictEqual(M.OFFLINE_H[old.offline], 4);
+  assert.strictEqual(M.load({ offline: 0, last: 0 }, 0).offline, 0);
 });
 
 test('une vieille sauvegarde incomplète se relit sans casser', () => {

@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.21.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.22.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -167,7 +167,7 @@ function catchUp(){
   if(gap<3)return;
   const d0=S.depth,r=M.offline(S,now);
   if(gap>=600)showReturn(gap,r,d0);
-  else if(gap>=60){let t=`Pendant ton absence (${dur(gap)}) : +${fmt(r.coins)} 🪙`;if(S.depth>d0)t+=` · forage terminé : ${M.STRATA[S.depth-1].n} !`;toast(t,4200)}
+  else if(gap>=60&&(r.secs>0||S.depth>d0)){let t=r.secs>0?`Pendant ton absence (${dur(gap)}) : +${fmt(r.coins)} 🪙`:'Pendant ton absence';if(S.depth>d0)t+=` · forage terminé : ${M.STRATA[S.depth-1].n} !`;toast(t,4200)}
   save();
 }
 
@@ -548,7 +548,7 @@ function renderSheet(){
     if(!S.seller)buys.push([M.SELLER_COST,swIcon(row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S)),'<img src="img/marchand.webp" alt="" style="width:100%;height:100%;border-radius:8px">')]);
     buys.push([M.funnelCost(S.funnel),swIcon(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (M.funnelEnough(S)?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s, déjà plus que ce que tes ouvriers creusent : inutile d'aller plus vite pour l'instant`:S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s → ${fmt(M.funnelRate(S.funnel+1))}, un sablier après l'autre`:'Verse le sable tout seul dans tes sabliers')+` · tes ouvriers en creusent ${fmt(pr)}/s`},
       ()=>M.funnelEnough(S)?{t:'Suffit',s:'pour l\'instant',ok:false}:({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S)),'<svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#0d0a1a"/></svg>')]);
-    if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),swIcon(row('#8be9fd',()=>`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`,()=>`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h (le forage, lui, continue toujours)`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)),'🌙')]);
+    if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),swIcon(row('#8be9fd',()=>S.offline?`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`:'Veilleur de nuit',()=>S.offline?`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h (le forage, lui, continue toujours)`:`Sans lui, tes ouvriers s'arrêtent quand l'appli est fermée. Avec lui, le désert travaille ${M.OFFLINE_H[1]} h sans toi (le forage, lui, continue toujours)`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)),'🌙')]);
     else notes.push(`Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.`);
     buys.sort((x,y)=>x[0]-y[0]).forEach(x=>B.append(x[1]));notes.forEach(t=>B.append(el(`<p class="note">${t}</p>`)))}
     const got=M.UPGRADES.filter(u=>M.hasUp(S,u.id));if(got.length){sec(`Déjà acquises (${got.length})`);
@@ -723,10 +723,10 @@ const WLINE=[
 function showReturn(gap,r,d0){
   const best=S.workers.map((w,i)=>[i,M.production(S,i)]).filter(x=>S.workers[x[0]]).sort((a,b)=>b[1]-a[1])[0];
   const buys=(S.depth>0?S.workers.slice(0,S.depth).filter((w,i)=>S.coins>=M.workerCost(i,w)).length:0)+M.UPGRADES.filter(u=>M.canUp(S,u.id)).length;
-  const L=[`💰 +${fmt(r.coins)} 🪙`,`⏳ +${fmt(r.grains)} grains creusés`];
-  if(best)L.push(`⛏ ${WNAME[best[0]]} a fait le plus gros du travail`);
+  const L=r.secs>0?[`💰 +${fmt(r.coins)} 🪙`,`⏳ +${fmt(r.grains)} grains creusés`]:[];
+  if(best&&r.secs>0)L.push(`⛏ ${WNAME[best[0]]} a fait le plus gros du travail`);
   if(S.depth>d0)L.push(`🔩 Forage terminé : ${M.STRATA[S.depth-1].n} !`);else if(S.drill>0)L.push(`🔩 Forage : encore ${dur(S.drill)}`);
-  if(gap>r.secs+60)L.push(`🌙 Le Veilleur ne couvre que ${M.OFFLINE_H[S.offline]} h : améliore-le dans Mon étal`);
+  if(gap>r.secs+60)L.push(S.offline?`🌙 Le Veilleur ne couvre que ${M.OFFLINE_H[S.offline]} h : améliore-le dans Mon étal`:`🌙 Sans Veilleur de nuit, tes ouvriers dorment quand tu n'es pas là : embauche-le dans Mon étal`);
   if(buys)L.push(`🛒 ${buys} achat${buys>1?'s':''} possible${buys>1?'s':''} tout de suite`);
   $('chp').hidden=true;$('chn').textContent=`Tu es parti ${dur(gap)}`;$('cht').textContent='Pendant ton absence';$('chx').innerHTML=L.join('<br>');$('win').hidden=false}
 function showWorker(i){$('chp').src='img/ouvriers/o'+i+'.webp';$('chp').hidden=false;$('chn').textContent='Nouvel ouvrier · '+M.STRATA[i].n;$('cht').textContent=WNAME[i];$('chx').textContent=WLINE[i];$('win').hidden=false}
