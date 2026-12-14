@@ -86,13 +86,16 @@ test('ouvriers rencontrés : une vieille sauvegarde marque ceux déjà embauché
 
 test('améliorations : achat unique, niveau de l\'étal, effacées par la tempête', () => {
   const s = M.newState(0); s.coins = 1e9; s.depth = 2;
+  assert.ok(!M.buyUp(s, 'u_siffle'));                     // Tao pas encore recruté
+  s.workers[0] = 1; s.workers[1] = 1;
   assert.ok(M.buyUp(s, 'u_siffle')); assert.ok(!M.buyUp(s, 'u_siffle'));
   assert.strictEqual(M.upMult(s, 'w', 0), 2); assert.strictEqual(M.upMult(s, 'w', 1), 1);
   assert.ok(!M.canUp(s, 'u_bouton'));                       // niveau 2 pas encore visible
   M.UPGRADES.filter(u => u.t === 1).forEach(u => M.buyUp(s, u.id));
   assert.strictEqual(M.stallLevel(s), 2);
   assert.ok(!M.canUp(s, 'u_bouton'));                       // visible, mais il faut la 3e strate
-  s.depth = 3; assert.ok(M.canUp(s, 'u_bouton'));
+  s.depth = 3; assert.ok(!M.canUp(s, 'u_bouton'));            // et que Bran soit recruté
+  s.workers[2] = 1; assert.ok(M.canUp(s, 'u_bouton'));
   M.storm(s); assert.deepStrictEqual(s.up, []); assert.ok(s.lastStorm && s.lastStorm.depth === 3);
 });
 
