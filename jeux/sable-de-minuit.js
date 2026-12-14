@@ -212,7 +212,8 @@
     return { shape: pick.id, cols: cols, t: OFFER_SECS };
   }
   function orderStep(s, dt, rnd) {
-    if (s.order) { s.order.t -= dt; if (s.order.t <= 0) { failOrder(s); return 'fail'; } return; }
+    // Un sablier de commande déjà plein n'attend plus que d'être envoyé : son temps s'arrête.
+    if (s.order) { if (orderBand(s.order) < 0) return; s.order.t -= dt; if (s.order.t <= 0) { failOrder(s); return 'fail'; } return; }
     if (s.offer) { s.offer.t -= dt; if (s.offer.t <= 0) { s.offer = null; s.orderCd = ORDER_EVERY; } return; }
     s.orderCd = (s.orderCd == null ? 60 : s.orderCd) - dt;
     if (s.orderCd <= 0) { s.offer = newOrder(s, rnd || Math.random); s.orderCd = ORDER_EVERY; }
@@ -237,21 +238,24 @@
     return ORDER_MULT * boostMult(s, 'p') * v * sh.mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s);
   }
   // Une tape sur la couleur c : verse dans la couche en cours si c'est la bonne couleur.
-  // Renvoie -1 (mauvaise couleur), 0 (plus de ce sable), les grains versés, ou { g } quand la commande est livrée.
+  // Renvoie -1 (mauvaise couleur), 0 (plus de ce sable, ou déjà plein) ou les grains versés. Plein : il reste à l'envoyer (sendOrder).
   function craftPour(s, c) {
     var o = s.order; if (!o) return 0;
     var per = shapeOf(o.shape).cap / o.cols.length, b = orderBand(o);
+    if (b < 0) return 0;
     if (o.cols[b] !== c) return -1;
     var amt = Math.min(s.inv[c], per - o.got[b], Math.max(tapPourAmount(s), Math.ceil(per / 4)));
     if (amt < 1e-9) return 0;
     s.inv[c] -= amt; o.got[b] += amt;
-    if (orderBand(o) < 0) {
-      var g = orderValue(s, o);
-      s.coins += g; s.earned += g; s.runEarned = (s.runEarned || 0) + g; if (g > s.best) s.best = g;
-      s.rep = (s.rep || 0) + 1; s.ordersDone = (s.ordersDone || 0) + 1; s.order = null; s.orderCd = ORDER_EVERY;
-      return { g: g };
-    }
     return amt;
+  }
+  // Envoie le sablier plein au rêveur : payé, +1 réputation. Renvoie le gain (0 s'il n'est pas plein).
+  function sendOrder(s) {
+    var o = s.order; if (!o || orderBand(o) >= 0) return 0;
+    var g = orderValue(s, o);
+    s.coins += g; s.earned += g; s.runEarned = (s.runEarned || 0) + g; if (g > s.best) s.best = g;
+    s.rep = (s.rep || 0) + 1; s.ordersDone = (s.ordersDone || 0) + 1; s.order = null; s.orderCd = ORDER_EVERY;
+    return g;
   }
 
   function newState(now) {
@@ -426,7 +430,7 @@
   }
 
   var API = {
-    BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, orderBand: orderBand, orderValue: orderValue, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
+    BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,

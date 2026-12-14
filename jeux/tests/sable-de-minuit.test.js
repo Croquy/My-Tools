@@ -105,7 +105,7 @@ test('étoile filante : ×2 pendant 2 minutes', () => {
   M.tick(s, 121); assert.strictEqual(s.boost, null); assert.strictEqual(M.production(s, 0), base);
 });
 
-test('commande : proposée, acceptée, fabriquée à la main couche par couche, payée ×3 et +1 réputation', () => {
+test('commande : proposée, acceptée, fabriquée à la main couche par couche, envoyée, payée ×3 et +1 réputation', () => {
   const s = M.newState(0); s.depth = 3; s.shapes.push('raye'); s.inv = s.inv.map((_, i) => i < 3 ? 1000 : 0);
   s.orderCd = 1; M.orderStep(s, 2, () => 0.99);
   assert.ok(s.offer && s.offer.cols.length >= 1);
@@ -113,8 +113,9 @@ test('commande : proposée, acceptée, fabriquée à la main couche par couche, 
   const o = s.order, first = o.cols[0], wrong = [0, 1, 2].find(c => c !== first);
   if (o.cols.length > 1) assert.strictEqual(M.craftPour(s, wrong), -1);   // pas la couleur de la couche en cours
   const value = M.orderValue(s, o); let r, guard = 0;
-  while (s.order && guard++ < 100) r = M.craftPour(s, s.order.cols[M.orderBand(s.order)]);
-  assert.ok(r && r.g > 0); assert.strictEqual(Math.round(r.g), Math.round(value));
+  while (M.orderBand(s.order) >= 0 && guard++ < 100) M.craftPour(s, s.order.cols[M.orderBand(s.order)]);
+  const t = s.order.t; M.orderStep(s, 30); assert.strictEqual(s.order.t, t);   // plein : le temps s'arrête
+  r = M.sendOrder(s); assert.strictEqual(Math.round(r), Math.round(value)); assert.strictEqual(s.order, null);
   assert.strictEqual(s.rep, 1); assert.strictEqual(s.ordersDone, 1);
 });
 

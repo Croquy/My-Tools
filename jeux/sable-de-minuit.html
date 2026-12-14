@@ -87,6 +87,7 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 .row .stats{display:flex;gap:12px;font-size:12px;color:var(--text-mid);font-weight:600;margin-top:2px}
 .col2{display:flex;gap:6px}
 .bench{display:flex;gap:12px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px}.bench canvas{width:150px;height:190px;flex:none}.rec{flex:1;min-width:0}.rec small{display:block;color:var(--text-mid);font-size:12px;margin:3px 0 6px}.rec ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:4px}.rec li{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 6px;border-radius:8px;border:1px solid transparent}.rec li i{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(255,255,255,.25)}.rec li.cur{border-color:#ffd479;background:rgba(255,212,121,.08)}.rec li.ok{opacity:.55;text-decoration:line-through}
+.send{width:100%;height:46px;font-size:16px}.send[hidden]{display:none}.send:disabled{opacity:.5}.pal2[hidden],.sec[hidden]{display:none}
 .pal2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sand{height:auto;display:flex;align-items:center;gap:8px;padding:7px 8px;text-align:left;background:var(--surface-2);border-color:var(--border)}.sand i{width:22px;height:22px;border-radius:6px;flex:none;border:1px solid rgba(255,255,255,.25)}.sand span{display:flex;flex-direction:column;min-width:0}.sand b{font-size:12px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sand small{font-weight:500;font-size:11px;color:var(--text-dim)}.sand.no{animation:no .35s}@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .row.got{opacity:.75}.row.got .ok{flex:none;font-size:12px;font-weight:700;color:#98fbca;border:1px solid rgba(152,251,202,.4);border-radius:12px;padding:4px 10px}.kb{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#0d0a1a;border:1.5px solid #ffd479;display:grid;place-items:center;font-size:12px;line-height:1}
 .row.wrap{flex-wrap:wrap;row-gap:2px}.row.wrap>button{height:auto;min-height:0;padding:5px 10px;line-height:17px}.row.wrap .q{flex-basis:100%;margin-top:0;padding-left:58px}.row .q{display:block;color:#ff9ec7;font-size:11.5px;line-height:15px;margin-top:3px;font-style:italic}.row .q i{display:block;font-style:normal;font-weight:600;color:#c9c2e0;font-size:11px}
@@ -138,7 +139,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.13.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.14.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -460,7 +461,7 @@ function renderSheet(){
     const rp=el('<p class="note"></p>');B.append(rp);
     upd.push(()=>{const h=`⭐ Réputation <b>${fmt(S.rep)}</b> · ventes ×${fmt(M.repMult(S))} · ${fmt(S.ordersDone||0)} livrée${(S.ordersDone||0)>1?'s':''}`;if(rp.innerHTML!==h)rp.innerHTML=h});
     {const oc=el('<div></div>');B.append(oc);
-      upd.push(()=>{const h=S.offer?`<button class="acc" style="width:100%">💭 Un rêveur attend : voir sa commande (${mmss(S.offer.t)})</button>`:S.order?`<button class="acc" style="width:100%">💭 Reprendre la commande (⏱ ${mmss(S.order.t)})</button>`:`<p class="note">Pas de commande pour l'instant.<br><span class="tn">Prochain rêveur dans ~${mmss(Math.max(0,S.orderCd||0))}</span></p>`;
+      upd.push(()=>{const h=S.offer?`<button class="acc" style="width:100%">💭 Un rêveur attend : voir sa commande (${mmss(S.offer.t)})</button>`:S.order?`<button class="acc" style="width:100%">💭 Reprendre la commande (⏱ ${mmss(S.order.t)})</button>`:`<p class="note"><span class="tn">Prochain rêveur dans ~${mmss(Math.max(0,S.orderCd||0))}</span></p>`;
         if(oc.dataset.h!==h){oc.dataset.h=h;oc.innerHTML=h;const bt=oc.querySelector('button');if(bt)bt.onclick=()=>openSheet('craft')}})}
     sec('Emplacements');
     if(S.slots.length<M.MAX_SLOTS)B.append(swIcon(row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S)),'⏳'));
@@ -532,23 +533,34 @@ function renderSheet(){
     const top=el(`<div class="bench"><canvas width="150" height="190"></canvas><div class="rec"><b>Sablier ${sh.n}</b><small class="tn pay"></small><ol>${o.cols.map((c,j)=>`<li><i style="background:${sw(c)}"></i>${j+1}. ${M.STRATA[c].n}</li>`).join('')}</ol></div></div>`);B.append(top);
     const cv=top.querySelector('canvas'),cc=cv.getContext('2d'),lis=[...top.querySelectorAll('li')],pay=top.querySelector('.pay');
     cv.width=150*DPR;cv.height=190*DPR;
-    const draw=()=>{const ord=S.order||S.offer;if(!ord)return;cc.setTransform(DPR,0,0,DPR,0,0);cc.clearRect(0,0,150,190);const cx=75,t0=10,b0=180,mid=(t0+b0)/2,hw=52;
+    // Le sable affiché rattrape doucement le sable versé (une couche entière met ~2 s) : on le voit couler.
+    const disp=o.cols.map((c,j)=>S.order?S.order.got[j]:0),speed=per/2;let last=performance.now();
+    const pouring=()=>S.order&&disp.some((d,j)=>d<S.order.got[j]-1e-6);
+    const draw=()=>{const ord=S.order||S.offer;if(!ord)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+      let flow=-1;if(S.order){let left=speed*dt;for(let j=0;j<disp.length&&left>0;j++){const need=S.order.got[j]-disp[j];if(need>1e-6){const t=Math.min(need,left);disp[j]+=t;left-=t;flow=j}}}
+      cc.setTransform(DPR,0,0,DPR,0,0);cc.clearRect(0,0,150,190);const cx=75,t0=10,b0=180,mid=(t0+b0)/2,hw=52;
       cc.fillStyle='rgba(139,233,253,.06)';bulb(cc,sh.id,cx,t0,mid,hw,3,false);cc.fill();bulb(cc,sh.id,cx,mid,b0,hw,3,true);cc.fill();
-      if(S.order){cc.save();bulb(cc,sh.id,cx,mid,b0,hw,3,true);cc.clip();stack(cc,S.order.cols.map((c,j)=>({c,n:S.order.got[j]})),sh.cap,b0,mid,cx,hw,performance.now());cc.restore()}
+      if(S.order){cc.save();bulb(cc,sh.id,cx,mid,b0,hw,3,true);cc.clip();const y=stack(cc,S.order.cols.map((c,j)=>({c,n:disp[j]})),sh.cap,b0,mid,cx,hw,now);
+        if(flow>=0){const col=M.STRATA[S.order.cols[flow]];cc.fillStyle=col.star?`hsl(${(now/30)%360},75%,75%)`:col.col;cc.fillRect(cx-1.2,mid-2,2.4,y-mid+2);
+          for(let i=0;i<6;i++){const k=((now/400+i/6)%1);cc.fillRect(cx-3+((i*37)%7),mid+k*(y-mid),1.6,1.6)}}
+        cc.restore()}
       cc.strokeStyle='rgba(241,238,252,.85)';cc.lineWidth=2;bulb(cc,sh.id,cx,t0,mid,hw,3,false);cc.stroke();bulb(cc,sh.id,cx,mid,b0,hw,3,true);cc.stroke()};
-    upd.push(()=>{draw();const ord=S.order||S.offer;if(!ord)return;const cb=S.order?M.orderBand(S.order):-1;
+    {const loop=()=>{if(!cv.isConnected)return;draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+    upd.push(()=>{const ord=S.order||S.offer;if(!ord)return;const cb=S.order?M.orderBand(S.order):-1;
       lis.forEach((li,j)=>{li.classList.toggle('cur',j===cb);li.classList.toggle('ok',!!S.order&&S.order.got[j]>=per-1e-9)});
-      pay.innerHTML=S.order?`⏱ ${mmss(S.order.t)} · payé ~${fmt(M.orderValue(S,S.order))}\u00a0🪙`:`Payé ~${fmt(M.orderValue(S,S.offer))}\u00a0🪙 · ⏱\u00a0${mmss(M.orderSecs(sh))} pour le faire<br>Repart dans ${mmss(S.offer.t)}`});
+      pay.innerHTML=S.order?`${M.orderBand(S.order)<0?'✅ Plein':'⏱ '+mmss(S.order.t)} · payé ~${fmt(M.orderValue(S,S.order))}\u00a0🪙`:`Payé ~${fmt(M.orderValue(S,S.offer))}\u00a0🪙 · ⏱\u00a0${mmss(M.orderSecs(sh))} pour le faire<br>Repart dans ${mmss(S.offer.t)}`});
     if(!live){const bt=el('<div class="col2" style="flex-direction:row"><button class="acc" style="flex:1">Accepter</button><button class="ghost dec" style="flex:1">Refuser</button></div>');
       bt.querySelector('.acc').onclick=()=>{M.acceptOrder(S);save();renderSheet()};bt.querySelector('.dec').onclick=()=>{M.declineOrder(S);save();openSheet(lastTab)};B.append(bt);return}
-    sec('Ton sable');
+    const send=el('<button class="acc send">📦 Envoyer au rêveur</button>');B.append(send);
+    send.onclick=()=>{if(!S.order||M.orderBand(S.order)>=0||pouring())return;const g=M.sendOrder(S);toast(`💭 Commande livrée : +${fmt(g)} 🪙 et +1 ⭐ de réputation !`,3000);save();openSheet(lastTab)};
+    const palT=sec('Ton sable');
     const pal=el('<div class="pal2"></div>');B.append(pal);
+    upd.push(()=>{const full=!!S.order&&M.orderBand(S.order)<0;send.hidden=!full;send.disabled=!!pouring();pal.hidden=full;palT.hidden=full});
     for(let c=0;c<S.depth;c++){const b=el(`<button class="sand"><i style="background:${sw(c)}"></i><span><b>${M.STRATA[c].n}</b><small></small></span></button>`);
-      b.onclick=()=>{if(!S.order)return;const r=M.craftPour(S,c),cur=S.order&&M.STRATA[S.order.cols[M.orderBand(S.order)]];
+      b.onclick=()=>{if(!S.order||M.orderBand(S.order)<0)return;const r=M.craftPour(S,c),cur=S.order&&M.STRATA[S.order.cols[M.orderBand(S.order)]];
         if(r===-1){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');toast(`Pas celui-là : cette couche veut du ${cur.n.toLowerCase()}.`,1800)}
         else if(r===0)toast(`Plus assez de ${M.STRATA[c].n.toLowerCase()} : creuse-en encore.`,2000);
-        else if(r&&r.g){toast(`💭 Commande livrée : +${fmt(r.g)} 🪙 et +1 ⭐ de réputation !`,3000);save();openSheet(lastTab)}
-        else draw()};
+        else{save();upd.forEach(f=>f())}};
       upd.push(()=>{b.querySelector('small').textContent=fmt(S.inv[c])});pal.append(b)}
   }
   else if(k==='soon'){
