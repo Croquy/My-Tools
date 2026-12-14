@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.23.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.23.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -683,12 +683,12 @@ function goalText(){
   if(S.sold===0&&S.inv.every(x=>x<1)&&S.slots[0].fill===0)return 'Tape sur le sable pour creuser 👇';
   if(S.sold===0&&S.slots[0].st==='fill')return 'Puis tape sur le sablier pour le remplir';
   if(S.sold===0&&S.slots[0].st==='full')return 'Il est plein : tape dessus pour le vendre';
-  if(M.taoLocked(S))return `Objectif : ton outil au niveau ${M.TAO_HAND} (⛏ Ouvriers), pour recruter un premier ouvrier`;
-  if(!S.seller)return `Objectif : l'apprenti marchand (${fmt(M.SELLER_COST)} 🪙), dans ✨ Mon étal`;
-  if(!S.funnel)return `Objectif : un entonnoir (${fmt(M.funnelCost(0))} 🪙), dans ✨ Mon étal`;
-  if(S.depth<12&&S.depth>=M.maxDepth(S)&&!S.storms)return 'Le foret bloque ici : lance ta première tempête (🌌 Étoiles)';
-  if(S.depth<12&&S.depth===1&&S.coins<M.unlockCost(1)/2)return `Fais monter ton ouvrier en niveau, puis fore une nouvelle strate (${fmt(M.unlockCost(1))} 🪙)`;
-  if(S.depth===1)return `Objectif : forer une 2e strate (${fmt(M.unlockCost(1))} 🪙), dans l'onglet Forage`;
+  if(M.taoLocked(S))return `🎯 Outil niveau ${M.TAO_HAND} → un 1er ouvrier`;
+  if(!S.seller)return `🎯 L'apprenti marchand (${fmt(M.SELLER_COST)} 🪙, Mon étal)`;
+  if(!S.funnel)return `🎯 Un entonnoir (${fmt(M.funnelCost(0))} 🪙, Mon étal)`;
+  if(S.depth<12&&S.depth>=M.maxDepth(S)&&!S.storms)return '🎯 Ta première tempête (onglet Étoiles)';
+  if(S.depth<12&&S.depth===1&&S.coins<M.unlockCost(1)/2)return `🎯 Monte ton ouvrier, puis fore (${fmt(M.unlockCost(1))} 🪙)`;
+  if(S.depth===1)return `🎯 Forer une 2e strate (${fmt(M.unlockCost(1))} 🪙)`;
   return ''; // ensuite, les points roses des onglets suffisent
 }
 
