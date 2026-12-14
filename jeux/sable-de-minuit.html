@@ -139,7 +139,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.14.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -255,7 +255,7 @@ function auxItems(){const x0=S.slots.length*slotW(),a=S.funnel>0,b=!!S.seller,y=
   if(a&&b)return{w:32,items:[{k:'f',cx:x0+16,cy:20,r:12,full:false},{k:'m',cx:x0+16,cy:54,r:12,full:false}]};
   const items=[];let x=x0;for(const k of['f','m']){const on=k==='f'?a:b,w=on?32:54;items.push({k,cx:x+w/2,cy:y,r:on?12:18,full:!on});x+=w}return{w:x-x0,items}}
 function slotW(){return Math.max(40,Math.min(58,(DW-12-auxW())/Math.max(1,S.slots.length)))}const MERCH=new Image();MERCH.src='img/marchand.webp';function slotRect(k){const w=slotW();const x0=k*w;return{x:x0,w,cx:x0+w/2}}
-const FRAME={classique:'#8b84a8',fiole:'#8be9fd',raye:'#bd93f9',double:'#ff79c6',spirale:'#98fbca',lune:'#c9c2e0',couronne:'#e5c3ff',etoile:'#ffffff'};
+const FRAME={classique:'#c79a6b',fiole:'#8be9fd',raye:'#bd93f9',double:'#ff79c6',spirale:'#98fbca',lune:'#c9c2e0',couronne:'#e5c3ff',etoile:'#ffffff'};
 // Contour d'un bulbe (haut ou bas) selon la forme.
 function bulb(c,shape,cx,yTop,yBot,hw,neck,down){
   // down : le bulbe s'élargit vers le bas (bulbe du bas)
@@ -273,6 +273,26 @@ function stack(c,layers,cap,yA,yB,cx,hw,now){ // yA = point de départ, yB = dir
   if(acc>0){c.fillStyle=grainPat||'transparent';c.fillRect(cx-hw-2,Math.min(yA,yA+dir*acc),hw*2+4,acc)}
   return yA+dir*acc;
 }
+// Habillage d'un sablier : ombre et verre teinté (derrière le sable), contour et reflets (devant), puis cadre tourné.
+function tint(hex,f){const n=parseInt(hex.slice(1),16),t=f<0?0:255,p=Math.abs(f),m=v=>Math.round(v+(t-v)*p);return `rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`}
+function glassBack(c,id,cx,top,mid,bot,hw,neck){if(!(hw>2))return;
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(cx,bot+7,hw+7,2.6,0,0,7);c.fill();
+  const g=c.createLinearGradient(cx-hw,0,cx+hw,0);g.addColorStop(0,'rgba(190,240,255,.18)');g.addColorStop(.5,'rgba(190,240,255,.04)');g.addColorStop(1,'rgba(190,240,255,.13)');
+  c.fillStyle=g;bulb(c,id,cx,top,mid,hw,neck,false);c.fill();bulb(c,id,cx,mid,bot,hw,neck,true);c.fill()}
+function glassShine(c,id,cx,top,mid,bot,hw,neck){if(!(hw>2))return;
+  c.strokeStyle='rgba(241,238,252,.75)';c.lineWidth=1.3;bulb(c,id,cx,top,mid,hw,neck,false);c.stroke();bulb(c,id,cx,mid,bot,hw,neck,true);c.stroke();
+  const h=mid-top;c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=Math.max(1.2,hw/12);c.lineCap='round';
+  c.save();bulb(c,id,cx,top,mid,hw,neck,false);c.clip();c.beginPath();c.moveTo(cx-hw*.5,top+h*.16);c.quadraticCurveTo(cx-hw*.72,top+h*.42,cx-hw*.42,top+h*.68);c.stroke();c.restore();
+  c.save();bulb(c,id,cx,mid,bot,hw,neck,true);c.clip();c.beginPath();c.moveTo(cx-hw*.45,mid+h*.38);c.quadraticCurveTo(cx-hw*.76,mid+h*.62,cx-hw*.66,bot-h*.14);c.stroke();c.restore();c.lineCap='butt';
+  c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(cx+hw*.42,top+h*.24,Math.max(1,hw/16),0,7);c.fill()}
+function glassFrame(c,id,cx,top,bot,hw){if(!(hw>2))return;
+  const base=FRAME[id]||'#c79a6b',dk=tint(base,-.5),lt=tint(base,.4),pw=Math.max(2.8,hw/9),W=hw*2+8+pw*2,x0=cx-W/2,ph=Math.max(4,hw/6);
+  if(id!=='lune')for(const sd of[-1,1]){const px=cx+sd*(hw+2+pw/2),g=c.createLinearGradient(px-2.5,0,px+2.5,0);g.addColorStop(0,dk);g.addColorStop(.5,lt);g.addColorStop(1,dk);c.fillStyle=g;
+    if(id==='spirale')for(let y=top;y<bot;y+=2.4)c.fillRect(px-1.6+Math.sin(y/3)*1.3,y,3.2,2.6);
+    else{c.fillRect(px-pw/2,top,pw,bot-top);for(const k of[.22,.5,.78]){c.beginPath();c.ellipse(px,top+(bot-top)*k,pw*.95,pw*.7,0,0,7);c.fill()}}}
+  for(const up of[true,false]){const y=up?top-ph:bot,g=c.createLinearGradient(0,y,0,y+ph);g.addColorStop(0,lt);g.addColorStop(1,dk);c.fillStyle=g;rrect(c,x0,y,W,ph,ph/2);c.fill();
+    c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x0+ph/2,y+.8,W-ph,1);
+    if(!up){c.fillStyle=dk;for(const fx of[x0+4,x0+W-4]){c.beginPath();c.arc(fx,y+ph,1.9,0,Math.PI);c.fill()}}}}
 function drawGlass(now){
   {const w=S.slots.length*slotW()+auxW()+'px',gb=$('glassBox');if(gb.style.width!==w){gb.style.width=w;sizeCanvases()}}
   const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
@@ -284,7 +304,7 @@ function drawGlass(now){
     if(sl.st==='run'&&run<flip)rot=Math.PI*(run/flip);
     c.save();c.translate(cx,mid);c.rotate(rot);c.translate(-cx,-mid);
     // verre
-    c.fillStyle='rgba(139,233,253,.06)';bulb(c,sh.id,cx,top,mid,hw,neck,false);c.fill();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.fill();
+    glassBack(c,sh.id,cx,top,mid,bot,hw,neck);
     if(sl.st!=='run'||run<flip){ // sable dans le bulbe du bas, de bas en haut
       c.save();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.clip();stack(c,layers,sh.cap,bot,mid,cx,hw,now);c.restore();
     }else{ // après retournement : le haut se vide par le goulot, le bas se remplit
@@ -294,13 +314,10 @@ function drawGlass(now){
       c.save();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.clip();const yy=stack(c,botL,sh.cap,bot,mid,cx,hw,now);c.restore();
       if(q<.98){const L=topL.filter(x=>x.n>0).pop();c.strokeStyle=L?M.STRATA[L.c].col:'#e8d3a1';c.lineWidth=1.5;c.beginPath();c.moveTo(cx,mid);c.lineTo(cx,yy);c.stroke()}
     }
-    c.strokeStyle='rgba(241,238,252,.85)';c.lineWidth=1.6;bulb(c,sh.id,cx,top,mid,hw,neck,false);c.stroke();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.stroke();
+    glassShine(c,sh.id,cx,top,mid,bot,hw,neck);
     // cadre
-    const fc=FRAME[sh.id]||'#8b84a8';c.fillStyle=fc;rrect(c,cx-hw-5,top-5,hw*2+10,5,2.5);c.fill();rrect(c,cx-hw-5,bot,hw*2+10,5,2.5);c.fill();
-    if(['raye','spirale','lune','couronne','etoile','double'].includes(sh.id)){c.strokeStyle=fc;c.lineWidth=2;c.beginPath();
-      if(sh.id==='spirale'){for(const s of[-1,1]){c.moveTo(cx+s*(hw+3),top);for(let y=top;y<=bot;y+=3)c.lineTo(cx+s*(hw+3)+Math.sin(y/4)*1.6,y)}}
-      else if(sh.id==='lune'){c.arc(cx,mid,(bot-top)/2+2,-Math.PI*.6,Math.PI*.6,false)}
-      else{c.moveTo(cx-hw-3,top);c.lineTo(cx-hw-3,bot);c.moveTo(cx+hw+3,top);c.lineTo(cx+hw+3,bot)}c.stroke()}
+    const fc=FRAME[sh.id];glassFrame(c,sh.id,cx,top,bot,hw);
+    if(sh.id==='lune'){c.strokeStyle=fc;c.lineWidth=2;c.beginPath();c.arc(cx,mid,(bot-top)/2+2,-Math.PI*.6,Math.PI*.6,false);c.stroke()}
     if(sh.id==='couronne'){c.fillStyle=fc;c.beginPath();c.moveTo(cx-hw-5,top-5);for(let j=0;j<=4;j++){c.lineTo(cx-hw-5+(hw*2+10)*j/4,top-5-(j%2?0:6))}c.lineTo(cx+hw+5,top-5);c.fill()}
     if(sh.id==='etoile'){c.fillStyle='#ffffff';star(c,cx,top-8,5);c.shadowColor='#8be9fd';c.shadowBlur=10+6*Math.sin(now/300);c.strokeStyle='rgba(139,233,253,.6)';c.lineWidth=1;bulb(c,sh.id,cx,top,mid,hw,neck,false);c.stroke();c.shadowBlur=0}
     c.restore();
@@ -308,7 +325,7 @@ function drawGlass(now){
     c.font='600 10px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
     if(sl.st==='full'){c.fillStyle=Math.sin(now/220)>0?'#ff79c6':'#f1eefc';c.fillText('Vendre !',cx,GH-8)}
     else if(sl.st==='run'){c.fillStyle='#98fbca';c.fillText(fmt(M.saleValue(S,sl))+' 🪙',cx,GH-8)}
-    else{c.fillStyle='#8b84a8';if(R.w>=54)c.fillText(sh.n.split(' ')[0],cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(`${fmt(Math.floor(sl.fill))} / ${fmt(sh.cap)}`,cx,GH-6)}
+    else{c.fillStyle='#8b84a8';if(R.w>=54)c.fillText(sh.n.split(' ')[0],cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(R.w>=54?`${fmt(Math.floor(sl.fill))} / ${fmt(sh.cap)}`:`${Math.floor(100*sl.fill/sh.cap)}\u00a0%`,cx,GH-6)}
   });
   // l'entonnoir et l'apprenti marchand, à côté des sabliers (façon managers)
   {const A=auxItems();
@@ -538,13 +555,13 @@ function renderSheet(){
     const pouring=()=>S.order&&disp.some((d,j)=>d<S.order.got[j]-1e-6);
     const draw=()=>{const ord=S.order||S.offer;if(!ord)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
       let flow=-1;if(S.order){let left=speed*dt;for(let j=0;j<disp.length&&left>0;j++){const need=S.order.got[j]-disp[j];if(need>1e-6){const t=Math.min(need,left);disp[j]+=t;left-=t;flow=j}}}
-      cc.setTransform(DPR,0,0,DPR,0,0);cc.clearRect(0,0,150,190);const cx=75,t0=10,b0=180,mid=(t0+b0)/2,hw=52;
-      cc.fillStyle='rgba(139,233,253,.06)';bulb(cc,sh.id,cx,t0,mid,hw,3,false);cc.fill();bulb(cc,sh.id,cx,mid,b0,hw,3,true);cc.fill();
+      cc.setTransform(DPR,0,0,DPR,0,0);cc.clearRect(0,0,150,190);const cx=75,t0=16,b0=172,mid=(t0+b0)/2,hw=50;
+      glassBack(cc,sh.id,cx,t0,mid,b0,hw,3);
       if(S.order){cc.save();bulb(cc,sh.id,cx,mid,b0,hw,3,true);cc.clip();const y=stack(cc,S.order.cols.map((c,j)=>({c,n:disp[j]})),sh.cap,b0,mid,cx,hw,now);
         if(flow>=0){const col=M.STRATA[S.order.cols[flow]];cc.fillStyle=col.star?`hsl(${(now/30)%360},75%,75%)`:col.col;cc.fillRect(cx-1.2,mid-2,2.4,y-mid+2);
           for(let i=0;i<6;i++){const k=((now/400+i/6)%1);cc.fillRect(cx-3+((i*37)%7),mid+k*(y-mid),1.6,1.6)}}
         cc.restore()}
-      cc.strokeStyle='rgba(241,238,252,.85)';cc.lineWidth=2;bulb(cc,sh.id,cx,t0,mid,hw,3,false);cc.stroke();bulb(cc,sh.id,cx,mid,b0,hw,3,true);cc.stroke()};
+      glassShine(cc,sh.id,cx,t0,mid,b0,hw,3);glassFrame(cc,sh.id,cx,t0,b0,hw)};
     {const loop=()=>{if(!cv.isConnected)return;draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
     upd.push(()=>{const ord=S.order||S.offer;if(!ord)return;const cb=S.order?M.orderBand(S.order):-1;
       lis.forEach((li,j)=>{li.classList.toggle('cur',j===cb);li.classList.toggle('ok',!!S.order&&S.order.got[j]>=per-1e-9)});

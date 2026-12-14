@@ -48,7 +48,7 @@
   var TAO_HAND = 10;      // niveau de ton outil à atteindre pour recruter le premier ouvrier (1re partie seulement)
 
   var RUN = 3;            // secondes pour qu'un sablier plein s'écoule avant d'être vendu
-  var WORKER_RATE = 0.5;  // grains par seconde pour un ouvrier, avant bonus
+  var WORKER_RATE = 0.2;  // grains par seconde pour un ouvrier, avant bonus
   var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500];
 
   // Percer jusqu'à la strate suivante prend du temps réel (en secondes), même appli fermée.
@@ -180,7 +180,7 @@
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(5.5, i) * Math.pow(1.15, n)); }
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
   function funnelRate(l) { return l <= 0 ? 0 : 3 * Math.pow(2.2, l - 1); }      // grains/s versés (un sablier à la fois)
-  function funnelCost(l) { return l <= 0 ? 600 : Math.round(560 * Math.pow(7, l - 1)); }              // prix pour passer au niveau l+1
+  function funnelCost(l) { return l <= 0 ? 600 : Math.round(560 * Math.pow(6, l - 1)); }              // prix pour passer au niveau l+1
   function slotCost(n) { return Math.round(500 * Math.pow(22, n - 1)); }            // prix du sablier n+1 (n = déjà possédés)
   var MAX_SLOTS = 6;
   // Réputation : gagnée en livrant les commandes, perdue en ratant une commande acceptée (jamais sous 0).
