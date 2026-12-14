@@ -116,3 +116,8 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - Mon étal : Améliorations · Matériel · Acquises (n). Étoiles : Tempête · Constellations · Étoiles.
 - Fonction `subtab()` du panneau : le choix est gardé (`localStorage['sdm-sub-<panneau>']`), un point rose signale un achat possible dans le sous-onglet.
 - Après une tempête, le panneau s'ouvre sur Constellations.
+
+## Entonnoir à petits pas (version 2.35)
+- Débit `10 × 1,3^(niv−1)` (avant ×4 par niveau), prix `60 × 1,36^(niv−1)`, niveau max 120. « Suffit » dès qu'il verse ×1,1 ce que creusent les ouvriers.
+- Le bouton (et l'icône dans le ciel) achète d'un coup les niveaux qu'il faut pour rattraper le creusage (`buy.funnelUp`, `funnelNeed`), en partie si les pièces manquent.
+- Vieilles sauvegardes (`fv` absent) : niveau converti à débit égal (niv. 7 → 33). La constellation Entonnoir de voyage donne le niveau 12 (= ancien 3).
