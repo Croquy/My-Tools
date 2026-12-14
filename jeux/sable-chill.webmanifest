@@ -1,0 +1,31 @@
+{
+  "id": "./sable.html",
+  "name": "Sable chill",
+  "short_name": "Sable chill",
+  "description": "Puzzle de sable tout doux.",
+  "lang": "fr",
+  "start_url": "./sable.html",
+  "scope": "./sable.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef0f4",
+  "theme_color": "#eef0f4",
+  "icons": [
+    {
+      "src": "../icons/sable-chill-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../icons/sable-chill-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "../icons/sable-chill-mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

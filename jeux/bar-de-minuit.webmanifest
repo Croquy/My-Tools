@@ -1,0 +1,31 @@
+{
+  "id": "./bar-de-minuit.html",
+  "name": "Le Bar de Minuit",
+  "short_name": "Bar de Minuit",
+  "description": "Le bar ouvre à minuit.",
+  "lang": "fr",
+  "start_url": "./bar-de-minuit.html",
+  "scope": "./bar-de-minuit.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1428",
+  "theme_color": "#1a1428",
+  "icons": [
+    {
+      "src": "../icons/bar-de-minuit-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../icons/bar-de-minuit-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "../icons/bar-de-minuit-mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
