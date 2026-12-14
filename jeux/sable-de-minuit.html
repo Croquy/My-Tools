@@ -124,7 +124,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.3.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.4.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -229,7 +229,7 @@ function pill(c,x,y,t,al){const w=c.measureText(t).width+12;let x0=al==='left'?x
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 
 // ---------- Sabliers ----------
-const SLOT_W=58;function slotRect(k){const w=SLOT_W;const x0=k*w;return{x:x0,w,cx:x0+w/2}}
+const AUX_W=54;function slotW(){return Math.max(40,Math.min(58,(DW-12-2*AUX_W)/Math.max(1,S.slots.length)))}const MERCH=new Image();MERCH.src='img/marchand.webp';function slotRect(k){const w=slotW();const x0=k*w;return{x:x0,w,cx:x0+w/2}}
 const FRAME={classique:'#8b84a8',fiole:'#8be9fd',raye:'#bd93f9',double:'#ff79c6',spirale:'#98fbca',lune:'#c9c2e0',couronne:'#e5c3ff',etoile:'#ffffff'};
 // Contour d'un bulbe (haut ou bas) selon la forme.
 function bulb(c,shape,cx,yTop,yBot,hw,neck,down){
@@ -250,7 +250,7 @@ function stack(c,layers,cap,yA,yB,cx,hw,now){ // yA = point de départ, yB = dir
 }
 const anim=[];// par sablier : {flipT}
 function drawGlass(now){
-  {const w=S.slots.length*SLOT_W+'px',gb=$('glassBox');if(gb.style.width!==w){gb.style.width=w;sizeCanvases()}}
+  {const w=S.slots.length*slotW()+2*AUX_W+'px',gb=$('glassBox');if(gb.style.width!==w){gb.style.width=w;sizeCanvases()}}
   const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
   S.slots.forEach((sl,k)=>{
     const R=slotRect(k),sh=M.shapeOf(sl.shape),cx=R.cx,top=9,bot=GH-32,mid=(top+bot)/2,hw=Math.min(R.w*.36,(bot-top)*.4),neck=2.2;
@@ -284,8 +284,25 @@ function drawGlass(now){
     c.font='600 10px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
     if(sl.st==='full'){c.fillStyle=Math.sin(now/220)>0?'#ff79c6':'#f1eefc';c.fillText('Vendre !',cx,GH-8)}
     else if(sl.st==='run'){c.fillStyle='#98fbca';c.fillText(fmt(M.saleValue(S,sl))+' 🪙',cx,GH-8)}
-    else{c.fillStyle='#8b84a8';c.fillText(sh.n.split(' ')[0],cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(`${fmt(Math.floor(sl.fill))} / ${fmt(sh.cap)}`,cx,GH-6)}
+    else{c.fillStyle='#8b84a8';if(R.w>=54)c.fillText(sh.n.split(' ')[0],cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(`${fmt(Math.floor(sl.fill))} / ${fmt(sh.cap)}`,cx,GH-6)}
   });
+  // l'entonnoir et l'apprenti marchand, à côté des sabliers (façon managers)
+  {const x0=S.slots.length*slotW(),y=GH/2-8,r=18;
+    const med=(cx,on,draw,lab,sub,badge)=>{
+      if(dScroll>8){c.fillStyle='rgba(13,10,26,.55)';rrect(c,cx-AUX_W/2+2,0,AUX_W-4,GH,10);c.fill()}
+      c.save();c.globalAlpha=on?1:.45;c.beginPath();c.arc(cx,y,r,0,7);c.fillStyle='#241a40';c.fill();c.clip();draw(cx,y);c.restore();
+      c.strokeStyle=on?'#ffd479':'#5b5378';c.lineWidth=2;c.beginPath();c.arc(cx,y,r,0,7);c.stroke();
+      if(badge){c.font='700 9px Quicksand, sans-serif';const w=c.measureText(badge).width+8;c.fillStyle='#0d0a1a';rrect(c,cx+r*.35,y+r*.45,w,13,6);c.fill();c.strokeStyle='#ffd479';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(badge,cx+r*.35+w/2,y+r*.45+7)}
+      c.textAlign='center';c.textBaseline='alphabetic';c.font='600 10px Quicksand, sans-serif';c.fillStyle=on?'#f1eefc':'#8b84a8';c.fillText(lab,cx,GH-17);c.fillStyle=on?'#98fbca':'#c9c2e0';c.fillText(sub,cx,GH-6)};
+    const fx0=x0+AUX_W/2;
+    med(fx0,S.funnel>0,(x,yy)=>{c.fillStyle='#8be9fd';c.beginPath();c.moveTo(x-10,yy-8);c.lineTo(x+10,yy-8);c.lineTo(x+2.5,yy+1);c.lineTo(x+2.5,yy+8);c.lineTo(x-2.5,yy+8);c.lineTo(x-2.5,yy+1);c.closePath();c.fill();
+      if(S.funnel>0){c.fillStyle='#e8d3a1';for(let k=0;k<3;k++){const t=((now/300+k/3)%1);c.fillRect(x-1,yy+8+t*9,2,2)}}},
+      'Entonnoir',S.funnel>0?fmt(M.funnelRate(S.funnel))+'/s':fmt(M.funnelCost(0))+' 🪙',S.funnel>0?'niv.'+S.funnel:'');
+    const mx0=x0+AUX_W*1.5;
+    med(mx0,!!S.seller,(x,yy)=>{if(MERCH.complete&&MERCH.naturalWidth){if(!S.seller)c.filter='grayscale(1) brightness(.6)';c.drawImage(MERCH,x-r,yy-r,2*r,2*r);c.filter='none'}},
+      'Marchand',S.seller?'vend seul':fmt(M.SELLER_COST)+' 🪙',S.seller?'✓':'');
+    if(S.funnel>0)S.slots.forEach((sl,k)=>{if(sl.st!=='fill')return;const R=slotRect(k);c.strokeStyle='rgba(232,211,161,.7)';c.setLineDash([2,3]);c.lineDashOffset=-now/40;c.lineWidth=1.5;c.beginPath();c.moveTo(R.cx,0);c.lineTo(R.cx,8);c.stroke();c.setLineDash([])});
+  }
   drawFx(c,now,'g');
 }
 function star(c,x,y,r){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.fill()}
@@ -320,7 +337,7 @@ dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;con
   else if(S.drill>0){M.tapDrill(S);burst('d',DW/2,S.depth*bh+sky,'#bd93f9',4)}
   else openSheet('drill');
 });
-gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);let k=-1;S.slots.forEach((_,j)=>{const R=slotRect(j);if(p.x>=R.x&&p.x<R.x+R.w)k=j});if(k<0)return;
+gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(p.x>=S.slots.length*slotW()){openSheet('glass');return}let k=-1;S.slots.forEach((_,j)=>{const R=slotRect(j);if(p.x>=R.x&&p.x<R.x+R.w)k=j});if(k<0)return;
   const sl=S.slots[k],R=slotRect(k),r=M.tapPour(S,k);
   if(r===-1){addFloat(R.cx,30,'Retourné !','#98fbca','g');return}
   if(r>0){const c=sl.seg.length?M.STRATA[sl.seg[sl.seg.length-1].c].col:'#e8d3a1';burst('g',R.cx,20,c,5);refreshInv()}
