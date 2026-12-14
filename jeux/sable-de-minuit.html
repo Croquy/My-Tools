@@ -32,7 +32,7 @@ header img{width:34px;height:34px;border-radius:6px}
 .icon svg{width:18px;height:18px}
 .goal{flex:none;font-size:12px;color:var(--text-mid);text-align:center;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .desert{flex:1.2 1 0;min-height:130px;position:relative;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border)}
-.desert canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.desert canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .inv{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
 .inv::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 9px 0 5px;height:26px;font-weight:600;font-size:12px}
@@ -123,7 +123,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.0.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.1.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -160,14 +160,18 @@ function shadeCol(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&25
 
 // Géométrie du désert (sert au dessin ET au toucher).
 // Les strates ouvertes se partagent toute la hauteur (une seule au début : elle prend tout), la strate suivante reste une fine bande en bas.
-function layout(){const sky=Math.max(64,DH*.2),n=Math.min(12,S.depth+(S.depth<12?1:0)),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=(avail-lockH)/S.depth;return{sky,n,bh,lockH}}
+// Chaque strate garde au moins 34 px : au-delà, le désert défile (glisser du doigt).
+function layout(){const sky=Math.max(64,DH*.2),n=Math.min(12,S.depth+(S.depth<12?1:0)),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=Math.max(34,(avail-lockH)/S.depth),maxS=Math.max(0,sky+S.depth*bh+lockH-DH);return{sky,n,bh,lockH,maxS}}
+let dScroll=0,dDepth=0,dGest=null;
 
 const fx=[];        // grains qui volent
 const floats=[];    // textes « +12 » qui montent
 function addFloat(x,y,t,c,where){floats.push({x,y,t,c:c||'#f1eefc',t0:performance.now(),w:where})}
 
 function drawDesert(now){
-  const c=dx;c.setTransform(DPR,0,0,DPR,0,0);const {sky,n,bh,lockH}=layout();
+  const c=dx;c.setTransform(DPR,0,0,DPR,0,0);const {sky,n,bh,lockH,maxS}=layout();
+  if(S.depth!==dDepth){if(S.depth>dDepth&&dDepth)dScroll=maxS;dDepth=S.depth}dScroll=Math.max(0,Math.min(maxS,dScroll));
+  c.fillStyle='#0d0a1a';c.fillRect(0,0,DW,DH);c.translate(0,-dScroll);
   // ciel
   const g=c.createLinearGradient(0,0,0,sky);g.addColorStop(0,'#0d0a1a');g.addColorStop(1,'#2a1d4f');c.fillStyle=g;c.fillRect(0,0,DW,sky+2);
   for(const s of stars){c.globalAlpha=.4+.6*Math.abs(Math.sin(now/1400+s.p));c.fillStyle='#f1eefc';c.fillRect(s.x*DW,s.y*(sky-20),s.r,s.r)}c.globalAlpha=1;
@@ -179,9 +183,9 @@ function drawDesert(now){
   for(let i=0;i<n;i++){const y=sky+i*bh,st=M.STRATA[i],open=i<S.depth;
     if(open){c.fillStyle=st.star?rainbow(now,y):shadeCol(st.col,.86);c.fillRect(0,y,DW,bh+1);c.fillStyle=grainPat;c.fillRect(0,y,DW,bh+1);
       c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,y+bh-2,DW,2)}
-    else{c.fillStyle='#120d22';c.fillRect(0,y,DW,DH-y);c.fillStyle=grainPat;c.globalAlpha=.4;c.fillRect(0,y,DW,DH-y);c.globalAlpha=1}
+    else{const hh=Math.max(lockH,DH+dScroll-y);c.fillStyle='#120d22';c.fillRect(0,y,DW,hh);c.fillStyle=grainPat;c.globalAlpha=.4;c.fillRect(0,y,DW,hh);c.globalAlpha=1}
   }
-  const bottom=sky+n*bh;if(bottom<DH){c.fillStyle='#120d22';c.fillRect(0,bottom,DW,DH-bottom)}
+  const bottom=sky+n*bh;if(bottom<DH+dScroll){c.fillStyle='#120d22';c.fillRect(0,bottom,DW,DH+dScroll-bottom)}
   // puits central
   const sx=DW*.5,sw=16,deep=sky+S.depth*bh,dr=S.drill>0?Math.max(0,1-S.drill/M.drillTime(S,S.depth))*lockH:0;
   c.fillStyle='rgba(13,10,26,.55)';c.fillRect(sx-sw/2,sky-4,sw,deep-sky+4+dr);
@@ -207,6 +211,9 @@ function drawDesert(now){
       const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()}
     else pill(c,DW/2,y,S.depth>=M.maxDepth(S)?'🔒 Foret trop faible':'❔ Strate inconnue · tape pour forer (🔩 Forage)','center')}
   drawFx(c,now,'d');
+  c.setTransform(DPR,0,0,DPR,0,0);
+  if(maxS>0){const th=Math.max(24,DH*DH/(DH+maxS)),ty=(DH-th)*dScroll/maxS;c.fillStyle='rgba(241,238,252,.35)';c.beginPath();c.roundRect(DW-5,ty+2,3,th-4,2);c.fill();
+    if(dScroll<maxS-4){c.globalAlpha=.75;pill(c,DW/2,DH-12,'▼ glisse pour descendre','center');c.globalAlpha=1}}
   if(stormFx&&now-stormFx<1800){const k=(now-stormFx)/1800;c.globalAlpha=Math.sin(k*Math.PI)*.85;c.fillStyle='#c9a87a';c.fillRect(0,0,DW,DH);c.globalAlpha=1;c.fillStyle=grainPat;c.fillRect(0,0,DW,DH)}
 }
 function rainbow(now,y){const g=dx.createLinearGradient(0,y,DW,y);const h=now/40%360;for(let k=0;k<=5;k++)g.addColorStop(k/5,`hsl(${(h+k*60)%360},70%,72%)`);return g}
@@ -287,7 +294,13 @@ function drawFx(c,now,where){
 // ---------- Toucher ----------
 // Position du doigt en pixels du canvas. Le rapport taille affichée / taille de mise en page absorbe le zoom du mode « site pour ordinateur ».
 function pt(e,cv){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.offsetWidth/r.width,y:(e.clientY-r.top)*cv.offsetHeight/r.height}}
-dc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,dc);const {sky,n,bh}=layout();
+// Glisser = faire défiler ; toucher sans glisser = creuser (ou forer).
+dc.addEventListener('pointerdown',e=>{e.preventDefault();dGest={id:e.pointerId,y:e.clientY,s:dScroll,drag:false};try{dc.setPointerCapture(e.pointerId)}catch(_){}});
+dc.addEventListener('pointermove',e=>{if(!dGest||e.pointerId!==dGest.id)return;const r=dc.getBoundingClientRect(),dy=(e.clientY-dGest.y)*dc.offsetHeight/r.height;
+  if(!dGest.drag&&Math.abs(dy)>8&&layout().maxS>0)dGest.drag=true;if(dGest.drag)dScroll=Math.max(0,Math.min(layout().maxS,dGest.s-dy))});
+dc.addEventListener('pointercancel',()=>{dGest=null});
+dc.addEventListener('wheel',e=>{e.preventDefault();dScroll=Math.max(0,Math.min(layout().maxS,dScroll+e.deltaY))},{passive:false});
+dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;const drag=dGest.drag;dGest=null;if(drag)return;const p=pt(e,dc);p.y+=dScroll;const {sky,n,bh}=layout();
   if(p.y<sky){toast('Creuse dans les couches de sable, en dessous.');return}
   const i=p.y>=sky+S.depth*bh?S.depth:Math.floor((p.y-sky)/bh);
   if(i<S.depth&&i<n){const g=M.tapDig(S,i);burst('d',p.x,p.y,M.STRATA[i].col,6);addFloat(p.x,p.y-6,'+'+fmt(g),'#f1eefc','d');refreshInv()}
