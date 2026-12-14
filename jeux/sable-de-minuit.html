@@ -148,13 +148,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.26.0"></script>
+<script src="sable-de-minuit.js?v=2.26.1"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.26.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.26.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -583,7 +583,7 @@ function renderSheet(){
   }
   else if(k==='star'){
     sec('Tempête de sable');
-    help(`La tempête recouvre le désert. Tu perds : pièces, sable, niveaux des ouvriers, strates, améliorations, entonnoir, emplacements, réputation et outil. Tu gardes : formes de sablier, apprenti marchand, Veilleur, histoire, Éclats et tout ce que tu as acheté avec (certaines constellations te rendent une partie de ce qui est perdu). Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (100 M → 4, 1 Md → 6, 1 T → 12). Possible dès la 3e strate.`);
+    help(`La tempête recouvre le désert. Tu perds : pièces, sable, niveaux des ouvriers, strates, améliorations, entonnoir, emplacements, formes de sablier, réputation et outil. Tu gardes : apprenti marchand, Veilleur, histoire, Éclats et tout ce que tu as acheté avec (certaines constellations te rendent une partie de ce qui est perdu). Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (100 M → 4, 1 Md → 6, 1 T → 12). Possible dès la 3e strate.`);
     const big=el(`<div class="big"><div><small>Éclats de temps à obtenir</small><div class="n"></div><small class="nx"></small></div><button>Tempête</button></div>`);B.append(big);
     const last=el('<p class="note"></p>');B.append(last);
     const bt=big.querySelector('button');

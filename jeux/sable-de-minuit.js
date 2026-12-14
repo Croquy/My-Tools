@@ -175,7 +175,7 @@
     var slots = has(s, 'etal') ? s.slots.length : 1;
     s.coins = 0; s.inv = STRATA.map(function () { return 0; }); s.workers = keep || STRATA.map(function () { return 0; });
     s.depth = has(s, 'profond') ? 3 : 1; s.drill = 0; s.hand = has(s, 'outil') ? 20 : 1; s.rep = has(s, 'reput') ? Math.floor(s.rep / 2) : 0;
-    s.funnel = has(s, 'entonnoir') ? 3 : 0; s.boost = null; s.order = null; s.offer = null; s.orderCd = 60;
+    s.funnel = has(s, 'entonnoir') ? 3 : 0; s.shapes = ['classique']; s.boost = null; s.order = null; s.offer = null; s.orderCd = 60;
     if (has(s, 'depart')) s.workers[0] = Math.max(s.workers[0], 10);
     s.slots = []; for (var k = 0; k < slots; k++) s.slots.push(newSlot(bestShape(s)));
     s.runStart = s.last; s.runEarned = 0;
