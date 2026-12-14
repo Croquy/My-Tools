@@ -1,6 +1,7 @@
 # Brick Workshop
 
 Jeu proposé par l'utilisateur (prototype fourni le 14/12/2026), intégré tel quel avec quelques corrections.
+**C'est un POC** : il sert de maquette (idée, mécaniques). Pour en faire un vrai jeu, le reconstruire sur le socle (comme le Sable de Minuit) plutôt que le rapiécer (règle Ref_coding § 1).
 Fichier unique : `jeux/brick-workshop.html`. Appli installable : `jeux/brick-workshop.webmanifest`, icônes `icons/brick-workshop-*.png`.
 
 ## Boucle de jeu
