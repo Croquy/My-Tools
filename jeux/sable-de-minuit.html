@@ -102,6 +102,7 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 select{font:600 13px var(--font-body);color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--radius-md);height:32px;padding:0 6px}
 textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;user-select:text;-webkit-user-select:text}
 .note{color:var(--text-dim);font-size:12px;line-height:17px;margin:0 2px}
+.toast.act{pointer-events:auto;cursor:pointer;border-color:#ffd479}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));pointer-events:none;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--purple);border-radius:14px;padding:10px 14px;z-index:20;max-width:92vw;text-align:center;box-shadow:var(--shadow-pop);font-weight:600;transition:opacity .3s}
 .toast[hidden]{display:none}
 .win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,3,12,.7);z-index:30}
@@ -140,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.12.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.12.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -158,7 +159,8 @@ addEventListener('pagehide', save);
 function dur(sec){sec=Math.max(0,Math.round(sec));const d=sec/86400|0,h=(sec%86400)/3600|0,m=(sec%3600)/60|0,s=sec%60,p=n=>String(n).padStart(2,'0');
   return d?`${d}\u00a0j\u00a0${p(h)}\u00a0h`:h?`${h}:${p(m)}:${p(s)}`:`${m}:${p(s)}`}
 let toastT=0;function mmss(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
-function toast(t,ms=2600){const e=$('toast');e.textContent=t;e.hidden=false;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,300)},ms)}
+// act : si fourni, la notification devient touchable et lance cette action.
+function toast(t,ms=2600,act){const e=$('toast');e.textContent=t;e.hidden=false;e.onclick=act?()=>{e.style.opacity=0;e.hidden=true;act()}:null;e.classList.toggle('act',!!act);e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.hidden=true,300)},ms)}
 
 function catchUp(){
   const now=Date.now(),gap=(now-S.last)/1000;
@@ -673,7 +675,7 @@ function frame(t){
   const sales=M.tick(S,dt);S.last=Date.now();
   for(const s of sales){const R=slotRect(s.k);addFloat(R.cx,40,'+'+fmt(s.g)+' 🪙','#98fbca','g');cpsAcc.push({t:Date.now(),g:s.g})}
   // Les rêveurs ne passent que quand le jeu est à l'écran (rien pendant l'absence).
-  if(!document.hidden){const had=!!S.offer;if(M.orderStep(S,dt)==='fail'){toast(`⌛ Commande ratée : −${M.REP_LOSS} ⭐ de réputation. Ton sable est revenu.`,3200);save();if(sheetKind==='glass')renderSheet()}else if(!had&&S.offer&&sheetKind!=='glass')toast('💭 Un rêveur passe commande ! (⏳ Sabliers)',2600)}
+  if(!document.hidden){const had=!!S.offer;if(M.orderStep(S,dt)==='fail'){toast(`⌛ Commande ratée : −${M.REP_LOSS} ⭐ de réputation. Ton sable est revenu.`,3200);save();if(sheetKind==='glass')renderSheet()}else if(!had&&S.offer&&sheetKind!=='glass')toast('💭 Un rêveur passe commande ! Touche pour la voir.',4000,()=>{openSheet('glass');$('sbody').scrollTop=0})}
   drawDesert(t);drawGlass(t);
   if(t-lastUI>250){lastUI=t;tickUI()}
   requestAnimationFrame(frame);
