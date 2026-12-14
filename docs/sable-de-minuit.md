@@ -111,3 +111,8 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - Conséquence assumée : la durée totale du jeu (joueur parfait ~30 h, vrai joueur ~3 à 5 jours) vient surtout des
   temps de forage profonds (`DRILL`) et du prix des forets en Éclats. Pour allonger le jeu, jouer sur eux ou sur la
   prochaine couche (l'Éclipse), pas sur le prix du forage.
+
+## Sous-onglets (version 2.34)
+- Mon étal : Améliorations · Matériel · Acquises (n). Étoiles : Tempête · Constellations · Étoiles.
+- Fonction `subtab()` du panneau : le choix est gardé (`localStorage['sdm-sub-<panneau>']`), un point rose signale un achat possible dans le sous-onglet.
+- Après une tempête, le panneau s'ouvre sur Constellations.
