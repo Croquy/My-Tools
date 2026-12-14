@@ -31,13 +31,13 @@ header img{width:34px;height:34px;border-radius:6px}
 .icon{width:36px;padding:0;display:grid;place-items:center;flex:none;background:transparent;border-color:var(--border)}
 .icon svg{width:18px;height:18px}
 .goal{flex:none;font-size:12px;color:var(--text-mid);text-align:center;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.desert{flex:1;min-height:120px;position:relative;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border)}
+.desert{flex:1.2 1 0;min-height:130px;position:relative;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border)}
 .desert canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 .inv{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
 .inv::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 9px 0 5px;height:26px;font-weight:600;font-size:12px}
 .chip i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.25)}
-.glass{flex:none;height:132px;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl)}
+.glass{flex:none;height:88px;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl)}
 .glass canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 nav{flex:none;display:grid;grid-template-columns:repeat(var(--tabs,3),1fr);gap:6px}
 nav button{font-size:12px;padding:0 2px;flex-direction:column;gap:0!important;line-height:16px}
@@ -46,13 +46,16 @@ nav button{height:46px;position:relative;display:flex;align-items:center;justify
 nav button .dot{position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--pink);display:none}
 nav button.has .dot{display:block}
 nav svg{width:18px;height:18px}
-/* Panneaux par-dessus */
+/* Menu du bas, toujours ouvert */
+.panel{flex:1 1 0;min-height:180px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}
+.panel .sbody{padding:2px 10px 12px}
+nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 .sheet{position:fixed;inset:0;background:rgba(5,3,12,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet[hidden]{display:none}
 .sbox{background:var(--surface);border:1px solid var(--border);border-bottom:0;border-radius:var(--radius-2xl) var(--radius-2xl) 0 0;width:100%;max-width:520px;max-height:82%;display:flex;flex-direction:column;box-shadow:var(--shadow-pop)}
 .shead{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}
 .shead b{font:700 15px/20px var(--font-body);flex:1}
-.sbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.sbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;gap:8px}
 .sec .info{height:22px;min-width:22px;padding:0;margin-left:6px;border-radius:50%;font-size:13px;line-height:20px;background:transparent;border-color:var(--border);color:var(--text-dim);text-transform:none;letter-spacing:0;vertical-align:middle}.sec .info.on{background:var(--purple-light);color:var(--text)}
 .sec{font:700 12px/16px var(--font-body);color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin:8px 2px 0}
 .row{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 10px}
@@ -63,6 +66,16 @@ nav svg{width:18px;height:18px}
 .row .tx small{display:block;color:var(--text-dim);font-size:11px;line-height:15px}
 .row button{flex:none;min-width:96px;font-size:13px;padding:0 10px}
 .row.owned{opacity:.8}
+.row button.two{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:16px;padding:0 8px}.row button.two em{font-style:normal;font-size:12px;font-weight:600;opacity:.9}
+.row .pf{position:relative;width:52px;height:52px;flex:none;border-radius:12px;border:2.5px solid #c9c2e0;background:center/cover no-repeat}
+.row .pf b{position:absolute;left:-4px;bottom:-6px;font:700 11px/14px var(--font-body);background:#0d0a1a;border:1px solid currentColor;border-radius:7px;padding:0 4px;white-space:nowrap}
+.row .pf.unk{filter:brightness(0) opacity(.55)}
+.row .stats{display:flex;gap:12px;font-size:12px;color:var(--text-mid);font-weight:600;margin-top:2px}
+.row .q{display:block;color:#ff9ec7;font-size:11.5px;line-height:15px;margin-top:3px;font-style:italic}
+.big{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(168,85,247,.22),rgba(56,189,248,.12));border:1px solid var(--purple);border-radius:14px;padding:12px}
+.big .n{font:400 22px/1.1 var(--font-display);color:#fff}
+.big small{display:block;color:var(--text-dim);font-size:11px;line-height:15px}
+.big button{margin-left:auto;height:44px;min-width:104px}
 .seg{display:flex;gap:4px}.seg button{height:28px;font-size:12px;padding:0 10px;background:transparent;border-color:var(--border)}.seg button.on{background:var(--purple-light);border-color:var(--purple)}
 .bar.pal{height:5px}.bar.pal i{background:linear-gradient(90deg,#8be9fd,#98fbca)}.row.pop{animation:pop .7s ease}@keyframes pop{30%{transform:scale(1.04);box-shadow:0 0 18px #98fbca}}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan))}
@@ -91,6 +104,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
   <div class="desert" id="desertBox"><canvas id="desert" aria-label="Le désert : tape sur une couche de sable pour creuser"></canvas></div>
   <div class="inv" id="inv"></div>
   <div class="glass" id="glassBox"><canvas id="glass" aria-label="Tes sabliers : tape dessus pour les remplir"></canvas></div>
+  <div class="panel"><div class="sbody" id="sbody"></div></div>
   <nav>
     <button id="tDig"><span>⛏️</span>Ouvriers<span class="dot"></span></button>
     <button id="tDrill"><span>🔩</span>Forage<span class="dot"></span></button>
@@ -99,7 +113,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
     <button id="tStar" hidden><span>🌌</span>Étoiles<span class="dot"></span></button>
   </nav>
 </div>
-<div class="sheet" id="sheet" hidden><div class="sbox" role="dialog" aria-modal="true"><div class="shead"><b id="stitle"></b><button class="ghost" id="sclose">Fermer</button></div><div class="sbody" id="sbody"></div></div></div>
+<b id="stitle" hidden></b>
 <div class="toast" id="toast" hidden></div>
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
 
@@ -109,7 +123,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '1.6.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.0.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -178,6 +192,12 @@ function drawDesert(now){
     c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();if(im.complete&&im.naturalWidth)c.drawImage(im,x-r,y-r,2*r,2*r);else{c.fillStyle=M.STRATA[i].col;c.fill()}c.restore();
     c.strokeStyle=rc;c.lineWidth=t>=1?2.5:1.5;c.beginPath();c.arc(x,y,r,0,7);c.stroke();
     if(t>=1){c.fillStyle='#0d0a1a';c.beginPath();c.arc(x+r*.72,y+r*.72,7,0,7);c.fill();c.strokeStyle=rc;c.lineWidth=1.2;c.stroke();c.fillStyle='#fff';c.font='700 9px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x+r*.72,y+r*.72+.5);c.textAlign='left'}}
+  // bulles : de temps en temps, un ouvrier dit quelque chose
+  if(now>bub.next){const hired=[];for(let i=0;i<S.depth;i++)if(S.workers[i])hired.push(i);if(hired.length){const i=hired[Math.random()*hired.length|0],l=WTALK[i];bub={i,txt:l[Math.random()*l.length|0],until:now+3800,next:now+9000+Math.random()*9000}}else bub.next=now+4000}
+  if(now<bub.until&&S.workers[bub.i]&&bub.i<S.depth){const i=bub.i,r=Math.max(9,Math.min(bh*.34,22)),x=sx-16-r-(i%2)*8,y=sky+i*bh+bh*.58;
+    c.font='600 11px Quicksand, sans-serif';const w=Math.min(DW*.55,c.measureText(bub.txt).width+16),h=22,bx=Math.min(DW-w-4,x+r+8),by=y-h/2,al=Math.min(1,(bub.until-now)/400,(now-(bub.until-3800))/250);
+    c.globalAlpha=Math.max(0,al);c.fillStyle='rgba(241,238,252,.95)';c.beginPath();c.roundRect(bx,by,w,h,10);c.fill();c.beginPath();c.moveTo(bx+1,y-4);c.lineTo(bx+1,y+4);c.lineTo(bx-6,y);c.fill();
+    c.fillStyle='#2e1065';c.textBaseline='middle';c.textAlign='left';let t=bub.txt;while(c.measureText(t).width>w-14&&t.length>4)t=t.slice(0,-2)+'…';c.fillText(t,bx+8,by+h/2+.5);c.globalAlpha=1}
   // étiquettes
   c.font='600 11px Quicksand, sans-serif';c.textBaseline='middle';
   for(let i=0;i<n;i++){const y=sky+i*bh+Math.min((i<S.depth?bh:lockH)/2,14),st=M.STRATA[i];
@@ -287,22 +307,23 @@ function refreshInv(){const e=$('inv');let h='';for(let i=0;i<S.depth;i++){const
 
 // ---------- Panneaux (construits une fois, puis seulement mis à jour : un bouton remplacé pendant l'appui perd le clic) ----------
 const helpOpen=new Set();let sheetKind=null,upd=[],sig='',bulk=1,stormSure=false,stormFx=0;
-function openSheet(k){if($('sheet').hidden)history.pushState({sheet:1},'');sheetKind=k;sig='';renderSheet();$('sheet').hidden=false}
-function closeSheet(){if($('sheet').hidden)return;$('sheet').hidden=true;sheetKind=null;if(history.state&&history.state.sheet)history.back()}
-addEventListener('popstate',()=>{if(!$('sheet').hidden){$('sheet').hidden=true;sheetKind=null}});
-$('sclose').onclick=closeSheet;$('sheet').addEventListener('pointerdown',e=>{if(e.target.id==='sheet')closeSheet()});
+const TAB={dig:'tDig',drill:'tDrill',glass:'tGlass',up:'tUp',star:'tStar'};
+function openSheet(k){const same=k===sheetKind;sheetKind=k;sig='';renderSheet();if(!same)$('sbody').scrollTop=0;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('cur',b.id===TAB[k]))}
+function closeSheet(){openSheet('dig')}
 $('tDig').onclick=()=>openSheet('dig');$('tDrill').onclick=()=>openSheet('drill');$('tGlass').onclick=()=>openSheet('glass');$('tUp').onclick=()=>openSheet('up');$('tStar').onclick=()=>openSheet('star');$('opt').onclick=()=>openSheet('opt');
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
+let bub={next:performance.now()+5000,until:0,i:0,txt:''};
+const WTALK=[["Encore une pelletée.","Tu entends ? Le sable chante.","On va être riches… en sable."],["Juste un grain, pour goûter.","Il fait doux, ici.","Quelqu'un a vu ma poche ?"],["Ce bouton, je le reconnais.","Plus profond, toujours !","Ça sent la cannelle, non ?"],["Aïe, c'est chaud !","Un jour, je partirai.","Les rêves d'aventure, ça pique."],["La la la…","Tout le monde sourit !","Un ruban de plus ?"],["De mon temps…","Respecte le gris, petit.","Mes genoux craquent plus que le sable."],["Même pas peur.","Les cauchemars ? Je connais.","Il fait noir, mais ça va."],["Fascinant…","Ces empreintes sont anciennes.","Note : creuser encore."],["La lanterne tient bon.","Tu crois qu'il remontera ?","Bleu comme un rêve de vol."],["Les grains me parlent.","Chut, la mousse dort.","Ça pousse, là-dessous."],["Tu entends la chanson ?","Plus bas… il dort.","Mmm mmm mmm…"],["Laisse-le dormir.","Les étoiles sont lourdes, ce soir.","Il a assez veillé."]];
 const WNAME=['Tao','Lili','Bran','Maëlle','Rosie','Gaspard','Kaï','Blanche','Elio','Jade','Iris','Sélène'],RING=['#c9c2e0','#cd8f5a','#d9dde8','#ffd479','#8be9fd','#98fbca','#ff79c6','#bd93f9','#ffffff','#ffffff'];
 const PORT=WNAME.map((_,i)=>{const im=new Image();im.src='img/ouvriers/o'+i+'.webp';return im});
 const tierOf=L=>M.MILESTONES.filter(m=>m<=L).length;
 function row(sw,title,sub,btnFn,onClick){const r=el(`<div class="row"><div class="sw"></div><div class="tx"><b></b><small></small></div><button></button></div>`);
   r.querySelector('.sw').style.background=sw;const b=r.querySelector('button'),tb=r.querySelector('b'),sm=r.querySelector('small');
   b.onclick=()=>{onClick();save();tickUI(true)};
-  upd.push(()=>{tb.textContent=typeof title==='function'?title():title;sm.textContent=typeof sub==='function'?sub():sub;const o=btnFn();b.textContent=o.t;b.disabled=!o.ok;b.hidden=!!o.hide});return r}
-function sheetSig(){return [sheetKind,S.depth,S.drill>0,S.shapes.length,S.slots.length,S.seller,bulk,S.tool,S.offline,S.perks.length,S.storms,M.maxDepth(S),JSON.stringify(S.lv)].join('|')}
+  upd.push(()=>{tb.textContent=typeof title==='function'?title():title;sm.textContent=typeof sub==='function'?sub():sub;const o=btnFn();if(o.s!==undefined){const h=`<span>${o.t}</span><em>${o.s}</em>`;if(b.innerHTML!==h)b.innerHTML=h;b.classList.add('two')}else b.textContent=o.t;b.disabled=!o.ok;b.hidden=!!o.hide});return r}
+function sheetSig(){return [sheetKind,S.up.length,S.met.length,S.depth,S.drill>0,S.shapes.length,S.slots.length,S.seller,bulk,S.tool,S.offline,S.perks.length,S.storms,M.maxDepth(S),JSON.stringify(S.lv)].join('|')}
 function renderSheet(){
-  const B=$('sbody');B.innerHTML='';upd=[];sig=sheetSig();const k=sheetKind;
+  const B=$('sbody'),keep=B.scrollTop;B.innerHTML='';upd=[];sig=sheetSig();const k=sheetKind;
   const sec=t=>{const e=el(`<div class="sec">${t}</div>`);B.append(e);return e};
   // Aide repliée derrière un ⓘ posé sur le dernier titre de section.
   const help=t=>{const hs=[...B.querySelectorAll('.sec')].pop(),key=k+'|'+hs.firstChild.textContent,n=el(`<p class="note help">${t}</p>`),ib=el('<button class="info" aria-label="Aide">ⓘ</button>');
@@ -325,14 +346,19 @@ function renderSheet(){
     $('stitle').textContent='⛏️ Ouvriers';
     const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">+1 niv.</button><button data-b="10">+10</button><button data-b="0">Max</button></span></div>`);
     head.querySelectorAll('button').forEach(b=>{if(+b.dataset.b===bulk)b.classList.add('on');b.onclick=()=>{bulk=+b.dataset.b;renderSheet()}});B.append(head);
-    help(`Chaque strate a son ouvrier, qui creuse tout seul. Chaque niveau le fait creuser un peu plus. Aux niveaux 10, 25, 50, 100… il passe un palier : il creuse deux fois plus vite, et son médaillon dans le désert change de couleur et affiche le palier.`);
+    help(`Chaque strate a son ouvrier, qui creuse tout seul (⛏ grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (🏅, la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes.`);
     for(let i=0;i<S.depth;i++){const st=M.STRATA[i];
-      const wr=row(st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col,()=>S.workers[i]?`${WNAME[i]} · ${st.n} · niv. ${S.workers[i]}`:`${WNAME[i]} · ${st.n} · à embaucher`,
-        ()=>{const n=S.workers[i],nm=M.MILESTONES.find(m=>m>n),one=M.production(Object.assign({},S,{workers:S.workers.map((w,j)=>j===i?1:w)}),i);return n?`${fmt(M.production(S,i))} grains/s${nm?` · prochain palier : niv. ${nm} → vitesse ×2`:''}`:`Au niveau 1 : ${fmt(one)} grain/s.`},
-        ()=>{const q=bulkQty(i);return{t:`${S.workers[i]?'+'+q.n+' niv.':'Embaucher'} · ${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}},()=>{const q=bulkQty(i),before=M.MILESTONES.filter(m=>m<=S.workers[i]).length;for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=M.MILESTONES.filter(m=>m<=S.workers[i]).length;if(after>before){toast(`🎉 ${WNAME[i]} (${st.n.toLowerCase()}) atteint le niveau ${M.MILESTONES[after-1]} et creuse ${after>before+1?'×'+2**(after-before):'deux fois'} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
-      const sw=wr.querySelector('.sw');sw.classList.add('por');sw.style.background=`center/cover url(img/ouvriers/o${i}.webp)`;
-      const pb=el('<div class="bar pal"><i></i></div>');wr.querySelector('.tx').append(pb);upd.push(()=>{const t=tierOf(S.workers[i]);sw.style.borderColor=RING[Math.min(t,RING.length-1)];sw.style.filter=S.workers[i]?'':'grayscale(.8) brightness(.7)'});
-      upd.push(()=>{const n=S.workers[i],nm=M.MILESTONES.find(m=>m>n),pv=[0,...M.MILESTONES].filter(m=>m<=n).pop();pb.style.display=nm?'':'none';if(nm)pb.firstChild.style.width=(100*(n-pv)/(nm-pv)).toFixed(1)+'%'});
+      const known=()=>S.workers[i]>0||S.met.includes(i);
+      const wr=row('',()=>known()?`${WNAME[i]} · ${st.n}`:`???? · ${st.n}`,'',
+        ()=>{const q=bulkQty(i);return S.workers[i]?{t:`+${q.n} niv.`,s:`${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}:{t:'Recruter',s:`${fmt(q.c)} 🪙`,ok:S.coins>=q.c}},
+        ()=>{const q=bulkQty(i),before=tierOf(S.workers[i]);for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=tierOf(S.workers[i]);if(after>before&&before+S.workers[i]>1){toast(`🎉 ${WNAME[i]} atteint le niveau ${M.MILESTONES[after-1]} et creuse ${after>before+1?'×'+2**(after-before):'deux fois'} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
+      const pf=el(`<div class="pf" style="background-image:url(img/ouvriers/o${i}.webp)"><b></b></div>`);wr.querySelector('.sw').replaceWith(pf);
+      const stt=el('<div class="stats"><span></span><span></span></div>');wr.querySelector('small').replaceWith(stt);
+      const pb=el('<div class="bar pal"><i></i></div>');wr.querySelector('.tx').append(pb);
+      upd.push(()=>{const n=S.workers[i],t=tierOf(n),rc=RING[Math.min(t,RING.length-1)],nm=M.MILESTONES.find(m=>m>n),pv=[0,...M.MILESTONES].filter(m=>m<=n).pop();
+        pf.style.borderColor=rc;pf.querySelector('b').style.color=rc;pf.querySelector('b').textContent=n?`Niv.${n}`:'';pf.classList.toggle('unk',!known());
+        const [a1,a2]=stt.children;a1.textContent=n?`⛏ ${fmt(M.production(S,i))}/s`:known()?'⛏ en pause':'⛏ ??';a2.textContent=n&&nm?`🏅 palier ${nm}`:n?'🏅 au max':'';
+        pb.style.visibility=n&&nm?'visible':'hidden';if(nm)pb.firstChild.style.width=(100*(n-pv)/(nm-pv)).toFixed(1)+'%'});
       B.append(wr)}
   }
   else if(k==='glass'){
@@ -354,6 +380,17 @@ function renderSheet(){
   }
   else if(k==='up'){
     $('stitle').textContent='✨ Atelier';
+    const L=M.stallLevel(S),tier=M.UPGRADES.filter(u=>u.t===Math.min(L,M.UP_TIERS)),done=tier.filter(u=>M.hasUp(S,u.id)).length;
+    const top=el(`<div class="big"><div style="flex:1"><small>Niveau de l'étal</small><div class="n">${L>M.UP_TIERS?'MAX':L}</div><div class="bar" style="margin-top:6px"><i style="width:${L>M.UP_TIERS?100:100*done/tier.length}%"></i></div><small style="margin-top:3px">${L>M.UP_TIERS?'Toutes les améliorations sont achetées.':`${done}/${tier.length} améliorations · le niveau suivant : +10 % sur les ventes`}</small></div></div>`);B.append(top);
+    sec('Améliorations');
+    help(`Chacune s'achète une fois. Achète toutes celles d'un niveau pour faire monter l'étal : +10 % sur toutes les ventes, et de nouvelles améliorations apparaissent. La tempête les efface (pas le reste de l'histoire).`);
+    const KN={w:u=>`${WNAME[u.a]} creuse ×${fmt(u.m)}`,wa:u=>`Tous les ouvriers creusent ×${fmt(u.m)}`,p:u=>`Les sabliers se vendent ×${fmt(u.m)}`,t:u=>`Ta pelle ramasse ×${fmt(u.m)}`,f:u=>`L'entonnoir verse ×${fmt(u.m)}`,d:u=>`Le forage va ×${fmt(u.m)} plus vite`};
+    const list=M.UPGRADES.filter(u=>M.upVisible(S,u)&&!M.hasUp(S,u.id)).sort((a,b)=>a.c-b.c);
+    list.forEach(u=>{const r=row('',u.n,KN[u.k](u),()=>S.depth<u.dep?{t:'🔒',s:`strate ${u.dep}`,ok:false}:{t:'Débloquer',s:`${fmt(u.c)} 🪙`,ok:S.coins>=u.c},
+        ()=>{if(M.buyUp(S,u.id)){const L2=M.stallLevel(S);toast(L2>L?`🎉 L'étal passe au niveau ${L2} : +10 % sur les ventes !`:`${u.n} : « ${u.q} »`,3600)}});
+      const sw=r.querySelector('.sw');sw.classList.add('por');sw.style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;
+      r.querySelector('.tx').append(el(`<span class="q">« ${u.q} » — ${WNAME[u.who]}</span>`));if(S.depth<u.dep)r.style.opacity=.6;B.append(r)});
+    const got=M.UPGRADES.filter(u=>M.hasUp(S,u.id));if(got.length)B.append(el(`<p class="note">Déjà achetées : ${got.map(u=>u.n).join(', ')}.</p>`));
     sec('Outil pour creuser à la main');
     if(S.tool<M.TOOLS.length-1){const nx=M.TOOLS[S.tool+1];B.append(row('#c9c2e0',()=>`${M.TOOLS[S.tool].n} → ${nx.n}`,`${M.TOOLS[S.tool].p} → ${nx.p} grains par tape (et tu verses plus vite à la main)`,()=>({t:fmt(nx.cost)+' 🪙',ok:S.coins>=nx.cost}),()=>M.buy.tool(S)))}
     else B.append(el(`<p class="note">${M.TOOLS[S.tool].n} : le meilleur outil.</p>`));
@@ -366,15 +403,17 @@ function renderSheet(){
   }
   else if(k==='star'){
     $('stitle').textContent='🌌 Étoiles';
-    const top=el(`<div class="row"><div class="sw" style="background:conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)"></div><div class="tx"><b></b><small></small></div></div>`);B.append(top);
-    upd.push(()=>{top.querySelector('b').textContent=`${S.eclats} Éclat${S.eclats>1?'s':''} de temps`;top.querySelector('small').textContent=`${S.storms} tempête${S.storms>1?'s':''} · ${S.eclatsTotal} Éclats gagnés en tout`});
     sec('🌪️ Tempête de sable');
-    help(`La tempête recouvre le désert : tu perds tes pièces, ton sable, les niveaux de tes ouvriers, tes strates, l'entonnoir, la réputation et l'outil. Tu gardes les formes de sablier, l'apprenti marchand, le Veilleur, l'histoire et tes Étoiles. Plus tu es allé profond, plus elle rapporte.`);
-    const sb=row('#8be9fd',()=>S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:`Lancer la tempête : +${M.stormGain(S)} Éclat${M.stormGain(S)>1?'s':''}`,
-      ()=>{if(S.depth<M.STORM_MIN)return 'Creuse encore un peu.';const nx=S.depth<12?M.FIB[S.depth+1]:0;return nx?`À la strate suivante, elle rapporterait environ ${Math.floor(M.stormGain(S)*M.FIB[S.depth+1]/Math.max(1,M.FIB[S.depth]))}.`:'Tu es au plus profond.'},
-      ()=>({t:stormSure?'Sûr ? 🌪️':'Tempête',ok:S.depth>=M.STORM_MIN&&!S.drill,hide:false}),()=>{});
-    const bt=sb.querySelector('button');bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();closeSheet();toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les dans 🌌 Étoiles.`,4200);stormFx=performance.now()};
-    B.append(sb);
+    help(`La tempête recouvre le désert : tu perds tes pièces, ton sable, les niveaux de tes ouvriers, tes strates, les améliorations, l'entonnoir, la réputation et l'outil. Tu gardes les formes de sablier, l'apprenti marchand, le Veilleur, l'histoire et tes Étoiles. Plus tu es allé profond, plus elle rapporte.`);
+    const big=el(`<div class="big"><div><small>Éclats de temps à obtenir</small><div class="n"></div><small class="nx"></small></div><button>Tempête</button></div>`);B.append(big);
+    const last=el('<p class="note"></p>');B.append(last);
+    const bt=big.querySelector('button');
+    upd.push(()=>{const g=M.stormGain(S);big.querySelector('.n').textContent=S.depth<M.STORM_MIN?'—':'+'+g;
+      const nx=S.depth<12&&S.depth>=M.STORM_MIN?Math.floor(g*M.FIB[S.depth+1]/Math.max(1,M.FIB[S.depth])):0;
+      big.querySelector('.nx').textContent=S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:nx?`À la strate suivante : environ +${nx}`:'Tu es au plus profond.';
+      bt.textContent=stormSure?'Sûr ? 🌪️':'🌪️ Tempête';bt.disabled=!(S.depth>=M.STORM_MIN&&!S.drill);
+      const ls=S.lastStorm;last.textContent=`Tu as ${S.eclats} Éclat${S.eclats>1?'s':''} · ${S.storms} tempête${S.storms>1?'s':''}`+(ls?` · la dernière : +${ls.g} à la strate ${ls.depth}${ls.secs?` après ${dur(ls.secs)}`:''}`:'')});
+    bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();openSheet('star');toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les ci-dessous.`,4200);stormFx=performance.now()};
     sec('Constellations');
     help(`Une constellation s'achète une fois et reste pour toujours.`);
     M.PERKS.forEach(p=>{const r=row('#bd93f9',p.n,()=>p.d+(p.req&&!M.has(S,p.req)?` (il faut d'abord : ${M.perkOf(p.req).n})`:''),
@@ -382,7 +421,8 @@ function renderSheet(){
     if(M.has(S,'auto')){const r=el(`<label class="row"><div class="tx"><b>Contremaître actif</b><small>Monte tout seul le niveau de l'ouvrier le moins cher.</small></div><input type="checkbox" style="width:22px;height:22px"></label>`);const cb=r.querySelector('input');cb.checked=S.autoBuy!==false;cb.onchange=()=>{S.autoBuy=cb.checked;save()};B.append(r)}
     sec('Étoiles à niveaux');
     help(`Elles se rachètent sans fin, un peu plus cher à chaque niveau.`);
-    M.STARS.forEach(st=>B.append(row('#ff79c6',()=>`${st.n} · niveau ${M.lv(S,st.id)}`,st.d,()=>({t:`${M.starCost(S,st.id)} Éclat${M.starCost(S,st.id)>1?'s':''}`,ok:S.eclats>=M.starCost(S,st.id)}),()=>M.buyStar(S,st.id))));
+    const SV={sPrix:l=>'×'+fmt(1.5**l),sCreuse:l=>'×'+fmt(1.5**l),sForage:l=>'×'+fmt(1.25**l),sEclat:l=>'+'+20*l+' %'};
+    M.STARS.forEach(st=>B.append(row('#ff79c6',()=>`${st.n} · niv. ${M.lv(S,st.id)}`,()=>`${st.d} · ${SV[st.id](M.lv(S,st.id))} ▶ ${SV[st.id](M.lv(S,st.id)+1)}`,()=>({t:`${M.starCost(S,st.id)} Éclat${M.starCost(S,st.id)>1?'s':''}`,ok:S.eclats>=M.starCost(S,st.id)}),()=>M.buyStar(S,st.id))));
   }
   else if(k==='soon'){
     $('stitle').textContent='🔮 À venir';
@@ -427,7 +467,7 @@ function bulkQty(i){let n=0,c=0,w=S.workers[i];const max=bulk||1e4;while(n<max){
 function canDrill(){return S.depth<12&&S.depth<M.maxDepth(S)&&!S.drill&&S.coins>=M.unlockCost(S.depth)}
 function canDig(){for(let i=0;i<S.depth;i++)if(S.coins>=M.workerCost(i,S.workers[i]))return true;return false}
 function canGlass(){if(!S.seller&&S.coins>=M.SELLER_COST)return true;if(S.coins>=M.funnelCost(S.funnel))return true;if(S.slots.length<M.MAX_SLOTS&&S.coins>=M.slotCost(S.slots.length))return true;return M.SHAPES.some(sh=>!S.shapes.includes(sh.id)&&sh.bands<=S.depth&&S.coins>=sh.cost)}
-function canUp(){return (S.tool<M.TOOLS.length-1&&S.coins>=M.TOOLS[S.tool+1].cost)||S.coins>=M.priceCost(S.price)||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
+function canUp(){return M.UPGRADES.some(u=>M.canUp(S,u.id))||(S.tool<M.TOOLS.length-1&&S.coins>=M.TOOLS[S.tool+1].cost)||S.coins>=M.priceCost(S.price)||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
 
 function goalText(){
   if(S.sold===0&&S.inv.every(x=>x<1)&&S.slots[0].fill===0)return 'Tape sur le sable pour creuser 👇';
@@ -499,7 +539,7 @@ function tickUI(force){
   $('tDig').classList.toggle('has',canDig());$('tDrill').classList.toggle('has',canDrill());$('tGlass').classList.toggle('has',canGlass());$('tUp').classList.toggle('has',canUp());
   const showStar=S.storms>0||S.depth>=M.STORM_MIN;$('tStar').hidden=!showStar;document.querySelector('nav').style.setProperty('--tabs',showStar?5:4);
   $('tStar').classList.toggle('has',M.PERKS.some(p=>M.canPerk(S,p.id))||M.STARS.some(st=>S.eclats>=M.starCost(S,st.id))||(S.storms===0&&S.depth>=M.maxDepth(S)));
-  if(sheetKind&&sheetKind!=='opt'){if(sheetSig()!==sig)renderSheet();else upd.forEach(f=>f())}
+  if(sheetKind&&sheetKind!=='opt'&&sheetKind!=='soon'){if(sheetSig()!==sig)renderSheet();else upd.forEach(f=>f())}
   if($('win').hidden&&S.storms>0&&!S.stormSeen){S.stormSeen=true;save();showChapter(13)}
   else if($('win').hidden&&S.story<storyDue()){S.story++;save();showChapter(S.story)}
   else if($('win').hidden){const w=S.workers.findIndex((n,i)=>n>0&&!S.met.includes(i));if(w>=0){S.met.push(w);save();showWorker(w)}}
