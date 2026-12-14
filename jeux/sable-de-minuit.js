@@ -160,8 +160,8 @@
     var keep = has(s, 'memoire') ? s.workers.map(function (w) { return Math.floor(w * 0.1); }) : null;
     var slots = has(s, 'etal') ? s.slots.length : 1;
     s.coins = 0; s.inv = STRATA.map(function () { return 0; }); s.workers = keep || STRATA.map(function () { return 0; });
-    s.depth = has(s, 'profond') ? 3 : 1; s.drill = 0; s.hand = 1; s.price = 0;
-    s.funnel = has(s, 'entonnoir') ? 3 : 0; s.boost = null; s.order = null; s.orderCd = 60;
+    s.depth = has(s, 'profond') ? 3 : 1; s.drill = 0; s.hand = 1; s.rep = 0;
+    s.funnel = has(s, 'entonnoir') ? 3 : 0; s.boost = null; s.order = null; s.offer = null; s.orderCd = 60;
     if (has(s, 'depart')) s.workers[0] = Math.max(s.workers[0], 10);
     s.slots = []; for (var k = 0; k < slots; k++) s.slots.push(newSlot(bestShape(s)));
     s.runStart = s.last; s.runEarned = 0;
@@ -181,8 +181,9 @@
   function funnelCost(l) { return l <= 0 ? 600 : Math.round(560 * Math.pow(7, l - 1)); }              // prix pour passer au niveau l+1
   function slotCost(n) { return Math.round(500 * Math.pow(22, n - 1)); }            // prix du sablier n+1 (n = déjà possédés)
   var MAX_SLOTS = 6;
-  function priceMult(l) { return Math.pow(1.5, l); }
-  function priceCost(l) { return Math.round(1000 * Math.pow(15, l)); }
+  // Réputation : gagnée en livrant les commandes, perdue en ratant une commande acceptée (jamais sous 0).
+  var REP_BASE = 1.15, REP_LOSS = 2;
+  function repMult(s) { return Math.pow(REP_BASE, s.rep || 0); }
   var OFFLINE_H = [1, 2, 4, 8, 12, 24];
   function offlineCost(l) { return Math.round(2000 * Math.pow(25, l)); }
   var SELLER_COST = 1000;
@@ -193,30 +194,72 @@
   function boostMult(s, k) { return s.boost && s.boost.k === k && s.boost.t > 0 ? 2 : 1; }
   function catchStar(s, k) { s.boost = { k: k === 'p' ? 'p' : 'w', t: BOOST_SECS }; s.stars = (s.stars || 0) + 1; return s.boost; }
 
-  // ---- Commandes des rêveurs : N sabliers d'une forme donnée, payés plus cher, avant la fin du temps ----
-  var ORDER_EVERY = 240, ORDER_SECS = 600;
+  // ---- Commandes des rêveurs (seulement appli ouverte : la page appelle orderStep, pas tick) ----
+  // Un rêveur propose une commande (s.offer) : la refuser ou la laisser passer ne coûte rien.
+  // Acceptée (s.order), elle se fabrique à la main, couche par couche, avec les couleurs demandées, avant la fin du temps.
+  var ORDER_EVERY = 210, OFFER_SECS = 90, ORDER_MULT = 3;
   function usableShapes(s) { return SHAPES.filter(function (sh) { return s.shapes.indexOf(sh.id) >= 0 && sh.bands <= s.depth; }); }
+  function orderSecs(sh) { return 60 + 25 * sh.bands; }
   function newOrder(s, rnd) {
     var sh = usableShapes(s); if (!sh.length) return null;
     // Plutôt la plus belle forme possédée, parfois une plus simple.
-    var pick = sh[Math.max(0, sh.length - 1 - Math.floor((rnd() || 0) * Math.min(3, sh.length)))];
-    var n = 2 + Math.floor((rnd() || 0) * 3);
-    return { shape: pick.id, n: n, done: 0, m: 3, t: ORDER_SECS };
+    var pick = sh[Math.max(0, sh.length - 1 - Math.floor(rnd() * Math.min(3, sh.length)))];
+    // Des sables déjà découverts, même ceux qu'on n'utilise plus : une couleur différente par couche.
+    var pool = []; for (var i = 0; i < s.depth; i++) pool.push(i);
+    var cols = []; while (cols.length < pick.bands) cols.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    return { shape: pick.id, cols: cols, t: OFFER_SECS };
   }
   function orderStep(s, dt, rnd) {
-    if (s.order) { s.order.t -= dt; if (s.order.t <= 0) { s.order = null; s.orderCd = ORDER_EVERY; } return; }
+    if (s.order) { s.order.t -= dt; if (s.order.t <= 0) { failOrder(s); return 'fail'; } return; }
+    if (s.offer) { s.offer.t -= dt; if (s.offer.t <= 0) { s.offer = null; s.orderCd = ORDER_EVERY; } return; }
     s.orderCd = (s.orderCd == null ? 60 : s.orderCd) - dt;
-    if (s.orderCd <= 0) { s.order = newOrder(s, rnd || Math.random); s.orderCd = ORDER_EVERY; }
+    if (s.orderCd <= 0) { s.offer = newOrder(s, rnd || Math.random); s.orderCd = ORDER_EVERY; }
+  }
+  function acceptOrder(s) {
+    var f = s.offer; if (!f || s.order) return false;
+    s.order = { shape: f.shape, cols: f.cols, got: f.cols.map(function () { return 0; }), t: orderSecs(shapeOf(f.shape)) };
+    s.offer = null; return true;
+  }
+  function declineOrder(s) { if (!s.offer) return false; s.offer = null; s.orderCd = ORDER_EVERY; return true; }
+  // Temps écoulé : le sable versé revient au sac, la réputation baisse.
+  function failOrder(s) {
+    var o = s.order; if (!o) return;
+    o.cols.forEach(function (c, b) { s.inv[c] += o.got[b]; });
+    s.order = null; s.orderCd = ORDER_EVERY; s.rep = Math.max(0, (s.rep || 0) - REP_LOSS); s.ordersFailed = (s.ordersFailed || 0) + 1;
+  }
+  // Couche en cours de la commande (-1 : toutes pleines).
+  function orderBand(o) { var per = shapeOf(o.shape).cap / o.cols.length; for (var b = 0; b < o.cols.length; b++) if (o.got[b] < per - 1e-9) return b; return -1; }
+  function orderValue(s, o) {
+    var sh = shapeOf(o.shape), per = sh.cap / sh.bands, v = 0;
+    o.cols.forEach(function (c) { v += per * STRATA[c].v; });
+    return ORDER_MULT * boostMult(s, 'p') * v * sh.mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s);
+  }
+  // Une tape sur la couleur c : verse dans la couche en cours si c'est la bonne couleur.
+  // Renvoie -1 (mauvaise couleur), 0 (plus de ce sable), les grains versés, ou { g } quand la commande est livrée.
+  function craftPour(s, c) {
+    var o = s.order; if (!o) return 0;
+    var per = shapeOf(o.shape).cap / o.cols.length, b = orderBand(o);
+    if (o.cols[b] !== c) return -1;
+    var amt = Math.min(s.inv[c], per - o.got[b], Math.max(tapPourAmount(s), Math.ceil(per / 4)));
+    if (amt < 1e-9) return 0;
+    s.inv[c] -= amt; o.got[b] += amt;
+    if (orderBand(o) < 0) {
+      var g = orderValue(s, o);
+      s.coins += g; s.earned += g; s.runEarned = (s.runEarned || 0) + g; if (g > s.best) s.best = g;
+      s.rep = (s.rep || 0) + 1; s.ordersDone = (s.ordersDone || 0) + 1; s.order = null; s.orderCd = ORDER_EVERY;
+      return { g: g };
+    }
+    return amt;
   }
 
   function newState(now) {
     return {
       v: 1, coins: 0, earned: 0, inv: STRATA.map(function () { return 0; }),
       depth: 1, drill: 0, hand: 1, workers: STRATA.map(function () { return 0; }),
-      funnel: 0, seller: false, price: 0, offline: 0,
+      funnel: 0, seller: false, rep: 0, offline: 0,
       shapes: ['classique'], slots: [newSlot('classique')],
       sold: 0, taps: 0, best: 0, won: false, story: -1, met: [],
-      up: [], lastStorm: null, boost: null, stars: 0, order: null, orderCd: 60, ordersDone: 0, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
+      up: [], lastStorm: null, boost: null, stars: 0, order: null, offer: null, orderCd: 60, ordersDone: 0, ordersFailed: 0, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
       last: now == null ? Date.now() : now, born: now == null ? Date.now() : now
     };
   }
@@ -233,6 +276,11 @@
     // vieilles sauvegardes : l'outil (s.tool, de 0 à 7) devient le niveau de départ de cet outil
     if (raw.hand == null && raw.tool != null) d.hand = TOOLS[Math.max(0, Math.min(TOOLS.length - 1, raw.tool | 0))].lv;
     d.hand = Math.max(1, d.hand | 0);
+    // vieilles sauvegardes : la réputation achetée (s.price) devient de la réputation gagnée, à multiplicateur à peu près égal
+    if (raw.rep == null && raw.price) d.rep = Math.round(raw.price * Math.log(1.5) / Math.log(REP_BASE));
+    d.rep = Math.max(0, +d.rep || 0);
+    if (d.order && !Array.isArray(d.order.cols)) d.order = null;   // ancien format de commande
+    applyBest(d);
     d.depth = Math.max(1, Math.min(STRATA.length, d.depth | 0));
     if (!Array.isArray(d.slots) || !d.slots.length) d.slots = [newSlot('classique')];
     d.slots = d.slots.slice(0, MAX_SLOTS).map(function (s) { var n = newSlot(s && s.shape || 'classique'); for (var k in n) if (s && s[k] !== undefined) n[k] = s[k]; return n; });
@@ -281,13 +329,13 @@
     return done;
   }
 
-  function saleValue(s, slot) { return boostMult(s, 'p') * slot.val * shapeOf(slot.shape).mult * priceMult(s.price) * perkPrice(s) * upMult(s, 'p') * stallMult(s); }
+  function saleValue(s, slot) { return boostMult(s, 'p') * slot.val * shapeOf(slot.shape).mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s); }
   function sell(s, slot) {
-    var g = saleValue(s, slot), o = s.order;
-    if (o && slot.shape === o.shape && o.done < o.n) { g *= o.m; o.done++; if (o.done >= o.n) { s.order = null; s.orderCd = ORDER_EVERY; s.ordersDone = (s.ordersDone || 0) + 1; slot.orderDone = true; } else slot.orderHit = true; }
+    var g = saleValue(s, slot);
     s.coins += g; s.earned += g; s.runEarned = (s.runEarned || 0) + g; s.sold++; if (g > s.best) s.best = g;
     if (slot.shape === 'etoile') s.won = true;
-    var sh = slot.shape, od = slot.orderDone, oh = slot.orderHit; for (var k in slot) delete slot[k]; slot._od = od; slot._oh = oh; var n = newSlot(sh); for (k in n) slot[k] = n[k];
+    // Le sablier repart vide, dans la plus belle forme disponible.
+    for (var k in slot) delete slot[k]; var n = newSlot(bestShape(s)); for (k in n) slot[k] = n[k];
     return g;
   }
   function flip(s, slot) { if (slot.st === 'full') { slot.st = 'run'; slot.t = 0; return true; } return false; }
@@ -297,8 +345,7 @@
     var sales = [];
     drillStep(s, dt);
     if (s.boost) { s.boost.t -= dt; if (s.boost.t <= 0) s.boost = null; }
-    orderStep(s, dt);
-    autoHire(s);
+    autoHire(s); applyBest(s);
     for (var i = 0; i < s.depth; i++) s.inv[i] += production(s, i) * dt;
     var r = funnelRate(s.funnel) * upMult(s, 'f');
     // Un seul entonnoir : il remplit le premier sablier disponible, puis passe au suivant.
@@ -307,7 +354,7 @@
     for (var k = 0; k < s.slots.length; k++) {
       var sl = s.slots[k];
       if (sl.st === 'full' && s.seller) { sl.st = 'run'; sl.t = 0; }
-      if (sl.st === 'run') { sl.t += dt; if (sl.t >= RUN) { var g = sell(s, sl); sales.push({ k: k, g: g, od: sl._od, oh: sl._oh }); delete sl._od; delete sl._oh; } }
+      if (sl.st === 'run') { sl.t += dt; if (sl.t >= RUN) { var g = sell(s, sl); sales.push({ k: k, g: g }); } }
     }
     return sales;
   }
@@ -345,17 +392,22 @@
       if (s.slots.length >= MAX_SLOTS || !pay(s, slotCost(s.slots.length))) return false;
       s.slots.push(newSlot(bestShape(s))); return true;
     },
-    price: function (s) { return s.price < 30 && pay(s, priceCost(s.price)) && (s.price++, true); },
     offline: function (s) { return s.offline < OFFLINE_H.length - 1 && pay(s, offlineCost(s.offline)) && (s.offline++, true); },
     shape: function (s, id) {
       var sh = shapeOf(id); if (s.shapes.indexOf(id) >= 0 || sh.bands > s.depth || !pay(s, sh.cost)) return false;
       s.shapes.push(id);
-      // La nouvelle forme remplace l'ancienne dans les sabliers vides.
-      s.slots.forEach(function (sl) { if (sl.fill === 0 && sl.st === 'fill') sl.shape = id; });
+      applyBest(s);
       return true;
     }
   };
-  function bestShape(s) { var b = 'classique'; SHAPES.forEach(function (sh) { if (s.shapes.indexOf(sh.id) >= 0 && sh.bands <= s.depth) b = sh.id; }); return b; }
+  // Nombre de sables que les sabliers peuvent recevoir en continu : les strates où un ouvrier creuse (au moins 1).
+  function colorsAvail(s) { var n = 0; for (var i = 0; i < s.depth; i++) if (s.workers[i] > 0) n++; return Math.max(1, n); }
+  function bestShape(s) { var b = 'classique', n = colorsAvail(s); SHAPES.forEach(function (sh) { if (s.shapes.indexOf(sh.id) >= 0 && sh.bands <= n) b = sh.id; }); return b; }
+  // Les sabliers vides prennent la plus belle forme disponible ; un sablier qui attend un sable que personne ne creuse change de forme (son sable revient au sac).
+  function applyBest(s) {
+    var b = bestShape(s), n = colorsAvail(s);
+    s.slots.forEach(function (sl, k) { if (sl.st === 'fill' && sl.shape !== b && (sl.fill === 0 || shapeOf(sl.shape).bands > n)) setShape(s, k, b); });
+  }
   // Change la forme d'un sablier. Ce qu'il contenait retourne dans le sac.
   function setShape(s, k, id) {
     var sl = s.slots[k]; if (!sl || s.shapes.indexOf(id) < 0 || sl.st === 'run') return false;
@@ -372,15 +424,15 @@
   }
 
   var API = {
-    BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, ORDER_SECS: ORDER_SECS, newOrder: newOrder, orderStep: orderStep,
+    BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, orderBand: orderBand, orderValue: orderValue, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
-    slotCost: slotCost, priceMult: priceMult, priceCost: priceCost, offlineCost: offlineCost,
+    slotCost: slotCost, repMult: repMult, offlineCost: offlineCost,
     newState: newState, load: load, production: production, tapPower: tapPower, tapPourAmount: tapPourAmount,
     pour: pour, tick: tick, offline: offline, tapDig: tapDig, tapPour: tapPour, sell: sell, saleValue: saleValue,
-    buy: buy, setShape: setShape, shapeOf: shapeOf, bestShape: bestShape, fmt: fmt
+    buy: buy, setShape: setShape, shapeOf: shapeOf, bestShape: bestShape, colorsAvail: colorsAvail, fmt: fmt
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SDM = API;
 })(this);
