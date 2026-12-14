@@ -394,7 +394,7 @@
     },
     offline: function (s) { return s.offline < OFFLINE_H.length - 1 && pay(s, offlineCost(s.offline)) && (s.offline++, true); },
     shape: function (s, id) {
-      var sh = shapeOf(id); if (s.shapes.indexOf(id) >= 0 || sh.bands > s.depth || !pay(s, sh.cost)) return false;
+      var sh = shapeOf(id); if (s.shapes.indexOf(id) >= 0 || sh.bands > colorsAvail(s) || !pay(s, sh.cost)) return false;
       s.shapes.push(id);
       applyBest(s);
       return true;
