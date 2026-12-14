@@ -87,7 +87,7 @@
     { id: 'u_poli',     t: 1, dep: 1, c: 1500,   k: 'f',  m: 1.5, who: 0, n: 'Entonnoir poli',        q: 'Ça glisse tout seul, maintenant.' },
     { id: 'u_the',      t: 1, dep: 2, c: 3000,   k: 'wa', m: 1.25, who: 1, n: 'Thermos de thé',        q: 'Le thé, c\'est le carburant du désert.' },
     { id: 'u_bouton',   t: 2, dep: 3, c: 1.5e4,  k: 'w',  a: 2, m: 2, who: 2, n: 'Bouton porte-bonheur', q: 'Il lui portait chance. Maintenant, c\'est à moi.' },
-    { id: 'u_enseigne', t: 2, dep: 3, c: 3e4,    k: 'p',  m: 1.25, who: 2, n: 'Enseigne repeinte',     q: '« Marchand de sable ». Sans faute, cette fois.' },
+    { id: 'u_enseigne', t: 2, dep: 3, c: 3e4,    k: 'p',  m: 1.25, who: 2, n: 'Enseigne repeinte',     q: '« Marchand de sable ». Sans faute, cette fois.' },
     { id: 'u_affute',   t: 2, dep: 3, c: 6e4,    k: 't',  m: 3,   who: 2, n: 'Pelles affûtées',       q: 'Attention aux doigts.' },
     { id: 'u_graisse',  t: 2, dep: 3, c: 1e5,    k: 'd',  m: 1.5, who: 2, n: 'Graisse de foret',      q: 'Ça sent la frite, mais ça tourne.' },
     { id: 'u_gouter',   t: 2, dep: 3, c: 2e5,    k: 'wa', m: 1.25, who: 1, n: 'Pause goûter',          q: 'On creuse mieux le ventre plein.' },

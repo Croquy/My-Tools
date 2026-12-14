@@ -415,15 +415,15 @@ const INGREDIENTS = [
 const ING_MAP = Object.fromEntries(INGREDIENTS.map(i=>[i.id,i]));
 
 const RECIPES = [
-  {id:'tipunch',  name:'Ti\u2019 Punch',    quote:"« Un p\u2019tit Ti\u2019 Punch, comme là-bas. »", glass:'tumbler', ing:{rhum:2,citron:1,sucre:1}, shaken:false, time:12, tip:15, cost:0, reqLevel:0},
-  {id:'daiquiri', name:'Daiquiri',      quote:"« Bien frappé, pas trop sucré. »", glass:'tumbler', ing:{rhum:3,citron:1,sucre:1}, shaken:true, time:14, tip:20, cost:0, reqLevel:0},
-  {id:'cubalibre',name:'Cuba Libre',    quote:"« Le classique, bien pétillant. »", glass:'highball', ing:{rhum:2,citron:1,soda:3}, shaken:false, time:14, tip:22, cost:50, reqLevel:1},
-  {id:'rhumgren', name:'Rhum-Grenadine',quote:"« Un truc coloré pour commencer. »", glass:'tumbler', ing:{rhum:2,grenadine:1,citron:1}, shaken:true, time:12, tip:24, cost:45, reqLevel:1},
-  {id:'mojito',   name:'Mojito',        quote:"« Avec beaucoup de menthe, s\u2019il vous plaît. »", glass:'highball', ing:{rhum:2,citron:1,sucre:1,menthe:2,soda:2}, shaken:false, time:18, tip:30, cost:60, reqLevel:2},
-  {id:'cassissoda',name:'Cassis Soda',  quote:"« Léger et bien frais. »", glass:'highball', ing:{cassis:2,soda:3}, shaken:false, time:12, tip:22, cost:55, reqLevel:2},
-  {id:'frappe',   name:'Rhum-Ananas Frappé', quote:"« Bien glacé, il fait chaud ce soir. »", glass:'tumbler', ing:{rhum:2,ananas:2,glace:2}, shaken:false, time:14, tip:28, cost:70, reqLevel:3},
-  {id:'planteur', name:'Planteur',      quote:"« Le plus fruité de la carte. »", glass:'highball', ing:{rhum:2,ananas:2,grenadine:1,citron:1}, shaken:true, time:16, tip:34, cost:90, reqLevel:4},
-  {id:'sunrise',  name:'Triple Sunrise',quote:"« Le dégradé, celui qu\u2019on voit sur les photos. »", glass:'highball', ing:{rhum:2,triplesec:1,ananas:2,grenadine:1}, shaken:true, time:18, tip:36, cost:100, reqLevel:5},
+  {id:'tipunch',  name:'Ti\u2019 Punch',    quote:"« Un p\u2019tit Ti\u2019 Punch, comme là-bas. »", glass:'tumbler', ing:{rhum:2,citron:1,sucre:1}, shaken:false, time:12, tip:15, cost:0, reqLevel:0},
+  {id:'daiquiri', name:'Daiquiri',      quote:"« Bien frappé, pas trop sucré. »", glass:'tumbler', ing:{rhum:3,citron:1,sucre:1}, shaken:true, time:14, tip:20, cost:0, reqLevel:0},
+  {id:'cubalibre',name:'Cuba Libre',    quote:"« Le classique, bien pétillant. »", glass:'highball', ing:{rhum:2,citron:1,soda:3}, shaken:false, time:14, tip:22, cost:50, reqLevel:1},
+  {id:'rhumgren', name:'Rhum-Grenadine',quote:"« Un truc coloré pour commencer. »", glass:'tumbler', ing:{rhum:2,grenadine:1,citron:1}, shaken:true, time:12, tip:24, cost:45, reqLevel:1},
+  {id:'mojito',   name:'Mojito',        quote:"« Avec beaucoup de menthe, s\u2019il vous plaît. »", glass:'highball', ing:{rhum:2,citron:1,sucre:1,menthe:2,soda:2}, shaken:false, time:18, tip:30, cost:60, reqLevel:2},
+  {id:'cassissoda',name:'Cassis Soda',  quote:"« Léger et bien frais. »", glass:'highball', ing:{cassis:2,soda:3}, shaken:false, time:12, tip:22, cost:55, reqLevel:2},
+  {id:'frappe',   name:'Rhum-Ananas Frappé', quote:"« Bien glacé, il fait chaud ce soir. »", glass:'tumbler', ing:{rhum:2,ananas:2,glace:2}, shaken:false, time:14, tip:28, cost:70, reqLevel:3},
+  {id:'planteur', name:'Planteur',      quote:"« Le plus fruité de la carte. »", glass:'highball', ing:{rhum:2,ananas:2,grenadine:1,citron:1}, shaken:true, time:16, tip:34, cost:90, reqLevel:4},
+  {id:'sunrise',  name:'Triple Sunrise',quote:"« Le dégradé, celui qu\u2019on voit sur les photos. »", glass:'highball', ing:{rhum:2,triplesec:1,ananas:2,grenadine:1}, shaken:true, time:18, tip:36, cost:100, reqLevel:5},
 ];
 
 const STRAW_ICON = '<svg width="14" height="22" viewBox="0 0 14 22" style="vertical-align:middle"><rect x="4" y="0" width="6" height="22" rx="3" fill="#e2536b"/><rect x="4" y="3" width="6" height="3" fill="#fff"/><rect x="4" y="10" width="6" height="3" fill="#fff"/><rect x="4" y="17" width="6" height="3" fill="#fff"/></svg>';
@@ -1077,7 +1077,7 @@ el('resetBtn').addEventListener('click', ()=>{
   }
 });
 
-// Mode appli sur téléphone (y compris Brave en « site pour ordinateur ») : la page fait la hauteur de l'écran.
+// Mode appli sur téléphone (y compris Brave en « site pour ordinateur ») : la page fait la hauteur de l'écran.
 function fitApp(){
   const sw = Math.min(screen.width, screen.height) || 0, coarse = matchMedia('(pointer:coarse)').matches;
   document.body.style.zoom = coarse && sw && innerWidth > sw*1.4 ? (innerWidth/sw).toFixed(3) : '';

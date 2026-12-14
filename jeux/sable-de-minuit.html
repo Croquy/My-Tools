@@ -136,7 +136,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.6.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.6.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -181,7 +181,7 @@ const SHOOT_MS=7000;let shoot=null,shootNext=performance.now()+45000;
 function shootPos(now){const k=(now-shoot.t0)/SHOOT_MS;return{x:shoot.x0+k*DW*.55,y:shoot.y0+k*Math.min(40,DH*.12)}}
 
 const fx=[];        // grains qui volent
-const floats=[];    // textes « +12 » qui montent
+const floats=[];    // textes « +12 » qui montent
 function addFloat(x,y,t,c,where){floats.push({x,y,t,c:c||'#f1eefc',t0:performance.now(),w:where})}
 
 function drawDesert(now){
@@ -332,7 +332,7 @@ function drawFx(c,now,where){
 }
 
 // ---------- Toucher ----------
-// Position du doigt en pixels du canvas. Le rapport taille affichée / taille de mise en page absorbe le zoom du mode « site pour ordinateur ».
+// Position du doigt en pixels du canvas. Le rapport taille affichée / taille de mise en page absorbe le zoom du mode « site pour ordinateur ».
 function pt(e,cv){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.offsetWidth/r.width,y:(e.clientY-r.top)*cv.offsetHeight/r.height}}
 // Glisser = faire défiler ; toucher sans glisser = creuser (ou forer).
 dc.addEventListener('pointerdown',e=>{e.preventDefault();dGest={id:e.pointerId,y:e.clientY,s:dScroll,drag:false};try{dc.setPointerCapture(e.pointerId)}catch(_){}});
@@ -424,7 +424,7 @@ function renderSheet(){
     sec('💭 Commande d\'un rêveur');
     help(`De temps en temps, un rêveur commande quelques sabliers d'une forme précise et les paie 3 fois plus cher. Mets cette forme sur tes sabliers (plus bas) pour la livrer avant la fin du temps.`);
     const oc=el('<p class="note"></p>');B.append(oc);
-    upd.push(()=>{const o=S.order;oc.textContent=o?`${o.n} sabliers « ${M.shapeOf(o.shape).n} », payés ×${o.m} : ${o.done}/${o.n} livrés · encore ${dur(o.t)}.`:`Pas de commande pour l'instant. Prochain rêveur dans ${dur(Math.max(0,S.orderCd||0))} environ.`});
+    upd.push(()=>{const o=S.order;oc.textContent=o?`${o.n} sabliers « ${M.shapeOf(o.shape).n} », payés ×${o.m} : ${o.done}/${o.n} livrés · encore ${dur(o.t)}.`:`Pas de commande pour l'instant. Prochain rêveur dans ${dur(Math.max(0,S.orderCd||0))} environ.`});
     sec('Ton étal');
     {const buys=[];
     if(!S.seller)buys.push([M.SELLER_COST,row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S))]);
@@ -451,9 +451,9 @@ function renderSheet(){
     const KN={w:u=>`${WNAME[u.a]} creuse ×${fmt(u.m)}`,wa:u=>`Tous les ouvriers creusent ×${fmt(u.m)}`,p:u=>`Les sabliers se vendent ×${fmt(u.m)}`,t:u=>`Ta pelle ramasse ×${fmt(u.m)}`,f:u=>`L'entonnoir verse ×${fmt(u.m)}`,d:u=>`Le forage va ×${fmt(u.m)} plus vite`};
     const list=M.UPGRADES.filter(u=>M.upVisible(S,u)&&!M.hasUp(S,u.id)).sort((a,b)=>a.c-b.c);
     list.forEach(u=>{const r=row('',u.n,KN[u.k](u),()=>S.depth<u.dep?{t:'🔒',s:`strate ${u.dep}`,ok:false}:{t:'Débloquer',s:`${fmt(u.c)} 🪙`,ok:S.coins>=u.c},
-        ()=>{if(M.buyUp(S,u.id)){const L2=M.stallLevel(S);toast(L2>L?`🎉 L'étal passe au niveau ${L2} : +10 % sur les ventes !`:`${u.n} : « ${u.q} »`,3600)}});
+        ()=>{if(M.buyUp(S,u.id)){const L2=M.stallLevel(S);toast(L2>L?`🎉 L'étal passe au niveau ${L2} : +10 % sur les ventes !`:`${WNAME[u.who]} : ${u.q}`,3600)}});
       const sw=r.querySelector('.sw');sw.classList.add('por');sw.style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;
-      r.querySelector('.tx').append(el(`<span class="q"><i>${WNAME[u.who]} :</i> « ${u.q} »</span>`));if(S.depth<u.dep)r.style.opacity=.6;B.append(r)});
+      r.querySelector('.tx').append(el(`<span class="q"><i>${WNAME[u.who]}</i>${u.q}</span>`));if(S.depth<u.dep)r.style.opacity=.6;B.append(r)});
     sec('Achats permanents');{const buys=[],notes=[];
     if(S.tool<M.TOOLS.length-1){const nx=M.TOOLS[S.tool+1];buys.push([nx.cost,row('#c9c2e0',()=>`${M.TOOLS[S.tool].n} → ${nx.n}`,`${M.TOOLS[S.tool].p} → ${nx.p} grains par tape (et tu verses plus vite à la main)`,()=>({t:fmt(nx.cost)+' 🪙',ok:S.coins>=nx.cost}),()=>M.buy.tool(S))])}
     else notes.push(`${M.TOOLS[S.tool].n} : le meilleur outil.`);
@@ -554,37 +554,37 @@ function goalText(){
 
 // L'histoire : un chapitre au départ, un par strate percée, un à la fin.
 const STORY=[
- ['Minuit',"Au milieu du désert, tu trouves un étal abandonné, un vieux sablier fêlé et une pelle pas plus grande qu'une cuillère. Sur l'enseigne, à moitié effacé : « Le Marchand de sable ». Il n'est pas là. Et depuis quelque temps, plus personne ne dort vraiment bien."],
- ['Le sable doré',"Sous le sable blond, le sable doré. Il est tiède, comme une couverture. Dans le registre de l'étal, une écriture penchée : « Sable doré : pour les siestes. Jamais plus de trois grains. »"],
+ ['Minuit',"Au milieu du désert, tu trouves un étal abandonné, un vieux sablier fêlé et une pelle pas plus grande qu'une cuillère. Sur l'enseigne, à moitié effacé : « Le Marchand de sable ». Il n'est pas là. Et depuis quelque temps, plus personne ne dort vraiment bien."],
+ ['Le sable doré',"Sous le sable blond, le sable doré. Il est tiède, comme une couverture. Dans le registre de l'étal, une écriture penchée : « Sable doré : pour les siestes. Jamais plus de trois grains. »"],
  ["L'ocre","L'ocre sent la terre après l'orage. Coincé dans la strate, tu trouves un bouton de manteau en bois. Le Marchand est donc passé par ici, en creusant."],
- ['La terre rouge',"Terre rouge : les rêves d'aventure. Dans le registre : « Trop de grains, et l'enfant ne veut plus se réveiller. Doser avec soin. » La page suivante a été arrachée."],
- ['Le sable rose',"Le sable rose fait sourire en dormant. Un petit mot est plié dedans : « Si quelqu'un trouve l'étal : continue. Les nuits ne doivent pas s'arrêter. »"],
+ ['La terre rouge',"Terre rouge : les rêves d'aventure. Dans le registre : « Trop de grains, et l'enfant ne veut plus se réveiller. Doser avec soin. » La page suivante a été arrachée."],
+ ['Le sable rose',"Le sable rose fait sourire en dormant. Un petit mot est plié dedans : « Si quelqu'un trouve l'étal : continue. Les nuits ne doivent pas s'arrêter. »"],
  ["L'argile grise","L'argile grise, c'est pour les nuits sans rêve, celles qui reposent vraiment. Les clients de l'étal sont revenus : tu entends leurs pas, sans jamais les voir. Au matin, il y a des pièces sur le comptoir."],
  ['Le basalte noir',"Le basalte noir est froid : c'est le sable des cauchemars. Le Marchand l'avait caché tout au fond. Tu le vends quand même, mais toujours mélangé à d'autres couleurs. Un cauchemar dilué, c'est juste une histoire qui fait un peu peur."],
  ['Le gypse blanc',"Le gypse blanc brille sous la lune. Dedans, des empreintes de pas, très anciennes, qui descendent. Quelqu'un a creusé ce puits avant toi, il y a très longtemps."],
  ["L'azurite","Azurite : le bleu des rêves où l'on vole. Dans le puits, une lanterne éteinte et une écharpe qui sent le vieux bois et la cannelle. Le Marchand est descendu. Il n'est pas remonté."],
- ['La malachite',"La malachite, ce sont les rêves de forêt. Le registre reprend, d'une écriture tremblante : « Le sable du fond s'épuise. Sans sable d'étoile, plus de sabliers de nuit. Je descends le chercher. »"],
+ ['La malachite',"La malachite, ce sont les rêves de forêt. Le registre reprend, d'une écriture tremblante : « Le sable du fond s'épuise. Sans sable d'étoile, plus de sabliers de nuit. Je descends le chercher. »"],
  ["L'améthyste","L'améthyste chante tout bas quand on la touche. Et tout au fond, sous la musique, tu entends quelqu'un qui ronfle."],
  ["Le sable d'étoile","Une grotte pleine de sable qui scintille comme un ciel. Au milieu, le Marchand de sable dort, roulé en boule sur un tas d'étoiles. Il a trouvé ce qu'il cherchait… et il s'est endormi, évidemment. On ne réveille pas le Marchand de sable. Mais tu peux finir son travail : un sablier avec les douze couleurs."],
- ["L'apprenti","Le premier Sablier d'étoile se retourne, et toutes les nuits du monde se remettent à couler. Au fond du puits, le Marchand ouvre un œil, te sourit, et se rendort. Sur l'étal, un mot : « Bon travail, apprenti. Le désert est à toi. Mais attention : quand il fait très chaud, le sable fond… » (La suite, le verre, arrivera plus tard.)"],
+ ["L'apprenti","Le premier Sablier d'étoile se retourne, et toutes les nuits du monde se remettent à couler. Au fond du puits, le Marchand ouvre un œil, te sourit, et se rendort. Sur l'étal, un mot : « Bon travail, apprenti. Le désert est à toi. Mais attention : quand il fait très chaud, le sable fond… » (La suite, le verre, arrivera plus tard.)"],
  ['La tempête',"Le vent s'est levé d'un coup. Le sable a tout recouvert : l'étal, le puits, les ouvriers. Quand il est retombé, il ne restait que toi, tes sabliers… et, dans ta poche, des éclats qui brillent comme des morceaux de nuit. Le registre du Marchand s'est ouvert tout seul sur une carte du ciel. Chaque éclat y allume une étoile."]
 ];
 function storyDue(){return Math.min(11,S.won?12:S.depth-1)+(S.won?1:0)}
 function showChapter(i){$('chp').hidden=true;$('chn').textContent=i===12?'Fin de la première nuit':i===13?'Interlude':`Chapitre ${i+1}`;$('cht').textContent=STORY[i][0];$('chx').textContent=STORY[i][1];$('win').hidden=false}
 // Une ligne d'histoire par ouvrier, montrée la première fois qu'on l'embauche.
 const WLINE=[
- "Tao est arrivé le premier, une pelle sur l'épaule. « J'ai vu de la lumière à l'étal. Ça faisait longtemps. » Il ne parle pas beaucoup, mais il siffle en creusant.",
- "Lili garde une poignée de sable doré dans sa poche. « Pour les nuits où je n'arrive pas à dormir. » Elle en a déjà pris quatre grains. Personne ne lui dit rien.",
- "Bran a connu le Marchand. « Il me doit encore un bouton de manteau », dit-il en riant. Quand tu lui montres celui trouvé dans l'ocre, il ne rit plus.",
- "Maëlle creuse la terre rouge avec des gants épais. « Les rêves d'aventure, ça brûle les doigts. » Elle partira un jour, dit-elle. Pas tout de suite.",
+ "Tao est arrivé le premier, une pelle sur l'épaule. « J'ai vu de la lumière à l'étal. Ça faisait longtemps. » Il ne parle pas beaucoup, mais il siffle en creusant.",
+ "Lili garde une poignée de sable doré dans sa poche. « Pour les nuits où je n'arrive pas à dormir. » Elle en a déjà pris quatre grains. Personne ne lui dit rien.",
+ "Bran a connu le Marchand. « Il me doit encore un bouton de manteau », dit-il en riant. Quand tu lui montres celui trouvé dans l'ocre, il ne rit plus.",
+ "Maëlle creuse la terre rouge avec des gants épais. « Les rêves d'aventure, ça brûle les doigts. » Elle partira un jour, dit-elle. Pas tout de suite.",
  "Rosie fredonne toute la journée. Depuis qu'elle travaille le sable rose, les autres ouvriers sourient aussi, sans savoir pourquoi.",
- "Gaspard est le plus vieux mineur du désert : il creusait ici avant le Marchand. « Le gris, c'est le sable des gens fatigués. Faut le respecter. »",
- "Kaï n'a pas peur du basalte. « Les cauchemars, je les connais par cœur. » Il garde son écharpe rouge même quand il fait chaud, pour se souvenir d'un beau rêve.",
- "Blanche étudie les empreintes du gypse à la loupe. « Elles sont plus vieilles que le désert », note-t-elle. Elle ne dit pas à qui elles appartiennent.",
- "Elio a rallumé la lanterne trouvée dans le puits. Elle éclaire en bleu. « Comme ça, si le Marchand remonte, il verra le chemin. »",
+ "Gaspard est le plus vieux mineur du désert : il creusait ici avant le Marchand. « Le gris, c'est le sable des gens fatigués. Faut le respecter. »",
+ "Kaï n'a pas peur du basalte. « Les cauchemars, je les connais par cœur. » Il garde son écharpe rouge même quand il fait chaud, pour se souvenir d'un beau rêve.",
+ "Blanche étudie les empreintes du gypse à la loupe. « Elles sont plus vieilles que le désert », note-t-elle. Elle ne dit pas à qui elles appartiennent.",
+ "Elio a rallumé la lanterne trouvée dans le puits. Elle éclaire en bleu. « Comme ça, si le Marchand remonte, il verra le chemin. »",
  "Jade parle aux grains de malachite et jure qu'ils lui répondent. Depuis qu'elle est là, de la mousse pousse sur les parois du puits.",
  "Iris entend la chanson de l'améthyste mieux que personne. Elle l'a apprise par cœur et la chante tout bas, pour couvrir les ronflements du fond.",
- "Sélène est descendue du ciel, ou remontée du fond : personne ne sait. Elle connaît le Marchand. « Laisse-le dormir. Il a assez veillé pour tout le monde. »"
+ "Sélène est descendue du ciel, ou remontée du fond : personne ne sait. Elle connaît le Marchand. « Laisse-le dormir. Il a assez veillé pour tout le monde. »"
 ];
 function showReturn(gap,r,d0){
   const best=S.workers.map((w,i)=>[i,M.production(S,i)]).filter(x=>S.workers[x[0]]).sort((a,b)=>b[1]-a[1])[0];
@@ -596,7 +596,7 @@ function showReturn(gap,r,d0){
   if(buys)L.push(`🛒 ${buys} achat${buys>1?'s':''} possible${buys>1?'s':''} tout de suite`);
   $('chp').hidden=true;$('chn').textContent=`Tu es parti ${dur(gap)}`;$('cht').textContent='Pendant ton absence';$('chx').innerHTML=L.join('<br>');$('win').hidden=false}
 function showWorker(i){$('chp').src='img/ouvriers/o'+i+'.webp';$('chp').hidden=false;$('chn').textContent='Nouvel ouvrier · '+M.STRATA[i].n;$('cht').textContent=WNAME[i];$('chx').textContent=WLINE[i];$('win').hidden=false}
-// Page « À venir » : une ligne par idée, sans détail (le détail est dans docs/sable-de-minuit-a-venir.md).
+// Page « À venir » : une ligne par idée, sans détail (le détail est dans docs/sable-de-minuit-a-venir.md).
 const SOON=[
  ['🌑','L\'Éclipse et les Lunes','Une nuit plus longue que les tempêtes.'],
  ['🔥','Le verre','Quand le sable fond, on fabrique ses propres sabliers.'],

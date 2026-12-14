@@ -108,7 +108,7 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <div class="row nav"><button id="re" aria-label="Recommencer le niveau">↺<span class="lab"> Recommencer</span></button><button id="pv" aria-label="Niveau précédent">‹<span class="lab"> Précédent</span></button><label class="go"><span class="lab">Niveau </span><input id="go" type="number" min="1" inputmode="numeric"></label><button id="sk" aria-label="Niveau suivant"><span class="lab">Suivant </span>›</button></div>
 </main>
 <script>
-// Mode « site pour ordinateur » sur téléphone (Brave, Chrome…) : la page est rendue sur ~980 px puis réduite, tout devient minuscule. On recompense avec un zoom.
+// Mode « site pour ordinateur » sur téléphone (Brave, Chrome…) : la page est rendue sur ~980 px puis réduite, tout devient minuscule. On recompense avec un zoom.
 (function(){const f=()=>{const sw=Math.min(screen.width,screen.height)||0,iw=innerWidth,b=document.body;if(!b)return;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&iw>sw*1.4?(iw/sw).toFixed(3):''};addEventListener('DOMContentLoaded',f);addEventListener('resize',f)})();
 </script>
 <script>
