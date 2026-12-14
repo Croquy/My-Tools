@@ -175,6 +175,13 @@ header h1 span{color:var(--amber);}
 
 .glass-caption{ margin-top:12px; font-size:0.75rem; color:var(--cream-dim); font-family:'IBM Plex Mono', monospace; text-align:center; min-height:18px; }
 
+/* icônes de la bibliothèque (icons.js) alignées sur le texte */
+.ic-svg{ vertical-align:-0.22em; }
+i[data-ic]{ vertical-align:-0.22em; }
+.garnish-icon,.garnish-btn{ color:var(--cream); }
+.garnish-icon .ic-svg{ width:26px; height:26px; vertical-align:middle; }
+.garnish-btn .ic-svg{ width:22px; height:22px; vertical-align:middle; }
+
 .garnish-layer{ position:absolute; inset:0; pointer-events:none; z-index:2; }
 .garnish-icon{
   position:absolute; font-size:22px;
@@ -328,15 +335,15 @@ body.appm .toast{bottom:calc(14px + env(safe-area-inset-bottom))}
     <h1><button class="back" aria-label="Recharger le jeu" onclick="MT.refresh()" style="background:none;border:0;padding:0;cursor:pointer;font:inherit"><i data-ic="arrow-clockwise"></i></button> Le Bar de <span>Minuit</span></h1>
     <div class="header-right">
       <div class="header-line">
-        <div class="coins">💰 <span id="coinsVal">0</span></div>
-        <div class="xp">⭐ <span id="xpVal">Niv. 0</span></div>
+        <div class="coins"><i data-ic="coins"></i> <span id="coinsVal">0</span></div>
+        <div class="xp"><i data-ic="star"></i> <span id="xpVal">Niv. 0</span></div>
       </div>
-      <div class="bank">🧊 <span id="bankVal">0s</span> de frigo</div>
+      <div class="bank"><i data-ic="snowflake"></i> <span id="bankVal">0s</span> de frigo</div>
     </div>
-    <button class="shop-btn" id="shopBtn" aria-label="Ouvrir la boutique">🛒 Boutique</button>
+    <button class="shop-btn" id="shopBtn" aria-label="Ouvrir la boutique"><i data-ic="shopping-cart"></i> Boutique</button>
   </header>
 
-  <div class="freeze-banner" id="freezeBanner">⚠️ Panne du frigo — encore <span id="freezeSeconds">0</span>s</div>
+  <div class="freeze-banner" id="freezeBanner"><i data-ic="warning"></i> Panne du frigo — encore <span id="freezeSeconds">0</span>s</div>
 
   <div class="scene">
     <div class="ticket">
@@ -345,7 +352,7 @@ body.appm .toast{bottom:calc(14px + env(safe-area-inset-bottom))}
         <h2 id="orderName">—</h2>
         <span class="price-tag" id="orderPrice"></span>
       </div>
-      <span class="shake-flag" id="shakeFlag">🍸 à secouer</span>
+      <span class="shake-flag" id="shakeFlag"><i data-ic="martini"></i> à secouer</span>
       <div class="quote" id="orderQuote">…</div>
       <div class="recipe-list" id="recipeList"></div>
       <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
@@ -361,18 +368,18 @@ body.appm .toast{bottom:calc(14px + env(safe-area-inset-bottom))}
         <div class="garnish-layer" id="garnishLayer"></div>
       </div>
       <div class="glass-caption" id="glassCaption"></div>
-      <button class="serve-btn" id="serveBtn">✅ Servir</button>
+      <button class="serve-btn" id="serveBtn"><i data-ic="check-circle"></i> Servir</button>
     </div>
 
     <div class="bonus-col">
       <div class="bonus-col-label">Finitions</div>
-      <button class="action-btn" id="shakeBtn">🍸 Secouer</button>
+      <button class="action-btn" id="shakeBtn"><i data-ic="martini"></i> Secouer</button>
       <div class="garnish-actions" id="garnishActions"></div>
     </div>
   </div>
 
   <section class="block">
-    <h3>L'étagère <button class="action-btn ghost small" id="emptyBtn">🗑 Vider</button></h3>
+    <h3>L'étagère <button class="action-btn ghost small" id="emptyBtn"><i data-ic="trash"></i> Vider</button></h3>
     <div class="shelf" id="shelf"></div>
   </section>
 
@@ -397,6 +404,7 @@ body.appm .toast{bottom:calc(14px + env(safe-area-inset-bottom))}
 
 <div class="toast" id="toast"></div>
 
+<script src="../icons.js"></script>
 <script>
 const SAVE_KEY = 'bar_de_minuit_save_v3';
 const MAX_CAP = 8;
@@ -437,11 +445,11 @@ const GARNISH_POSITION = {
 };
 
 const BONUS_ITEMS = [
-  {id:'shaker',   name:'Shaker',            icon:'🍸',       type:'shaken',  baseCost:250,  costScale:1.6, maxLevel:5},
+  {id:'shaker',   name:'Shaker',            icon:MT.icon('martini'), type:'shaken',  baseCost:250,  costScale:1.6, maxLevel:5},
   {id:'paille',   name:'Paille',            icon:STRAW_ICON, type:'flat',    baseCost:120,  costScale:1.6, maxLevel:5, per:2},
-  {id:'ombrelle', name:'Ombrelle',          icon:'☂️',       type:'flat',    baseCost:300,  costScale:1.6, maxLevel:5, per:4},
-  {id:'rondelle', name:"Rondelle d'agrume", icon:'🍋',       type:'flat',    baseCost:700,  costScale:1.6, maxLevel:5, per:6},
-  {id:'tip',      name:'Pourboires',        icon:'💬',       type:'percent', baseCost:1500, costScale:1.6, maxLevel:null},
+  {id:'ombrelle', name:'Ombrelle',          icon:MT.icon('umbrella'), type:'flat',    baseCost:300,  costScale:1.6, maxLevel:5, per:4},
+  {id:'rondelle', name:"Rondelle d'agrume", icon:MT.icon('orange-slice'), type:'flat',    baseCost:700,  costScale:1.6, maxLevel:5, per:6},
+  {id:'tip',      name:'Pourboires',        icon:MT.icon('chat-circle'), type:'percent', baseCost:1500, costScale:1.6, maxLevel:null},
 ];
 
 let state = {
@@ -482,9 +490,9 @@ let orderLocked = false;
 
 const el = id => document.getElementById(id);
 
-function toast(msg){
+function toast(msg, html){
   const t = el('toast');
-  t.textContent = msg;
+  if(html) t.innerHTML = msg; else t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._h);
   toast._h = setTimeout(()=>t.classList.remove('show'), 2000);
@@ -559,7 +567,7 @@ function startTimer(){
         orderLocked = true;
         el('serveBtn').disabled = true;
         el('emptyBtn').disabled = true;
-        el('glassCaption').textContent = "🚪 Client parti — aucun gain";
+        el('glassCaption').innerHTML = MT.icon('door') + ' Client parti — aucun gain';
         renderAll();
         setTimeout(startNewOrder, 700);
       }
@@ -571,7 +579,7 @@ function startTimer(){
 
 function renderOrder(){
   el('orderName').textContent = currentOrder.name;
-  el('orderPrice').textContent = currentOrder.tip + ' 💰';
+  el('orderPrice').innerHTML = currentOrder.tip + ' ' + MT.icon('coins');
   const shakerOwned = (state.bonusLevels.shaker||0) > 0;
   el('shakeFlag').classList.toggle('show', !!currentOrder.shaken && shakerOwned);
   el('orderQuote').textContent = currentOrder.quote;
@@ -684,7 +692,7 @@ function renderShelf(){
     btn.innerHTML = `
       <div class="swatch" style="background:${ing.color}"></div>
       <div class="label">${ing.name}</div>
-      ${unlocked ? '' : `<div class="sub">🔒 ${ing.cost} pièces</div>`}
+      ${unlocked ? '' : `<div class="sub">${MT.icon('lock')} ${ing.cost} pièces</div>`}
       ${unlocked && full ? `<div class="sub">Verre plein</div>` : ''}
       ${unlocked && qty>0 ? `<div class="badge">x${qty}</div>` : ''}
     `;
@@ -848,12 +856,12 @@ function serveOrder(){
   const fridgeGain = Math.max(10, baseFridge - mistakes*10);
   state.bankSeconds = Math.min(MAX_BANK, state.bankSeconds + fridgeGain);
 
-  const prefix = slotAcc >= 0.999 ? '🍹' : (slotAcc >= 0.6 ? '🙂' : '😕');
+  const prefix = MT.icon(slotAcc >= 0.999 ? 'sparkle' : (slotAcc >= 0.6 ? 'smiley' : 'smiley-sad'));
   const bonusTxt = bonus > 0 ? ` (+${bonus})` : '';
-  const msg = `${prefix} 💰+${price}${bonusTxt} · ⭐+${xpGain} · 🧊+${fridgeGain}s`;
+  const msg = `${prefix} ${MT.icon('coins')}+${price}${bonusTxt} · ${MT.icon('star')}+${xpGain} · ${MT.icon('snowflake')}+${fridgeGain}s`;
 
   saveState();
-  el('glassCaption').textContent = msg;
+  el('glassCaption').innerHTML = msg;
   renderAll();
 
   clearInterval(timerHandle);
@@ -923,9 +931,9 @@ function renderUpgrades(){
     const row = document.createElement('div');
     row.className = 'upgrade-row';
     let label;
-    if(r.owned) label = '✓';
+    if(r.owned) label = MT.icon('check');
     else if(!levelOk) label = `Niveau ${r.reqLevel} requis`;
-    else label = r.cost + ' 💰';
+    else label = r.cost + ' ' + MT.icon('coins');
     row.innerHTML = `
       <div class="info"><div class="name">${r.name}</div><div class="desc">${r.desc}</div></div>
       <button ${r.owned || !levelOk ? 'disabled' : ''}>${label}</button>
@@ -946,13 +954,13 @@ function renderRecipesTab(){
     const owned = state.unlockedRecipes[r.id];
     const levelOk = lvl >= r.reqLevel;
     const ingList = Object.keys(r.ing).map(id=>ING_MAP[id].name).join(', ');
-    const shakeTag = r.shaken ? ' · 🍸 à secouer' : '';
+    const shakeTag = r.shaken ? ' · ' + MT.icon('martini') + ' à secouer' : '';
     const row = document.createElement('div');
     row.className = 'upgrade-row';
     let label;
-    if(owned) label = '✓ Au menu';
+    if(owned) label = MT.icon('check') + ' Au menu';
     else if(!levelOk) label = `Niveau ${r.reqLevel} requis`;
-    else label = `${r.cost} 💰`;
+    else label = `${r.cost} ${MT.icon('coins')}`;
     row.innerHTML = `
       <div class="info"><div class="name">${r.name}</div><div class="desc">${ingList}${shakeTag}</div></div>
       <button ${owned || !levelOk ? 'disabled' : ''}>${label}</button>
@@ -1006,7 +1014,7 @@ function renderBonusShop(){
     row.className = 'upgrade-row';
     row.innerHTML = `
       <div class="info"><div class="name">${item.name}</div><div class="desc">${desc}</div></div>
-      <button ${maxed ? 'disabled' : ''}>${maxed ? 'Niveau max' : cost + ' 💰'}</button>
+      <button ${maxed ? 'disabled' : ''}>${maxed ? 'Niveau max' : cost + ' ' + MT.icon('coins')}</button>
     `;
     const btn = row.querySelector('button');
     if(!maxed){
@@ -1101,7 +1109,7 @@ loadState();
       state.bankSeconds -= secs;
       const coins = secs * (state.passiveLevel||0), xp = secs * (state.xpPassiveLevel||0) * 0.5;
       state.coins += coins; state.xp += xp;
-      if(coins || xp) setTimeout(()=>toast(`Pendant ton absence : +${coins} 💰${xp ? ' · +'+Math.round(xp)+' XP' : ''}`), 600);
+      if(coins || xp) setTimeout(()=>toast(`Pendant ton absence : +${coins} ${MT.icon('coins')}${xp ? ' · +'+Math.round(xp)+' XP' : ''}`, true), 600);
     }
   }
   state.lastSeen = now; saveState();
@@ -1123,7 +1131,6 @@ setInterval(()=>{
   refreshShops();
 }, 1000);
 </script>
-<script src="../icons.js"></script>
 <script src="../pwa.js"></script>
 </body>
 </html>
