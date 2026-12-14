@@ -29,6 +29,7 @@ Modèle de structure : *Revolution Idle* (remises à zéro imbriquées, système
 ## À refaire
 
 - Image de la **pioche** (`jeux/img/outils/o4.webp`) : elle ressemble à une hache. À régénérer avec Flux (Cloudflare) dans le même style que les autres outils, quand le quota du jour est disponible.
+- Image du **rêveur** (le client des commandes, dans le ciel à côté de la lune) : aujourd'hui un petit dessin SVG fait main. À remplacer par une vraie image Flux (personnage en pyjama et bonnet de nuit, à moitié endormi, même style que les ouvriers), fond découpé.
 
 ## Idées en attente (à décider après avoir joué)
 
