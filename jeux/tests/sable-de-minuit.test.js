@@ -109,3 +109,14 @@ test('commande : la bonne forme est payée ×3, puis la commande se termine', ()
   const before = s.coins; M.tick(s, M.RUN + 0.1);
   assert.strictEqual(s.coins - before, 90); assert.strictEqual(s.order, null); assert.strictEqual(s.ordersDone, 1);
 });
+
+test('outil à niveaux : migration, premier ouvrier verrouillé, puissance', () => {
+  const old = M.load({ tool: 2, coins: 0 }, 0);
+  assert.strictEqual(old.hand, 10);            // Petite pelle = niveau 10
+  const s = M.newState(0); s.coins = 1e6;
+  assert.strictEqual(M.buy.worker(s, 0), false); // Tao attend ton outil niveau 10
+  while (s.hand < M.TAO_HAND) M.buy.hand(s);
+  assert.strictEqual(M.buy.worker(s, 0), true);
+  assert.strictEqual(M.handPower(25), 50);
+  assert.strictEqual(M.TOOLS[M.toolTier(s)].n, 'Petite pelle');
+});
