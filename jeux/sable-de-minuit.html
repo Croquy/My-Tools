@@ -139,7 +139,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.3';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.4';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -484,7 +484,7 @@ function renderSheet(){
     if(S.slots.length<M.MAX_SLOTS)B.append(swIcon(row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S)),'⏳'));
     else B.append(el(`<p class="note">Ton étal est plein : ${M.MAX_SLOTS} sabliers.</p>`));
     sec('Formes');
-    help(`Tes sabliers prennent tout seuls la plus belle forme que tu possèdes. Une forme à plusieurs couches veut une couleur différente par couche : il faut un ouvrier qui creuse sur autant de strates (3 ouvriers pour le Rayé). Plus le sablier est beau, plus il se vend cher.`);
+    help(`Tes sabliers prennent tout seuls la plus belle forme que tu possèdes. Une forme à plusieurs couches veut une couleur différente par couche : il faut un ouvrier qui creuse sur autant de strates (3 ouvriers pour le Rayé). S'il manque une couleur, l'entonnoir complète avec une autre plutôt que d'attendre. Plus le sablier est beau, plus il se vend cher.`);
     M.SHAPES.forEach(sh=>{if(sh.id==='classique')return;const own=S.shapes.includes(sh.id);
       const r=row(FRAME[sh.id],sh.n,`${sh.bands>1?sh.bands+' couleurs différentes':'Une couleur'} · ${fmt(sh.cap)} grains · prix ×${String(sh.mult).replace('.',',')}`,
         ()=>own?(sh.bands>M.colorsAvail(S)?{t:'Acheté ✓',s:`${sh.bands} ouvriers`,ok:false}:{t:'Acheté ✓',ok:false}):sh.bands>M.colorsAvail(S)?{t:'🔒',s:`${sh.bands} ouvriers`,ok:false}:{t:fmt(sh.cost)+' 🪙',ok:S.coins>=sh.cost},()=>{if(M.buy.shape(S,sh.id))toast(`${sh.n} acheté : tes sabliers vides prennent cette forme.`)});if(own)r.classList.add('owned');B.append(r)});
