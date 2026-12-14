@@ -371,10 +371,13 @@
       var main = {}, cur = -1, k;
       for (k = 0; k < slot.seg.length; k++) { var sg = slot.seg[k]; if (main[sg.b] === undefined) main[sg.b] = sg.c; if (sg.b === band) cur = sg.c; }
       var taken = {}; for (k in main) taken[main[k]] = 1;
-      // On puise dans le sable le plus abondant (au-delà de la réserve) : les strates se vident de façon équilibrée.
-      var c = -1, best = 1e-9, j;
+      // Quelle couleur pour une nouvelle couche : celle qui a le plus de secondes de creusage en stock (au-delà de la réserve).
+      // Chaque sable part donc à proportion de ce que creuse son ouvrier : tous se vendent, le blond ne passe pas
+      // toujours devant (vécu : avec « le plus abondant », un sable doré tout juste débloqué n'était jamais versé).
+      var c = -1, best = 1e-9, j, sc;
       if (cur >= 0 && s.inv[cur] - kp(keep, cur) >= 1e-9) c = cur;
-      else for (j = 0; j < s.depth; j++) if (!taken[j] && s.inv[j] - kp(keep, j) > best) { c = j; best = s.inv[j] - kp(keep, j); }
+      else for (j = 0; j < s.depth; j++) if (!taken[j] && s.inv[j] - kp(keep, j) > 1e-9 && (sc = (s.inv[j] - kp(keep, j)) / Math.max(0.5, production(s, j))) > best) { c = j; best = sc; }
+      best = 1e-9;
       // Plus aucune couleur libre : on reprend une couleur déjà utilisée plutôt que de bloquer l'entonnoir
       // (sinon le sable d'une seule strate s'entasse pendant que le sablier attend).
       if (c < 0) for (j = 0; j < s.depth; j++) if (s.inv[j] - kp(keep, j) > best) { c = j; best = s.inv[j] - kp(keep, j); }
