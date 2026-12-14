@@ -11,7 +11,7 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - **Toi** (onglet Ouvriers, en tête) : ton outil monte en niveau ; le nom change (mains nues → pelle lunaire). Le clic sert
   à démarrer (5-10 premières minutes), pas à jouer toute la partie : il doit rester **peu cher**.
 - **Ouvriers** : un par strate (Tao, Lili, Bran…), à niveaux, ×2 aux paliers 10, 25, 50, 100… Le 1er (Tao) arrive quand
-  ton outil atteint le niveau 20. Les prix montent fort d'une strate à l'autre (×40) pour que tout ne se débloque pas d'un coup.
+  ton outil atteint le niveau 20. Les prix montent fort d'une strate à l'autre (×18 ; ×40 rendait les ouvriers profonds hors de prix, puisque leur sable ne vaut que ×3,6 de plus) pour que tout ne se débloque pas d'un coup.
 - **Forage** : ouvrir la strate suivante coûte des pièces et du temps (de 1 min à 18 h) ; il continue appli fermée.
   Le foret est limité (4 strates au départ) : il faut une tempête et des Éclats pour aller plus bas.
 - **Sabliers** : l'entonnoir les remplit un par un, l'apprenti marchand les vend. À partir de 3 sabliers et d'un entonnoir

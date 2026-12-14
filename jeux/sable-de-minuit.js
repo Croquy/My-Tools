@@ -191,7 +191,7 @@
   // Les prix montent fort d'une strate à l'autre (×60 le forage, ×40 l'ouvrier) pour suivre tes revenus :
   // une nouvelle strate se paie et se développe petit à petit, au lieu de tout débloquer d'un coup.
   function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(60, i - 1)); }
-  function workerCost(i, n) { return Math.ceil(10 * Math.pow(40, i) * Math.pow(1.15, n)); }
+  function workerCost(i, n) { return Math.ceil(10 * Math.pow(18, i) * Math.pow(1.15, n)); } // ×18 par strate (×40 rendait les ouvriers profonds hors de prix face à leur sable, qui ne vaut que ×3,6)
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
   function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(4, l - 1); }      // grains/s versés (un sablier à la fois), sans les bonus
   // Débit réel de l'entonnoir, améliorations comprises (au niveau l, par défaut le niveau actuel) : c'est lui qu'on affiche.
