@@ -374,9 +374,12 @@
     autoHire(s); applyBest(s);
     for (var i = 0; i < s.depth; i++) s.inv[i] += production(s, i) * dt;
     var r = funnelRate(s.funnel) * upMult(s, 'f');
-    // Un seul entonnoir : il remplit le premier sablier disponible, puis passe au suivant.
-    var left = r * dt;
-    for (var f = 0; f < s.slots.length && left > 1e-9; f++) if (s.slots[f].st === 'fill') left -= pour(s, s.slots[f], left, orderReserve(s));
+    if (flowMode(s)) flowSell(s, r * dt, sales);
+    else {
+      // Un seul entonnoir : il remplit le premier sablier disponible, puis passe au suivant.
+      var left = r * dt;
+      for (var f = 0; f < s.slots.length && left > 1e-9; f++) if (s.slots[f].st === 'fill') left -= pour(s, s.slots[f], left, orderReserve(s));
+    }
     for (var k = 0; k < s.slots.length; k++) {
       var sl = s.slots[k];
       if (sl.st === 'full' && s.seller) { sl.st = 'run'; sl.t = 0; }
@@ -385,6 +388,22 @@
     return sales;
   }
 
+  // En flux : l'entonnoir remplit un sablier en moins d'1,5 s. On ne retourne plus chaque sablier :
+  // le sable coule en continu, vendu au prix de la plus belle forme, sans limite de nombre de sabliers.
+  function flowMode(s) { return !!s.seller && funnelRate(s.funnel) * upMult(s, 'f') * 1.5 >= shapeOf(bestShape(s)).cap; }
+  function flowSell(s, amt, sales) {
+    var sh = shapeOf(bestShape(s)), keep = orderReserve(s), sur = [], tot = 0, i;
+    for (i = 0; i < s.depth; i++) { sur[i] = Math.max(0, s.inv[i] - keep); tot += sur[i]; }
+    var take = Math.min(amt, tot); if (take <= 1e-9) return;
+    var val = 0;   // on puise dans chaque sable selon ce qu'il dépasse de la réserve : les strates baissent ensemble
+    for (i = 0; i < s.depth; i++) { var t = take * sur[i] / tot; s.inv[i] -= t; val += t * STRATA[i].v; }
+    var g = boostMult(s, 'p') * val * sh.mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s);
+    s.coins += g; s.earned += g; s.runEarned = (s.runEarned || 0) + g;
+    s.flowSold = (s.flowSold || 0) + take / sh.cap; while (s.flowSold >= 1) { s.sold++; s.flowSold--; }
+    var one = g * sh.cap / take; if (one > s.best) s.best = one;
+    if (sh.id === 'etoile') s.won = true;
+    sales.push({ k: -1, g: g });
+  }
   function drillStep(s, dt) { if (s.drill > 0) { s.drill -= dt; if (s.drill <= 0) { s.drill = 0; s.depth++; } } }
   // Taper sur le forage le fait avancer un peu (1 seconde par tape, plus avec de meilleurs outils).
   function tapDrill(s) { if (s.drill > 0) { drillStep(s, 1 + toolTier(s)); return true; } return false; }
@@ -449,7 +468,7 @@
     return (m < 10 ? m.toFixed(2) : m < 100 ? m.toFixed(1) : Math.floor(m).toString()).replace('.', ',') + ' ' + SUF[e];
   }
 
-  var API = { orderReserve: orderReserve,
+  var API = { orderReserve: orderReserve, flowMode: flowMode,
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
