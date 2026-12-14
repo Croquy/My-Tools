@@ -218,7 +218,7 @@
 
   // Les prix montent fort d'une strate à l'autre (×60 le forage, ×40 l'ouvrier) pour suivre tes revenus :
   // une nouvelle strate se paie et se développe petit à petit, au lieu de tout débloquer d'un coup.
-  function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(30, i - 1)); } // ×30 par strate (×60 avec des ouvriers à ×1,10 par niveau : le forage devenait le mur)
+  function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(20, i - 1)); } // ×20 par strate : au-delà, le prix monte plus vite que le revenu (×3 à ×4 par strate) et le forage profond devient un mur de 5 à 9 h ; à ×20 c'est le temps de forage qui rythme
   // ×1,10 par niveau : un palier (×1,5 tous les 25 niveaux) suffit alors à relancer le retour sur investissement ;
   // à ×1,15 le prix montait de ×33 tous les 25 niveaux et un ouvrier mettait ~50 min à se rembourser.
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(18, i) * Math.pow(1.10, n)); } // ×18 par strate (×40 rendait les ouvriers profonds hors de prix face à leur sable, qui ne vaut que ×3,6)

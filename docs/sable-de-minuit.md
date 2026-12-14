@@ -11,7 +11,7 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - **Toi** (onglet Ouvriers, en tête) : ton outil monte en niveau ; le nom change (mains nues → pelle lunaire). Le clic sert
   à démarrer (5-10 premières minutes), pas à jouer toute la partie : il doit rester **peu cher**.
 - **Ouvriers** : un par strate (Tao, Lili, Bran…), à niveaux, ×2 aux paliers 10, 25 et 50, puis ×1,5 tous les 25 niveaux (75, 100, 125… jusqu'à 500) Le 1er (Tao) arrive quand
-  ton outil atteint le niveau 20. Les prix montent fort d'une strate à l'autre (ouvriers ×18 par strate et ×1,10 par niveau, forage ×30 par strate ; voir « Équilibrage » plus bas) pour que tout ne se débloque pas d'un coup.
+  ton outil atteint le niveau 20. Les prix montent fort d'une strate à l'autre (ouvriers ×18 par strate et ×1,10 par niveau, forage ×20 par strate ; voir « Équilibrage » plus bas) pour que tout ne se débloque pas d'un coup.
 - **Forage** : ouvrir la strate suivante coûte des pièces et du temps (de 1 min à 18 h) ; il continue appli fermée.
   Le foret est limité (4 strates au départ) : il faut une tempête et des Éclats pour aller plus bas.
 - **Sabliers** : l'entonnoir les remplit un par un, l'apprenti marchand les vend. À partir de 3 sabliers et d'un entonnoir
@@ -71,7 +71,7 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - Cibles : quelques secondes entre deux achats au début, 30 s à 3 min en milieu de partie ; ROI d'un ouvrier
   de quelques minutes, jamais plus de ~10 min avant un palier.
 - Réglages qui en découlent (version 2.30) : ouvriers ×1,10 par niveau (×1,15 donnait ~50 min de ROI après 2 h),
-  paliers ×2 aux niveaux 10/25/50 puis ×1,5 tous les 25, forage ×30 par strate, +5 % de prix par Éclat gagné,
+  paliers ×2 aux niveaux 10/25/50 puis ×1,5 tous les 25, forage ×30 par strate (×20 depuis la 2.34), +5 % de prix par Éclat gagné,
   +10 % de creusage tant que le joueur tape (`TAP_HEAT` = 2 s).
 - Version 2.31 : tempête dès la 2e strate (`STORM_MIN`), et les améliorations « ×2 sur un ouvrier » attendent son
   niveau 25 (`UP_LV`) : elles accompagnent un palier au lieu d'arriver dès son recrutement.
@@ -97,3 +97,17 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - Une synergie apparaît quand sa strate est atteinte et se débloque quand l'ouvrier qui aide atteint le niveau 50
   (`SYN_LV`). Prix : 3 × le prix du niveau 50 de cet ouvrier. Effacées par la tempête, comme les améliorations.
 - But : redonner de l'intérêt aux premières strates quand les profondes rapportent l'essentiel.
+
+## Forage profond (version 2.34)
+- Prix du forage ×20 par strate (au lieu de ×30). Mesuré au robot réaliste sur 72 h :
+  | Prix par strate | 3e partie | Pire partie | Jeu terminé (12e strate) |
+  |---|---|---|---|
+  | ×30 | 9 h 05 | 9 h 05 | 43 h |
+  | ×25 | 7 h 35 | 7 h 35 | 38 h |
+  | ×20 | 5 h 05 | 5 h 05 | 30 h |
+- À ×20, au-delà de la 6e strate, c'est **le temps de forage** qui fixe le rythme (1 h 15 pour la 7e, 2 h pour la 8e
+  avec la Foreuse huilée), pas une attente de pièces. Le forage continue hors ligne : c'est le bon mur pour un idle.
+  En dessous de ×20 (×12, ×16), plus rien ne change : le temps de forage est déjà la seule limite.
+- Conséquence assumée : la durée totale du jeu (joueur parfait ~30 h, vrai joueur ~3 à 5 jours) vient surtout des
+  temps de forage profonds (`DRILL`) et du prix des forets en Éclats. Pour allonger le jeu, jouer sur eux ou sur la
+  prochaine couche (l'Éclipse), pas sur le prix du forage.
