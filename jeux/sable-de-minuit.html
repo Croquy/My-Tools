@@ -82,6 +82,7 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 .row.owned{opacity:.8}
 .row button.two{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:16px;padding:0 8px}.row button.two em{font-style:normal;font-size:12px;font-weight:600;opacity:.9}
 .row .pf{position:relative;width:52px;height:52px;flex:none;border-radius:12px;border:2.5px solid #c9c2e0;background:center/cover no-repeat}
+.row .pf.me{display:grid;place-items:center;font-size:28px;background:#2e2748}
 .row .pf b{position:absolute;left:-4px;bottom:-6px;font:700 11px/14px var(--font-body);background:#0d0a1a;border:1px solid currentColor;border-radius:7px;padding:0 4px;white-space:nowrap}
 .row .pf.unk{filter:brightness(0) opacity(.55)}
 .row .stats{display:flex;gap:12px;font-size:12px;color:var(--text-mid);font-weight:600;margin-top:2px}
@@ -135,7 +136,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.10.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.11.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -393,7 +394,7 @@ function row(sw,title,sub,btnFn,onClick){const r=el(`<div class="row"><div class
   r.querySelector('.sw').style.background=sw;const b=r.querySelector('button'),tb=r.querySelector('b'),sm=r.querySelector('small');
   b.onclick=()=>{onClick();save();tickUI(true)};
   upd.push(()=>{tb.textContent=typeof title==='function'?title():title;sm.textContent=typeof sub==='function'?sub():sub;const o=btnFn();if(o.s!==undefined){const h=`<span>${o.t}</span><em>${o.s}</em>`;if(b.innerHTML!==h)b.innerHTML=h;b.classList.add('two')}else b.textContent=o.t;b.disabled=!o.ok;b.hidden=!!o.hide});return r}
-function sheetSig(){return [sheetKind,S.up.length,S.met.length,S.depth,S.drill>0,S.shapes.length,S.slots.length,S.seller,bulk,S.tool,S.funnel,S.price,S.offline,S.perks.length,S.storms,M.maxDepth(S),JSON.stringify(S.lv)].join('|')}
+function sheetSig(){return [sheetKind,S.up.length,S.met.length,S.depth,S.drill>0,S.shapes.length,S.slots.length,S.seller,bulk,S.hand,M.taoLocked(S),S.funnel,S.price,S.offline,S.perks.length,S.storms,M.maxDepth(S),JSON.stringify(S.lv)].join('|')}
 function renderSheet(){
   const B=$('sbody'),keep=B.scrollTop;B.innerHTML='';upd=[];sig=sheetSig();const k=sheetKind;
   const sec=t=>{const e=el(`<div class="sec">${t}</div>`);B.append(e);return e};
@@ -421,11 +422,22 @@ function renderSheet(){
   else if(k==='dig'){
     const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">+1</button><button data-b="10">+10</button><button data-b="-1">Palier</button><button data-b="0">Max</button></span></div>`);
     head.querySelectorAll('button').forEach(b=>{if(+b.dataset.b===bulk)b.classList.add('on');b.onclick=()=>{bulk=+b.dataset.b;renderSheet()}});B.append(head);
-    help(`Chaque strate a son ouvrier, qui creuse tout seul (⛏ grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (🏅, la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes.`);
+    {const tl=()=>M.TOOLS[M.toolTier(S)],nx=()=>M.TOOLS[M.toolTier(S)+1];
+      const hr=row('',()=>`Toi · ${tl().n}`,'',
+        ()=>{const q=bulkQty(-1);return{t:`+${q.n} niv.`,s:`${fmt(q.c)} 🪙`,ok:S.coins>=q.c}},
+        ()=>{const q=bulkQty(-1),before=M.toolTier(S);for(let j=0;j<q.n;j++)M.buy.hand(S);if(M.toolTier(S)>before){toast(`🎉 Nouvel outil : ${tl().n} !`,2600);hr.classList.add('pop');setTimeout(()=>hr.classList.remove('pop'),700)}});
+      const pf=el(`<div class="pf me">🫵<b></b></div>`);hr.querySelector('.sw').replaceWith(pf);
+      const stt=el('<div class="stats"><span></span><span></span></div>');hr.querySelector('small').replaceWith(stt);
+      const pb=el('<div class="bar pal"><i></i></div>');hr.querySelector('.tx').append(pb);
+      upd.push(()=>{const n=S.hand,t=nx(),pv=M.TOOLS[M.toolTier(S)].lv;pf.querySelector('b').textContent=`Niv.${n}`;
+        const [a1,a2]=stt.children;a1.textContent=`👆 ${fmt(M.handPower(n))}/tape`;a2.textContent=t?`🏅 ${t.n} niv.\u00a0${t.lv}`:'🏅 au max';
+        pb.style.visibility=t?'visible':'hidden';if(t)pb.firstChild.style.width=(100*(n-pv)/(t.lv-pv)).toFixed(1)+'%'});
+      B.append(hr)}
+    help(`Toi d'abord : chaque niveau te fait creuser plus fort à chaque tape, et ton outil change à certains niveaux. Ensuite, chaque strate a son ouvrier, qui creuse tout seul (⛏ grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (🏅, la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes. Le tout premier n'arrive qu'une fois ton outil au niveau ${M.TAO_HAND}.`);
     for(let i=0;i<S.depth;i++){const st=M.STRATA[i];
       const known=()=>S.workers[i]>0||S.met.includes(i);
       const wr=row('',()=>known()?`${WNAME[i]} · ${st.n}`:`???? · ${st.n}`,'',
-        ()=>{const q=bulkQty(i);return S.workers[i]?{t:`+${q.n} niv.`,s:`${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}:{t:'Recruter',s:`${fmt(q.c)} 🪙`,ok:S.coins>=q.c}},
+        ()=>{const q=bulkQty(i);return S.workers[i]?{t:`+${q.n} niv.`,s:`${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}:i===0&&M.taoLocked(S)?{t:'🔒',s:`Toi niv.\u00a0${M.TAO_HAND}`,ok:false}:{t:'Recruter',s:`${fmt(q.c)} 🪙`,ok:S.coins>=q.c}},
         ()=>{const q=bulkQty(i),before=tierOf(S.workers[i]);for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=tierOf(S.workers[i]);if(after>before&&before+S.workers[i]>1){toast(`🎉 ${WNAME[i]} atteint le niveau ${M.MILESTONES[after-1]} et creuse ${after>before+1?'×'+2**(after-before):'deux fois'} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
       const pf=el(`<div class="pf" style="background-image:url(img/ouvriers/o${i}.webp)"><b></b></div>`);wr.querySelector('.sw').replaceWith(pf);
       const stt=el('<div class="stats"><span></span><span></span></div>');wr.querySelector('small').replaceWith(stt);
@@ -469,8 +481,6 @@ function renderSheet(){
     if(!S.seller)buys.push([M.SELLER_COST,swIcon(row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S)),'<img src="img/marchand.webp" alt="" style="width:100%;height:100%;border-radius:8px">')]);
     buys.push([M.funnelCost(S.funnel),swIcon(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s → ${fmt(M.funnelRate(S.funnel+1))}, un sablier après l'autre`:'Verse le sable tout seul dans tes sabliers')+` · tes ouvriers en creusent ${fmt(pr)}/s`},
       ()=>({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S)),'<svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#0d0a1a"/></svg>')]);
-    if(S.tool<M.TOOLS.length-1){const nx=M.TOOLS[S.tool+1];buys.push([nx.cost,swIcon(row('#c9c2e0',()=>`${M.TOOLS[S.tool].n} → ${nx.n}`,`${M.TOOLS[S.tool].p} → ${nx.p} grains par tape (et tu verses plus vite à la main)`,()=>({t:fmt(nx.cost)+' 🪙',ok:S.coins>=nx.cost}),()=>M.buy.tool(S)),'🪏')])}
-    else notes.push(`${M.TOOLS[S.tool].n} : le meilleur outil.`);
     buys.push([M.priceCost(S.price),swIcon(row('#ff79c6',()=>`Réputation du marchand · niveau ${S.price}`,()=>`Tous les sabliers se vendent ×${fmt(M.priceMult(S.price))} → ×${fmt(M.priceMult(S.price+1))}`,()=>({t:fmt(M.priceCost(S.price))+' 🪙',ok:S.coins>=M.priceCost(S.price)}),()=>M.buy.price(S)),'🪙')]);
     if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),swIcon(row('#8be9fd',()=>`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`,()=>`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h (le forage, lui, continue toujours)`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)),'🌙')]);
     else notes.push(`Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.`);
@@ -543,18 +553,20 @@ function renderSheet(){
   }
   upd.forEach(f=>f());
 }
-function bulkQty(i){let n=0,c=0,w=S.workers[i];let max=bulk||1e4;if(bulk===-1){const nm=M.MILESTONES.find(m=>m>w);max=w&&nm?nm-w:1}while(n<max){const x=M.workerCost(i,w+n);if(bulk===0&&c+x>S.coins)break;c+=x;n++;if(n>2000)break}if(bulk===0&&n===0){c=M.workerCost(i,w);n=1}return{n,c}}
+function bulkQty(i){return i<0?bulkOf(S.hand,M.handCost,M.TOOLS.map(t=>t.lv).filter(l=>l>1)):bulkOf(S.workers[i],w=>M.workerCost(i,w),M.MILESTONES)}
+function bulkOf(w,cost,ms){let n=0,c=0;let max=bulk||1e4;if(bulk===-1){const nm=ms.find(m=>m>w);max=w&&nm?nm-w:1}while(n<max){const x=cost(w+n);if(bulk===0&&c+x>S.coins)break;c+=x;n++;if(n>2000)break}if(bulk===0&&n===0){c=cost(w);n=1}return{n,c}}
 
 // Point rose sur les onglets quand un achat est possible.
 function canDrill(){return S.depth<12&&S.depth<M.maxDepth(S)&&!S.drill&&S.coins>=M.unlockCost(S.depth)}
-function canDig(){for(let i=0;i<S.depth;i++)if(S.coins>=M.workerCost(i,S.workers[i]))return true;return false}
+function canDig(){if(S.coins>=M.handCost(S.hand))return true;for(let i=0;i<S.depth;i++)if(!(i===0&&M.taoLocked(S))&&S.coins>=M.workerCost(i,S.workers[i]))return true;return false}
 function canGlass(){if(S.order&&!S.slots.some(x=>x.shape===S.order.shape))return true;if(S.slots.length<M.MAX_SLOTS&&S.coins>=M.slotCost(S.slots.length))return true;return M.SHAPES.some(sh=>!S.shapes.includes(sh.id)&&sh.bands<=S.depth&&S.coins>=sh.cost)}
-function canUp(){return M.UPGRADES.some(u=>M.canUp(S,u.id))||(!S.seller&&S.coins>=M.SELLER_COST)||(S.funnel<20&&S.coins>=M.funnelCost(S.funnel))||(S.tool<M.TOOLS.length-1&&S.coins>=M.TOOLS[S.tool+1].cost)||S.coins>=M.priceCost(S.price)||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
+function canUp(){return M.UPGRADES.some(u=>M.canUp(S,u.id))||(!S.seller&&S.coins>=M.SELLER_COST)||(S.funnel<20&&S.coins>=M.funnelCost(S.funnel))||S.coins>=M.priceCost(S.price)||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
 
 function goalText(){
   if(S.sold===0&&S.inv.every(x=>x<1)&&S.slots[0].fill===0)return 'Tape sur le sable pour creuser 👇';
   if(S.sold===0&&S.slots[0].st==='fill')return 'Puis tape sur le sablier pour le remplir';
   if(S.sold===0&&S.slots[0].st==='full')return 'Il est plein : tape dessus pour le vendre';
+  if(M.taoLocked(S))return `Objectif : ton outil au niveau ${M.TAO_HAND} (⛏ Ouvriers), pour recruter un premier ouvrier`;
   if(!S.seller)return `Objectif : l'apprenti marchand (${fmt(M.SELLER_COST)} 🪙), dans ✨ Mon étal`;
   if(!S.funnel)return `Objectif : un entonnoir (${fmt(M.funnelCost(0))} 🪙), dans ✨ Mon étal`;
   if(S.depth<12&&S.depth>=M.maxDepth(S)&&!S.storms)return 'Le foret bloque ici : lance ta première tempête (🌌 Étoiles)';

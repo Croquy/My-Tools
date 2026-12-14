@@ -33,16 +33,19 @@
   ];
 
   // Outils pour creuser à la main (grains par tape).
+  // Ton outil : tu es le premier ouvrier. Il monte en niveau (s.hand) ; l'outil change de nom à certains niveaux.
   var TOOLS = [
-    { n: 'Mains nues',       p: 1,    cost: 0 },
-    { n: 'Cuillère',         p: 3,    cost: 25 },
-    { n: 'Petite pelle',     p: 8,    cost: 300 },
-    { n: 'Pelle',            p: 25,   cost: 8000 },
-    { n: 'Pioche',           p: 90,   cost: 4e5 },
-    { n: 'Bêche en cristal', p: 400,  cost: 5e7 },
-    { n: 'Foreuse',          p: 2000, cost: 1e10 },
-    { n: 'Pelle lunaire',    p: 12000, cost: 3e12 }
+    { n: 'Mains nues',       lv: 1 },
+    { n: 'Cuillère',         lv: 5 },
+    { n: 'Petite pelle',     lv: 10 },
+    { n: 'Pelle',            lv: 25 },
+    { n: 'Pioche',           lv: 50 },
+    { n: 'Bêche en cristal', lv: 100 },
+    { n: 'Foreuse',          lv: 200 },
+    { n: 'Pelle lunaire',    lv: 400 }
   ];
+  var HAND_X2 = [25, 50, 100, 200, 400]; // à chacun de ces niveaux, tes tapes rapportent deux fois plus
+  var TAO_HAND = 10;      // niveau de ton outil à atteindre pour recruter le premier ouvrier (1re partie seulement)
 
   var RUN = 3;            // secondes pour qu'un sablier plein s'écoule avant d'être vendu
   var WORKER_RATE = 0.5;  // grains par seconde pour un ouvrier, avant bonus
@@ -157,7 +160,7 @@
     var keep = has(s, 'memoire') ? s.workers.map(function (w) { return Math.floor(w * 0.1); }) : null;
     var slots = has(s, 'etal') ? s.slots.length : 1;
     s.coins = 0; s.inv = STRATA.map(function () { return 0; }); s.workers = keep || STRATA.map(function () { return 0; });
-    s.depth = has(s, 'profond') ? 3 : 1; s.drill = 0; s.tool = 0; s.price = 0;
+    s.depth = has(s, 'profond') ? 3 : 1; s.drill = 0; s.hand = 1; s.price = 0;
     s.funnel = has(s, 'entonnoir') ? 3 : 0; s.boost = null; s.order = null; s.orderCd = 60;
     if (has(s, 'depart')) s.workers[0] = Math.max(s.workers[0], 10);
     s.slots = []; for (var k = 0; k < slots; k++) s.slots.push(newSlot(bestShape(s)));
@@ -209,7 +212,7 @@
   function newState(now) {
     return {
       v: 1, coins: 0, earned: 0, inv: STRATA.map(function () { return 0; }),
-      depth: 1, drill: 0, tool: 0, workers: STRATA.map(function () { return 0; }),
+      depth: 1, drill: 0, hand: 1, workers: STRATA.map(function () { return 0; }),
       funnel: 0, seller: false, price: 0, offline: 0,
       shapes: ['classique'], slots: [newSlot('classique')],
       sold: 0, taps: 0, best: 0, won: false, story: -1, met: [],
@@ -227,6 +230,9 @@
     for (var k in d) if (Object.prototype.hasOwnProperty.call(raw, k)) d[k] = raw[k];
     var arr = function (a) { a = Array.isArray(a) ? a.slice(0, STRATA.length) : []; while (a.length < STRATA.length) a.push(0); return a.map(function (x) { return +x || 0; }); };
     d.inv = arr(d.inv); d.workers = arr(d.workers);
+    // vieilles sauvegardes : l'outil (s.tool, de 0 à 7) devient le niveau de départ de cet outil
+    if (raw.hand == null && raw.tool != null) d.hand = TOOLS[Math.max(0, Math.min(TOOLS.length - 1, raw.tool | 0))].lv;
+    d.hand = Math.max(1, d.hand | 0);
     d.depth = Math.max(1, Math.min(STRATA.length, d.depth | 0));
     if (!Array.isArray(d.slots) || !d.slots.length) d.slots = [newSlot('classique')];
     d.slots = d.slots.slice(0, MAX_SLOTS).map(function (s) { var n = newSlot(s && s.shape || 'classique'); for (var k in n) if (s && s[k] !== undefined) n[k] = s[k]; return n; });
@@ -241,7 +247,12 @@
   }
 
   function production(s, i) { return i < s.depth ? boostMult(s, 'w') * s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
-  function tapPower(s) { return TOOLS[s.tool].p * upMult(s, 't'); }
+  function toolTier(s) { for (var t = TOOLS.length - 1; t > 0; t--) if (s.hand >= TOOLS[t].lv) return t; return 0; }
+  function handPower(l) { var m = 1; for (var k = 0; k < HAND_X2.length; k++) if (l >= HAND_X2[k]) m *= 2; return l * m; }
+  function handCost(l) { return Math.ceil(20 * Math.pow(1.28, l - 1)); }   // prix pour passer du niveau l à l+1
+  // Le premier ouvrier n'arrive qu'une fois ton outil au niveau TAO_HAND (sauf après une tempête).
+  function taoLocked(s) { return !s.storms && !s.workers[0] && s.hand < TAO_HAND; }
+  function tapPower(s) { return handPower(s.hand) * upMult(s, 't'); }
   function tapPourAmount(s) { return Math.max(3, Math.round(tapPower(s) * 1.5)); }
 
   // Verse jusqu'à `amt` grains dans un sablier, couche par couche, chacune d'une couleur différente
@@ -303,7 +314,7 @@
 
   function drillStep(s, dt) { if (s.drill > 0) { s.drill -= dt; if (s.drill <= 0) { s.drill = 0; s.depth++; } } }
   // Taper sur le forage le fait avancer un peu (1 seconde par tape, plus avec de meilleurs outils).
-  function tapDrill(s) { if (s.drill > 0) { drillStep(s, 1 + s.tool); return true; } return false; }
+  function tapDrill(s) { if (s.drill > 0) { drillStep(s, 1 + toolTier(s)); return true; } return false; }
 
   // Temps passé hors de l'appli : simulé par pas, plafonné par le Veilleur de nuit.
   function offline(s, now) {
@@ -325,9 +336,9 @@
   function canAfford(s, c) { return s.coins >= c - 1e-9; }
   function pay(s, c) { if (!canAfford(s, c)) return false; s.coins -= c; return true; }
   var buy = {
-    worker: function (s, i) { return i < s.depth && pay(s, workerCost(i, s.workers[i])) && (s.workers[i]++, true); },
+    worker: function (s, i) { return i < s.depth && !(i === 0 && taoLocked(s)) && pay(s, workerCost(i, s.workers[i])) && (s.workers[i]++, true); },
     unlock: function (s) { return s.depth < maxDepth(s) && !s.drill && pay(s, unlockCost(s.depth)) && (s.drill = drillTime(s, s.depth), true); },
-    tool: function (s) { return s.tool < TOOLS.length - 1 && pay(s, TOOLS[s.tool + 1].cost) && (s.tool++, true); },
+    hand: function (s) { return pay(s, handCost(s.hand)) && (s.hand++, true); },
     funnel: function (s) { return s.funnel < 20 && pay(s, funnelCost(s.funnel)) && (s.funnel++, true); },
     seller: function (s) { return !s.seller && pay(s, SELLER_COST) && (s.seller = true, true); },
     slot: function (s) {
@@ -364,7 +375,7 @@
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, ORDER_SECS: ORDER_SECS, newOrder: newOrder, orderStep: orderStep,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
-    DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
+    DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
     slotCost: slotCost, priceMult: priceMult, priceCost: priceCost, offlineCost: offlineCost,
     newState: newState, load: load, production: production, tapPower: tapPower, tapPourAmount: tapPourAmount,
