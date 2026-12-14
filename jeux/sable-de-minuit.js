@@ -335,10 +335,16 @@
   // (la plus précieuse dispo). Renvoie ce qui a été versé.
   // Réserve gardée pour les commandes : une couche de la plus grande forme utilisable, pour chaque sable.
   // Seul l'entonnoir la respecte ; tes tapes peuvent tout verser.
-  function orderReserve(s) { var r = 0; usableShapes(s).forEach(function (sh) { r = Math.max(r, sh.cap / sh.bands); }); return r; }
+  // Réserve gardée pour les commandes, par sable : une couche de ta plus grande forme,
+  // mais jamais plus que 20 s de creusage de cette strate. Sinon, en début de partie (ouvrier lent,
+  // couche de 90 grains), l'entonnoir attendait une réserve qu'il n'atteignait jamais et ne versait plus rien.
+  function orderReserve(s) {
+    var r = 0; usableShapes(s).forEach(function (sh) { r = Math.max(r, sh.cap / sh.bands); });
+    return STRATA.map(function (_, i) { return Math.min(r, 20 * production(s, i)); });
+  }
+  function kp(keep, i) { return typeof keep === 'number' ? keep : (keep && keep[i]) || 0; }
   function pour(s, slot, amt, keep) {
     if (slot.st !== 'fill') return 0;
-    keep = keep || 0;
     var sh = shapeOf(slot.shape), per = sh.cap / sh.bands, done = 0, guard = 0;
     while (amt - done > 1e-9 && slot.fill < sh.cap - 1e-9 && guard++ < 40) {
       var band = Math.min(sh.bands - 1, Math.floor(slot.fill / per + 1e-9)), end = (band + 1) * per;
@@ -349,13 +355,13 @@
       var taken = {}; for (k in main) taken[main[k]] = 1;
       // On puise dans le sable le plus abondant (au-delà de la réserve) : les strates se vident de façon équilibrée.
       var c = -1, best = 1e-9, j;
-      if (cur >= 0 && s.inv[cur] - keep >= 1e-9) c = cur;
-      else for (j = 0; j < s.depth; j++) if (!taken[j] && s.inv[j] - keep > best) { c = j; best = s.inv[j] - keep; }
+      if (cur >= 0 && s.inv[cur] - kp(keep, cur) >= 1e-9) c = cur;
+      else for (j = 0; j < s.depth; j++) if (!taken[j] && s.inv[j] - kp(keep, j) > best) { c = j; best = s.inv[j] - kp(keep, j); }
       // Plus aucune couleur libre : on reprend une couleur déjà utilisée plutôt que de bloquer l'entonnoir
       // (sinon le sable d'une seule strate s'entasse pendant que le sablier attend).
-      if (c < 0) for (j = 0; j < s.depth; j++) if (s.inv[j] - keep > best) { c = j; best = s.inv[j] - keep; }
+      if (c < 0) for (j = 0; j < s.depth; j++) if (s.inv[j] - kp(keep, j) > best) { c = j; best = s.inv[j] - kp(keep, j); }
       if (c < 0) break;
-      var take = Math.min(amt - done, s.inv[c] - keep, end - slot.fill);
+      var take = Math.min(amt - done, s.inv[c] - kp(keep, c), end - slot.fill);
       s.inv[c] -= take; slot.fill += take; slot.val += take * STRATA[c].v; done += take;
       // Un seul morceau par (couche, couleur) : le complément d'une couche se dessine d'un bloc, et la sauvegarde reste petite.
       var hit = null; for (k = 0; k < slot.seg.length; k++) if (slot.seg[k].b === band && slot.seg[k].c === c) hit = slot.seg[k];
@@ -405,7 +411,7 @@
   function flowBonus(s) { return flowMode(s) ? 1 + 0.1 * Math.max(0, s.slots.length - 3) : 1; }
   function flowSell(s, amt, sales) {
     var sh = shapeOf(bestShape(s)), keep = orderReserve(s), sur = [], tot = 0, i;
-    for (i = 0; i < s.depth; i++) { sur[i] = Math.max(0, s.inv[i] - keep); tot += sur[i]; }
+    for (i = 0; i < s.depth; i++) { sur[i] = Math.max(0, s.inv[i] - kp(keep, i)); tot += sur[i]; }
     var take = Math.min(amt, tot); if (take <= 1e-9) return;
     var val = 0;   // on puise dans chaque sable selon ce qu'il dépasse de la réserve : les strates baissent ensemble
     for (i = 0; i < s.depth; i++) { var t = take * sur[i] / tot; s.inv[i] -= t; val += t * STRATA[i].v; }
