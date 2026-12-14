@@ -310,7 +310,7 @@
       depth: 1, drill: 0, hand: 1, workers: STRATA.map(function () { return 0; }),
       funnel: 0, seller: false, rep: 0, offline: 0, off2: 1,
       shapes: ['classique'], slots: [newSlot('classique')],
-      sold: 0, taps: 0, best: 0, won: false, story: -1, met: [],
+      sold: 0, taps: 0, best: 0, won: false, story: -1, met: [], quest: 0, questOk: false,
       up: [], lastStorm: null, boost: null, stars: 0, order: null, offer: null, orderCd: 60, ordersDone: 0, ordersFailed: 0, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
       last: now == null ? Date.now() : now, born: now == null ? Date.now() : now
     };
@@ -319,6 +319,61 @@
   function shapeOf(id) { for (var i = 0; i < SHAPES.length; i++) if (SHAPES[i].id === id) return SHAPES[i]; return SHAPES[0]; }
 
   // Relit une sauvegarde : tout champ manquant reprend sa valeur par défaut (migration douce).
+  // ---- Quêtes : une à la fois, en chaîne, pour guider le joueur ; on touche la ligne pour toucher la récompense ----
+  // f(s) rend [progrès, but]. Récompense r : c = pièces minimum, sec = secondes de revenu actuel (ça suit la partie),
+  // boost = étoile filante offerte ('w' creusage ×2 ou 'p' ventes ×2, 2 min).
+  function sumSand(s) { var t = 0, i; for (i = 0; i < s.inv.length; i++) t += s.inv[i]; for (i = 0; i < s.slots.length; i++) t += s.slots[i].fill || 0; return t; }
+  function maxW(s) { return Math.max.apply(null, s.workers); }
+  var QUESTS = [
+    { n: 'Tape sur le sable : ramasse 30 grains', f: function (s) { return [s.sold > 0 ? 30 : Math.floor(sumSand(s)), 30]; }, r: { c: 15 } },
+    { n: 'Tape sur le sablier pour le remplir', f: function (s) { var sl = s.slots[0], cap = shapeOf(sl.shape).cap; return [s.sold > 0 || sl.st !== 'fill' ? cap : Math.floor(sl.fill), cap]; }, r: { c: 15 } },
+    { n: 'Sablier plein : tape dessus pour le vendre', f: function (s) { return [s.sold, 1]; }, r: { c: 30 } },
+    { n: 'Ton outil au niveau 5 (onglet Ouvriers)', f: function (s) { return [s.hand, 5]; }, r: { c: 40 } },
+    { n: 'Vends 10 sabliers', f: function (s) { return [s.sold, 10]; }, r: { c: 100 } },
+    { n: 'Ton outil au niveau 20 : un ouvrier arrive', f: function (s) { return [s.hand, TAO_HAND]; }, r: { c: 300 } },
+    { n: 'Recrute Tao (onglet Ouvriers)', f: function (s) { return [s.workers[0], 1]; }, r: { c: 200 } },
+    { n: "Achète l'entonnoir (Mon étal)", f: function (s) { return [s.funnel, 1]; }, r: { c: 300 } },
+    { n: 'Tao au niveau 10', f: function (s) { return [s.workers[0], 10]; }, r: { c: 500 } },
+    { n: "Embauche l'apprenti marchand (Mon étal)", f: function (s) { return [s.seller ? 1 : 0, 1]; }, r: { c: 600 } },
+    { n: 'Fore la 2e strate (onglet Forage)', f: function (s) { return [s.depth, 2]; }, r: { c: 1000, sec: 60 } },
+    { n: 'Débloque une amélioration (Mon étal)', f: function (s) { return [s.up.length, 1]; }, r: { sec: 60 } },
+    { n: 'Recrute Lili', f: function (s) { return [s.workers[1], 1]; }, r: { sec: 60 } },
+    { n: 'Achète la forme Fiole (Sabliers)', f: function (s) { return [s.shapes.indexOf('fiole') >= 0 ? 1 : 0, 1]; }, r: { sec: 90 } },
+    { n: 'Attrape une étoile filante', f: function (s) { return [s.stars || 0, 1]; }, r: { sec: 90 } },
+    { n: 'Tao au niveau 25', f: function (s) { return [s.workers[0], 25]; }, r: { sec: 120 } },
+    { n: "Livre la commande d'un rêveur", f: function (s) { return [s.ordersDone, 1]; }, r: { boost: 'p' } },
+    { n: 'Fore la 3e strate', f: function (s) { return [s.depth, 3]; }, r: { sec: 180 } },
+    { n: 'Aie 3 sabliers', f: function (s) { return [s.slots.length, 3]; }, r: { sec: 120 } },
+    { n: 'Le Veilleur de nuit (Mon étal)', f: function (s) { return [s.offline, 1]; }, r: { sec: 120 } },
+    { n: 'Lance ta première tempête (Étoiles)', f: function (s) { return [s.storms, 1]; }, r: { c: 500 } },
+    { n: 'Achète une constellation', f: function (s) { return [s.perks.length, 1]; }, r: { c: 1000, sec: 120 } },
+    { n: 'Un ouvrier au niveau 50', f: function (s) { return [maxW(s), 50]; }, r: { sec: 180 } },
+    { n: 'Fore la 4e strate', f: function (s) { return [s.depth, 4]; }, r: { sec: 240 } },
+    { n: 'Livre 5 commandes', f: function (s) { return [s.ordersDone, 5]; }, r: { boost: 'w' } },
+    { n: 'Fore la 5e strate', f: function (s) { return [s.depth, 5]; }, r: { sec: 300 } }
+  ];
+  // Après la chaîne : des quêtes sans fin, sur 4 thèmes qui tournent, de plus en plus longues.
+  function questGen(k) {
+    var m = Math.floor(k / 4) + 1;
+    switch (k % 4) {
+      case 0: return { n: 'Un ouvrier au niveau ' + (50 + 25 * m), f: function (s) { return [maxW(s), 50 + 25 * m]; }, r: { sec: 300 } };
+      case 1: return { n: 'Livre ' + (5 + 5 * m) + ' commandes en tout', f: function (s) { return [s.ordersDone, 5 + 5 * m]; }, r: { boost: 'p' } };
+      case 2: return { n: 'Attrape ' + (3 + 3 * m) + ' étoiles filantes en tout', f: function (s) { return [s.stars || 0, 3 + 3 * m]; }, r: { sec: 240 } };
+      default: return { n: 'Fore la ' + Math.min(12, 5 + m) + 'e strate', f: function (s) { return [s.depth, Math.min(12, 5 + m)]; }, r: { sec: 420 } };
+    }
+  }
+  function questOf(s) { var i = s.quest || 0; return i < QUESTS.length ? QUESTS[i] : questGen(i - QUESTS.length); }
+  function questRaw(s) { var q = questOf(s), p = q.f(s); return { q: q, cur: Math.min(p[0], p[1]), max: p[1], done: p[0] >= p[1] }; }
+  // Une quête réussie le reste (même si on vend le sable avant de toucher la récompense).
+  function questState(s) { var r = questRaw(s); if (r.done) s.questOk = true; r.done = r.done || !!s.questOk; if (r.done) r.cur = r.max; return r; }
+  function questReward(s, q) { if (q.r.boost) return { boost: q.r.boost }; return { coins: Math.max(q.r.c || 0, Math.round(incomeRate(s) * (q.r.sec || 0))) }; }
+  function claimQuest(s) {
+    var st = questState(s); if (!st.done) return null;
+    var w = questReward(s, st.q);
+    if (w.boost) s.boost = { k: w.boost, t: BOOST_SECS }; else { s.coins += w.coins; s.earned += w.coins; s.runEarned = (s.runEarned || 0) + w.coins; }
+    s.quest = (s.quest || 0) + 1; s.questOk = false; return w;
+  }
+
   function load(raw, now) {
     var d = newState(now);
     if (!raw || typeof raw !== 'object') return d;
@@ -348,6 +403,8 @@
     if (!Array.isArray(raw.met)) d.met = d.workers.map(function (w, i) { return w > 0 ? i : -1; }).filter(function (i) { return i >= 0; });
     // Une constellation de départ achetée avant cette version n'avait pas d'effet immédiat : on l'applique.
     if (Array.isArray(d.perks)) d.perks.forEach(function (id) { startPerk(d, id); });
+    // Vieille sauvegarde sans quêtes : on saute celles déjà réussies, sans les payer (pas de pluie de pièces).
+    if (raw.quest == null && d.sold > 0) { d.quest = 0; d.questOk = false; while (d.quest < QUESTS.length && questRaw(d).done) d.quest++; }
     return d;
   }
 
@@ -529,7 +586,7 @@
   var API = { funnelEnough: funnelEnough, funnelFlow: funnelFlow, grainValue: grainValue, digRate: digRate, orderReserve: orderReserve, flowMode: flowMode, flowBonus: flowBonus,
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
-    PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, stormBase: stormBase, UP_LV: UP_LV, upLevelNeed: upLevelNeed, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
+    PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, QUESTS: QUESTS, questState: questState, questReward: questReward, claimQuest: claimQuest, stormBase: stormBase, UP_LV: UP_LV, upLevelNeed: upLevelNeed, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, eclatBonus: eclatBonus, tapMult: tapMult, TAP_BONUS: TAP_BONUS, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
     slotCost: slotCost, repMult: repMult, offlineCost: offlineCost,
