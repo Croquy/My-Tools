@@ -95,3 +95,17 @@ test('améliorations : achat unique, niveau de l\'étal, effacées par la tempê
   s.depth = 3; assert.ok(M.canUp(s, 'u_bouton'));
   M.storm(s); assert.deepStrictEqual(s.up, []); assert.ok(s.lastStorm && s.lastStorm.depth === 3);
 });
+
+test('étoile filante : ×2 pendant 2 minutes', () => {
+  const s = M.newState(0); s.workers[0] = 10; const base = M.production(s, 0);
+  M.catchStar(s, 'w'); assert.strictEqual(M.production(s, 0), base * 2);
+  M.tick(s, 121); assert.strictEqual(s.boost, null); assert.strictEqual(M.production(s, 0), base);
+});
+
+test('commande : la bonne forme est payée ×3, puis la commande se termine', () => {
+  const s = M.newState(0); s.seller = true; s.funnel = 0;
+  s.order = { shape: 'classique', n: 1, done: 0, m: 3, t: 600 };
+  const sl = s.slots[0]; sl.fill = 30; sl.val = 30; sl.st = 'run'; sl.t = 0;
+  const before = s.coins; M.tick(s, M.RUN + 0.1);
+  assert.strictEqual(s.coins - before, 90); assert.strictEqual(s.order, null); assert.strictEqual(s.ordersDone, 1);
+});

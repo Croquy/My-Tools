@@ -30,12 +30,14 @@ header img{width:34px;height:34px;border-radius:6px}
 .coins b{font-size:18px;font-weight:700}.coins small{font-size:11px;color:var(--text-dim)}
 .icon{width:36px;padding:0;display:grid;place-items:center;flex:none;background:transparent;border-color:var(--border)}
 .icon svg{width:18px;height:18px}
+.icon{font-size:18px;color:var(--text-mid);text-decoration:none;height:36px;border:1px solid var(--border);border-radius:var(--radius-md)}
 .goal{flex:none;font-size:12px;color:var(--text-mid);text-align:center;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .desert{flex:1.2 1 0;min-height:130px;position:relative;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border)}
 .desert canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .inv{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
 .inv::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 9px 0 5px;height:26px;font-weight:600;font-size:12px}
+.chip.hot{border-color:#ffd479;color:#ffe9b0}
 .chip i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.25)}
 .glass{flex:none;height:88px;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl)}
 .glass canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
@@ -85,7 +87,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 .toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--purple);border-radius:14px;padding:10px 14px;z-index:20;max-width:92vw;text-align:center;box-shadow:var(--shadow-pop);font-weight:600;transition:opacity .3s}
 .toast[hidden]{display:none}
 .win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,3,12,.7);z-index:30}
-.win[hidden]{display:none}
+.win[hidden],#chp[hidden]{display:none!important}
 .win div{background:var(--surface);border:1px solid var(--purple);border-radius:var(--radius-2xl);padding:22px;max-width:340px;text-align:center}
 .win p{margin:0 0 12px}.win h2{font:400 22px/1.2 var(--font-display);margin:0 0 10px;background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
 .back{color:var(--text-dim);text-decoration:none;font-size:18px;padding:0 2px}
@@ -94,10 +96,11 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <body>
 <div class="app" id="app">
   <header>
-    <a class="back" href="../index.html" aria-label="Retour à l'accueil">←</a>
+    <a class="icon home" href="../index.html" aria-label="Accueil My Tools">⌂</a>
     <img src="../icons/sable-de-minuit.svg" alt="">
     <div class="wm">Le Sable de Minuit</div>
     <div class="coins"><b id="coins">0</b><small id="cps">🪙</small></div>
+    <button class="icon" id="rf" aria-label="Recharger le jeu" onclick="MT.refresh()">↻</button>
     <button class="icon" id="opt" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>
   <div class="goal" id="goal"></div>
@@ -123,7 +126,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.1.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.2.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -144,8 +147,8 @@ function catchUp(){
   const now=Date.now(),gap=(now-S.last)/1000;
   if(gap<3)return;
   const d0=S.depth,r=M.offline(S,now);
-  if(gap>=60){let t=`Pendant ton absence (${dur(gap)}) : +${fmt(r.coins)} 🪙`;if(S.depth>d0)t+=` · forage terminé : ${M.STRATA[S.depth-1].n} !`;
-    if(gap>r.secs+60)t+=` (le Veilleur ne couvre que ${M.OFFLINE_H[S.offline]} h)`;toast(t,5200)}
+  if(gap>=600)showReturn(gap,r,d0);
+  else if(gap>=60){let t=`Pendant ton absence (${dur(gap)}) : +${fmt(r.coins)} 🪙`;if(S.depth>d0)t+=` · forage terminé : ${M.STRATA[S.depth-1].n} !`;toast(t,4200)}
   save();
 }
 
@@ -163,6 +166,8 @@ function shadeCol(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&25
 // Chaque strate garde au moins 34 px : au-delà, le désert défile (glisser du doigt).
 function layout(){const sky=Math.max(64,DH*.2),n=Math.min(12,S.depth+(S.depth<12?1:0)),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=Math.max(34,(avail-lockH)/S.depth),maxS=Math.max(0,sky+S.depth*bh+lockH-DH);return{sky,n,bh,lockH,maxS}}
 let dScroll=0,dDepth=0,dGest=null;
+const SHOOT_MS=7000;let shoot=null,shootNext=performance.now()+45000;
+function shootPos(now){const k=(now-shoot.t0)/SHOOT_MS;return{x:shoot.x0+k*DW*.55,y:shoot.y0+k*Math.min(40,DH*.12)}}
 
 const fx=[];        // grains qui volent
 const floats=[];    // textes « +12 » qui montent
@@ -212,6 +217,11 @@ function drawDesert(now){
     else pill(c,DW/2,y,S.depth>=M.maxDepth(S)?'🔒 Foret trop faible':'❔ Strate inconnue · tape pour forer (🔩 Forage)','center')}
   drawFx(c,now,'d');
   c.setTransform(DPR,0,0,DPR,0,0);
+  // étoile filante
+  if(!shoot&&now>shootNext&&!document.hidden){shoot={t0:now,x0:DW*(.15+Math.random()*.3),y0:8+Math.random()*Math.max(8,sky*.25)}}
+  if(shoot){const k=(now-shoot.t0)/SHOOT_MS;if(k>1){shoot=null;shootNext=now+150000+Math.random()*180000}else{const p=shootPos(now);
+    const g2=c.createLinearGradient(p.x-46,p.y-14,p.x,p.y);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(1,'rgba(255,240,200,.9)');c.strokeStyle=g2;c.lineWidth=3;c.beginPath();c.moveTo(p.x-46,p.y-14);c.lineTo(p.x,p.y);c.stroke();
+    c.fillStyle='#fff6d8';c.shadowColor='#ffd479';c.shadowBlur=14;c.beginPath();for(let q=0;q<10;q++){const a=q*Math.PI/5-Math.PI/2+now/300,rr=q%2?3.5:8;c.lineTo(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr)}c.fill();c.shadowBlur=0}}
   if(maxS>0){const th=Math.max(24,DH*DH/(DH+maxS)),ty=(DH-th)*dScroll/maxS;c.fillStyle='rgba(241,238,252,.35)';c.beginPath();c.roundRect(DW-5,ty+2,3,th-4,2);c.fill();
     if(dScroll<maxS-4){c.globalAlpha=.75;pill(c,DW/2,DH-12,'▼ glisse pour descendre','center');c.globalAlpha=1}}
   if(stormFx&&now-stormFx<1800){const k=(now-stormFx)/1800;c.globalAlpha=Math.sin(k*Math.PI)*.85;c.fillStyle='#c9a87a';c.fillRect(0,0,DW,DH);c.globalAlpha=1;c.fillStyle=grainPat;c.fillRect(0,0,DW,DH)}
@@ -298,9 +308,12 @@ function pt(e,cv){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)
 dc.addEventListener('pointerdown',e=>{e.preventDefault();dGest={id:e.pointerId,y:e.clientY,s:dScroll,drag:false};try{dc.setPointerCapture(e.pointerId)}catch(_){}});
 dc.addEventListener('pointermove',e=>{if(!dGest||e.pointerId!==dGest.id)return;const r=dc.getBoundingClientRect(),dy=(e.clientY-dGest.y)*dc.offsetHeight/r.height;
   if(!dGest.drag&&Math.abs(dy)>8&&layout().maxS>0)dGest.drag=true;if(dGest.drag)dScroll=Math.max(0,Math.min(layout().maxS,dGest.s-dy))});
+$('inv').addEventListener('click',e=>{if(e.target.closest('[data-o]'))openSheet('glass')});
 dc.addEventListener('pointercancel',()=>{dGest=null});
 dc.addEventListener('wheel',e=>{e.preventDefault();dScroll=Math.max(0,Math.min(layout().maxS,dScroll+e.deltaY))},{passive:false});
-dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;const drag=dGest.drag;dGest=null;if(drag)return;const p=pt(e,dc);p.y+=dScroll;const {sky,n,bh}=layout();
+dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;const drag=dGest.drag;dGest=null;if(drag)return;const p=pt(e,dc);
+  if(shoot){const q=shootPos(performance.now());if(Math.hypot(p.x-q.x,p.y-q.y)<34){const b=M.catchStar(S,Math.random()<.5?'w':'p');burst('d',q.x,q.y+dScroll,'#ffd479',14);shoot=null;shootNext=performance.now()+150000+Math.random()*180000;save();toast(`🌠 Étoile attrapée ! ${M.BOOSTS[b.k]} pendant 2 min.`,3200);refreshInv();return}}
+  p.y+=dScroll;const {sky,n,bh}=layout();
   if(p.y<sky){toast('Creuse dans les couches de sable, en dessous.');return}
   const i=p.y>=sky+S.depth*bh?S.depth:Math.floor((p.y-sky)/bh);
   if(i<S.depth&&i<n){const g=M.tapDig(S,i);burst('d',p.x,p.y,M.STRATA[i].col,6);addFloat(p.x,p.y-6,'+'+fmt(g),'#f1eefc','d');refreshInv()}
@@ -316,7 +329,9 @@ gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);let k=
 });
 
 // ---------- Inventaire ----------
-function refreshInv(){const e=$('inv');let h='';for(let i=0;i<S.depth;i++){const st=M.STRATA[i];h+=`<span class="chip" title="${st.n}"><i style="background:${st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col}"></i>${fmt(S.inv[i])}</span>`}if(e.innerHTML!==h)e.innerHTML=h}
+function refreshInv(){const e=$('inv');let h='';
+  if(S.boost)h+=`<span class="chip hot">🌠 ${S.boost.k==='w'?'ouvriers':'ventes'} ×2 · ${dur(S.boost.t)}</span>`;
+  if(S.order)h+=`<span class="chip hot" data-o="1">💭 ${S.order.done}/${S.order.n} ${M.shapeOf(S.order.shape).n} ×${S.order.m} · ${dur(S.order.t)}</span>`;for(let i=0;i<S.depth;i++){const st=M.STRATA[i];h+=`<span class="chip" title="${st.n}"><i style="background:${st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col}"></i>${fmt(S.inv[i])}</span>`}if(e.innerHTML!==h)e.innerHTML=h}
 
 // ---------- Panneaux (construits une fois, puis seulement mis à jour : un bouton remplacé pendant l'appui perd le clic) ----------
 const helpOpen=new Set();let sheetKind=null,upd=[],sig='',bulk=1,stormSure=false,stormFx=0;
@@ -376,6 +391,10 @@ function renderSheet(){
   }
   else if(k==='glass'){
     $('stitle').textContent='⏳ Sabliers';
+    sec('💭 Commande d\'un rêveur');
+    help(`De temps en temps, un rêveur commande quelques sabliers d'une forme précise et les paie 3 fois plus cher. Mets cette forme sur tes sabliers (plus bas) pour la livrer avant la fin du temps.`);
+    const oc=el('<p class="note"></p>');B.append(oc);
+    upd.push(()=>{const o=S.order;oc.textContent=o?`${o.n} sabliers « ${M.shapeOf(o.shape).n} », payés ×${o.m} : ${o.done}/${o.n} livrés · encore ${dur(o.t)}.`:`Pas de commande pour l'instant. Prochain rêveur dans ${dur(Math.max(0,S.orderCd||0))} environ.`});
     sec('Ton étal');
     if(!S.seller)B.append(row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S)));
     B.append(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s dans chaque sablier → ${fmt(M.funnelRate(S.funnel+1))} au niveau suivant`:'Verse le sable tout seul dans tes sabliers.',
@@ -479,7 +498,7 @@ function bulkQty(i){let n=0,c=0,w=S.workers[i];const max=bulk||1e4;while(n<max){
 // Point rose sur les onglets quand un achat est possible.
 function canDrill(){return S.depth<12&&S.depth<M.maxDepth(S)&&!S.drill&&S.coins>=M.unlockCost(S.depth)}
 function canDig(){for(let i=0;i<S.depth;i++)if(S.coins>=M.workerCost(i,S.workers[i]))return true;return false}
-function canGlass(){if(!S.seller&&S.coins>=M.SELLER_COST)return true;if(S.coins>=M.funnelCost(S.funnel))return true;if(S.slots.length<M.MAX_SLOTS&&S.coins>=M.slotCost(S.slots.length))return true;return M.SHAPES.some(sh=>!S.shapes.includes(sh.id)&&sh.bands<=S.depth&&S.coins>=sh.cost)}
+function canGlass(){if(S.order&&!S.slots.some(x=>x.shape===S.order.shape))return true;if(!S.seller&&S.coins>=M.SELLER_COST)return true;if(S.coins>=M.funnelCost(S.funnel))return true;if(S.slots.length<M.MAX_SLOTS&&S.coins>=M.slotCost(S.slots.length))return true;return M.SHAPES.some(sh=>!S.shapes.includes(sh.id)&&sh.bands<=S.depth&&S.coins>=sh.cost)}
 function canUp(){return M.UPGRADES.some(u=>M.canUp(S,u.id))||(S.tool<M.TOOLS.length-1&&S.coins>=M.TOOLS[S.tool+1].cost)||S.coins>=M.priceCost(S.price)||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
 
 function goalText(){
@@ -531,6 +550,15 @@ const WLINE=[
  "Iris entend la chanson de l'améthyste mieux que personne. Elle l'a apprise par cœur et la chante tout bas, pour couvrir les ronflements du fond.",
  "Sélène est descendue du ciel, ou remontée du fond : personne ne sait. Elle connaît le Marchand. « Laisse-le dormir. Il a assez veillé pour tout le monde. »"
 ];
+function showReturn(gap,r,d0){
+  const best=S.workers.map((w,i)=>[i,M.production(S,i)]).filter(x=>S.workers[x[0]]).sort((a,b)=>b[1]-a[1])[0];
+  const buys=(S.depth>0?S.workers.slice(0,S.depth).filter((w,i)=>S.coins>=M.workerCost(i,w)).length:0)+M.UPGRADES.filter(u=>M.canUp(S,u.id)).length;
+  const L=[`💰 +${fmt(r.coins)} 🪙`,`⏳ +${fmt(r.grains)} grains creusés`];
+  if(best)L.push(`⛏ ${WNAME[best[0]]} a fait le plus gros du travail`);
+  if(S.depth>d0)L.push(`🔩 Forage terminé : ${M.STRATA[S.depth-1].n} !`);else if(S.drill>0)L.push(`🔩 Forage : encore ${dur(S.drill)}`);
+  if(gap>r.secs+60)L.push(`🌙 Le Veilleur ne couvre que ${M.OFFLINE_H[S.offline]} h : améliore-le dans l'Atelier`);
+  if(buys)L.push(`🛒 ${buys} achat${buys>1?'s':''} possible${buys>1?'s':''} tout de suite`);
+  $('chp').hidden=true;$('chn').textContent=`Tu es parti ${dur(gap)}`;$('cht').textContent='Pendant ton absence';$('chx').innerHTML=L.join('<br>');$('win').hidden=false}
 function showWorker(i){$('chp').src='img/ouvriers/o'+i+'.webp';$('chp').hidden=false;$('chn').textContent='Nouvel ouvrier · '+M.STRATA[i].n;$('cht').textContent=WNAME[i];$('chx').textContent=WLINE[i];$('win').hidden=false}
 // Page « À venir » : une ligne par idée, sans détail (le détail est dans docs/sable-de-minuit-a-venir.md).
 const SOON=[
@@ -565,7 +593,7 @@ function frame(t){
   const dt=Math.min(.25,(t-prev)/1000);prev=t;
   if(Date.now()-S.last>3000)catchUp();
   const sales=M.tick(S,dt);S.last=Date.now();
-  for(const s of sales){const R=slotRect(s.k);addFloat(R.cx,40,'+'+fmt(s.g)+' 🪙','#98fbca','g');cpsAcc.push({t:Date.now(),g:s.g})}
+  for(const s of sales){const R=slotRect(s.k);addFloat(R.cx,40,'+'+fmt(s.g)+' 🪙'+(s.oh||s.od?' 💭':''),s.oh||s.od?'#ffd479':'#98fbca','g');cpsAcc.push({t:Date.now(),g:s.g});if(s.od)toast('💭 Commande livrée ! Le rêveur repart avec le sourire.',3000)}
   drawDesert(t);drawGlass(t);
   if(t-lastUI>250){lastUI=t;tickUI()}
   requestAnimationFrame(frame);

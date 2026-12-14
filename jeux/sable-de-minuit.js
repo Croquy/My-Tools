@@ -158,7 +158,7 @@
     var slots = has(s, 'etal') ? s.slots.length : 1;
     s.coins = 0; s.inv = STRATA.map(function () { return 0; }); s.workers = keep || STRATA.map(function () { return 0; });
     s.depth = has(s, 'profond') ? 3 : 1; s.drill = 0; s.tool = 0; s.price = 0;
-    s.funnel = has(s, 'entonnoir') ? 3 : 0;
+    s.funnel = has(s, 'entonnoir') ? 3 : 1; s.boost = null; s.order = null; s.orderCd = 60;
     if (has(s, 'depart')) s.workers[0] = Math.max(s.workers[0], 10);
     s.slots = []; for (var k = 0; k < slots; k++) s.slots.push(newSlot(bestShape(s)));
     s.runStart = s.last; s.runEarned = 0;
@@ -182,16 +182,38 @@
   function priceCost(l) { return Math.round(1000 * Math.pow(15, l)); }
   var OFFLINE_H = [1, 2, 4, 8, 12, 24];
   function offlineCost(l) { return Math.round(2000 * Math.pow(25, l)); }
-  var SELLER_COST = 150;
+  var SELLER_COST = 50;
+
+  // ---- Étoile filante : un bonus de 2 minutes quand on la touche ----
+  var BOOST_SECS = 120;
+  var BOOSTS = { w: 'Les ouvriers creusent ×2', p: 'Les sabliers se vendent ×2' };
+  function boostMult(s, k) { return s.boost && s.boost.k === k && s.boost.t > 0 ? 2 : 1; }
+  function catchStar(s, k) { s.boost = { k: k === 'p' ? 'p' : 'w', t: BOOST_SECS }; s.stars = (s.stars || 0) + 1; return s.boost; }
+
+  // ---- Commandes des rêveurs : N sabliers d'une forme donnée, payés plus cher, avant la fin du temps ----
+  var ORDER_EVERY = 240, ORDER_SECS = 600;
+  function usableShapes(s) { return SHAPES.filter(function (sh) { return s.shapes.indexOf(sh.id) >= 0 && sh.bands <= s.depth; }); }
+  function newOrder(s, rnd) {
+    var sh = usableShapes(s); if (!sh.length) return null;
+    // Plutôt la plus belle forme possédée, parfois une plus simple.
+    var pick = sh[Math.max(0, sh.length - 1 - Math.floor((rnd() || 0) * Math.min(3, sh.length)))];
+    var n = 2 + Math.floor((rnd() || 0) * 3);
+    return { shape: pick.id, n: n, done: 0, m: 3, t: ORDER_SECS };
+  }
+  function orderStep(s, dt, rnd) {
+    if (s.order) { s.order.t -= dt; if (s.order.t <= 0) { s.order = null; s.orderCd = ORDER_EVERY; } return; }
+    s.orderCd = (s.orderCd == null ? 60 : s.orderCd) - dt;
+    if (s.orderCd <= 0) { s.order = newOrder(s, rnd || Math.random); s.orderCd = ORDER_EVERY; }
+  }
 
   function newState(now) {
     return {
       v: 1, coins: 0, earned: 0, inv: STRATA.map(function () { return 0; }),
       depth: 1, drill: 0, tool: 0, workers: STRATA.map(function () { return 0; }),
-      funnel: 0, seller: false, price: 0, offline: 0,
+      funnel: 1, seller: false, price: 0, offline: 0,
       shapes: ['classique'], slots: [newSlot('classique')],
       sold: 0, taps: 0, best: 0, won: false, story: -1, met: [],
-      up: [], lastStorm: null, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
+      up: [], lastStorm: null, boost: null, stars: 0, order: null, orderCd: 60, ordersDone: 0, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
       last: now == null ? Date.now() : now, born: now == null ? Date.now() : now
     };
   }
@@ -218,7 +240,7 @@
     return d;
   }
 
-  function production(s, i) { return i < s.depth ? s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
+  function production(s, i) { return i < s.depth ? boostMult(s, 'w') * s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
   function tapPower(s) { return TOOLS[s.tool].p * upMult(s, 't'); }
   function tapPourAmount(s) { return Math.max(3, Math.round(tapPower(s) * 1.5)); }
 
@@ -248,12 +270,13 @@
     return done;
   }
 
-  function saleValue(s, slot) { return slot.val * shapeOf(slot.shape).mult * priceMult(s.price) * perkPrice(s) * upMult(s, 'p') * stallMult(s); }
+  function saleValue(s, slot) { return boostMult(s, 'p') * slot.val * shapeOf(slot.shape).mult * priceMult(s.price) * perkPrice(s) * upMult(s, 'p') * stallMult(s); }
   function sell(s, slot) {
-    var g = saleValue(s, slot);
+    var g = saleValue(s, slot), o = s.order;
+    if (o && slot.shape === o.shape && o.done < o.n) { g *= o.m; o.done++; if (o.done >= o.n) { s.order = null; s.orderCd = ORDER_EVERY; s.ordersDone = (s.ordersDone || 0) + 1; slot.orderDone = true; } else slot.orderHit = true; }
     s.coins += g; s.earned += g; s.runEarned = (s.runEarned || 0) + g; s.sold++; if (g > s.best) s.best = g;
     if (slot.shape === 'etoile') s.won = true;
-    var sh = slot.shape; for (var k in slot) delete slot[k]; var n = newSlot(sh); for (k in n) slot[k] = n[k];
+    var sh = slot.shape, od = slot.orderDone, oh = slot.orderHit; for (var k in slot) delete slot[k]; slot._od = od; slot._oh = oh; var n = newSlot(sh); for (k in n) slot[k] = n[k];
     return g;
   }
   function flip(s, slot) { if (slot.st === 'full') { slot.st = 'run'; slot.t = 0; return true; } return false; }
@@ -262,6 +285,8 @@
   function tick(s, dt) {
     var sales = [];
     drillStep(s, dt);
+    if (s.boost) { s.boost.t -= dt; if (s.boost.t <= 0) s.boost = null; }
+    orderStep(s, dt);
     autoHire(s);
     for (var i = 0; i < s.depth; i++) s.inv[i] += production(s, i) * dt;
     var r = funnelRate(s.funnel) * upMult(s, 'f');
@@ -269,7 +294,7 @@
       var sl = s.slots[k];
       if (sl.st === 'fill' && r > 0) pour(s, sl, r * dt);
       if (sl.st === 'full' && s.seller) { sl.st = 'run'; sl.t = 0; }
-      if (sl.st === 'run') { sl.t += dt; if (sl.t >= RUN) sales.push({ k: k, g: sell(s, sl) }); }
+      if (sl.st === 'run') { sl.t += dt; if (sl.t >= RUN) { var g = sell(s, sl); sales.push({ k: k, g: g, od: sl._od, oh: sl._oh }); delete sl._od; delete sl._oh; } }
     }
     return sales;
   }
@@ -334,6 +359,7 @@
   }
 
   var API = {
+    BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, ORDER_SECS: ORDER_SECS, newOrder: newOrder, orderStep: orderStep,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
