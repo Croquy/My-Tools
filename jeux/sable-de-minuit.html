@@ -86,7 +86,7 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 .row .pf.unk{filter:brightness(0) opacity(.55)}
 .row .stats{display:flex;gap:12px;font-size:12px;color:var(--text-mid);font-weight:600;margin-top:2px}
 .row.got{opacity:.75}.row.got .ok{flex:none;font-size:12px;font-weight:700;color:#98fbca;border:1px solid rgba(152,251,202,.4);border-radius:12px;padding:4px 10px}.kb{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#0d0a1a;border:1.5px solid #ffd479;display:grid;place-items:center;font-size:12px;line-height:1}
-.row.wrap{flex-wrap:wrap;row-gap:4px}.row.wrap .q{flex-basis:100%;margin-top:0;padding-left:58px}.row .q{display:block;color:#ff9ec7;font-size:11.5px;line-height:15px;margin-top:3px;font-style:italic}.row .q i{display:block;font-style:normal;font-weight:600;color:#c9c2e0;font-size:11px}
+.row.wrap{flex-wrap:wrap;row-gap:2px}.row.wrap>button{height:auto;min-height:0;padding:5px 10px;line-height:17px}.row.wrap .q{flex-basis:100%;margin-top:0;padding-left:58px}.row .q{display:block;color:#ff9ec7;font-size:11.5px;line-height:15px;margin-top:3px;font-style:italic}.row .q i{display:block;font-style:normal;font-weight:600;color:#c9c2e0;font-size:11px}
 .big{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(168,85,247,.22),rgba(56,189,248,.12));border:1px solid var(--purple);border-radius:14px;padding:12px}
 .big .n{font:700 24px/1.1 var(--font-body);color:#fff;font-variant-numeric:tabular-nums}
 .big small{display:block;color:var(--text-dim);font-size:11px;line-height:15px}
@@ -135,7 +135,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.9.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.9.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -454,7 +454,7 @@ function renderSheet(){
   }
   else if(k==='up'){
     const L=M.stallLevel(S),tier=M.UPGRADES.filter(u=>u.t===Math.min(L,M.UP_TIERS)),done=tier.filter(u=>M.hasUp(S,u.id)).length;
-    const top=el(`<div class="big"><div style="flex:1"><small>Niveau de l'étal</small><div class="n">${L>M.UP_TIERS?'MAX':L}</div><div class="bar" style="margin-top:6px"><i style="width:${L>M.UP_TIERS?100:100*done/tier.length}%"></i></div><small style="margin-top:3px">${L>M.UP_TIERS?'Toutes les améliorations sont achetées.':`${done}/${tier.length} améliorations · le niveau suivant : +10 % sur les ventes`}</small></div></div>`);B.append(top);
+    const top=el(`<div class="big"><div style="flex:1"><div style="display:flex;align-items:baseline;justify-content:space-between"><small>Niveau de l'étal</small><span class="n">${L>M.UP_TIERS?'MAX':L}</span></div><div class="bar" style="margin-top:6px"><i style="width:${L>M.UP_TIERS?100:100*done/tier.length}%"></i></div><small style="margin-top:3px">${L>M.UP_TIERS?'Toutes les améliorations sont achetées.':`${done}/${tier.length} améliorations · le niveau suivant : +10 % sur les ventes`}</small></div></div>`);B.append(top);
     sec('Améliorations');
     help(`Chacune s'achète une fois. Achète toutes celles d'un niveau pour faire monter l'étal : +10 % sur toutes les ventes, et de nouvelles améliorations apparaissent. La tempête les efface (pas le reste de l'histoire).`);
     const KN={w:u=>`${WNAME[u.a]} creuse ×${fmt(u.m)}`,wa:u=>`Tous les ouvriers creusent ×${fmt(u.m)}`,p:u=>`Les sabliers se vendent ×${fmt(u.m)}`,t:u=>`Ta pelle ramasse ×${fmt(u.m)}`,f:u=>`L'entonnoir verse ×${fmt(u.m)}`,d:u=>`Le forage va ×${fmt(u.m)} plus vite`};
