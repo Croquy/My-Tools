@@ -12,7 +12,7 @@
     <script src="../icons.js"></script>
     <script>
     /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-    const VERSION = '1.0.1';
+    const VERSION = '1.0.2';
     /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
     (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,.tray,.slot'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
     </script>
@@ -804,6 +804,16 @@
             });
         }
 
+        /* Hauteur du jeu = hauteur réelle de l'écran. En mode « site pour ordinateur », pwa.js met un zoom sur body :
+           100dvh était alors multiplié par ce zoom et le bas du jeu (bacs, brique, améliorations) sortait de l'écran. */
+        function fitHeight() {
+            const z = parseFloat(document.body.style.zoom) || 1;
+            document.body.style.height = (innerHeight / z) + 'px';
+        }
+        addEventListener('resize', () => setTimeout(fitHeight, 50));
+        addEventListener('load', fitHeight);
+        setTimeout(fitHeight, 300);
+        fitHeight();
         window.save = saveGame;
         initGame();
     </script>

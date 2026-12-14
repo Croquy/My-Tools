@@ -15,4 +15,5 @@ Sauvegarde : `localStorage['brickWorkshopSave']`, fusionnée avec l'état par d�
 ## Corrections faites à l'intégration (1.0.0)
 - Une maquette pleine pouvait être validée deux fois (bonus double, maquette sautée) : verrou `completing`.
 - Une sauvegarde incomplète cassait le jeu : fusion avec l'état par défaut.
+- Mode « site pour ordinateur » de Brave (zoom de pwa.js) : la hauteur 100dvh était multipliée par le zoom, le bas du jeu sortait de l'écran ; `fitHeight()` cale la hauteur sur l'écran réel (1.0.2).
 - Messages en français (« brique bleue » au lieu de « BLUE »), emoji décoratifs retirés, bouton ↻, garde-fou double tap, PWA.
