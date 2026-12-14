@@ -75,7 +75,10 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
   +10 % de creusage tant que le joueur tape (`TAP_HEAT` = 2 s).
 - Version 2.31 : tempête dès la 2e strate (`STORM_MIN`), et les améliorations « ×2 sur un ouvrier » attendent son
   niveau 25 (`UP_LV`) : elles accompagnent un palier au lieu d'arriver dès son recrutement.
-- Le robot ne sait pas bien juger le forage (il préfère monter ses ouvriers) : sa 2e partie est plus lente qu'un vrai joueur.
+- Depuis la 2.33, le robot dépense tout chaque minute comme un vrai joueur (avant : un seul achat par minute, des millions
+  qui dormaient et une 2e partie faussement lente). Il joue « parfaitement » : un vrai joueur va 2 à 3 fois moins vite.
+  Repères : tempêtes vers 1 h 15, 3 h 05, 12 h 10 ; la 2e partie va ~2,4 fois plus vite que la 1re jusqu'à la 4e strate ;
+  au-delà de la 6e strate, le forage devient le mur (plusieurs heures par strate).
 - Méthode générale : `Ref_coding/guides/jeu-incremental.md`.
 
 ## Quêtes (version 2.32)

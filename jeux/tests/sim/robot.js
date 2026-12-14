@@ -6,6 +6,7 @@
 //   REPU   : réputation gagnée par commande simulée (0 = le robot ne fait pas de commandes)
 //   SDM=chemin/vers/une-copie.js  : tester une variante de l'économie sans toucher au vrai fichier (comparaisons A/B)
 //   DBG=1  : ajoute un état toutes les 30 min (profondeur, forage, pièces, revenu)
+//   UNSEUL=1 : ancien comportement (un seul achat par minute), pour comparer
 //   TTB=1  : ajoute le tableau « temps pour acheter » et « retour sur investissement » par phase de partie
 //            (temps pour acheter = prix / revenu par seconde ; ROI = prix / revenu par seconde gagné grâce à l'achat)
 //
@@ -13,9 +14,11 @@
 //   - « TROUS > 5 min » (début, durée) : les temps morts, à garder courts (moins de ~15 min) ;
 //   - la chronologie : achats marquants, nouvelles strates, tempêtes (« TEMPÊTE #n +Éclats ») ;
 //   - l'état final (ouvriers, entonnoir, pièces, réserves).
-// Repères (version 2.19 à 2.25, 1200 s d'actif) : 1re tempête vers 2 h - 2 h 40, strate 5 vers 8 h.
+// Repères (version 2.33, 1200 s d'actif) : tempêtes vers 1 h 15, 3 h 05, 12 h 10 ; la 2e partie atteint la 4e strate
+// en 0 h 27 contre 1 h 05 pour la 1re. Avant la 2.33, le robot n'achetait qu'une chose par minute (repères bien plus lents).
 // Le robot joue « parfaitement » sans jamais s'arrêter : un vrai joueur va plusieurs fois plus lentement.
-// Stratégie : il achète ce qui rapporte le plus vite par pièce dépensée, achète les constellations dans l'ordre PRIO,
+// Stratégie : chaque minute, il vise ce qui rapporte le plus par pièce, puis dépense le reste d'un coup (achats qui se
+// remboursent en moins de 30 min, forage favorisé), achète les constellations dans l'ordre PRIO,
 // et lance la tempête quand le foret est bloqué depuis 10 min (ou au bout de 4 h sans nouvelle strate).
 const M=require(process.env.SDM?require('path').resolve(process.env.SDM):'../../sable-de-minuit.js');
 let lastAff=0,gaps2=[];
@@ -51,6 +54,17 @@ while(t<HORIZON*3600&&!s.won){if(process.env.DBG&&t%1800===0)log.push('  dbg '+(
    target=null}
   // waiting too long on target -> re-evaluate every 10 min
   if(t%600===0)target=null;
+  // Comme un vrai joueur : dépenser ce qui reste d'un coup (jusqu'à 200 achats par minute), au meilleur rendement
+  // calculé vite (revenu théorique). Sans ça, le robot n'achète qu'une chose par minute et laisse dormir des millions.
+  if(!process.env.UNSEUL)for(let q=0;q<200;q++){const base=M.incomeRate(s);if(base<=0)break;let best=null;
+   for(const c of cands(s)){if(c[2]>s.coins||c[0]==='seller')continue;const x=clone(s);let ok;
+    if(c[0]==='unlock'){ok=true;x.depth++;for(let k=0;k<5;k++)M.buy.worker(x,x.depth-1)}
+    else ok=c[0]==='up'?M.buyUp(x,c[1]):M.buy[c[0]](x,c[1]);if(!ok)continue;
+    if(c[0]==='shape')x.slots.forEach((sl,k)=>M.setShape(x,k,c[1]));
+    let sc=(M.incomeRate(x)-base)/c[2];if(c[0]==='unlock')sc*=3;if(!best||sc>best.sc)best={c,sc}}
+   if(!best||best.sc<1/1800)break; /* pas d'achat qui mettrait plus de 30 min à se rembourser : il garde pour mieux (forage…) */const c=best.c;const ok=c[0]==='up'?M.buyUp(s,c[1]):M.buy[c[0]](s,c[1]);if(!ok)break;
+   if(c[0]==='shape')s.slots.forEach((sl,k)=>{if(sl.st==='fill')M.setShape(s,k,c[1])});if(c[0]==='unlock')pend=1;
+   GAP(t);buys.push({run:runT,ttb:c[2]/base,roi:1/best.sc,k:c[0]==='worker'?'ouvrier '+c[1]:c[0]})}
  }
 }
 log.push('ratio entonnoir/creusage '+(M.funnelFlow(s)/Math.max(1,M.digRate(s))).toFixed(1));mark(s.won?'GAGNÉ':'fin');console.log('RIEN D ACHETABLE > 5 min:');for(const [a,g] of gaps2)console.log('  '+(a/3600).toFixed(2)+'h  '+(g/60).toFixed(1)+' min');console.log('TROUS > 5 min (début, durée):');for(const [a,g] of gaps)console.log('  '+(a/3600).toFixed(2)+'h  '+(g/60).toFixed(1)+' min');
