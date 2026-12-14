@@ -186,11 +186,13 @@
   function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(60, i - 1)); }
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(40, i) * Math.pow(1.15, n)); }
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
-  function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(4, l - 1); }      // grains/s versés (un sablier à la fois)
+  function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(4, l - 1); }      // grains/s versés (un sablier à la fois), sans les bonus
+  // Débit réel de l'entonnoir, améliorations comprises (au niveau l, par défaut le niveau actuel) : c'est lui qu'on affiche.
+  function funnelFlow(s, l) { return funnelRate(l == null ? s.funnel : l) * upMult(s, 'f'); }
   function funnelCost(l) { return l <= 0 ? 200 : Math.round(560 * Math.pow(6, l - 1)); }
   function digRate(s) { var t = 0; for (var i = 0; i < s.depth; i++) t += production(s, i); return t; }
   // L'entonnoir ne s'achète plus quand il verse déjà 1,5 fois plus vite que tes ouvriers ne creusent.
-  function funnelEnough(s) { return s.funnel > 0 && funnelRate(s.funnel) * upMult(s, 'f') >= 1.5 * Math.max(1, digRate(s)); }              // prix pour passer au niveau l+1
+  function funnelEnough(s) { return s.funnel > 0 && funnelFlow(s) >= 1.5 * Math.max(1, digRate(s)); }              // prix pour passer au niveau l+1
   function slotCost(n) { return Math.round(500 * Math.pow(22, n - 1)); }            // prix du sablier n+1 (n = déjà possédés)
   var MAX_SLOTS = 6;
   // Réputation : gagnée en livrant les commandes, perdue en ratant une commande acceptée (jamais sous 0).
@@ -250,7 +252,7 @@
     var dug = 0, val = 0;
     for (var i = 0; i < s.depth; i++) { var p = production(s, i); dug += p; val += p * STRATA[i].v; }
     if (dug <= 0) return 0;
-    var grains = Math.min(dug, funnelRate(s.funnel) * upMult(s, 'f'));
+    var grains = Math.min(dug, funnelFlow(s));
     return grains * (val / dug) * shapeOf(bestShape(s)).mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s);
   }
   // Prix d'une commande : ses grains ×3, et jamais moins que ORDER_FLOOR secondes de tes ventes (sinon elle ne vaudrait rien plus tard).
@@ -378,6 +380,8 @@
     return done;
   }
 
+  // Ce que rapporte vraiment un grain de la strate i, tous bonus compris (dans ta plus belle forme de sablier) : c'est ce qu'on affiche.
+  function grainValue(s, i) { return STRATA[i].v * shapeOf(bestShape(s)).mult * boostMult(s, 'p') * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s) * flowBonus(s); }
   function saleValue(s, slot) { return boostMult(s, 'p') * slot.val * shapeOf(slot.shape).mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s); }
   function sell(s, slot) {
     var g = saleValue(s, slot);
@@ -396,7 +400,7 @@
     if (s.boost) { s.boost.t -= dt; if (s.boost.t <= 0) s.boost = null; }
     autoHire(s); applyBest(s);
     for (var i = 0; i < s.depth; i++) s.inv[i] += production(s, i) * dt;
-    var r = funnelRate(s.funnel) * upMult(s, 'f');
+    var r = funnelFlow(s);
     if (flowMode(s)) flowSell(s, r * dt, sales);
     else {
       // Un seul entonnoir : il remplit le premier sablier disponible, puis passe au suivant.
@@ -413,7 +417,7 @@
 
   // En flux : l'entonnoir remplit un sablier en moins d'1,5 s. On ne retourne plus chaque sablier :
   // le sable coule en continu, vendu au prix de la plus belle forme, sans limite de nombre de sabliers.
-  function flowMode(s) { return !!s.seller && s.slots.length >= 3 && funnelRate(s.funnel) * upMult(s, 'f') * 1.5 >= shapeOf(bestShape(s)).cap; }
+  function flowMode(s) { return !!s.seller && s.slots.length >= 3 && funnelFlow(s) * 1.5 >= shapeOf(bestShape(s)).cap; }
   // En flux, chaque sablier au-delà du 3e ajoute +10 % au prix de vente.
   function flowBonus(s) { return flowMode(s) ? 1 + 0.1 * Math.max(0, s.slots.length - 3) : 1; }
   function flowSell(s, amt, sales) {
@@ -493,7 +497,7 @@
     return (m < 10 ? m.toFixed(2) : m < 100 ? m.toFixed(1) : Math.floor(m).toString()).replace('.', ',') + ' ' + SUF[e];
   }
 
-  var API = { funnelEnough: funnelEnough, digRate: digRate, orderReserve: orderReserve, flowMode: flowMode, flowBonus: flowBonus,
+  var API = { funnelEnough: funnelEnough, funnelFlow: funnelFlow, grainValue: grainValue, digRate: digRate, orderReserve: orderReserve, flowMode: flowMode, flowBonus: flowBonus,
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
