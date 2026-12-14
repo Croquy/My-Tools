@@ -87,3 +87,10 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
   et parfois une étoile filante offerte (×2 pendant 2 min). Pas de nouvelle monnaie (choix assumé : rien d'autre à acheter).
 - Vieille sauvegarde : les quêtes déjà réussies sont sautées sans être payées.
 - Code : `QUESTS`, `questGen`, `questState`, `claimQuest` dans le moteur ; `goalText`/`claimGoal` dans la page.
+
+## Synergies (version 2.33)
+- Dans Mon étal, hors rangs (elles ne comptent pas dans le niveau de l'étal) : « Coup de main ». L'ouvrier d'une strate
+  aide celui du dessus : Tao creuse +1 % par niveau de Lili, Lili +1 % par niveau de Bran, etc. (11 synergies).
+- Une synergie apparaît quand sa strate est atteinte et se débloque quand l'ouvrier qui aide atteint le niveau 50
+  (`SYN_LV`). Prix : 3 × le prix du niveau 50 de cet ouvrier. Effacées par la tempête, comme les améliorations.
+- But : redonner de l'intérêt aux premières strates quand les profondes rapportent l'essentiel.
