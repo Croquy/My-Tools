@@ -181,8 +181,10 @@
       if (bi < 0 || bc > s.coins * 0.25) break; s.coins -= bc; s.workers[bi]++; }
   }
 
-  function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(16, i - 1)); }
-  function workerCost(i, n) { return Math.ceil(10 * Math.pow(5.5, i) * Math.pow(1.15, n)); }
+  // Les prix montent fort d'une strate à l'autre (×60 le forage, ×40 l'ouvrier) pour suivre tes revenus :
+  // une nouvelle strate se paie et se développe petit à petit, au lieu de tout débloquer d'un coup.
+  function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(60, i - 1)); }
+  function workerCost(i, n) { return Math.ceil(10 * Math.pow(40, i) * Math.pow(1.15, n)); }
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
   function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(4, l - 1); }      // grains/s versés (un sablier à la fois)
   function funnelCost(l) { return l <= 0 ? 600 : Math.round(560 * Math.pow(6, l - 1)); }              // prix pour passer au niveau l+1
