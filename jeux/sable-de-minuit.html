@@ -150,13 +150,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.28.6"></script>
+<script src="sable-de-minuit.js?v=2.29.0"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.28.6';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.29.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -544,12 +544,12 @@ function renderSheet(){
         const [a1,a2]=stt.children;{const real=M.tapPower(S),base=M.handPower(n);a1.innerHTML=ico('tap')+' '+`${fmt(real)}/tape`;a1.title=(real>base?`${fmt(base)} de base, bonus compris : ${fmt(real)}. `:'')+'Dans le sable blond ; plus bas, le sable est plus dur'}a2.innerHTML=ico('medal')+' '+(t?`${t.n} niv.\u00a0${t.lv}`:'au max');
         pb.style.visibility=t?'visible':'hidden';if(t)pb.firstChild.style.width=(100*(n-pv)/(t.lv-pv)).toFixed(1)+'%'});
       B.append(hr)}
-    help(`Toi d'abord : chaque niveau te fait creuser plus fort à chaque tape, et ton outil change à certains niveaux (tes tapes rapportent alors 1,5 fois plus). Plus une strate est profonde, plus son sable est dur : une tape y donne moins de grains, mais chaque grain vaut plus. Ensuite, chaque strate a son ouvrier, qui creuse tout seul (en grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (la médaille et la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes. Le tout premier n'arrive qu'une fois ton outil au niveau ${M.TAO_HAND}.`);
+    help(`Toi d'abord : chaque niveau te fait creuser plus fort à chaque tape, et ton outil change à certains niveaux (tes tapes rapportent alors 1,5 fois plus). Plus une strate est profonde, plus son sable est dur : une tape y donne moins de grains, mais chaque grain vaut plus. Ensuite, chaque strate a son ouvrier, qui creuse tout seul (en grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers (la médaille et la barre verte) il creuse plus vite et son cadre change de couleur : deux fois plus vite aux niveaux 10, 25 et 50, puis 1,5 fois plus vite tous les 25 niveaux (75, 100, 125…). Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes. Le tout premier n'arrive qu'une fois ton outil au niveau ${M.TAO_HAND}.`);
     for(let i=0;i<S.depth;i++){const st=M.STRATA[i];
       const known=()=>S.workers[i]>0||S.met.includes(i);
       const wr=row('',()=>known()?`${WNAME[i]} · ${st.n}`:`???? · ${st.n}`,'',
         ()=>{const q=bulkQty(i);return S.workers[i]?{t:`+${q.n} niv.`,s:`${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}:i===0&&M.taoLocked(S)?{t:'🔒',s:`Toi niv.\u00a0${M.TAO_HAND}`,ok:false}:{t:'Recruter',s:`${fmt(q.c)} 🪙`,ok:S.coins>=q.c}},
-        ()=>{const q=bulkQty(i),before=tierOf(S.workers[i]);for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=tierOf(S.workers[i]);if(after>before&&before+S.workers[i]>1){toast(`${WNAME[i]} atteint le niveau ${M.MILESTONES[after-1]} et creuse ${after>before+1?'×'+2**(after-before):'deux fois'} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
+        ()=>{const q=bulkQty(i),before=tierOf(S.workers[i]);for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=tierOf(S.workers[i]);if(after>before&&before+S.workers[i]>1){toast(`${WNAME[i]} atteint le niveau ${M.MILESTONES[after-1]} et creuse ${(x=>x===2?'deux fois':'×'+(Math.round(x*10)/10).toString().replace('.',','))(M.workerMult(S.workers[i])/M.workerMult(S.workers[i]-q.n))} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
       const pf=el(`<div class="pf" style="background-image:url(img/ouvriers/o${i}.webp)"></div>`);wr.querySelector('.sw').replaceWith(pf);const wl=lvlPill(wr);
       const stt=el('<div class="stats"><span></span><span></span></div>');wr.querySelector('small').replaceWith(stt);
       const pb=el('<div class="bar pal"><i></i></div>');wr.querySelector('.tx').append(pb);

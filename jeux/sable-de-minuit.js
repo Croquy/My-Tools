@@ -49,7 +49,10 @@
 
   var RUN = 1;            // secondes pour qu'un sablier plein s'écoule avant d'être vendu
   var WORKER_RATE = 0.5;  // grains par seconde pour un ouvrier, avant bonus (0,2 rendait l'entonnoir bien trop rapide face aux ouvriers)
-  var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500];
+  // Paliers des ouvriers : 10, 25, 50, puis tous les 25 niveaux jusqu'à 500 (des paliers rapprochés, plus motivants).
+  // Les trois premiers doublent la vitesse, les suivants la multiplient par 1,5 (sinon la vitesse exploserait).
+  var MILESTONES = [10, 25, 50]; for (var ml = 75; ml <= 500; ml += 25) MILESTONES.push(ml);
+  function milestoneX(k) { return k < 3 ? 2 : 1.5; }
 
   // Percer jusqu'à la strate suivante prend du temps réel (en secondes), même appli fermée.
   // C'est ce qui fait durer la partie : on ne peut pas tout acheter d'un coup en accumulant.
@@ -192,7 +195,7 @@
   // une nouvelle strate se paie et se développe petit à petit, au lieu de tout débloquer d'un coup.
   function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(60, i - 1)); }
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(18, i) * Math.pow(1.15, n)); } // ×18 par strate (×40 rendait les ouvriers profonds hors de prix face à leur sable, qui ne vaut que ×3,6)
-  function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
+  function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= milestoneX(k); return m; }
   function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(4, l - 1); }      // grains/s versés (un sablier à la fois), sans les bonus
   // Débit réel de l'entonnoir, améliorations comprises (au niveau l, par défaut le niveau actuel) : c'est lui qu'on affiche.
   function funnelFlow(s, l) { return funnelRate(l == null ? s.funnel : l) * upMult(s, 'f'); }
