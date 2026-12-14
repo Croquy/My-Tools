@@ -29,3 +29,4 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 - Site servi par GitHub Pages depuis `main` (pas Firebase). Chemins relatifs (le site vit sous `/My-Tools/`).
 - L'utilisateur autorise le merge direct sur `main`.
 - Progression des jeux en `localStorage` uniquement.
+- Sable de Minuit : à chaque nouvelle version, changer aussi le `?v=` du `<script src="sable-de-minuit.js?v=…">` (sinon le téléphone peut garder l'ancien moteur en cache 10 min).
