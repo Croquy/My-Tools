@@ -47,7 +47,7 @@
   var HAND_X2 = [25, 50, 100, 200, 400]; // à chacun de ces niveaux, tes tapes rapportent deux fois plus
   var TAO_HAND = 10;      // niveau de ton outil à atteindre pour recruter le premier ouvrier (1re partie seulement)
 
-  var RUN = 1.5;            // secondes pour qu'un sablier plein s'écoule avant d'être vendu
+  var RUN = 1;            // secondes pour qu'un sablier plein s'écoule avant d'être vendu
   var WORKER_RATE = 0.2;  // grains par seconde pour un ouvrier, avant bonus
   var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500];
 
@@ -179,7 +179,7 @@
   function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(16, i - 1)); }
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(5.5, i) * Math.pow(1.15, n)); }
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
-  function funnelRate(l) { return l <= 0 ? 0 : 4 * Math.pow(3, l - 1); }      // grains/s versés (un sablier à la fois)
+  function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(4, l - 1); }      // grains/s versés (un sablier à la fois)
   function funnelCost(l) { return l <= 0 ? 600 : Math.round(560 * Math.pow(6, l - 1)); }              // prix pour passer au niveau l+1
   function slotCost(n) { return Math.round(500 * Math.pow(22, n - 1)); }            // prix du sablier n+1 (n = déjà possédés)
   var MAX_SLOTS = 6;
@@ -336,6 +336,9 @@
       var c = -1;
       if (cur >= 0 && s.inv[cur] >= 1e-9) c = cur;
       else for (var j = s.depth - 1; j >= 0; j--) if (!taken[j] && s.inv[j] >= 1e-9) { c = j; break; }
+      // Plus aucune couleur libre : on reprend une couleur déjà utilisée plutôt que de bloquer l'entonnoir
+      // (sinon le sable d'une seule strate s'entasse pendant que le sablier attend).
+      if (c < 0) for (j = s.depth - 1; j >= 0; j--) if (s.inv[j] >= 1e-9) { c = j; break; }
       if (c < 0) break;
       var take = Math.min(amt - done, s.inv[c], end - slot.fill);
       s.inv[c] -= take; slot.fill += take; slot.val += take * STRATA[c].v; done += take;

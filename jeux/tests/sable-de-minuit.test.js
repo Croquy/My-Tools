@@ -12,12 +12,12 @@ test('un sablier à couches prend une couleur différente par couche', () => {
   assert.strictEqual(s.slots[0].st, 'full');
 });
 
-test('il manque une couleur : le sablier attend au lieu de réutiliser une couleur de couche', () => {
+test('il manque une couleur : l\'entonnoir reprend une couleur déjà utilisée au lieu de bloquer', () => {
   const s = M.newState(0); s.depth = 3; s.inv[0] = 1000; s.inv[1] = 1000;
   s.shapes.push('raye'); M.setShape(s, 0, 'raye');
   M.pour(s, s.slots[0], 1000);
-  assert.strictEqual(Math.round(s.slots[0].fill), 160);
-  assert.strictEqual(s.slots[0].st, 'fill');
+  assert.strictEqual(Math.round(s.slots[0].fill), 240);
+  assert.notStrictEqual(s.slots[0].st, 'fill');
 });
 
 test('vente automatique avec le marchand, valeur = grains × prix × forme', () => {
