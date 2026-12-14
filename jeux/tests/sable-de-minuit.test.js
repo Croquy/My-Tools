@@ -162,3 +162,9 @@ test('flux : entonnoir très rapide, le sable est vendu en continu sans retourne
   assert.ok(s.inv[0] >= M.orderReserve(s));
   const t = M.newState(0); t.seller = true; t.funnel = 1; assert.ok(!M.flowMode(t));
 });
+
+test('constellations Outil de famille et Réputation tenace', () => {
+  const s = M.newState(0); s.depth = 3; s.runEarned = 1e9; s.rep = 9; s.hand = 40;
+  s.perks.push('outil', 'prix1', 'reput');
+  M.storm(s); assert.strictEqual(s.hand, 20); assert.strictEqual(s.rep, 4);
+});
