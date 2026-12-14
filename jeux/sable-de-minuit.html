@@ -53,7 +53,8 @@ header img{width:34px;height:34px;border-radius:6px;cursor:pointer;flex:none}
 @keyframes dBob{50%{transform:translateY(-3px)}}@keyframes dIn{from{transform:translateX(40px);opacity:0}}@keyframes dZ{0%{opacity:0;transform:translate(0,4px)}40%{opacity:.9}100%{opacity:0;transform:translate(6px,-10px) scale(1.3)}}
 .desert{flex:1.2 1 0;min-height:130px;position:relative;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border)}
 .desert canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.inv[hidden],.goal[hidden]{display:none}.inv{flex:1 1 0;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
+.inv[hidden],.goal[hidden]{display:none}
+.goal.done{color:#98fbca;font-weight:700;font-size:13px;cursor:pointer;animation:gPulse 1.4s ease-in-out infinite}.inv{flex:1 1 0;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
 .inv::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 9px 0 5px;height:26px;font-weight:600;font-size:12px}
 .chip.hot{border-color:#ffd479;color:#ffe9b0}
@@ -137,7 +138,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <path d="M10 19q1-10 11-10q8 0 13 9l-4 1q-3-5-9-5t-11 5z" fill="#ff79c6"/><path d="M33 17q3 3 1 7" stroke="#ff79c6" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="34" cy="25" r="2.6" fill="#f1eefc"/>
 <path d="M9.6 19q10-4 21 0" stroke="#f1eefc" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><i class="zz">z</i><span id="dreamT"></span></button>
 <div class="glass" id="glassBox"><canvas id="glass" aria-label="Tes sabliers : tape dessus pour les remplir"></canvas></div></div>
-  <div class="goal" id="goal"></div>
+  <div class="goal" id="goal" role="button"></div>
   <div class="panel"><div class="sbody" id="sbody"></div></div>
   <nav>
     <button id="tDig"><span><svg class="ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" style="display:block;margin:0 auto"><g transform="rotate(45 10 10)"><path d="M10 19.5V2.6" stroke="#c9a36b" stroke-width="2.6" stroke-linecap="round"/><path d="M1 9.6Q4 3.4 10 3.1Q16 3.4 19 9.6Q15.5 6.4 10 6.6Q4.5 6.4 1 9.6z" fill="#d7deea" stroke="#9aa4ba" stroke-width=".5"/><rect x="8.3" y="2.4" width="3.4" height="5" rx="1" fill="#8b84a8"/></g></svg></span>Ouvriers<span class="dot"></span></button>
@@ -151,13 +152,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.31.0"></script>
+<script src="sable-de-minuit.js?v=2.32.0"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.31.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.32.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -426,7 +427,7 @@ dc.addEventListener('pointerdown',e=>{e.preventDefault();dGest={id:e.pointerId,y
 dc.addEventListener('pointermove',e=>{if(!dGest||e.pointerId!==dGest.id)return;const r=dc.getBoundingClientRect(),dy=(e.clientY-dGest.y)*dc.offsetHeight/r.height;
   if(!dGest.drag&&Math.abs(dy)>8&&layout().maxS>0)dGest.drag=true;if(dGest.drag)dScroll=Math.max(0,Math.min(layout().maxS,dGest.s-dy))});
 $('logo').onclick=()=>toast(`Le Sable de Minuit · version ${VERSION}`,2200);
-$('dreamer').onclick=()=>openSheet('craft');
+$('dreamer').onclick=()=>openSheet('craft');$('goal').onclick=claimGoal;
 $('inv').addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(t)openSheet(t.dataset.o==='c'?'craft':'glass')});
 // Attraper l'étoile filante (x, y : position dans le désert visible, sans le défilement).
 function tryStar(x,y){if(!shoot)return false;const q=shootPos(performance.now());if(Math.hypot(x-q.x,y-q.y)>=34)return false;
@@ -721,18 +722,13 @@ function canDig(){ /* selon le choix +1 / +10 / Palier / Max : le point ne s'all
 function canGlass(){/* le rêveur a sa propre vignette dans le ciel : il n'allume plus l'onglet */if(S.slots.length<M.MAX_SLOTS&&S.coins>=M.slotCost(S.slots.length))return true;return M.SHAPES.some(sh=>!S.shapes.includes(sh.id)&&sh.bands<=M.colorsAvail(S)&&S.coins>=sh.cost)}
 function canUp(){return M.UPGRADES.some(u=>M.canUp(S,u.id))||(!S.seller&&S.coins>=M.SELLER_COST)||(S.funnel<20&&!M.funnelEnough(S)&&S.coins>=M.funnelCost(S.funnel))||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
 
-function goalText(){
-  if(S.sold<3&&S.slots[0].st==='full')return 'Sablier plein : tape dessus pour le vendre';
-  if(S.sold<3&&S.slots[0].st==='run')return 'Il se retourne et se vend…';
-  if(S.sold<3&&S.inv.every(x=>x<1))return 'Tape sur le sable pour creuser';
-  if(S.sold<3&&S.slots[0].st==='fill')return 'Tape sur le sablier pour y verser ton sable';
-  if(M.taoLocked(S))return S.coins>=M.handCost(S.hand)?`Améliore ton outil : onglet Ouvriers (niv. ${S.hand}/${M.TAO_HAND})`:`Creuse, remplis, vends… (outil niv. ${S.hand}/${M.TAO_HAND})`;
-  if(!S.seller)return `L'apprenti marchand (${fmt(M.SELLER_COST)} 🪙, Mon étal)`;
-  if(!S.funnel)return `Un entonnoir (${fmt(M.funnelCost(0))} 🪙, Mon étal)`;
-  if(S.depth<12&&S.depth===1&&S.coins<M.unlockCost(1)/2)return `Monte ton ouvrier, puis fore (${fmt(M.unlockCost(1))} 🪙)`;
-  if(S.depth===1)return `Forer une 2e strate (${fmt(M.unlockCost(1))} 🪙)`;
-  return ''; // ensuite, les points roses des onglets suffisent
-}
+/* Ligne de quête (sous le désert) : une quête à la fois, avec son progrès ; réussie, on la touche pour la récompense. */
+function questReward(q){const w=M.questReward(S,q);return w.boost?(w.boost==='w'?'étoile : creusage ×2':'étoile : ventes ×2'):`+${fmt(w.coins)} 🪙`}
+function goalText(){const st=M.questState(S);
+  if(st.done)return `Quête réussie ! Touche pour ${questReward(st.q)}`;
+  return `${st.q.n} · ${fmt(st.cur)}/${fmt(st.max)}`}
+function claimGoal(){const w=M.claimQuest(S);if(!w)return;save();
+  toast(w.boost?`Quête réussie : une étoile pour toi, ${w.boost==='w'?'tes ouvriers creusent':'tes ventes valent'} ×2 pendant 2 min.`:`Quête réussie : +${fmt(w.coins)} 🪙`,3000);refreshInv()}
 
 // L'histoire : un chapitre au départ, un par strate percée, un à la fin.
 const STORY=[
@@ -796,7 +792,7 @@ function tickUI(force){
   $('coins').textContent=fmt(S.coins)+' 🪙';
   const now=Date.now();cpsAcc=cpsAcc.filter(x=>now-x.t<30000);const span=Math.max(5,Math.min(30,(now-(cpsAcc[0]?cpsAcc[0].t:now))/1000));
   const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;lastCps=cps;$('cps').innerHTML=[cps>0?`${fmt(cps)}/s`:'',S.rep>0?`${ico('rep',12)}×${fmt(M.repMult(S))}`:''].filter(Boolean).join(' · ');
-  {const g=goalText();$('goal').textContent=g;$('goal').hidden=!g;$('goal').classList.toggle('early',S.sold<3||M.taoLocked(S))}refreshInv();
+  {const g=goalText(),done=M.questState(S).done;$('goal').textContent=g;$('goal').hidden=!g;$('goal').classList.toggle('early',!done&&S.quest<3);$('goal').classList.toggle('done',done)}refreshInv();
   if(!remind&&now-S.born>2*864e5&&now-(S.lastBackup||0)>7*864e5){remind=true;setTimeout(()=>toast('Petit rappel : télécharge ta sauvegarde de temps en temps (Réglages → Sauvegarde).',5000),4000)}
   $('tDig').classList.toggle('has',canDig());$('tDrill').classList.toggle('has',canDrill());$('tGlass').classList.toggle('has',canGlass());$('tUp').classList.toggle('has',canUp());
   const showStar=S.storms>0||S.depth>=M.STORM_MIN;$('tStar').hidden=!showStar;document.querySelector('nav').style.setProperty('--tabs',showStar?5:4);

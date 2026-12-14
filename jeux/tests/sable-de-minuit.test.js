@@ -211,3 +211,22 @@ test('entonnoir : chaque sable part selon ce que creuse son ouvrier (pas toujour
   M.tick(s, 1);
   assert.ok(s.slots[0].seg.length > 0 && s.slots[0].seg[0].c === 1, 'la couche prend le sable doré');
 });
+
+test('quêtes : une à la fois, réussite gardée, récompense en pièces ou en étoile', () => {
+  const s = M.newState(0);
+  assert.ok(!M.questState(s).done); assert.strictEqual(M.claimQuest(s), null);
+  for (let k = 0; k < 40; k++) M.tapDig(s, 0);
+  assert.ok(M.questState(s).done);
+  s.inv[0] = 0; assert.ok(M.questState(s).done, 'la réussite reste acquise même si le sable part');
+  assert.deepStrictEqual(M.claimQuest(s), { coins: 15 }); assert.strictEqual(s.quest, 1); assert.strictEqual(s.coins, 15);
+  s.quest = M.QUESTS.findIndex(q => q.r.boost); s.ordersDone = 1;
+  assert.deepStrictEqual(M.claimQuest(s), { boost: 'p' }); assert.strictEqual(s.boost.k, 'p');
+  s.quest = M.QUESTS.length + 5; assert.ok(M.questState(s).q.n.length > 0, 'quêtes sans fin après la chaîne');
+});
+
+test('quêtes : une vieille partie saute celles déjà réussies, sans les payer', () => {
+  const old = M.newState(0); old.sold = 50; old.hand = 30; old.workers[0] = 12; old.funnel = 2; old.seller = true; old.depth = 2;
+  delete old.quest; delete old.questOk;
+  const d = M.load(JSON.parse(JSON.stringify(old)), 0);
+  assert.strictEqual(M.QUESTS[d.quest].n, 'Débloque une amélioration (Mon étal)'); assert.strictEqual(d.coins, old.coins);
+});

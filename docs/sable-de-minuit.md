@@ -77,3 +77,13 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
   niveau 25 (`UP_LV`) : elles accompagnent un palier au lieu d'arriver dès son recrutement.
 - Le robot ne sait pas bien juger le forage (il préfère monter ses ouvriers) : sa 2e partie est plus lente qu'un vrai joueur.
 - Méthode générale : `Ref_coding/guides/jeu-incremental.md`.
+
+## Quêtes (version 2.32)
+- Une quête à la fois, sur la ligne sous le désert, avec son progrès (« Vends 10 sabliers · 4/10 »). Réussie, la ligne
+  passe en vert : on la touche pour la récompense. Une réussite reste acquise même si la condition retombe.
+- Chaîne de 26 quêtes qui sert de tutoriel (ramasser 30 grains, remplir, vendre, outil, Tao, entonnoir, forage, Lili,
+  Fiole, étoile, commande, tempête, constellation…), puis des quêtes sans fin sur 4 thèmes qui tournent.
+- Récompenses : pièces au début, puis des **secondes de revenu actuel** (60 s à 7 min) pour suivre la progression,
+  et parfois une étoile filante offerte (×2 pendant 2 min). Pas de nouvelle monnaie (choix assumé : rien d'autre à acheter).
+- Vieille sauvegarde : les quêtes déjà réussies sont sautées sans être payées.
+- Code : `QUESTS`, `questGen`, `questState`, `claimQuest` dans le moteur ; `goalText`/`claimGoal` dans la page.
