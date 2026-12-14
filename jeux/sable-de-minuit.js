@@ -23,7 +23,7 @@
   // Formes de sablier. bands = nombre de couches de couleurs différentes exigées.
   var SHAPES = [
     { id: 'classique', n: 'Classique',     bands: 1,  cap: 30,     mult: 1,   cost: 0 },
-    { id: 'fiole',     n: 'Fiole',         bands: 1,  cap: 90,     mult: 1.5, cost: 120 },
+    { id: 'fiole',     n: 'Fiole',         bands: 1,  cap: 90,     mult: 1.5, cost: 450 },
     { id: 'raye',      n: 'Rayé',          bands: 3,  cap: 240,    mult: 3,   cost: 9000 },
     { id: 'double',    n: 'Double bulbe',  bands: 4,  cap: 700,    mult: 5,   cost: 6e5 },
     { id: 'spirale',   n: 'Spirale',       bands: 5,  cap: 2000,   mult: 9,   cost: 5e7 },
@@ -187,7 +187,7 @@
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(40, i) * Math.pow(1.15, n)); }
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
   function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(4, l - 1); }      // grains/s versés (un sablier à la fois)
-  function funnelCost(l) { return l <= 0 ? 600 : Math.round(560 * Math.pow(6, l - 1)); }
+  function funnelCost(l) { return l <= 0 ? 200 : Math.round(560 * Math.pow(6, l - 1)); }
   function digRate(s) { var t = 0; for (var i = 0; i < s.depth; i++) t += production(s, i); return t; }
   // L'entonnoir ne s'achète plus quand il verse déjà 1,5 fois plus vite que tes ouvriers ne creusent.
   function funnelEnough(s) { return s.funnel > 0 && funnelRate(s.funnel) * upMult(s, 'f') >= 1.5 * Math.max(1, digRate(s)); }              // prix pour passer au niveau l+1
