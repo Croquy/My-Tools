@@ -157,7 +157,7 @@ test('entonnoir : garde une réserve de chaque sable pour les commandes et puise
 });
 
 test('entonnoir : un ouvrier lent ne bloque pas le remplissage (réserve plafonnée au creusage)', () => {
-  const s = M.newState(0); s.funnel = 1; s.workers[0] = 9; s.shapes.push('fiole'); s.slots[0].shape = 'fiole'; s.inv[0] = 58;
+  const s = M.newState(0); s.funnel = 1; s.workers[0] = 4; s.shapes.push('fiole'); s.slots[0].shape = 'fiole'; s.inv[0] = 58;
   assert.ok(M.orderReserve(s)[0] < 58);
   M.tick(s, 1);
   assert.ok(s.slots[0].fill > 0);
