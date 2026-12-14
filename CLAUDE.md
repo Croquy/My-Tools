@@ -16,6 +16,7 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 | Le Sable de Minuit (jeu incrémental) | `jeux/sable-de-minuit.html` + `.js` | `docs/sable-de-minuit.md`, feuille de route `docs/sable-de-minuit-a-venir.md` |
 | Sable chill (puzzle de blocs) | `jeux/sable.html` | `docs/sable-chill.md` |
 | Le Bar de Minuit | `jeux/bar-de-minuit.html` | `docs/bar-de-minuit.md` |
+| Brick Workshop (nettoyer des briques, construire des maquettes) | `jeux/brick-workshop.html` | `docs/brick-workshop.md` |
 | Enfant : comportement, aventure, quiz | `enfant/` | pas encore de fiche |
 | Organisation : agenda (+ variantes), calendrier de garde, comptes, carnet, morning | `organisation/` | pas encore de fiche |
 | Projet : équipe, chiffrage | `projet/` | pas encore de fiche |
