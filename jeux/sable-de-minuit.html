@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.22.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.22.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -224,7 +224,7 @@ function drawDesert(now){
     if(t>=5){c.globalAlpha=.3+.2*Math.sin(now/400+i);c.fillStyle=rc;c.beginPath();c.arc(x,y,r+5,0,7);c.fill();c.globalAlpha=1}
     c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();if(im.complete&&im.naturalWidth)c.drawImage(im,x-r,y-r,2*r,2*r);else{c.fillStyle=M.STRATA[i].col;c.fill()}c.restore();
     c.strokeStyle=rc;c.lineWidth=t>=1?2.5:1.5;c.beginPath();c.arc(x,y,r,0,7);c.stroke();
-    if(t>=1){c.fillStyle='#0d0a1a';c.beginPath();c.arc(x+r*.72,y+r*.72,7,0,7);c.fill();c.strokeStyle=rc;c.lineWidth=1.2;c.stroke();c.fillStyle='#fff';c.font='700 9px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x+r*.72,y+r*.72+.5);c.textAlign='left'}}
+    /* plus de pastille de palier : la couleur du cercle suffit */}
   // bulles : de temps en temps, un ouvrier dit quelque chose
   if(now>bub.next){const hired=[];for(let i=0;i<S.depth;i++)if(S.workers[i])hired.push(i);if(hired.length){const i=hired[Math.random()*hired.length|0],l=WTALK[i];bub={i,txt:l[Math.random()*l.length|0],until:now+3800,next:now+45000+Math.random()*45000}}else bub.next=now+4000}
   if(now<bub.until&&S.workers[bub.i]&&bub.i<S.depth&&!cmpMode()){const i=bub.i,r=Math.max(9,Math.min(bh*.34,22)),x=8+r,y=sky+i*bh+bh*.55;
@@ -262,8 +262,8 @@ function auxW(){const a=S.funnel>0,b=!!S.seller;return a&&b?32:(a?32:54)+(b?32:5
 // En flux, on ne montre que 3 sabliers (plus grands) : les suivants donnent leur bonus de prix.
 function visN(){return M.flowMode(S)?Math.min(3,S.slots.length):S.slots.length}
 function auxItems(){const x0=gOff()+visN()*slotW(),a=S.funnel>0,b=!!S.seller,y=GH/2-8;
-  if(a&&b)return{w:32,items:[{k:'f',cx:x0+16,cy:20,r:12,full:false},{k:'m',cx:x0+16,cy:54,r:12,full:false}]};
-  const items=[];let x=x0;for(const k of['f','m']){const on=k==='f'?a:b,w=on?32:54;items.push({k,cx:x+w/2,cy:y,r:on?12:18,full:!on});x+=w}return{w:x-x0,items}}
+  if(a&&b)return{w:40,items:[{k:'f',cx:x0+20,cy:20,r:12,full:false},{k:'m',cx:x0+20,cy:56,r:12,full:false}]};
+  const items=[];let x=x0;for(const k of['f','m']){const on=k==='f'?a:b,w=on?40:54;items.push({k,cx:x+w/2,cy:y,r:on?12:18,full:!on});x+=w}return{w:x-x0,items}}
 function slotW(){return Math.max(40,Math.min(cmpMode()?(M.flowMode(S)?96:72):58,(DW-12-auxW())/Math.max(1,visN())))}const MERCH=new Image();MERCH.src='img/marchand.webp';// En flux, la rangée (3 sabliers + entonnoir et marchand) est centrée dans une boîte pleine largeur : le sablier qui se retourne a de la place.
 function gOff(){return M.flowMode(S)?Math.max(0,(DW-8-(visN()*slotW()+auxW()))/2):0}
 function slotRect(k){const w=slotW();const x0=gOff()+k*w;return{x:x0,w,cx:x0+w/2}}
@@ -371,11 +371,11 @@ function drawGlass(now){
       if(can){c.globalAlpha=.35+.3*Math.sin(now/250);c.fillStyle='#98fbca';c.beginPath();c.arc(cx,y,r+5,0,7);c.fill();c.globalAlpha=1}
       c.save();c.globalAlpha=on?1:.45;c.beginPath();c.arc(cx,y,r,0,7);c.fillStyle='#241a40';c.fill();c.clip();draw(cx,y,r);c.restore();
       c.strokeStyle=on?'#ffd479':'#5b5378';c.lineWidth=on&&!it.full?1.5:2;c.beginPath();c.arc(cx,y,r,0,7);c.stroke();
-      if(badge){c.font='700 8px Quicksand, sans-serif';const w=Math.max(12,c.measureText(badge).width+6);c.fillStyle='#0d0a1a';rrect(c,cx+r*.4,y+r*.35,w,11,5);c.fill();c.strokeStyle='#ffd479';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(badge,cx+r*.4+w/2,y+r*.35+6)}
+      if(badge){c.font='700 8px Quicksand, sans-serif';const w=Math.max(12,c.measureText(badge).width+6);c.fillStyle='#0d0a1a';rrect(c,cx-w/2,y+r-4,w,11,5);c.fill();c.strokeStyle='#ffd479';c.lineWidth=1;c.stroke();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(badge,cx,y+r+2)}
       if(it.full){c.textAlign='center';c.textBaseline='alphabetic';c.font='600 10px Quicksand, sans-serif';c.fillStyle='#8b84a8';c.fillText(lab,cx,GH-17);c.fillStyle=can?'#98fbca':'#c9c2e0';c.fillText(sub,cx,GH-6)}};
     const F=A.items.find(i=>i.k==='f'),Mi=A.items.find(i=>i.k==='m');
     med(F,S.funnel>0,(x,yy,r)=>{const z=r/18;c.fillStyle='#8be9fd';c.beginPath();c.moveTo(x-10*z,yy-8*z);c.lineTo(x+10*z,yy-8*z);c.lineTo(x+2.5*z,yy+z);c.lineTo(x+2.5*z,yy+8*z);c.lineTo(x-2.5*z,yy+8*z);c.lineTo(x-2.5*z,yy+z);c.closePath();c.fill()},
-      'Entonnoir',fmt(M.funnelCost(0))+' 🪙',S.funnel>0?String(S.funnel):'',S.funnel<20&&S.coins>=M.funnelCost(S.funnel));
+      'Entonnoir',fmt(M.funnelCost(0))+' 🪙',S.funnel>0?fmt(M.funnelRate(S.funnel))+'/s':'',S.funnel<20&&!M.funnelEnough(S)&&S.coins>=M.funnelCost(S.funnel));
     med(Mi,!!S.seller,(x,yy,r)=>{if(MERCH.complete&&MERCH.naturalWidth){if(!S.seller)c.filter='grayscale(1) brightness(.6)';c.drawImage(MERCH,x-r,yy-r,2*r,2*r);c.filter='none'}},
       'Marchand',fmt(M.SELLER_COST)+' 🪙','',!S.seller&&S.coins>=M.SELLER_COST);
     if(S.funnel>0){const k0=S.slots.findIndex(sl=>sl.st==='fill');if(k0>=0)[S.slots[k0]].forEach((sl)=>{const k=k0;const R=slotRect(k);c.strokeStyle='rgba(232,211,161,.7)';c.setLineDash([2,3]);c.lineDashOffset=-now/40;c.lineWidth=1.5;c.beginPath();c.moveTo(R.cx,0);c.lineTo(R.cx,8);c.stroke();c.setLineDash([])})}
@@ -671,7 +671,7 @@ function canDrill(){return S.depth<12&&S.depth<M.maxDepth(S)&&!S.drill&&S.coins>
 function canDig(){ /* selon le choix +1 / +10 / Palier / Max : le point ne s'allume que si le bouton est vraiment achetable */
   if(S.coins>=bulkQty(-1).c)return true;for(let i=0;i<S.depth;i++)if(!(i===0&&M.taoLocked(S))&&S.coins>=bulkQty(i).c)return true;return false}
 function canGlass(){if(S.offer||S.order)return true;if(S.slots.length<M.MAX_SLOTS&&S.coins>=M.slotCost(S.slots.length))return true;return M.SHAPES.some(sh=>!S.shapes.includes(sh.id)&&sh.bands<=M.colorsAvail(S)&&S.coins>=sh.cost)}
-function canUp(){return M.UPGRADES.some(u=>M.canUp(S,u.id))||(!S.seller&&S.coins>=M.SELLER_COST)||(S.funnel<20&&S.coins>=M.funnelCost(S.funnel))||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
+function canUp(){return M.UPGRADES.some(u=>M.canUp(S,u.id))||(!S.seller&&S.coins>=M.SELLER_COST)||(S.funnel<20&&!M.funnelEnough(S)&&S.coins>=M.funnelCost(S.funnel))||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
 
 function goalText(){
   if(S.sold===0&&S.inv.every(x=>x<1)&&S.slots[0].fill===0)return 'Tape sur le sable pour creuser 👇';
