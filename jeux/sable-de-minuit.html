@@ -67,9 +67,6 @@ nav svg{width:18px;height:18px}
 .panel{flex:1 1 0;min-height:180px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);overflow:hidden}
 .panel .sbody{padding:2px 10px 12px}
 nav button.cur{background:var(--purple-light);border-color:var(--purple)}
-.sheet{position:fixed;inset:0;background:rgba(5,3,12,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
-.sheet[hidden]{display:none}
-.sbox{background:var(--surface);border:1px solid var(--border);border-bottom:0;border-radius:var(--radius-2xl) var(--radius-2xl) 0 0;width:100%;max-width:520px;max-height:82%;display:flex;flex-direction:column;box-shadow:var(--shadow-pop)}
 .shead{display:flex;align-items:center;gap:8px;padding:14px 16px 10px}
 .shead b{font:700 15px/20px var(--font-body);flex:1}
 .sbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;gap:8px}
@@ -90,7 +87,7 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 .row .stats{display:flex;gap:12px;font-size:12px;color:var(--text-mid);font-weight:600;margin-top:2px}
 .row.got{opacity:.75}.row.got .ok{flex:none;font-size:12px;font-weight:700;color:#98fbca;border:1px solid rgba(152,251,202,.4);border-radius:12px;padding:4px 10px}.row .q{display:block;color:#ff9ec7;font-size:11.5px;line-height:15px;margin-top:3px;font-style:italic}.row .q i{display:block;font-style:normal;font-weight:600;color:#c9c2e0;font-size:11px}
 .big{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(168,85,247,.22),rgba(56,189,248,.12));border:1px solid var(--purple);border-radius:14px;padding:12px}
-.big .n{font:400 22px/1.1 var(--font-display);color:#fff}
+.big .n{font:700 24px/1.1 var(--font-body);color:#fff;font-variant-numeric:tabular-nums}
 .big small{display:block;color:var(--text-dim);font-size:11px;line-height:15px}
 .big button{margin-left:auto;height:44px;min-width:104px}
 .seg{display:flex;gap:4px}.seg button{height:28px;font-size:12px;padding:0 10px;background:transparent;border-color:var(--border)}.seg button.on{background:var(--purple-light);border-color:var(--purple)}
@@ -105,7 +102,6 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 .win[hidden],#chp[hidden]{display:none!important}
 .win div{background:var(--surface);border:1px solid var(--purple);border-radius:var(--radius-2xl);padding:22px;max-width:340px;text-align:center}
 .win p{margin:0 0 12px}.win h2{font:400 22px/1.2 var(--font-display);margin:0 0 10px;background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
-.back{color:var(--text-dim);text-decoration:none;font-size:18px;padding:0 2px}
 </style>
 </head>
 <body>
@@ -129,7 +125,6 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
     <button id="tStar" hidden><span>🌌</span>Étoiles<span class="dot"></span></button>
   </nav>
 </div>
-<b id="stitle" hidden></b>
 <div class="toast" id="toast" hidden></div>
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
 
@@ -137,9 +132,9 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-// Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
+// Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.6.4';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.7.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -232,8 +227,9 @@ function drawDesert(now){
   drawFx(c,now,'d');
   c.setTransform(DPR,0,0,DPR,0,0);
   // étoile filante
-  if(!shoot&&now>shootNext&&!document.hidden){shoot={t0:now,x0:DW*(.15+Math.random()*.3),y0:8+Math.random()*Math.max(8,sky*.25)}}
-  if(shoot){const k=(now-shoot.t0)/SHOOT_MS;if(k>1){shoot=null;shootNext=now+150000+Math.random()*180000}else{const p=shootPos(now);
+  if(!shoot&&now>shootNext&&!S.boost&&!document.hidden){ // jamais pendant un bonus d'étoile
+    shoot={t0:now,x0:DW*(.15+Math.random()*.3),y0:8+Math.random()*Math.max(8,sky*.25)}}
+  if(shoot){const k=(now-shoot.t0)/SHOOT_MS;if(k>1){shoot=null;shootNext=now+180000+Math.random()*180000}else{const p=shootPos(now);
     const g2=c.createLinearGradient(p.x-46,p.y-14,p.x,p.y);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(1,'rgba(255,240,200,.9)');c.strokeStyle=g2;c.lineWidth=3;c.beginPath();c.moveTo(p.x-46,p.y-14);c.lineTo(p.x,p.y);c.stroke();
     c.fillStyle='#fff6d8';c.shadowColor='#ffd479';c.shadowBlur=14;c.beginPath();for(let q=0;q<10;q++){const a=q*Math.PI/5-Math.PI/2+now/300,rr=q%2?3.5:8;c.lineTo(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr)}c.fill();c.shadowBlur=0}}
   if(maxS>0){const th=Math.max(24,DH*DH/(DH+maxS)),ty=(DH-th)*dScroll/maxS;c.fillStyle='rgba(241,238,252,.35)';c.beginPath();c.roundRect(DW-5,ty+2,3,th-4,2);c.fill();
@@ -264,7 +260,6 @@ function stack(c,layers,cap,yA,yB,cx,hw,now){ // yA = point de départ, yB = dir
   if(acc>0){c.fillStyle=grainPat||'transparent';c.fillRect(cx-hw-2,Math.min(yA,yA+dir*acc),hw*2+4,acc)}
   return yA+dir*acc;
 }
-const anim=[];// par sablier : {flipT}
 function drawGlass(now){
   {const w=S.slots.length*slotW()+2*AUX_W+'px',gb=$('glassBox');if(gb.style.width!==w){gb.style.width=w;sizeCanvases()}}
   const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
@@ -346,7 +341,7 @@ $('inv').addEventListener('click',e=>{if(e.target.closest('[data-o]'))openSheet(
 dc.addEventListener('pointercancel',()=>{dGest=null});
 dc.addEventListener('wheel',e=>{e.preventDefault();dScroll=Math.max(0,Math.min(layout().maxS,dScroll+e.deltaY))},{passive:false});
 dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;const drag=dGest.drag;dGest=null;if(drag)return;const p=pt(e,dc);
-  if(shoot){const q=shootPos(performance.now());if(Math.hypot(p.x-q.x,p.y-q.y)<34){const b=M.catchStar(S,Math.random()<.5?'w':'p');burst('d',q.x,q.y+dScroll,'#ffd479',14);shoot=null;shootNext=performance.now()+150000+Math.random()*180000;save();toast(`🌠 Étoile attrapée ! ${M.BOOSTS[b.k]} pendant 2 min.`,3200);refreshInv();return}}
+  if(shoot){const q=shootPos(performance.now());if(Math.hypot(p.x-q.x,p.y-q.y)<34){const b=M.catchStar(S,Math.random()<.5?'w':'p');burst('d',q.x,q.y+dScroll,'#ffd479',14);shoot=null;shootNext=performance.now()+M.BOOST_SECS*1000+180000+Math.random()*180000;save();toast(`🌠 Étoile attrapée ! ${M.BOOSTS[b.k]} pendant 2 min.`,3200);refreshInv();return}}
   p.y+=dScroll;const {sky,n,bh}=layout();
   if(p.y<sky){toast('Creuse dans les couches de sable, en dessous.');return}
   const i=p.y>=sky+S.depth*bh?S.depth:Math.floor((p.y-sky)/bh);
@@ -367,8 +362,8 @@ gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(p.x
 
 // ---------- Inventaire ----------
 function refreshInv(){const e=$('inv');let h='';
-  if(S.boost)h+=`<span class="chip hot">🌠 ${S.boost.k==='w'?'Ouvriers':'Ventes'} ×2 · ${mmss(S.boost.t)}</span>`;
-  if(S.order)h+=`<span class="chip hot" data-o="1">💭 Commande : ${S.order.done}/${S.order.n} ${M.shapeOf(S.order.shape).n} payés ×${S.order.m} · ${mmss(S.order.t)}</span>`;for(let i=0;i<S.depth;i++){const st=M.STRATA[i];h+=`<span class="chip" title="${st.n}"><i style="background:${st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col}"></i>${fmt(S.inv[i])}</span>`}if(e.innerHTML!==h)e.innerHTML=h}
+  if(S.boost)h+=`<span class="chip hot">🌠 ${S.boost.k==='w'?'⛏':'🪙'}×2 · ${mmss(S.boost.t)}</span>`;
+  if(S.order)h+=`<span class="chip hot" data-o="1">💭 ${S.order.done}/${S.order.n} ${M.shapeOf(S.order.shape).n} ×${S.order.m} · ${mmss(S.order.t)}</span>`;for(let i=0;i<S.depth;i++){const st=M.STRATA[i];h+=`<span class="chip" title="${st.n}"><i style="background:${st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col}"></i>${fmt(S.inv[i])}</span>`}if(e.innerHTML!==h)e.innerHTML=h}
 
 // ---------- Panneaux (construits une fois, puis seulement mis à jour : un bouton remplacé pendant l'appui perd le clic) ----------
 const helpOpen=new Set();let sheetKind=null,upd=[],sig='',bulk=1,stormSure=false,stormFx=0;
@@ -395,10 +390,9 @@ function renderSheet(){
     n.hidden=!helpOpen.has(key);ib.classList.toggle('on',!n.hidden);ib.onclick=()=>{n.hidden=!n.hidden;ib.classList.toggle('on',!n.hidden);n.hidden?helpOpen.delete(key):helpOpen.add(key)};
     const seg=hs.querySelector('.seg');seg?hs.insertBefore(ib,seg):hs.append(ib);B.append(n)};
   if(k==='drill'){
-    $('stitle').textContent='🔩 Forage';
     sec('Découvrir une nouvelle strate');
     help(`Sous ton sable se cachent d'autres couches, de couleurs différentes, plus rares et plus chères. Pour en découvrir une, tu paies un forage : le foret descend tout seul dans le puits, en vrai temps (il continue appli fermée). Une fois arrivé, tu peux creuser la nouvelle couche et y embaucher un ouvrier. Les beaux sabliers demandent plusieurs couleurs : c'est pour ça qu'il faut descendre.`);
-    if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret ne passe pas sous la ${M.STRATA[S.depth-1].n.toLowerCase()}. Améliore-le avec les Éclats d'une tempête de sable (onglet 🌌 Étoiles).</p>`))}
+    if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret s'arrête à la strate ${S.depth} (${M.STRATA[S.depth-1].n}). Améliore-le avec les Éclats d'une tempête de sable (onglet 🌌 Étoiles).</p>`))}
     else if(S.depth<12){const nx=M.STRATA[S.depth];
       const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage en cours vers : ${nx.n}`:`Forer jusqu'à : ${nx.n}`,
         ()=>S.drill>0?`Encore ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`Son sable vaut ${fmt(nx.v)} 🪙 le grain · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
@@ -408,7 +402,6 @@ function renderSheet(){
     else B.append(el(`<p class="note">Tu as atteint le fond du désert : le sable d'étoile.</p>`));
   }
   else if(k==='dig'){
-    $('stitle').textContent='⛏️ Ouvriers';
     const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">+1</button><button data-b="10">+10</button><button data-b="-1">Palier</button><button data-b="0">Max</button></span></div>`);
     head.querySelectorAll('button').forEach(b=>{if(+b.dataset.b===bulk)b.classList.add('on');b.onclick=()=>{bulk=+b.dataset.b;renderSheet()}});B.append(head);
     help(`Chaque strate a son ouvrier, qui creuse tout seul (⛏ grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (🏅, la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes.`);
@@ -427,7 +420,6 @@ function renderSheet(){
       B.append(wr)}
   }
   else if(k==='glass'){
-    $('stitle').textContent='⏳ Sabliers';
     sec('💭 Commande d\'un rêveur');
     help(`De temps en temps, un rêveur commande quelques sabliers d'une forme précise et les paie 3 fois plus cher. Mets cette forme sur tes sabliers (plus bas) pour la livrer avant la fin du temps.`);
     const oc=el('<p class="note"></p>');B.append(oc);
@@ -435,7 +427,7 @@ function renderSheet(){
     sec('Ton étal');
     {const buys=[];
     if(!S.seller)buys.push([M.SELLER_COST,row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S))]);
-    buys.push([M.funnelCost(S.funnel),row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s, un sablier après l'autre → ${fmt(M.funnelRate(S.funnel+1))} au niveau suivant`:'Verse le sable tout seul dans tes sabliers.')+` · tes ouvriers creusent ${fmt(pr)} grains/s`},
+    buys.push([M.funnelCost(S.funnel),row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s → ${fmt(M.funnelRate(S.funnel+1))}, un sablier après l'autre`:'Verse le sable tout seul dans tes sabliers.')+` · tes ouvriers en creusent ${fmt(pr)}/s`},
       ()=>({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S))]);
     if(S.slots.length<M.MAX_SLOTS)buys.push([M.slotCost(S.slots.length),row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S))]);
     buys.sort((x,y)=>x[0]-y[0]).forEach(x=>B.append(x[1]))}
@@ -450,31 +442,28 @@ function renderSheet(){
         s.onchange=()=>{if(!M.setShape(S,j,s.value)){toast('Attends qu\'il ait fini de s\'écouler.');s.value=sl.shape}save()};B.append(r)})}
   }
   else if(k==='up'){
-    $('stitle').textContent='✨ Atelier';
     const L=M.stallLevel(S),tier=M.UPGRADES.filter(u=>u.t===Math.min(L,M.UP_TIERS)),done=tier.filter(u=>M.hasUp(S,u.id)).length;
-    const top=el(`<div class="big"><div style="flex:1"><small>Niveau de l'étal</small><div class="n">${L>M.UP_TIERS?'MAX':L}</div><div class="bar" style="margin-top:6px"><i style="width:${L>M.UP_TIERS?100:100*done/tier.length}%"></i></div><small style="margin-top:3px">${L>M.UP_TIERS?'Toutes les améliorations sont achetées.':`${done}/${tier.length} améliorations · le niveau suivant : +10 % sur les ventes`}</small></div></div>`);B.append(top);
+    const top=el(`<div class="big"><div style="flex:1"><small>Niveau de l'étal</small><div class="n">${L>M.UP_TIERS?'MAX':L}</div><div class="bar" style="margin-top:6px"><i style="width:${L>M.UP_TIERS?100:100*done/tier.length}%"></i></div><small style="margin-top:3px">${L>M.UP_TIERS?'Toutes les améliorations sont achetées.':`${done}/${tier.length} améliorations · le niveau suivant : +10 % sur les ventes`}</small></div></div>`);B.append(top);
     sec('Améliorations');
-    help(`Chacune s'achète une fois. Achète toutes celles d'un niveau pour faire monter l'étal : +10 % sur toutes les ventes, et de nouvelles améliorations apparaissent. La tempête les efface (pas le reste de l'histoire).`);
+    help(`Chacune s'achète une fois. Achète toutes celles d'un niveau pour faire monter l'étal : +10 % sur toutes les ventes, et de nouvelles améliorations apparaissent. La tempête les efface (pas le reste de l'histoire).`);
     const KN={w:u=>`${WNAME[u.a]} creuse ×${fmt(u.m)}`,wa:u=>`Tous les ouvriers creusent ×${fmt(u.m)}`,p:u=>`Les sabliers se vendent ×${fmt(u.m)}`,t:u=>`Ta pelle ramasse ×${fmt(u.m)}`,f:u=>`L'entonnoir verse ×${fmt(u.m)}`,d:u=>`Le forage va ×${fmt(u.m)} plus vite`};
     const list=M.UPGRADES.filter(u=>M.upVisible(S,u)&&!M.hasUp(S,u.id)).sort((a,b)=>a.c-b.c);
     list.forEach(u=>{const r=row('',u.n,KN[u.k](u),()=>S.depth<u.dep?{t:'🔒',s:`strate ${u.dep}`,ok:false}:{t:'Débloquer',s:`${fmt(u.c)} 🪙`,ok:S.coins>=u.c},
-        ()=>{if(M.buyUp(S,u.id)){const L2=M.stallLevel(S);toast(L2>L?`🎉 L'étal passe au niveau ${L2} : +10 % sur les ventes !`:`${WNAME[u.who]} : ${u.q}`,3600)}});
+        ()=>{if(M.buyUp(S,u.id)){const L2=M.stallLevel(S);toast(L2>L?`🎉 L'étal passe au niveau ${L2} : +10 % sur les ventes !`:`${WNAME[u.who]} : ${u.q}`,3600)}});
       const sw=r.querySelector('.sw');sw.classList.add('por');sw.style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;
       r.querySelector('.tx').append(el(`<span class="q"><i>${WNAME[u.who]}</i>${u.q}</span>`));if(S.depth<u.dep)r.style.opacity=.6;B.append(r)});
     sec('Achats permanents');{const buys=[],notes=[];
-    if(S.tool<M.TOOLS.length-1){const nx=M.TOOLS[S.tool+1];buys.push([nx.cost,row('#c9c2e0',()=>`${M.TOOLS[S.tool].n} → ${nx.n}`,`${M.TOOLS[S.tool].p} → ${nx.p} grains par tape (et tu verses plus vite à la main)`,()=>({t:fmt(nx.cost)+' 🪙',ok:S.coins>=nx.cost}),()=>M.buy.tool(S))])}
+    if(S.tool<M.TOOLS.length-1){const nx=M.TOOLS[S.tool+1];buys.push([nx.cost,row('#c9c2e0',()=>`${M.TOOLS[S.tool].n} → ${nx.n}`,`${M.TOOLS[S.tool].p} → ${nx.p} grains par tape (et tu verses plus vite à la main)`,()=>({t:fmt(nx.cost)+' 🪙',ok:S.coins>=nx.cost}),()=>M.buy.tool(S))])}
     else notes.push(`${M.TOOLS[S.tool].n} : le meilleur outil.`);
-    buys.push([M.priceCost(S.price),row('#ff79c6',()=>`Réputation du marchand · niveau ${S.price}`,()=>`Tous les sabliers se vendent ×${fmt(M.priceMult(S.price))} → ×${fmt(M.priceMult(S.price+1))}`,()=>({t:fmt(M.priceCost(S.price))+' 🪙',ok:S.coins>=M.priceCost(S.price)}),()=>M.buy.price(S))]);
-    if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),row('#8be9fd',()=>`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`,()=>`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S))]);
+    buys.push([M.priceCost(S.price),row('#ff79c6',()=>`Réputation du marchand · niveau ${S.price}`,()=>`Tous les sabliers se vendent ×${fmt(M.priceMult(S.price))} → ×${fmt(M.priceMult(S.price+1))}`,()=>({t:fmt(M.priceCost(S.price))+' 🪙',ok:S.coins>=M.priceCost(S.price)}),()=>M.buy.price(S))]);
+    if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),row('#8be9fd',()=>`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`,()=>`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h (le forage, lui, continue toujours)`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S))]);
     else notes.push(`Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.`);
     buys.sort((x,y)=>x[0]-y[0]).forEach(x=>B.append(x[1]));notes.forEach(t=>B.append(el(`<p class="note">${t}</p>`)))}
     const got=M.UPGRADES.filter(u=>M.hasUp(S,u.id));if(got.length){sec(`Déjà acquises (${got.length})`);
       got.forEach(u=>{const r=el(`<div class="row got"><div class="sw por"></div><div class="tx"><b></b><small></small></div><span class="ok">✓ Acquis</span></div>`);
         r.querySelector('.sw').style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;r.querySelector('b').textContent=u.n;r.querySelector('small').textContent=KN[u.k](u);B.append(r)})}
-    B.append(el(`<p class="note">Le forage, lui, continue toujours, même au-delà.</p>`));
   }
   else if(k==='star'){
-    $('stitle').textContent='🌌 Étoiles';
     sec('🌪️ Tempête de sable');
     help(`La tempête recouvre le désert : tu perds tes pièces, ton sable, les niveaux de tes ouvriers, tes strates, les améliorations, l'entonnoir, la réputation et l'outil. Tu gardes les formes de sablier, l'apprenti marchand, le Veilleur, l'histoire et tes Étoiles. Plus tu es allé profond, plus elle rapporte.`);
     const big=el(`<div class="big"><div><small>Éclats de temps à obtenir</small><div class="n"></div><small class="nx"></small></div><button>Tempête</button></div>`);B.append(big);
@@ -494,16 +483,14 @@ function renderSheet(){
     sec('Étoiles à niveaux');
     help(`Elles se rachètent sans fin, un peu plus cher à chaque niveau.`);
     const SV={sPrix:l=>'×'+fmt(1.5**l),sCreuse:l=>'×'+fmt(1.5**l),sForage:l=>'×'+fmt(1.25**l),sEclat:l=>'+'+20*l+' %'};
-    M.STARS.forEach(st=>B.append(row('#ff79c6',()=>`${st.n} · niv. ${M.lv(S,st.id)}`,()=>`${st.d} · ${SV[st.id](M.lv(S,st.id))} ▶ ${SV[st.id](M.lv(S,st.id)+1)}`,()=>({t:`${M.starCost(S,st.id)} Éclat${M.starCost(S,st.id)>1?'s':''}`,ok:S.eclats>=M.starCost(S,st.id)}),()=>M.buyStar(S,st.id))));
+    M.STARS.forEach(st=>B.append(row('#ff79c6',()=>`${st.n} · niv. ${M.lv(S,st.id)}`,()=>`${st.d} · ${SV[st.id](M.lv(S,st.id))} ▶ ${SV[st.id](M.lv(S,st.id)+1)}`,()=>({t:`${M.starCost(S,st.id)} Éclat${M.starCost(S,st.id)>1?'s':''}`,ok:S.eclats>=M.starCost(S,st.id)}),()=>M.buyStar(S,st.id))));
   }
   else if(k==='soon'){
-    $('stitle').textContent='🔮 À venir';
     B.append(el(`<p class="note">Le désert cache encore des choses. Voici ce qui se prépare, sans tout dévoiler.</p>`));
     SOON.forEach(([ic,n,d])=>B.append(el(`<div class="row"><div class="sw" style="display:grid;place-items:center;font-size:18px;background:rgba(189,147,249,.12)">${ic}</div><div class="tx"><b>${n}</b><small>${d}</small></div></div>`)));
     B.append(el(`<p class="note">L'ordre peut changer selon ce qui manque le plus en jouant.</p>`));
   }
   else if(k==='opt'){
-    $('stitle').textContent='Réglages';
     const age=(Date.now()-S.born)/1000;
     const bk=el('<button class="ghost back2">← Retour au jeu</button>');bk.onclick=()=>openSheet(lastTab);B.append(bk);
     sec('Statistiques');
@@ -619,7 +606,7 @@ function tickUI(force){
   const now=Date.now();cpsAcc=cpsAcc.filter(x=>now-x.t<30000);const span=Math.max(5,Math.min(30,(now-(cpsAcc[0]?cpsAcc[0].t:now))/1000));
   const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;$('cps').textContent=cps>0?`${fmt(cps)} 🪙/s`:'';
   $('goal').textContent=goalText();refreshInv();
-  if(!remind&&now-S.born>2*864e5&&now-(S.lastBackup||0)>7*864e5){remind=true;setTimeout(()=>toast('Petit rappel : télécharge ta sauvegarde de temps en temps (⚙ → Sauvegarde).',5000),4000)}
+  if(!remind&&now-S.born>2*864e5&&now-(S.lastBackup||0)>7*864e5){remind=true;setTimeout(()=>toast('Petit rappel : télécharge ta sauvegarde de temps en temps (⚙ → Sauvegarde).',5000),4000)}
   $('tDig').classList.toggle('has',canDig());$('tDrill').classList.toggle('has',canDrill());$('tGlass').classList.toggle('has',canGlass());$('tUp').classList.toggle('has',canUp());
   const showStar=S.storms>0||S.depth>=M.STORM_MIN;$('tStar').hidden=!showStar;document.querySelector('nav').style.setProperty('--tabs',showStar?5:4);
   $('tStar').classList.toggle('has',M.PERKS.some(p=>M.canPerk(S,p.id))||M.STARS.some(st=>S.eclats>=M.starCost(S,st.id))||(S.storms===0&&S.depth>=M.maxDepth(S)));
