@@ -72,7 +72,7 @@
     { id: 'etal',     n: 'Étal permanent',      c: 5,  d: 'Tu gardes tes emplacements de sablier après la tempête.' },
     { id: 'forage4',  n: 'Foreuse à vapeur',    c: 5,  d: 'Le forage va encore 2 fois plus vite.', req: 'forage2' },
     { id: 'memoire',  n: 'Mémoire du sable',    c: 5,  d: 'Tes ouvriers gardent 10 % de leurs niveaux après la tempête.' },
-    { id: 'reput',    n: 'Réputation tenace',   c: 8,  d: 'Tu gardes la moitié de ta réputation ⭐ après la tempête.', req: 'prix1' },
+    { id: 'reput',    n: 'Réputation tenace',   c: 8,  d: 'Tu gardes la moitié de ta réputation après la tempête.', req: 'prix1' },
     { id: 'auto',     n: 'Contremaître',        c: 8,  d: 'Fait monter tes ouvriers en niveau tout seul (désactivable).' },
     { id: 'foret3',   n: 'Foret de lune',       c: 21,  d: 'Ton foret peut descendre jusqu\'à la 10e strate (malachite).', req: 'foret2' },
     { id: 'prix2',    n: 'Renommée',            c: 13, d: 'Les sabliers se vendent encore 3 fois plus cher.', req: 'prix1' },
