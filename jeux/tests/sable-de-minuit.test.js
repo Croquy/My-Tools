@@ -141,14 +141,21 @@ test('outil à niveaux : migration, premier ouvrier verrouillé, puissance', () 
 });
 
 test('entonnoir : garde une réserve de chaque sable pour les commandes et puise dans le plus abondant', () => {
-  const s = M.newState(0); s.depth = 2; s.funnel = 3; s.inv[0] = 1000; s.inv[1] = 200;
+  const s = M.newState(0); s.depth = 2; s.funnel = 3; s.workers[0] = 50; s.workers[1] = 50; s.inv[0] = 1000; s.inv[1] = 200;
   const keep = M.orderReserve(s);
-  assert.strictEqual(keep, 30);
+  assert.strictEqual(keep[0], 30);
   M.tick(s, 5);
-  assert.ok(s.inv[0] >= keep - 1e-6 && s.inv[1] >= keep - 1e-6);
-  assert.ok(s.inv[0] < 1000);
+  assert.ok(s.inv[0] >= keep[0] - 1e-6 && s.inv[1] >= keep[1] - 1e-6);
+  assert.ok(s.slots[0].fill > 0);
   const t = M.newState(0); t.depth = 2; t.inv[0] = 5; t.inv[1] = 0;
   assert.ok(M.tapPour(t, 0) > 0);   // tes tapes, elles, peuvent tout verser
+});
+
+test('entonnoir : un ouvrier lent ne bloque pas le remplissage (réserve plafonnée au creusage)', () => {
+  const s = M.newState(0); s.funnel = 1; s.workers[0] = 9; s.shapes.push('fiole'); s.slots[0].shape = 'fiole'; s.inv[0] = 58;
+  assert.ok(M.orderReserve(s)[0] < 58);
+  M.tick(s, 1);
+  assert.ok(s.slots[0].fill > 0);
 });
 
 test('flux : entonnoir très rapide, le sable est vendu en continu sans retourner les sabliers', () => {
@@ -159,7 +166,7 @@ test('flux : entonnoir très rapide, le sable est vendu en continu sans retourne
   const sales = M.tick(s, 1);
   assert.ok(s.coins > 0 && sales.length === 1);
   assert.ok(Math.abs(s.inv[0] - s.inv[1]) < 1);          // les deux sables baissent ensemble
-  assert.ok(s.inv[0] >= M.orderReserve(s));
+  assert.ok(s.inv[0] >= M.orderReserve(s)[0] - 1e-6);
   const t = M.newState(0); t.seller = true; t.funnel = 1; assert.ok(!M.flowMode(t));
 });
 
