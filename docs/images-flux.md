@@ -104,3 +104,12 @@ Les liens ont été testés le 14/12/2026 depuis la session Claude : certains si
 Banques générales : https://kenney.nl/assets, https://quaternius.com, https://opengameart.org (filtrer sur CC0), https://itch.io/game-assets/free (vérifier la licence de chaque pack), https://openclipart.org, https://game-icons.net (licence CC BY 3.0 : crédit obligatoire), https://www.svgrepo.com (licences variables, à vérifier asset par asset), https://poly.pizza (modèles 3D, licences variables).
 
 Les noms exacts des packs ne sont pas listés : à choisir à l'ouverture du site, pas de pack confirmé depuis la session.
+
+### À faire : test de rendu du pack Quaternius « Ultimate Food »
+
+- Pack : https://quaternius.com/packs/ultimatefood.html (103 modèles 3D, CC0, formats FBX, OBJ, Blend). Ce sont des modèles 3D, pas des images : il faut les « photographier » (rendu sur fond transparent, même cadrage et même lumière pour tous) avec Blender en ligne de commande ou Three.js.
+- Objectif : voir si le rendu 2D convient à l'ambiance des jeux, avant de bâtir quoi que ce soit dessus. Faire d'abord une dizaine de sprites en WebP, à montrer à l'utilisateur.
+- Bloqué le 14/12/2026 : le pack est sur Google Drive, qui refuse le téléchargement depuis la session (« Too many users have viewed or downloaded this file recently », quota levé en 24 h au plus). Rien n'a été téléchargé.
+- Pour débloquer : soit l'utilisateur télécharge le pack dans son navigateur et le met dans le dépôt ou le joint à la conversation, soit on réessaie un autre jour, soit on teste d'abord avec un pack d'un autre site (OpenGameArt) pour valider la méthode.
+- Aucun nouveau jeu n'est lancé pour l'instant (deux jeux en cours à éprouver) : ce test ne touche à aucun jeu existant.
+
