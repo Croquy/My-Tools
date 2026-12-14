@@ -41,6 +41,10 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
 - Écran de référence pour les tests : environ **384 × 740 px CSS** (Playwright : `devices['Pixel 7']`).
 - Brave peut être en mode « site pour ordinateur » (page rendue sur ~980 px puis réduite) : chaque page compense avec un
   `zoom` sur `body` quand `pointer:coarse` et `innerWidth > 1.4 × screen.width` (voir `pwa.js`).
+- **Piège déjà rencontré plusieurs fois (dernier : Brick Workshop 1.0.1)** : avec ce zoom, une hauteur en `100vh`/`100dvh`
+  est multipliée par le zoom et le bas de la page sort de l'écran. Caler la hauteur sur `innerHeight / zoom`
+  (voir `fitHeight()` de `jeux/brick-workshop.html`). Tester chaque page dans ce mode avant de publier : Playwright
+  `viewport 980 × 2040`, `screen 384 × 800`, `hasTouch: true` (en plus de `devices['Pixel 7']`).
 - Les jeux se comportent comme une **appli mobile** : tout tient dans l'écran, sans défilement de page.
 - Pas de zoom au double tap (viewport `maximum-scale=1, user-scalable=no` + `touch-action: manipulation`
   + garde-fou en JS dans les jeux, car Brave peut forcer le zoom).
