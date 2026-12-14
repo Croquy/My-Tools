@@ -24,6 +24,7 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 - Une page dans un sous-dossier vise le socle avec `../` (ex. `../style.css`, `../gate.js`, `../index.html`). Pas de pages de renvoi depuis les anciennes adresses (décidé le 13/12/2026) : on passe par l'accueil.
 
 ## Divers
+- Mises à jour : `sw.js` revalide toujours auprès du serveur (`cache: 'no-cache'`), et `pwa.js` fournit `MT.refresh()` (bouton ↻ des jeux) et recharge tout seul la page au retour après 15 min d'absence ou un changement de jour (il appelle `save`/`saveState` de la page avant). Les jeux ont un bouton ⌂ vers l'accueil et un ↻.
 - Site servi par GitHub Pages depuis `main` (pas Firebase). Chemins relatifs (le site vit sous `/My-Tools/`).
 - L'utilisateur autorise le merge direct sur `main`.
 - Progression des jeux en `localStorage` uniquement.

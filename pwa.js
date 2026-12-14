@@ -33,3 +33,25 @@ var SW_URL = new URL('sw.js', document.currentScript ? document.currentScript.sr
   };
   addEventListener('DOMContentLoaded', f); addEventListener('resize', f);
 })();
+
+// Mises à jour : bouton « ↻ » (MT.refresh) et rechargement automatique quand on revient sur l'appli
+// après un moment ou un autre jour, pour ne jamais rester bloqué sur une vieille version.
+var MT = window.MT = window.MT || {};
+(function () {
+  var AWAY = 15 * 60 * 1000, loadedDay = new Date().toDateString(), hiddenAt = 0;
+  function saveGame() { ['save', 'saveState', 'saveAll'].forEach(function (f) { try { if (typeof window[f] === 'function') window[f](); } catch (e) {} }); }
+  MT.refresh = function () {
+    saveGame();
+    var go = function () { location.reload(); };
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () {}).then(go, go);
+    else go();
+  };
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); saveGame(); return; }
+    if ((hiddenAt && Date.now() - hiddenAt > AWAY) || new Date().toDateString() !== loadedDay) MT.refresh();
+  });
+  // Appli restée ouverte au premier plan : on recharge une fois le jour changé, quand personne ne touche l'écran.
+  var lastTouch = Date.now();
+  addEventListener('pointerdown', function () { lastTouch = Date.now(); }, true);
+  setInterval(function () { if (!document.hidden && new Date().toDateString() !== loadedDay && Date.now() - lastTouch > 60000) MT.refresh(); }, 60000);
+})();

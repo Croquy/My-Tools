@@ -1,5 +1,5 @@
 // Service worker de My Tools : réseau d'abord, cache en secours (hors ligne).
-const CACHE = 'mytools-v2'; // v2 : rangement en dossiers (13/12/2026), on jette les anciens chemins
+const CACHE = 'mytools-v3'; // v3 : on revalide toujours auprès du serveur (sinon le cache HTTP de 10 min sert une vieille version)
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
@@ -10,7 +10,8 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(r).then(res => {
+    // cache: 'no-cache' : le navigateur redemande toujours au serveur (réponse 304 légère si rien n'a changé).
+    fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put(r, c)); }
       return res;
     }).catch(() => caches.match(r).then(m => m || caches.match(new URL('index.html', self.registration.scope).href)))
