@@ -368,7 +368,7 @@
     unlockCost: unlockCost, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
     slotCost: slotCost, priceMult: priceMult, priceCost: priceCost, offlineCost: offlineCost,
     newState: newState, load: load, production: production, tapPower: tapPower, tapPourAmount: tapPourAmount,
-    pour: pour, tick: tick, offline: offline, tapDig: tapDig, tapPour: tapPour, flip: flip, sell: sell, saleValue: saleValue,
+    pour: pour, tick: tick, offline: offline, tapDig: tapDig, tapPour: tapPour, sell: sell, saleValue: saleValue,
     buy: buy, setShape: setShape, shapeOf: shapeOf, bestShape: bestShape, fmt: fmt
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SDM = API;
