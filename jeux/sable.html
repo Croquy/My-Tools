@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid #5b8fb9;outline-offset:2px}
 .lv{border-radius:14px;min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:6px 12px;text-align:left;box-shadow:none}
 .lv b{font-size:18px;line-height:1.2}.lv small{font-size:12px;color:var(--mute);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv.done{background:color-mix(in srgb,var(--acc) 12%,var(--card))}.lv.done b::after{content:" ✓";color:var(--acc)}.lv.cur{border:2px solid var(--acc)}.lv.wth{align-items:center;text-align:center;padding:6px}.lv .th{width:100%;max-height:84px;object-fit:contain;border-radius:8px;image-rendering:pixelated;margin-bottom:4px}.lv.wth small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#reset{background:#e63946;border-color:#e63946;color:#fff;font-weight:700}
-.how{font-size:14px;line-height:1.5;color:var(--ink)}.how h4{margin:16px 0 6px;font-size:14px;font-weight:700;color:var(--acc)}.how h4:first-child{margin-top:0}.how p{margin:0 0 8px;color:var(--mute)}.how ul{margin:0 0 8px;padding:0;list-style:none;display:grid;gap:6px}.how li{padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,var(--card));color:var(--mute)}.how li b{color:var(--ink)}.how .cost li{display:flex;justify-content:space-between;gap:12px;align-items:center}.how .cost li b{white-space:nowrap;color:var(--acc)}.mbox h3{font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--mute)}
+.how{font-size:14px;line-height:1.5;color:var(--ink)}.how h4{margin:16px 0 6px;font-size:14px;font-weight:700;color:var(--acc)}.how h4:first-child{margin-top:0}.how p{margin:0 0 8px;color:var(--mute)}.how ul{margin:0 0 8px;padding:0;list-style:none;display:grid;gap:6px}.how li{padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,var(--card));color:var(--mute)}.how li b{color:var(--ink)}.how .lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}.how .nv{font-size:12px;font-weight:700;color:var(--acc);white-space:nowrap}.how .cost li{display:flex;justify-content:space-between;gap:12px;align-items:center}.how .cost li b{white-space:nowrap;color:var(--acc)}.mbox h3{font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--mute)}
 .day{width:100%;min-height:64px;border-radius:16px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;text-align:left;background:var(--acc);color:#fff;border-color:var(--acc)}
 .day b{font-size:20px;display:block;white-space:nowrap}.day .dth{height:52px;max-width:80px;object-fit:cover;border-radius:10px;image-rendering:pixelated;background:#fff}.day small{opacity:.85;font-size:13px}
 .mine{display:grid;gap:8px}.mi{display:flex;gap:8px}.mi .lv{flex:1;min-height:52px}.mi .del{min-width:44px;padding:0 12px;color:var(--mute)}.mi .del.sure{background:#e63946;border-color:#e63946;color:#fff}
@@ -102,17 +102,20 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <h3>Tous les niveaux</h3><div class="pager" id="pager"></div><div class="mgrid" id="mgrid"></div><h3>Comment jouer</h3><div class="how">
 <h4>Le principe</h4>
 <p>Fais glisser les blocs dans les cases libres. Un bloc ne commence à aspirer qu'une fois touché : contre le tableau, il aspire le sable de sa couleur, même en diagonale et par les coins.</p>
-<p>Un bloc à deux couleurs aspire d'abord celle du milieu.</p>
 <h4>Les blocs spéciaux</h4>
-<ul>
-<li><b>Gelé</b> (bloc ou tableau) : fond quand assez de blocs sont remplis.</li>
-<li><b>Clé</b> : une fois rempli, il ouvre les blocs cadenassés.</li>
-<li><b>Ficelle</b> : les blocs reliés bougent ensemble.</li>
-<li><b>Flèche</b> : le bloc ne glisse que dans un sens.</li>
-<li><b>Arc-en-ciel</b> : il mange toutes les couleurs.</li>
-<li><b>Tapis roulant</b> : avance d'une case à chaque bloc rempli.</li>
-<li><b>Tuyau</b> : fait entrer de nouveaux blocs au fil du niveau.</li>
-<li><b>Sable mouillé</b> (il brille) : ne coule pas et reste en tas, va le chercher.</li>
+<p>Ils arrivent peu à peu, dans cet ordre. À partir du niveau indiqué, ils peuvent apparaître (pas à chaque niveau).</p>
+<ul class="sp">
+<li><div class="lh"><b>Deux couleurs</b><span class="nv">niveau 21</span></div>il aspire d'abord la couleur du milieu.</li>
+<li><div class="lh"><b>Flèche</b><span class="nv">niveau 41</span></div>le bloc ne glisse que dans un sens.</li>
+<li><div class="lh"><b>Clé</b><span class="nv">niveau 61</span></div>une fois rempli, il ouvre les blocs cadenassés.</li>
+<li><div class="lh"><b>Ficelle</b><span class="nv">niveau 81</span></div>les blocs reliés bougent ensemble.</li>
+<li><div class="lh"><b>Bloc gelé</b><span class="nv">niveau 101</span></div>il fond quand assez de blocs sont remplis.</li>
+<li><div class="lh"><b>Tableau gelé</b><span class="nv">niveau 141</span></div>une partie du tableau fond de la même façon.</li>
+<li><div class="lh"><b>Bloc mystère</b><span class="nv">niveau 161</span></div>sa couleur est cachée (?) tant que le nombre de blocs indiqué n'est pas rempli.</li>
+<li><div class="lh"><b>Arc-en-ciel</b><span class="nv">niveau 181</span></div>il mange toutes les couleurs.</li>
+<li><div class="lh"><b>Tapis roulant</b><span class="nv">niveau 201</span></div>la rangée du bas avance d'une case à chaque bloc rempli.</li>
+<li><div class="lh"><b>Tuyau</b><span class="nv">niveau 221</span></div>de nouveaux blocs entrent au fil du niveau.</li>
+<li><div class="lh"><b>Sable mouillé</b><span class="nv">niveau 241</span></div>il brille, ne coule pas et reste en tas : va le chercher.</li>
 </ul>
 <h4>Étoiles et bonus</h4>
 <p>Chaque niveau démarre à 5 ★. Les bonus sont gratuits et illimités, mais font perdre des étoiles :</p>
