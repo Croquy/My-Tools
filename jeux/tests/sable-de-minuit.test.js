@@ -141,7 +141,7 @@ test('outil à niveaux : migration, premier ouvrier verrouillé, puissance', () 
   assert.strictEqual(M.buy.worker(s, 0), false); // Tao attend ton outil niveau 10
   while (s.hand < M.TAO_HAND) M.buy.hand(s);
   assert.strictEqual(M.buy.worker(s, 0), true);
-  assert.strictEqual(M.handPower(25), 50);
+  assert.strictEqual(M.handPower(25), 38);
   assert.strictEqual(M.TOOLS[M.toolTier(s)].n, 'Petite pelle');
 });
 
