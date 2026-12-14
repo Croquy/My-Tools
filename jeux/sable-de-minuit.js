@@ -158,7 +158,14 @@
   function stormGain(s, e) { if (s.depth < STORM_MIN) return 0;
     return Math.floor(stormBase(e == null ? s.runEarned : e) * (1 + 0.2 * lv(s, 'sEclat')) * (has(s, 'eclat') ? 1.5 : 1)); }
   function canPerk(s, id) { var p = perkOf(id); return !!p && !has(s, id) && (!p.req || has(s, p.req)) && s.eclats >= p.c; }
-  function buyPerk(s, id) { if (!canPerk(s, id)) return false; var p = perkOf(id); s.eclats -= p.c; s.perks.push(id); return true; }
+  function buyPerk(s, id) { if (!canPerk(s, id)) return false; var p = perkOf(id); s.eclats -= p.c; s.perks.push(id); startPerk(s, id); return true; }
+  // Les constellations « chaque partie commence avec… » servent aussi tout de suite, pour la partie en cours.
+  function startPerk(s, id) {
+    if (id === 'entonnoir') s.funnel = Math.max(s.funnel, 3);
+    if (id === 'outil') s.hand = Math.max(s.hand, 20);
+    if (id === 'depart') s.workers[0] = Math.max(s.workers[0], 10);
+    if (id === 'profond') s.depth = Math.max(s.depth, 3);
+  }
   // Ce que la tempête efface et ce qu'elle laisse.
   function storm(s) {
     var g = stormGain(s); if (!g) return 0;
@@ -326,6 +333,8 @@
     d.eclats = Math.max(0, +d.eclats || 0);
     // ouvriers déjà rencontrés (leur présentation ne s'affiche qu'une fois) ; vieilles sauvegardes : ceux déjà embauchés
     if (!Array.isArray(raw.met)) d.met = d.workers.map(function (w, i) { return w > 0 ? i : -1; }).filter(function (i) { return i >= 0; });
+    // Une constellation de départ achetée avant cette version n'avait pas d'effet immédiat : on l'applique.
+    if (Array.isArray(d.perks)) d.perks.forEach(function (id) { startPerk(d, id); });
     return d;
   }
 
