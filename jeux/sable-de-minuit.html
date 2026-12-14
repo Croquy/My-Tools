@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.17.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.18.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -506,7 +506,7 @@ function renderSheet(){
     if(S.slots.length<M.MAX_SLOTS)B.append(swIcon(row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S)),'⏳'));
     else B.append(el(`<p class="note">Ton étal est plein : ${M.MAX_SLOTS} sabliers.</p>`));
     sec('Formes');
-    help(`Tes sabliers prennent tout seuls la plus belle forme que tu possèdes. Une forme à plusieurs couches veut une couleur différente par couche : il faut un ouvrier qui creuse sur autant de strates (3 ouvriers pour le Rayé). S'il manque une couleur, l'entonnoir complète avec une autre plutôt que d'attendre. Il puise d'abord dans le sable le plus abondant et garde toujours une petite réserve de chaque sable pour les commandes. Plus le sablier est beau, plus il se vend cher.`);
+    help(`Tes sabliers prennent tout seuls la plus belle forme que tu possèdes. Une forme à plusieurs couches veut une couleur différente par couche : il faut un ouvrier qui creuse sur autant de strates (3 ouvriers pour le Rayé). Plus le sablier est beau, plus il se vend cher. L'entonnoir puise d'abord dans le sable le plus abondant, complète avec une autre couleur s'il en manque une, et garde toujours une petite réserve de chaque sable pour les commandes. Mode flux : avec au moins 3 sabliers et un entonnoir assez rapide, les sabliers ne se retournent plus, le sable coule en continu au prix de ta plus belle forme.`);
     M.SHAPES.forEach(sh=>{if(sh.id==='classique')return;const own=S.shapes.includes(sh.id);
       const r=row(FRAME[sh.id],sh.n,`${sh.bands>1?sh.bands+' couleurs différentes':'Une couleur'} · ${fmt(sh.cap)} grains · prix ×${String(sh.mult).replace('.',',')}`,
         ()=>own?(sh.bands>M.colorsAvail(S)?{t:'Acheté ✓',s:`${sh.bands} ouvriers`,ok:false}:{t:'Acheté ✓',ok:false}):sh.bands>M.colorsAvail(S)?{t:'🔒',s:`${sh.bands} ouvriers`,ok:false}:{t:fmt(sh.cost)+' 🪙',ok:S.coins>=sh.cost},()=>{if(M.buy.shape(S,sh.id))toast(`${sh.n} acheté : tes sabliers vides prennent cette forme.`)});if(own)r.classList.add('owned');B.append(r)});
@@ -536,18 +536,18 @@ function renderSheet(){
   }
   else if(k==='star'){
     sec('🌪️ Tempête de sable');
-    help(`La tempête recouvre le désert : tu perds tes pièces, ton sable, les niveaux de tes ouvriers, tes strates, les améliorations, l'entonnoir, la réputation et l'outil. Tu gardes les formes de sablier, l'apprenti marchand, le Veilleur, l'histoire et tes Étoiles. Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (100 M → 4, 1 T → 12). Elle est possible dès la 3e strate.`);
+    help(`La tempête recouvre le désert. Tu perds : pièces, sable, niveaux des ouvriers, strates, améliorations, entonnoir, emplacements, réputation et outil. Tu gardes : formes de sablier, apprenti marchand, Veilleur, histoire, Éclats et tout ce que tu as acheté avec (certaines constellations te rendent une partie de ce qui est perdu). Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (100 M → 4, 1 Md → 6, 1 T → 12). Possible dès la 3e strate.`);
     const big=el(`<div class="big"><div><small>Éclats de temps à obtenir</small><div class="n"></div><small class="nx"></small></div><button>Tempête</button></div>`);B.append(big);
     const last=el('<p class="note"></p>');B.append(last);
     const bt=big.querySelector('button');
     upd.push(()=>{const g=M.stormGain(S);big.querySelector('.n').textContent=S.depth<M.STORM_MIN?'—':'+'+g;
-      const nx=S.depth>=M.STORM_MIN?M.stormGain(S,(S.runEarned||0)*10):0;
-      big.querySelector('.nx').textContent=S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:nx>g?`Si tu gagnes 10 fois plus de pièces avant : +${nx}`:'Gagne encore des pièces pour obtenir des Éclats.';
+      const nx=S.depth>=M.STORM_MIN?M.stormGain(S,Math.max(1e7,(S.runEarned||0)*10)):0;
+      big.querySelector('.nx').textContent=S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:`${fmt(S.runEarned||0)} 🪙 gagnées depuis la dernière tempête · à ${fmt(Math.max(1e7,(S.runEarned||0)*10))} 🪙 : +${nx}`;
       bt.textContent=stormSure?'Sûr ? 🌪️':'🌪️ Tempête';bt.disabled=!(S.depth>=M.STORM_MIN&&!S.drill);
       const ls=S.lastStorm;last.textContent=`Tu as ${S.eclats} Éclat${S.eclats>1?'s':''} · ${S.storms} tempête${S.storms>1?'s':''}`+(ls?` · la dernière : +${ls.g} à la strate ${ls.depth}${ls.secs?` après ${dur(ls.secs)}`:''}`:'')});
     bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();openSheet('star');toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les ci-dessous.`,4200);stormFx=performance.now()};
     sec('Constellations');
-    help(`Une constellation s'achète une fois et reste pour toujours.`);
+    help(`Les Éclats de temps s'achètent ici. Une constellation s'achète une fois et reste pour toujours, même après les tempêtes. Certaines en demandent une autre d'abord.`);
     // Trois groupes : à acheter maintenant, à débloquer d'abord, déjà acquises.
     const pOwned=M.PERKS.filter(p=>M.has(S,p.id)),pOpen=M.PERKS.filter(p=>!M.has(S,p.id)&&(!p.req||M.has(S,p.req))).sort((a,b)=>a.c-b.c),pLater=M.PERKS.filter(p=>!M.has(S,p.id)&&p.req&&!M.has(S,p.req)).sort((a,b)=>a.c-b.c);
     pOpen.forEach(p=>B.append(row('#bd93f9',p.n,p.d,()=>({t:`${p.c} Éclat${p.c>1?'s':''}`,ok:M.canPerk(S,p.id)}),()=>{if(M.buyPerk(S,p.id))toast(`${p.n} : acquise.`)})));
@@ -556,7 +556,7 @@ function renderSheet(){
     if(pOwned.length){sec(`Acquises (${pOwned.length})`);pOwned.forEach(p=>{const r=el(`<div class="row got"><div class="sw" style="background:#bd93f9"></div><div class="tx"><b></b><small></small></div><span class="ok">✓ Acquise</span></div>`);r.querySelector('b').textContent=p.n;r.querySelector('small').textContent=p.d;B.append(r)})}
     if(M.has(S,'auto')){const r=el(`<label class="row"><div class="tx"><b>Contremaître actif</b><small>Monte tout seul le niveau de l'ouvrier le moins cher.</small></div><input type="checkbox" style="width:22px;height:22px"></label>`);const cb=r.querySelector('input');cb.checked=S.autoBuy!==false;cb.onchange=()=>{S.autoBuy=cb.checked;save()};B.append(r)}
     sec('Étoiles à niveaux');
-    help(`Elles se rachètent sans fin, un peu plus cher à chaque niveau.`);
+    help(`Elles se rachètent sans fin, un peu plus cher à chaque niveau, et restent après les tempêtes.`);
     const SV={sPrix:l=>'×'+fmt(1.5**l),sCreuse:l=>'×'+fmt(1.5**l),sForage:l=>'×'+fmt(1.25**l),sEclat:l=>'+'+20*l+' %'};
     M.STARS.forEach(st=>B.append(row('#ff79c6',()=>`${st.n} · niv. ${M.lv(S,st.id)}`,()=>`${st.d} · ${SV[st.id](M.lv(S,st.id))} ▶ ${SV[st.id](M.lv(S,st.id)+1)}`,()=>({t:`${M.starCost(S,st.id)} Éclat${M.starCost(S,st.id)>1?'s':''}`,ok:S.eclats>=M.starCost(S,st.id)}),()=>M.buyStar(S,st.id))));
   }
