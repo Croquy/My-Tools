@@ -82,6 +82,11 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <link rel="apple-touch-icon" href="../icons/sable-chill-180.png">
 <link rel="icon" type="image/png" href="../icons/sable-chill-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script>
+// Double tap : certains navigateurs (Brave, option « forcer le zoom ») zooment malgré le viewport.
+// Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste (les tapes du jeu passent par pointerdown).
+(function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,input,select,textarea,a,label,#inv,#toast'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
+</script>
 <script src="../pwa.js"></script>
 </head>
 <body>

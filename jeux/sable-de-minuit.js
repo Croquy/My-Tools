@@ -126,7 +126,9 @@
   // Niveau de l'étal : 1 + nombre de niveaux d'améliorations entièrement achetés.
   function stallLevel(s) { var L = 1; for (var t = 1; t <= UP_TIERS; t++) { var all = UPGRADES.every(function (u) { return u.t !== t || hasUp(s, u.id); }); if (all) L = t + 1; else break; } return L; }
   function upVisible(s, u) { return u.t <= stallLevel(s); }
-  function canUp(s, id) { var u = upOf(id); return !!u && !hasUp(s, id) && upVisible(s, u) && s.depth >= u.dep && s.coins >= u.c - 1e-9; }
+  // L'ouvrier qui propose l'amélioration (et celui qu'elle concerne) doit déjà être recruté.
+  function upReady(s, u) { return s.depth >= u.dep && s.workers[u.who] > 0 && (u.a == null || s.workers[u.a] > 0); }
+  function canUp(s, id) { var u = upOf(id); return !!u && !hasUp(s, id) && upVisible(s, u) && upReady(s, u) && s.coins >= u.c - 1e-9; }
   function buyUp(s, id) { if (!canUp(s, id)) return false; s.coins -= upOf(id).c; s.up.push(id); return true; }
   // Produit des bonus d'un type (et d'une strate pour k = 'w').
   function upMult(s, k, a) { var m = 1; for (var i = 0; i < s.up.length; i++) { var u = upOf(s.up[i]); if (u && u.k === k && (k !== 'w' || u.a === a)) m *= u.m; } return m; }
@@ -425,7 +427,7 @@
 
   var API = {
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, orderBand: orderBand, orderValue: orderValue, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
-    UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
+    UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
