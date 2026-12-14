@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.19.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.20.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -259,10 +259,12 @@ function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,
 // ---------- Sabliers ----------
 // Entonnoir et marchand à côté des sabliers : grands avec leur prix tant qu'ils ne sont pas achetés, puis une petite tête.
 function auxW(){const a=S.funnel>0,b=!!S.seller;return a&&b?32:(a?32:54)+(b?32:54)}
-function auxItems(){const x0=S.slots.length*slotW(),a=S.funnel>0,b=!!S.seller,y=GH/2-8;
+// En flux, on ne montre que 3 sabliers (plus grands) : les suivants donnent leur bonus de prix.
+function visN(){return M.flowMode(S)?Math.min(3,S.slots.length):S.slots.length}
+function auxItems(){const x0=visN()*slotW(),a=S.funnel>0,b=!!S.seller,y=GH/2-8;
   if(a&&b)return{w:32,items:[{k:'f',cx:x0+16,cy:20,r:12,full:false},{k:'m',cx:x0+16,cy:54,r:12,full:false}]};
   const items=[];let x=x0;for(const k of['f','m']){const on=k==='f'?a:b,w=on?32:54;items.push({k,cx:x+w/2,cy:y,r:on?12:18,full:!on});x+=w}return{w:x-x0,items}}
-function slotW(){return Math.max(40,Math.min(cmpMode()?72:58,(DW-12-auxW())/Math.max(1,S.slots.length)))}const MERCH=new Image();MERCH.src='img/marchand.webp';function slotRect(k){const w=slotW();const x0=k*w;return{x:x0,w,cx:x0+w/2}}
+function slotW(){return Math.max(40,Math.min(cmpMode()?(M.flowMode(S)?96:72):58,(DW-12-auxW())/Math.max(1,visN())))}const MERCH=new Image();MERCH.src='img/marchand.webp';function slotRect(k){const w=slotW();const x0=k*w;return{x:x0,w,cx:x0+w/2}}
 const FRAME={classique:'#c79a6b',fiole:'#8be9fd',raye:'#bd93f9',double:'#ff79c6',spirale:'#98fbca',lune:'#c9c2e0',couronne:'#e5c3ff',etoile:'#ffffff'};
 // Contour d'un bulbe (haut ou bas) selon la forme.
 function bulb(c,shape,cx,yTop,yBot,hw,neck,down){
@@ -307,19 +309,20 @@ function newVis(sh,now){const av=[];for(let i=0;i<S.depth;i++)if(S.workers[i]||S
   const pool=av.slice(),cols=[];for(let b=0;b<sh.bands;b++){if(!pool.length)pool.push(...av);cols.push(pool.splice(Math.random()*pool.length|0,1)[0])}
   return{sh:sh.id,t0:now,P:7000+Math.random()*6000,layers:cols.map(c=>({c,n:sh.cap/sh.bands})),spark:0}}
 function drawGlass(now){
-  {const L=layout(),h=L.cmp?Math.round(Math.max(86,Math.min(130,L.sky-26))):86,gb=$('glassBox'),w=S.slots.length*slotW()+auxW()+'px',hh=h+'px',tp=(L.cmp?Math.round(L.sky-h-4-dScroll):4)+'px';
+  {const L=layout(),h=L.cmp?Math.round(Math.max(86,Math.min(130,L.sky-26))):86,gb=$('glassBox'),w=visN()*slotW()+auxW()+'px',hh=h+'px',tp=(L.cmp?Math.round(L.sky-h-4-dScroll):4)+'px';
     // en mode tassé, les sabliers sont posés sur la dune, en bas du ciel
     if(gb.style.top!==tp)gb.style.top=tp;if(gb.style.width!==w||gb.style.height!==hh){gb.style.width=w;gb.style.height=hh;sizeCanvases()}}
   const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
   const flow=M.flowMode(S);
   S.slots.forEach((sl,k)=>{
+    if(k>=visN())return;
     const R=slotRect(k),sh=M.shapeOf(flow?M.bestShape(S):sl.shape),cx=R.cx,top=9,bot=GH-32,mid=(top+bot)/2,hw=Math.min(R.w*.36,(bot-top)*.4),neck=2.2;
     if(dScroll>8){c.fillStyle='rgba(13,10,26,.55)';rrect(c,R.x+2,0,R.w-4,GH,10);c.fill()}
     if(flow){ // en flux : chaque sablier vit son propre cycle, lent et décalé (pur décor : la vente, elle, est continue)
       let V=flowVis[k];if(!V||V.sh!==sh.id){V=flowVis[k]=newVis(sh,now);V.t0=now-Math.random()*V.P}
       let q=(now-V.t0)/V.P;if(q>=1){flowVis[k]=V=newVis(sh,now);q=0}
       const f=FLIP_MS/V.P;let rot=0;
-      c.save();c.translate(cx,mid);if(q<f){const e=q/f;rot=Math.PI*(e<.5?2*e*e:1-2*(1-e)*(1-e));c.rotate(rot)}c.translate(-cx,-mid);
+      c.save();c.translate(cx,mid);if(q<f){const e=q/f;rot=Math.PI*(e<.5?2*e*e:1-2*(1-e)*(1-e));c.rotate(rot);const z=1-.32*Math.sin(rot);c.scale(z,z)} /* rétréci pendant le retournement : il ne déborde pas */c.translate(-cx,-mid);
       glassBack(c,sh.id,cx,top,mid,bot,hw,neck);
       if(q<f){c.save();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.clip();stack(c,V.layers,sh.cap,bot,mid,cx,hw,now);c.restore()}
       else{const qq=(q-f)/(1-f);let left=qq*sh.cap;const topL=V.layers.map(L=>({...L})),botL=[];
@@ -330,7 +333,7 @@ function drawGlass(now){
       glassShine(c,sh.id,cx,top,mid,bot,hw,neck);glassFrame(c,sh.id,cx,top,bot,hw);c.restore();
       if(q<f&&!V.spark){V.spark=1;burst('g',cx,top,M.STRATA[V.layers[0].c].col,6)}
       c.font='600 10px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=q<f?'#d6fff0':'#98fbca';
-      c.fillText(lastCps>0?fmt(lastCps/S.slots.length)+'/s':'…',cx,GH-8);return}
+      c.fillText(lastCps>0?fmt(lastCps/visN())+'/s':'…',cx,GH-8);return}
     const layers=sl.seg.map(g=>({c:g.c,n:g.n}));
     let rot=0,run=sl.st==='run'?Math.min(1,sl.t/M.RUN):0;const flip=.14;
     if(sl.st==='run'&&run<flip)rot=Math.PI*(run/flip);
@@ -412,7 +415,7 @@ dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;con
   else if(S.drill>0){M.tapDrill(S);burst('d',DW/2,S.depth*bh+sky,'#bd93f9',4)}
   else openSheet('drill');
 });
-gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(tryStar(p.x+4,p.y+4))return;if(p.x>=S.slots.length*slotW()){const A=auxItems(),it=A.items.reduce((a,b)=>Math.abs(b.cx-p.x)<Math.abs(a.cx-p.x)?b:a),fun=it.k==='f';
+gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(tryStar(p.x+4,p.y+4))return;if(p.x>=visN()*slotW()){const A=auxItems(),it=A.items.reduce((a,b)=>Math.abs(b.cx-p.x)<Math.abs(a.cx-p.x)?b:a),fun=it.k==='f';
     if(fun&&S.funnel<20&&S.coins>=M.funnelCost(S.funnel)){M.buy.funnel(S);toast(`Entonnoir niveau ${S.funnel} : ${fmt(M.funnelRate(S.funnel))} grains/s`);save()}
     else if(!fun&&!S.seller&&S.coins>=M.SELLER_COST){M.buy.seller(S);toast('L\'apprenti marchand vend désormais tout seul.');save()}
     else openSheet('up');return}let k=-1;S.slots.forEach((_,j)=>{const R=slotRect(j);if(p.x>=R.x&&p.x<R.x+R.w)k=j});if(k<0)return;
@@ -537,8 +540,8 @@ function renderSheet(){
       r.classList.add('wrap');r.append(el(`<span class="q">${hid?'…':u.q}</span>`));if(!M.upReady(S,u))r.style.opacity=.6;B.append(r)});
     sec('Matériel');{const buys=[],notes=[];
     if(!S.seller)buys.push([M.SELLER_COST,swIcon(row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S)),'<img src="img/marchand.webp" alt="" style="width:100%;height:100%;border-radius:8px">')]);
-    buys.push([M.funnelCost(S.funnel),swIcon(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s → ${fmt(M.funnelRate(S.funnel+1))}, un sablier après l'autre`:'Verse le sable tout seul dans tes sabliers')+` · tes ouvriers en creusent ${fmt(pr)}/s`},
-      ()=>({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S)),'<svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#0d0a1a"/></svg>')]);
+    buys.push([M.funnelCost(S.funnel),swIcon(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (M.funnelEnough(S)?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s, déjà plus que ce que tes ouvriers creusent : inutile d'aller plus vite pour l'instant`:S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s → ${fmt(M.funnelRate(S.funnel+1))}, un sablier après l'autre`:'Verse le sable tout seul dans tes sabliers')+` · tes ouvriers en creusent ${fmt(pr)}/s`},
+      ()=>M.funnelEnough(S)?{t:'Suffit',s:'pour l\'instant',ok:false}:({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S)),'<svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#0d0a1a"/></svg>')]);
     if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),swIcon(row('#8be9fd',()=>`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`,()=>`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h (le forage, lui, continue toujours)`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)),'🌙')]);
     else notes.push(`Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.`);
     buys.sort((x,y)=>x[0]-y[0]).forEach(x=>B.append(x[1]));notes.forEach(t=>B.append(el(`<p class="note">${t}</p>`)))}
