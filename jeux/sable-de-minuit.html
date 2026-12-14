@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.20.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.20.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -662,7 +662,8 @@ function bulkOf(w,cost,ms){let n=0,c=0;let max=bulk||1e4;if(bulk===-1){const nm=
 
 // Point rose sur les onglets quand un achat est possible.
 function canDrill(){return S.depth<12&&S.depth<M.maxDepth(S)&&!S.drill&&S.coins>=M.unlockCost(S.depth)}
-function canDig(){if(S.coins>=M.handCost(S.hand))return true;for(let i=0;i<S.depth;i++)if(!(i===0&&M.taoLocked(S))&&S.coins>=M.workerCost(i,S.workers[i]))return true;return false}
+function canDig(){ /* selon le choix +1 / +10 / Palier / Max : le point ne s'allume que si le bouton est vraiment achetable */
+  if(S.coins>=bulkQty(-1).c)return true;for(let i=0;i<S.depth;i++)if(!(i===0&&M.taoLocked(S))&&S.coins>=bulkQty(i).c)return true;return false}
 function canGlass(){if(S.offer||S.order)return true;if(S.slots.length<M.MAX_SLOTS&&S.coins>=M.slotCost(S.slots.length))return true;return M.SHAPES.some(sh=>!S.shapes.includes(sh.id)&&sh.bands<=M.colorsAvail(S)&&S.coins>=sh.cost)}
 function canUp(){return M.UPGRADES.some(u=>M.canUp(S,u.id))||(!S.seller&&S.coins>=M.SELLER_COST)||(S.funnel<20&&S.coins>=M.funnelCost(S.funnel))||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline))}
 
