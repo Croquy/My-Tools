@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0a1a">
 <title>Le Sable de Minuit</title>
 <link rel="icon" href="../icons/sable-de-minuit.svg" type="image/svg+xml">
@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Matemasie&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+html,body{touch-action:manipulation}
+
 /* Valeurs de la charte Croquy (Ref_coding/charte/tokens.css) */
 :root{--bg:#0d0a1a;--bg-glow:#1a1235;--surface:#1a1530;--surface-2:#221c3d;--border:rgba(189,147,249,.18);--text:#f1eefc;--text-mid:#c9c2e0;--text-dim:#8b84a8;
   --purple:#bd93f9;--purple-light:rgba(189,147,249,.18);--pink:#ff79c6;--cyan:#8be9fd;--mint:#98fbca;--mint-light:rgba(152,251,202,.15);--danger:#ff5555;
@@ -136,7 +138,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.6.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.6.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
