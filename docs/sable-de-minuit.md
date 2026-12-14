@@ -1,0 +1,57 @@
+# Le Sable de Minuit (jeu incrémental)
+
+Page : `jeux/sable-de-minuit.html` · économie : `jeux/sable-de-minuit.js` · appli installable : `jeux/sable-de-minuit.webmanifest`.
+Feuille de route et idées en attente : `docs/sable-de-minuit-a-venir.md`. Images : `docs/images-flux.md`.
+
+## Le jeu en bref
+
+On creuse un désert strate par strate (12 strates, du sable blond au sable d'étoile), on verse le sable dans des sabliers
+et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire se dévoile par chapitres (le carnet).
+
+- **Toi** (onglet Ouvriers, en tête) : ton outil monte en niveau ; le nom change (mains nues → pelle lunaire). Le clic sert
+  à démarrer (5-10 premières minutes), pas à jouer toute la partie : il doit rester **peu cher**.
+- **Ouvriers** : un par strate (Tao, Lili, Bran…), à niveaux, ×2 aux paliers 10, 25, 50, 100… Le 1er (Tao) arrive quand
+  ton outil atteint le niveau 20. Les prix montent fort d'une strate à l'autre (×40) pour que tout ne se débloque pas d'un coup.
+- **Forage** : ouvrir la strate suivante coûte des pièces et du temps (de 1 min à 18 h) ; il continue appli fermée.
+  Le foret est limité (4 strates au départ) : il faut une tempête et des Éclats pour aller plus bas.
+- **Sabliers** : l'entonnoir les remplit un par un, l'apprenti marchand les vend. À partir de 3 sabliers et d'un entonnoir
+  rapide, **mode flux** : vente continue, les sabliers ne sont plus que décoratifs (on peut toucher un sablier pour changer
+  son style). Chaque sablier au-delà du 3e donne +10 % au prix en flux. Les formes (Fiole, Rayé…) multiplient le prix et
+  demandent un ouvrier par couleur.
+- **Mon étal** : entonnoir, marchand, emplacements, Veilleur de nuit (gains hors ligne : **rien** sans lui, puis 1 h à 24 h),
+  et les **améliorations** à achat unique (une réplique d'ouvrier chacune), rangées par niveau d'étal.
+- **Rêveurs** : un client (petit bonhomme dans le ciel, à côté de la lune) passe environ toutes les 3 min 30, seulement
+  quand le jeu est ouvert. On fabrique son sablier à la main sur une page plein écran, puis on l'envoie.
+  Livré : payé ×3 et +1 réputation (×1,15 sur toutes les ventes). Accepté puis raté : −2 réputation (jamais sous 0).
+  Refuser ne coûte rien.
+- **Étoile filante** : passe de temps en temps, ×2 pendant 2 min si on la touche (pas d'autre étoile pendant un bonus).
+- **Tempête** (onglet Étoiles, dès la 3e strate) : remet la partie à zéro contre des **Éclats de temps**, calculés sur les
+  pièces gagnées depuis la dernière tempête (+2 Éclats à chaque ×10). Elle efface pièces, sable, ouvriers, strates,
+  améliorations, entonnoir, emplacements, **formes**, réputation et outil. On garde : marchand, Veilleur, histoire, Éclats,
+  constellations et étoiles à niveaux. Les constellations « chaque partie commence avec… » agissent aussi tout de suite.
+
+## Choix de l'utilisateur à respecter
+
+- Pas de son, pas de vibration, peu d'animations. Pas de pub ni de « regarde une vidéo ».
+- Pas d'emoji décoratifs : pictogrammes dessinés (`IC` et `ico()` dans la page), on garde 🪙 et 🔒.
+- Pas de bouton vers l'accueil ; un bouton ↻.
+- Les notifications s'affichent en bas, au-dessus des onglets.
+- Textes courts, pas de numérotation façon liste (« c'est un jeu, pas un PowerPoint »).
+- Toujours garder la sauvegarde des joueurs : une vieille sauvegarde se convertit dans `load()`, jamais d'effacement.
+
+## Technique
+
+- Sauvegarde : `localStorage` `sdm-save` ; code de sauvegarde dans ⚙. Autres clés : `sdm-tab`, `sdm-bulk`, `sdm-look`.
+- `VERSION` dans la page, affichée en touchant le logo. **À chaque version, changer aussi le `?v=` de
+  `<script src="sable-de-minuit.js?v=…">`** (sinon le téléphone garde l'ancien moteur en cache). `tools/publier.sh` le fait.
+- Le script de la page a de très longues lignes : utiliser des commentaires `/* … */`, jamais `//`.
+- Les textes contiennent des espaces insécables (avant `:`, `»`, `h`, autour de `→`) : chercher par morceaux.
+
+## Tests et équilibrage
+
+- Tests de l'économie : `node --test jeux/tests/*.test.js`.
+- **Robot d'équilibrage** : `node jeux/tests/sim/robot.js 1200 10` joue 10 h de partie accélérée et affiche les temps
+  morts, les nouvelles strates, les tempêtes et le rapport entonnoir / creusage. Mode d'emploi en tête du fichier.
+  Pour comparer un réglage : copier `sable-de-minuit.js`, le modifier, lancer avec `SDM=chemin/copie.js`.
+- Après chaque changement de prix ou de vitesse, relancer le robot : aucun temps mort de plus de ~15 min.
+- Le robot joue sans s'arrêter ; un vrai joueur va plusieurs fois plus lentement.

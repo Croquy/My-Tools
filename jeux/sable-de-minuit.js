@@ -48,7 +48,7 @@
   var TAO_HAND = 20;      // niveau de ton outil à atteindre pour recruter le premier ouvrier (1re partie seulement)
 
   var RUN = 1;            // secondes pour qu'un sablier plein s'écoule avant d'être vendu
-  var WORKER_RATE = 0.2;  // grains par seconde pour un ouvrier, avant bonus
+  var WORKER_RATE = 0.5;  // grains par seconde pour un ouvrier, avant bonus (0,2 rendait l'entonnoir bien trop rapide face aux ouvriers)
   var MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400, 500];
 
   // Percer jusqu'à la strate suivante prend du temps réel (en secondes), même appli fermée.
