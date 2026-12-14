@@ -140,7 +140,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.13.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.13.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -376,7 +376,6 @@ gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(try
 
 // ---------- Inventaire ----------
 function refreshInv(){const e=$('inv');let h='';
-  if(S.rep>0)h+=`<span class="chip" data-o="1">⭐ ${fmt(S.rep)} · ×${fmt(M.repMult(S))}</span>`;
   if(S.boost)h+=`<span class="chip hot">🌠 ${S.boost.k==='w'?'⛏':'🪙'}×2 · ${mmss(S.boost.t)}</span>`;
   if(S.offer)h+=`<span class="chip hot" data-o="c">💭 Commande ! · ${mmss(S.offer.t)}</span>`;
   if(S.order){const b=M.orderBand(S.order);h+=`<span class="chip hot" data-o="c">💭 ${M.shapeOf(S.order.shape).n} · couche ${b+1}/${S.order.cols.length} · ${mmss(S.order.t)}</span>`}if(e.innerHTML!==h)e.innerHTML=h;e.hidden=!h} // le sable en réserve s'affiche sur chaque strate du désert
@@ -671,7 +670,7 @@ let lastUI=0,cpsAcc=[],remind=false;
 function tickUI(force){
   $('coins').textContent=fmt(S.coins)+' 🪙';
   const now=Date.now();cpsAcc=cpsAcc.filter(x=>now-x.t<30000);const span=Math.max(5,Math.min(30,(now-(cpsAcc[0]?cpsAcc[0].t:now))/1000));
-  const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;$('cps').textContent=cps>0?`${fmt(cps)}/s`:'';
+  const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;$('cps').textContent=[cps>0?`${fmt(cps)}/s`:'',S.rep>0?`⭐×${fmt(M.repMult(S))}`:''].filter(Boolean).join(' · ');
   {const g=goalText();$('goal').textContent=g;$('goal').hidden=!g}refreshInv();
   if(!remind&&now-S.born>2*864e5&&now-(S.lastBackup||0)>7*864e5){remind=true;setTimeout(()=>toast('Petit rappel : télécharge ta sauvegarde de temps en temps (⚙ → Sauvegarde).',5000),4000)}
   $('tDig').classList.toggle('has',canDig());$('tDrill').classList.toggle('has',canDrill());$('tGlass').classList.toggle('has',canGlass());$('tUp').classList.toggle('has',canUp());
