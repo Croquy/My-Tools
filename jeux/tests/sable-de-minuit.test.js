@@ -230,3 +230,12 @@ test('quêtes : une vieille partie saute celles déjà réussies, sans les payer
   const d = M.load(JSON.parse(JSON.stringify(old)), 0);
   assert.strictEqual(M.QUESTS[d.quest].n, 'Débloque une amélioration (Mon étal)'); assert.strictEqual(d.coins, old.coins);
 });
+
+test('synergies : l\'ouvrier du dessous aide celui du dessus (+1 % par niveau), dès son niveau 50', () => {
+  const s = M.newState(0); s.depth = 2; s.coins = 1e12; s.workers[0] = 10; s.workers[1] = 49;
+  assert.ok(!M.buyUp(s, 's_1'), 'Lili doit atteindre le niveau 50');
+  const before = M.production(s, 0); s.workers[1] = 50;
+  assert.ok(M.buyUp(s, 's_1'));
+  assert.ok(Math.abs(M.production(s, 0) / before - 1.5) < 1e-9, 'Tao creuse ×1,5 avec Lili niveau 50');
+  assert.strictEqual(M.stallLevel(s), 1, 'les synergies ne comptent pas dans le niveau de l\'étal');
+});

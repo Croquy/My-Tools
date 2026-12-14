@@ -125,17 +125,37 @@
     { id: 'u_poussiere',t: 6, dep: 12, c: 3e17,  k: 'w',  a: 11, m: 2, who: 11, n: 'Poussière de lune', q: 'Une pincée, et le sable d\'étoile se laisse faire.' },
     { id: 'u_marchand', t: 6, dep: 12, c: 1e18,  k: 'p',  m: 1.6,   who: 11, n: 'Sablier du Marchand',  q: 'Il l\'aurait vendu bien plus cher. Mais il dort.' }
   ];
+  // Synergies (t 0 : hors rangs de l'étal) : l'ouvrier de la strate b aide celui du dessus (a = b - 1) :
+  // a creuse +1 % par niveau de b. Elles redonnent de l'intérêt aux premières strates. Débloquées quand b atteint SYN_LV.
+  var SYN_LV = 50, SYN_PER = 0.01;
+  [
+    ["Je passe le sable doré à Tao, il me rend le blond. On s'entend bien."],
+    ['Lili creuse plus vite quand je lui raconte des histoires.'],
+    ["Bran tient l'échelle, je tiens la lampe."],
+    ['Une chanson pour Maëlle, et la terre rouge s\'adoucit.'],
+    ["J'ai appris à Rosie les vieux gestes. Elle les fait mieux que moi."],
+    ['Gaspard ralentit, alors je porte ses seaux.'],
+    ["Je note tout pour Kaï. Il oublie toujours où il a creusé."],
+    ['Ma lanterne éclaire aussi le carnet de Blanche.'],
+    ["La mousse garde aussi la lanterne d'Elio au frais."],
+    ['Je fredonne, Jade arrose. Tout pousse.'],
+    ["Iris chante, je veille. Le sable d'étoile écoute."]
+  ].forEach(function (x, k) {
+    var b = k + 1, c = 3 * 10 * Math.pow(18, b) * Math.pow(1.10, SYN_LV);
+    UPGRADES.push({ id: 's_' + b, t: 0, dep: b + 1, c: +c.toPrecision(2), k: 'syn', a: b - 1, b: b, who: b, n: 'Coup de main', q: x[0] });
+  });
   var UP_TIERS = 6;
   function hasUp(s, id) { return s.up.indexOf(id) >= 0; }
   function upOf(id) { for (var i = 0; i < UPGRADES.length; i++) if (UPGRADES[i].id === id) return UPGRADES[i]; return null; }
   // Niveau de l'étal : 1 + nombre de niveaux d'améliorations entièrement achetés.
   function stallLevel(s) { var L = 1; for (var t = 1; t <= UP_TIERS; t++) { var all = UPGRADES.every(function (u) { return u.t !== t || hasUp(s, u.id); }); if (all) L = t + 1; else break; } return L; }
-  function upVisible(s, u) { return u.t <= stallLevel(s); }
+  function upVisible(s, u) { return u.t === 0 ? s.depth >= u.dep : u.t <= stallLevel(s); } // une synergie n'apparaît qu'une fois sa strate atteinte
   // L'ouvrier qui propose l'amélioration (et celui qu'elle concerne) doit déjà être recruté.
   // Une amélioration propre à un ouvrier (k 'w' avec a) attend qu'il atteigne le palier UP_LV : elle accompagne ce palier.
   var UP_LV = 25;
   function upLevelNeed(u) { return u.k === 'w' && u.a != null ? UP_LV : 1; }
-  function upReady(s, u) { return s.depth >= u.dep && s.workers[u.who] > 0 && (u.a == null || s.workers[u.a] >= upLevelNeed(u)); }
+  function upReady(s, u) { return s.depth >= u.dep && s.workers[u.who] > 0 && (u.a == null || s.workers[u.a] >= upLevelNeed(u)) && (u.b == null || s.workers[u.b] >= SYN_LV); }
+  function synMult(s, i) { var b = i + 1; return b < s.workers.length && hasUp(s, 's_' + b) ? 1 + SYN_PER * s.workers[b] : 1; }
   function canUp(s, id) { var u = upOf(id); return !!u && !hasUp(s, id) && upVisible(s, u) && upReady(s, u) && s.coins >= u.c - 1e-9; }
   function buyUp(s, id) { if (!canUp(s, id)) return false; s.coins -= upOf(id).c; s.up.push(id); return true; }
   // Produit des bonus d'un type (et d'une strate pour k = 'w').
@@ -408,7 +428,7 @@
     return d;
   }
 
-  function production(s, i) { return i < s.depth ? boostMult(s, 'w') * tapMult(s) * s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
+  function production(s, i) { return i < s.depth ? boostMult(s, 'w') * tapMult(s) * synMult(s, i) * s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
   function toolTier(s) { for (var t = TOOLS.length - 1; t > 0; t--) if (s.hand >= TOOLS[t].lv) return t; return 0; }
   function handPower(l) { var m = 1; for (var k = 0; k < HAND_X2.length; k++) if (l >= HAND_X2[k]) m *= 1.5; return Math.round(l * m); }
   // Prix pour passer du niveau l à l+1. Le clic ne sert qu'en début de partie : il doit rester bon marché
@@ -586,7 +606,7 @@
   var API = { funnelEnough: funnelEnough, funnelFlow: funnelFlow, grainValue: grainValue, digRate: digRate, orderReserve: orderReserve, flowMode: flowMode, flowBonus: flowBonus,
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
-    PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, QUESTS: QUESTS, questState: questState, questReward: questReward, claimQuest: claimQuest, stormBase: stormBase, UP_LV: UP_LV, upLevelNeed: upLevelNeed, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
+    PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, SYN_LV: SYN_LV, synMult: synMult, QUESTS: QUESTS, questState: questState, questReward: questReward, claimQuest: claimQuest, stormBase: stormBase, UP_LV: UP_LV, upLevelNeed: upLevelNeed, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, eclatBonus: eclatBonus, tapMult: tapMult, TAP_BONUS: TAP_BONUS, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
     slotCost: slotCost, repMult: repMult, offlineCost: offlineCost,
