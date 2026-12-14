@@ -6,6 +6,8 @@
 //   REPU   : réputation gagnée par commande simulée (0 = le robot ne fait pas de commandes)
 //   SDM=chemin/vers/une-copie.js  : tester une variante de l'économie sans toucher au vrai fichier (comparaisons A/B)
 //   DBG=1  : ajoute un état toutes les 30 min (profondeur, forage, pièces, revenu)
+//   TTB=1  : ajoute le tableau « temps pour acheter » et « retour sur investissement » par phase de partie
+//            (temps pour acheter = prix / revenu par seconde ; ROI = prix / revenu par seconde gagné grâce à l'achat)
 //
 // Ce qu'il affiche :
 //   - « TROUS > 5 min » (début, durée) : les temps morts, à garder courts (moins de ~15 min) ;
@@ -17,7 +19,7 @@
 // et lance la tempête quand le foret est bloqué depuis 10 min (ou au bout de 4 h sans nouvelle strate).
 const M=require(process.env.SDM?require('path').resolve(process.env.SDM):'../../sable-de-minuit.js');
 let lastAff=0,gaps2=[];
-let lastBuy=0,gaps=[];function GAP(t){const g=t-lastBuy;if(g>300)gaps.push([lastBuy,g]);lastBuy=t}
+let lastBuy=0,gaps=[],buys=[];function GAP(t){const g=t-lastBuy;if(g>300)gaps.push([lastBuy,g]);lastBuy=t}
 const clone=s=>JSON.parse(JSON.stringify(s));
 function rate(s,T){const c=clone(s);const c0=c.coins;for(let t=0;t<T;t++)M.tick(c,1);return (c.coins-c0)/T}
 function i0locked(s){return M.taoLocked(s)}
@@ -41,15 +43,18 @@ while(t<HORIZON*3600&&!s.won){if(process.env.DBG&&t%1800===0)log.push('  dbg '+(
     else ok=c[0]==='up'?M.buyUp(x,c[1]):M.buy[c[0]](x,c[1]);if(!ok)continue;
     if(c[0]==='shape')x.slots.forEach((sl,k)=>M.setShape(x,k,c[1]));
     x.coins=0;const r=rate(x,120);let sc=(r-base)/c[2];if(c[0]==='unlock')sc*=1.5;if(c[0]==='seller')sc=1;if(c[0]==='shape'&&c[1]==='etoile')sc=1e9;
-    if(!best||sc>best.sc)best={c,sc}}
-   target=best&&best.c}
+    if(!best||sc>best.sc)best={c,sc,base,roi:c[2]/Math.max(1e-9,r-base)}}
+   target=best&&best.c;if(best){target.ttb=best.c[2]/Math.max(1e-9,best.base);target.roi=best.roi}}
   if(target&&s.coins>=target[2]-(target[0]==='unlock'?M.workerCost(s.depth,0)*7:0)){
    const c=target;let ok=c[0]==='up'?M.buyUp(s,c[1]):M.buy[c[0]](s,c[1]);if(ok&&c[0]==='up')mark('étal '+M.stallLevel(s)+' run'+s.storms);if(ok&&c[0]==='shape')s.slots.forEach((sl,k)=>{if(sl.st==='fill')M.setShape(s,k,c[1])});
-   if(ok){GAP(t);if(c[0]==='unlock')pend=1;if(c[0]==='shape')mark('forme '+c[1]);if(c[0]==='slot')mark('sablier '+s.slots.length);if(c[0]==='seller')mark('vendeur');if(c[0]==='funnel'&&s.funnel===1)mark('entonnoir')}
+   if(ok){GAP(t);if(target.ttb!=null)buys.push({run:runT,ttb:target.ttb,roi:target.roi,k:c[0]==='worker'?'ouvrier '+c[1]:c[0]});if(c[0]==='unlock')pend=1;if(c[0]==='shape')mark('forme '+c[1]);if(c[0]==='slot')mark('sablier '+s.slots.length);if(c[0]==='seller')mark('vendeur');if(c[0]==='funnel'&&s.funnel===1)mark('entonnoir')}
    target=null}
   // waiting too long on target -> re-evaluate every 10 min
   if(t%600===0)target=null;
  }
 }
 log.push('ratio entonnoir/creusage '+(M.funnelFlow(s)/Math.max(1,M.digRate(s))).toFixed(1));mark(s.won?'GAGNÉ':'fin');console.log('RIEN D ACHETABLE > 5 min:');for(const [a,g] of gaps2)console.log('  '+(a/3600).toFixed(2)+'h  '+(g/60).toFixed(1)+' min');console.log('TROUS > 5 min (début, durée):');for(const [a,g] of gaps)console.log('  '+(a/3600).toFixed(2)+'h  '+(g/60).toFixed(1)+' min');
+if(process.env.TTB){const ph=[[0,300,'0-5 min'],[300,1800,'5-30 min'],[1800,7200,'30 min-2 h'],[7200,1e9,'après 2 h']];const med=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[a.length>>1]:NaN};const f=x=>isFinite(x)?(x<90?x.toFixed(0)+' s':x<5400?(x/60).toFixed(1)+' min':(x/3600).toFixed(1)+' h'):'-';
+ console.log('TEMPS POUR ACHETER / ROI (médianes, depuis le début de chaque partie) :');for(const [a,b,n] of ph){const q=buys.filter(x=>x.run>=a&&x.run<b);console.log('  '+n.padEnd(11)+' achats '+String(q.length).padStart(4)+'  attente '+f(med(q.map(x=>x.ttb))).padStart(8)+'  ROI '+f(med(q.map(x=>x.roi))).padStart(8))}
+ const ws=buys.filter(x=>x.k.startsWith('ouvrier'));console.log('  ROI des ouvriers : médiane '+f(med(ws.map(x=>x.roi)))+', pire '+f(Math.max(...ws.map(x=>x.roi))))}
 console.log(log.join('\n'));console.log('workers',s.workers.join(','),'funnel',s.funnel,'price',s.price,'tool',s.tool,'coins',M.fmt(s.coins),'inv',s.inv.map(x=>M.fmt(x)).join(' '));
