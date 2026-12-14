@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.18.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.18.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -235,9 +235,10 @@ function drawDesert(now){
   c.font='600 11px Quicksand, sans-serif';c.textBaseline='middle';
   for(let i=0;i<n;i++){const y=sky+i*bh+Math.min((i<S.depth?bh:lockH)/2,14),st=M.STRATA[i];
     if(i<S.depth){pill(c,S.workers[i]?16+2*Math.max(9,Math.min(bh*.34,22)):6,y,`${st.n} · ${fmt(S.inv[i])}`,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`⛏ niv. ${w} · ${fmt(M.production(S,i))}/s`,'right')}
-    else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;pill(c,DW/2,sky+i*bh+Math.min(lockH/2,16),t,'center');
+    else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;
       // tête de foreuse
-      const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()}
+      const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()
+      pill(c,DW/2,sky+i*bh+Math.min(lockH/2,16),t,'center'); /* le texte passe devant la tête de foreuse */}
     else pill(c,DW/2,y,S.depth>=M.maxDepth(S)?'🔒 Foret trop faible':'❔ Strate inconnue · tape pour forer (🔩 Forage)','center')}
   drawFx(c,now,'d');
   c.setTransform(DPR,0,0,DPR,0,0);
@@ -300,6 +301,11 @@ function glassFrame(c,id,cx,top,bot,hw){if(!(hw>2))return;
   for(const up of[true,false]){const y=up?top-ph:bot,g=c.createLinearGradient(0,y,0,y+ph);g.addColorStop(0,lt);g.addColorStop(1,dk);c.fillStyle=g;rrect(c,x0,y,W,ph,ph/2);c.fill();
     c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x0+ph/2,y+.8,W-ph,1);
     if(!up){c.fillStyle=dk;for(const fx of[x0+4,x0+W-4]){c.beginPath();c.arc(fx,y+ph,1.9,0,Math.PI);c.fill()}}}}
+// Décor du mode flux : un cycle par sablier (7 à 13 s), avec un retournement lent et des couleurs tirées parmi tes sables.
+const flowVis=[],FLIP_MS=1600;
+function newVis(sh,now){const av=[];for(let i=0;i<S.depth;i++)if(S.workers[i]||S.inv[i]>1)av.push(i);if(!av.length)av.push(0);
+  const pool=av.slice(),cols=[];for(let b=0;b<sh.bands;b++){if(!pool.length)pool.push(...av);cols.push(pool.splice(Math.random()*pool.length|0,1)[0])}
+  return{sh:sh.id,t0:now,P:7000+Math.random()*6000,layers:cols.map(c=>({c,n:sh.cap/sh.bands})),spark:0}}
 function drawGlass(now){
   {const L=layout(),h=L.cmp?Math.round(Math.max(86,Math.min(130,L.sky-26))):86,gb=$('glassBox'),w=S.slots.length*slotW()+auxW()+'px',hh=h+'px',tp=(L.cmp?Math.round(L.sky-h-4-dScroll):4)+'px';
     // en mode tassé, les sabliers sont posés sur la dune, en bas du ciel
@@ -309,15 +315,21 @@ function drawGlass(now){
   S.slots.forEach((sl,k)=>{
     const R=slotRect(k),sh=M.shapeOf(sl.shape),cx=R.cx,top=9,bot=GH-32,mid=(top+bot)/2,hw=Math.min(R.w*.36,(bot-top)*.4),neck=2.2;
     if(dScroll>8){c.fillStyle='rgba(13,10,26,.55)';rrect(c,R.x+2,0,R.w-4,GH,10);c.fill()}
-    if(flow){ // en flux : le sablier ne se retourne plus, le sable coule doucement en continu
-      const cols=[];for(let i=S.depth-1;i>=0&&cols.length<sh.bands;i--)if(S.workers[i]||S.inv[i]>1)cols.push(i);if(!cols.length)cols.push(0);
-      const per=sh.cap*.62/cols.length,lv=.28+.08*Math.sin(now/4200+k*1.9);
+    if(flow){ // en flux : chaque sablier vit son propre cycle, lent et décalé (pur décor : la vente, elle, est continue)
+      let V=flowVis[k];if(!V||V.sh!==sh.id){V=flowVis[k]=newVis(sh,now);V.t0=now-Math.random()*V.P}
+      let q=(now-V.t0)/V.P;if(q>=1){flowVis[k]=V=newVis(sh,now);q=0}
+      const f=FLIP_MS/V.P;let rot=0;
+      c.save();c.translate(cx,mid);if(q<f){const e=q/f;rot=Math.PI*(e<.5?2*e*e:1-2*(1-e)*(1-e));c.rotate(rot)}c.translate(-cx,-mid);
       glassBack(c,sh.id,cx,top,mid,bot,hw,neck);
-      c.save();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.clip();const yy=stack(c,cols.map(i=>({c:i,n:per})),sh.cap,bot,mid,cx,hw,now);c.restore();
-      c.save();bulb(c,sh.id,cx,top,mid,hw,neck,false);c.clip();stack(c,[{c:cols[0],n:sh.cap*lv}],sh.cap,mid,top,cx,hw,now);c.restore();
-      c.strokeStyle=M.STRATA[cols[0]].col;c.lineWidth=1.5;c.beginPath();c.moveTo(cx,mid);c.lineTo(cx,yy);c.stroke();
-      glassShine(c,sh.id,cx,top,mid,bot,hw,neck);glassFrame(c,sh.id,cx,top,bot,hw);
-      c.font='600 10px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#98fbca';
+      if(q<f){c.save();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.clip();stack(c,V.layers,sh.cap,bot,mid,cx,hw,now);c.restore()}
+      else{const qq=(q-f)/(1-f);let left=qq*sh.cap;const topL=V.layers.map(L=>({...L})),botL=[];
+        for(let i=topL.length-1;i>=0&&left>0;i--){const t=Math.min(topL[i].n,left);topL[i].n-=t;left-=t;botL.push({c:topL[i].c,n:t})}
+        c.save();bulb(c,sh.id,cx,top,mid,hw,neck,false);c.clip();stack(c,topL.slice().reverse(),sh.cap,mid,top,cx,hw,now);c.restore();
+        c.save();bulb(c,sh.id,cx,mid,bot,hw,neck,true);c.clip();const yy=stack(c,botL,sh.cap,bot,mid,cx,hw,now);c.restore();
+        if(qq<.985){const L=topL.filter(x=>x.n>0).pop();c.strokeStyle=L?M.STRATA[L.c].col:'#e8d3a1';c.lineWidth=1.5;c.beginPath();c.moveTo(cx,mid);c.lineTo(cx,yy);c.stroke()}}
+      glassShine(c,sh.id,cx,top,mid,bot,hw,neck);glassFrame(c,sh.id,cx,top,bot,hw);c.restore();
+      if(q<f&&!V.spark){V.spark=1;burst('g',cx,top,M.STRATA[V.layers[0].c].col,6)}
+      c.font='600 10px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=q<f?'#d6fff0':'#98fbca';
       c.fillText(lastCps>0?fmt(lastCps/S.slots.length)+'/s':'…',cx,GH-8);return}
     const layers=sl.seg.map(g=>({c:g.c,n:g.n}));
     let rot=0,run=sl.st==='run'?Math.min(1,sl.t/M.RUN):0;const flip=.14;
