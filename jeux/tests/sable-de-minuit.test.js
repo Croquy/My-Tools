@@ -56,13 +56,14 @@ test('format des nombres', () => {
   assert.strictEqual(M.fmt(999), '999'); assert.strictEqual(M.fmt(1234), '1,23 k'); assert.strictEqual(M.fmt(5e6), '5,00 M');
 });
 
-test('tempête : rien avant la 3e strate, puis des Éclats selon la profondeur', () => {
+test('tempête : rien avant la 3e strate, puis des Éclats selon les pièces gagnées', () => {
   const s = M.newState(0); s.depth = 2; assert.strictEqual(M.storm(s), 0);
-  s.depth = 4; s.coins = 1e6; s.workers[0] = 50; s.shapes.push('fiole'); s.seller = true;
-  const g = M.storm(s); assert.strictEqual(g, 2);
+  s.depth = 4; s.coins = 1e6; s.runEarned = 1e8; s.workers[0] = 50; s.shapes.push('fiole'); s.seller = true;
+  assert.strictEqual(M.stormGain(s, 1e12), 12);
+  const g = M.storm(s); assert.strictEqual(g, 4);
   assert.strictEqual(s.depth, 1); assert.strictEqual(s.coins, 0); assert.strictEqual(s.workers[0], 0);
   assert.ok(s.shapes.includes('fiole') && s.seller, 'formes et marchand gardés');
-  assert.strictEqual(s.eclats, 2);
+  assert.strictEqual(s.eclats, 4);
 });
 
 test('le foret bloque à la 4e strate sans constellation', () => {
@@ -96,7 +97,7 @@ test('améliorations : achat unique, niveau de l\'étal, effacées par la tempê
   assert.ok(!M.canUp(s, 'u_bouton'));                       // visible, mais il faut la 3e strate
   s.depth = 3; assert.ok(!M.canUp(s, 'u_bouton'));            // et que Bran soit recruté
   s.workers[2] = 1; assert.ok(M.canUp(s, 'u_bouton'));
-  M.storm(s); assert.deepStrictEqual(s.up, []); assert.ok(s.lastStorm && s.lastStorm.depth === 3);
+  s.runEarned = 1e9; M.storm(s); assert.deepStrictEqual(s.up, []); assert.ok(s.lastStorm && s.lastStorm.depth === 3);
 });
 
 test('étoile filante : ×2 pendant 2 minutes', () => {
@@ -125,7 +126,7 @@ test('commande ratée : réputation en baisse sans passer sous 0, sable rendu ; 
   s.offer = { shape: 'classique', cols: [0], t: 90 }; M.acceptOrder(s); M.craftPour(s, 0);
   M.orderStep(s, 9999); assert.strictEqual(s.order, null); assert.strictEqual(s.rep, 0); assert.strictEqual(s.inv[0], 100);
   assert.strictEqual(M.load({ price: 3 }, 0).rep, 9);       // ancienne réputation achetée convertie
-  s.rep = 5; s.depth = 5; M.storm(s); assert.strictEqual(s.rep, 0);
+  s.rep = 5; s.depth = 5; s.runEarned = 1e9; M.storm(s); assert.strictEqual(s.rep, 0);
 });
 
 test('outil à niveaux : migration, premier ouvrier verrouillé, puissance', () => {
@@ -152,6 +153,8 @@ test('entonnoir : garde une réserve de chaque sable pour les commandes et puise
 
 test('flux : entonnoir très rapide, le sable est vendu en continu sans retourner les sabliers', () => {
   const s = M.newState(0); s.seller = true; s.funnel = 5; s.depth = 2; s.inv[0] = 5000; s.inv[1] = 5000;
+  assert.ok(!M.flowMode(s));                               // il faut au moins 3 sabliers
+  while (s.slots.length < 3) s.slots.push(JSON.parse(JSON.stringify(s.slots[0])));
   assert.ok(M.flowMode(s));
   const sales = M.tick(s, 1);
   assert.ok(s.coins > 0 && sales.length === 1);
