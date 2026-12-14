@@ -588,14 +588,26 @@ function genTry(li,att){const R=rng(li*7919+101+att*7777),ri=n=>Math.floor(R()*n
 /*GENEND*/
 // Génération dans un processus séparé : l'écran ne se fige plus pendant la recherche d'un niveau.
 let WK=null;const INFO=new Map(),wkCb=new Map(),DAYOF=new Map();
-function wkFail(){WK=null;for(const[,l]of wkCb)l.forEach(f=>f(null));wkCb.clear()}
+/* File d'attente : un seul niveau à la fois dans le processus séparé, les urgents (le niveau qu'on ouvre) passent devant les vignettes du menu. */
+let wq=[],wBusy=false;function wNext(){if(wBusy||!WK||!wq.length)return;const j=wq.shift();wBusy=true;try{WK.postMessage(j)}catch(e){wkFail()}}
+/* Les niveaux déjà calculés sont gardés dans le téléphone (juste le numéro d'essai, pas le niveau entier) : après un rechargement, ils s'ouvrent tout de suite.
+   La signature efface ce cache si le générateur change, sinon on rejouerait le mauvais essai. */
+const GSIG='g'+(document.scripts.length&&[...document.scripts].map(x=>x.textContent.length).join('.'));let GST={};
+try{const o=JSON.parse(localStorage.getItem('sable-gen')||'null');if(o&&o.sig===GSIG)GST=o.l||{}}catch(e){}
+function keep(d){GST[d.li]=[d.a,d.b,d.n];const k=Object.keys(GST);if(k.length>600)k.slice(0,k.length-600).forEach(x=>delete GST[x]);try{localStorage.setItem('sable-gen',JSON.stringify({sig:GSIG,l:GST}))}catch(e){}}
+function wkFail(){WK=null;wq=[];wBusy=false;for(const[,l]of wkCb)l.forEach(f=>f(null));wkCb.clear()}
 try{const sc=[...document.scripts].find(x=>x.textContent.includes('/*GENEND*/')),t=sc.textContent,src=t.slice(t.indexOf('/*GEN*/')+7,t.indexOf('/*GENEND*/'));
   WK=new Worker(URL.createObjectURL(new Blob([src+";onmessage=e=>{const{li,day}=e.data;try{DOVR=day?seasonalPic(new Date(day[0],day[1],day[2])):null;const r=gen0x(li);DOVR=null;const t=r.lv?thumbPx(r.lv):null;postMessage({li,a:r.a,b:r.b,n:r.lv?r.lv.n:'',t},t?[t.px.buffer]:[])}catch(err){DOVR=null;postMessage({li,err:String(err)})}}"],{type:'text/javascript'})));
-  WK.onmessage=e=>{const d=e.data,ok=!d.err;if(ok)INFO.set(d.li,d);const l=wkCb.get(d.li)||[];wkCb.delete(d.li);l.forEach(f=>f(ok?d:null))};WK.onerror=wkFail}catch(e){WK=null}
-function ask(li,day){return new Promise(res=>{if(GC.has(li)||INFO.has(li))return res(INFO.get(li)||true);if(!WK)return res(null);const l=wkCb.get(li);if(l){l.push(res);return}wkCb.set(li,[res]);try{WK.postMessage({li,day:day||DAYOF.get(li)||null})}catch(e){wkFail()}})}
+  WK.onmessage=e=>{const d=e.data,ok=!d.err;wBusy=false;if(ok){INFO.set(d.li,d);keep(d)}setTimeout(wNext,0);const l=wkCb.get(d.li)||[];wkCb.delete(d.li);l.forEach(f=>f(ok?d:null))};WK.onerror=wkFail}catch(e){WK=null}
+for(const k in GST){const v=GST[k];INFO.set(+k,{li:+k,a:v[0],b:v[1],n:v[2]})}
+function ask(li,day,urgent){return new Promise(res=>{if(GC.has(li)||INFO.has(li))return res(INFO.get(li)||true);if(!WK)return res(null);const l=wkCb.get(li);
+  if(l){l.push(res);if(urgent){const i=wq.findIndex(j=>j.li===li);if(i>0)wq.unshift(wq.splice(i,1)[0])}return}
+  wkCb.set(li,[res]);const j={li,day:day||DAYOF.get(li)||null};if(urgent)wq.unshift(j);else wq.push(j);wNext()})}
+/* Prépare à l'avance, sans rien bloquer : le niveau suivant, et les niveaux du jour d'aujourd'hui et de demain. */
+function prefetchDay(d){const id=1000000+dIdx(d);DAYOF.set(id,dayArr(d));ask(id)}
 GHOOK=li=>{const I=INFO.get(li);return I?replay(li,I.a,I.b):null};
-const dayArr=d=>[d.getFullYear(),d.getMonth(),d.getDate()];
-function openDaily(d){const id=1000000+dIdx(d);DAYOF.set(id,dayArr(d));if(GC.has(id)||INFO.has(id)||!WK){custom=dailyLevel(d);load();return}waitUI();ask(id).then(()=>{custom=dailyLevel(d);load()})}
+var dayArr=d=>[d.getFullYear(),d.getMonth(),d.getDate()];
+function openDaily(d){const id=1000000+dIdx(d);DAYOF.set(id,dayArr(d));if(GC.has(id)||INFO.has(id)||!WK){custom=dailyLevel(d);load();return}waitUI();ask(id,null,true).then(()=>{custom=dailyLevel(d);load()})}
 function waitUI(){finished=true;drag=null;$('ov').classList.remove('on');$('info').textContent='Préparation du niveau…'}
 function fromImage(img,K){const w=6,h=Math.max(4,Math.min(7,Math.round(6*img.height/img.width))),W=w*S,H=h*S;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const sc=Math.max(W/img.width,H/img.height),dw=img.width*sc,dh=img.height*sc;x.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);const d=x.getImageData(0,0,W,H).data,N=W*H,px=[];for(let i=0;i<N;i++)px.push([d[i*4],d[i*4+1],d[i*4+2]]);
@@ -627,7 +639,7 @@ function fit(){if(!LW)return;const z=parseFloat(document.body.style.zoom)||1,W=i
   mn.style.height=H+'px';wr.style.width='10px';let other=0;for(const ch of mn.children){if(ch===wr||ch.hidden||ch.id==='menu')continue;const cs=getComputedStyle(ch);if(cs.position==='fixed'||cs.display==='none')continue;other+=ch.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)}
   const cs=getComputedStyle(mn),avH=H-other-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4,avW=mn.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);wr.style.width=Math.max(120,Math.min(avW,avH*LW/LH))+'px'}
 addEventListener('resize',()=>fit());addEventListener('DOMContentLoaded',()=>fit());
-function load(){if(!custom&&!GC.has(li)&&!INFO.has(li)&&WK){const want=li;waitUI();ask(li).then(()=>{if(li===want&&!custom)load()});return}pendSw=[];L=custom||gen(li);setTimeout(()=>{ask(li+1)},300);L.PF=L.pf||(L.f2?{P:L.f,Q:L.f2}:{P:L.f});R=L.m.length;Cc=L.m[0].length;LW=Cc*CS+2*M;LH=R*CS+2*M;
+function load(){if(!custom&&!GC.has(li)&&!INFO.has(li)&&WK){const want=li;waitUI();ask(li,null,true).then(()=>{if(li===want&&!custom)load()});return}pendSw=[];L=custom||gen(li);setTimeout(()=>{ask(li+1);ask(li+2);if(L.daily){const q=L.daily.split('-').map(Number),n=new Date(q[0],q[1]-1,q[2]+1);if(!isNaN(n))prefetchDay(n)}},300);L.PF=L.pf||(L.f2?{P:L.f,Q:L.f2}:{P:L.f});R=L.m.length;Cc=L.m[0].length;LW=Cc*CS+2*M;LH=R*CS+2*M;
   cv.width=LW*2;cv.height=LH*2;fit();
   floor=new Uint8Array(R*Cc);occ=new Int32Array(R*Cc);blocks=[];const by={};const rect={};
   for(let r=0;r<R;r++)for(let c=0;c<Cc;c++){const ch=L.m[r][c];if(L.PF[ch]){const q=rect[ch]||(rect[ch]={r0:99,c0:99,r1:-1,c1:-1});q.r0=Math.min(q.r0,r);q.c0=Math.min(q.c0,c);q.r1=Math.max(q.r1,r);q.c1=Math.max(q.c1,c);continue}
@@ -903,6 +915,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image
   img.onerror=()=>{$('hint').textContent='Image illisible, essaie une autre.'};img.src=URL.createObjectURL(f);e.target.value=''};
 let last=performance.now();function loop(now){const dt=Math.min(50,now-last);last=now;if(blocks){update(dt,now);draw(now)}requestAnimationFrame(loop)}
 load();requestAnimationFrame(loop);
+setTimeout(()=>{const t=new Date();prefetchDay(t);const m=new Date(t);m.setDate(m.getDate()+1);prefetchDay(m)},1500);
 }
 </script>
 </body>
