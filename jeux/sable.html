@@ -726,6 +726,7 @@ function spread(P){const g=P.g,gs=P.gs,GW=P.GW,GH=P.GH,top=new Int16Array(GW);fo
 function gravity(P){for(let i=0;i<10;i++)spread(P);const g=P.g,gs=P.gs,GW=P.GW,GH=P.GH;for(let y=GH-2;y>=0;y--){const l=Math.random()<.5;for(let n=0;n<GW;n++){const x=l?n:GW-1-n,k=y*GW+x;if(!g[k])continue;const d=k+GW;
   if(!g[d]){g[d]=g[k];gs[d]=gs[k];g[k]=0;continue}if(Math.random()<.5||stk[g[k]-1])continue;const a=Math.random()<.5?-1:1;for(const dx of[a,-a]){const xx=x+dx;if(xx<0||xx>=GW)continue;if(!g[d+dx]&&!g[k+dx]){g[d+dx]=g[k];gs[d+dx]=gs[k];g[k]=0;break}}}}}
 let gAcc=0;
+const SPECK=24;
 function update(dt,now){gAcc+=dt;let gs_=0;while(gAcc>=40&&gs_<3){gAcc-=40;gs_++;pics.forEach(gravity)}
   for(const b of blocks){const e=b.slow&&now<b.slow?.86:.6;b.ox*=e;b.oy*=e;if(Math.abs(b.ox)<.3)b.ox=0;if(Math.abs(b.oy)<.3)b.oy=0}
   for(const b of blocks){if(b.st!=='live'||b.ice||b.lock||b.myst||!b.armed||b.got>=b.cap)continue;let n=RATE;const zs=zones(b);if(!zs.length)continue;
@@ -740,7 +741,7 @@ function update(dt,now){gAcc+=dt;let gs_=0;while(gAcc>=40&&gs_<3){gAcc-=40;gs_++
     if(!blocks.some(x=>(x.st==='live'||x.st==='queue')&&x!==b&&x.seq.includes(c))&&!(b.st==='live'&&b.seq.includes(c))&&cnt[c]>0&&!INF)sweep(c,b)}}
   if(INF)infTick(now,fin);
   else if(pendSw.length&&!parts.length&&!drag&&now-lastAbs>1200&&!blocks.some(x=>(x.st==='live'||x.st==='queue')&&!x.ice&&x.seq.some(c=>cnt[c]>0))){const[c,b]=pendSw.shift();if(cnt[c]>0)sweep(c,b);lastAbs=now}
-  else if(!finished&&total>0&&total<=start*.02&&!parts.length&&!drag&&now-lastAbs>1500&&!blocks.some(x=>(x.st==='live'||x.st==='queue')&&!x.ice&&x.seq.some(c=>cnt[c]>0))){const lb=blocks.filter(x=>x.st==='live'&&!x.ice);const any=lb[0]||blocks[0];
+  else if(!finished&&total>0&&total<=start*.02&&!parts.length&&!drag&&now-lastAbs>1500&&(!blocks.some(x=>(x.st==='live'||x.st==='queue')&&!x.ice&&x.seq.some(c=>cnt[c]>0))||(total<=SPECK&&now-lastAbs>9000))){const lb=blocks.filter(x=>x.st==='live'&&!x.ice);const any=lb[0]||blocks[0];
     cnt.forEach((v,c)=>{if(v>0){const bb=lb.find(x=>x.seq.includes(c))||any;sweep(c,bb)}});pendSw=[];let f=0;for(const x of lb){x.got=x.shown=x.cap;x.st='fade';x.t=now;f++;if(x.key)keys++}if(f){done+=f;reocc()}lastAbs=now}
   if(fin){if(belt)moveBelt(now);if(pipe)pipe.due+=fin}
   if(pipe&&pipe.q.length){if(!drag&&now-lastAbs>6000&&now-(pipe.last||0)>6000){pipe.due=Math.max(pipe.due,1)}if(pipe.due>0&&!drag&&releasePipe(now)){pipe.due--;pipe.last=now;lastAbs=now}}
@@ -801,6 +802,9 @@ function drawBelt(now){const{r,d}=belt,y=M+r*CS,off=((now/40)%12)*d;ctx.save();c
   ctx.strokeStyle='rgba(90,100,125,.35)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();for(let x=M-24+off;x<M+Cc*CS+24;x+=12){ctx.moveTo(x-3*d,y+CS/2-6);ctx.lineTo(x+3*d,y+CS/2);ctx.lineTo(x-3*d,y+CS/2+6)}ctx.stroke();ctx.restore();ctx.lineCap='butt';ctx.fillStyle='rgba(90,100,125,.45)';for(const yy of[y-3,y+CS+1])rr(M-8,yy,Cc*CS+16,2.5,1.2),ctx.fill();ctx.fillStyle='#7d8aa6';for(const xx of[M-9,M+Cc*CS+3]){ctx.beginPath();ctx.arc(xx+3,y+CS/2,5,0,7);ctx.fill()}}
 function drawPipe(now){const{r,c,q}=pipe,fl=c===0,y=M+r*CS+CS/2,x=fl?0:LW-12;ctx.fillStyle='#7d8aa6';rr(x,y-12,12,24,5);ctx.fill();ctx.fillStyle='#4e5872';rr(fl?x+8:x,y-14,4,28,2);ctx.fill();if(q.length&&Math.sin(now/260)>.6){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(fl?x+15:x-3,y,2,0,7);ctx.fill()}
 }
+// Derniers grains : un anneau qui pulse les montre (ils peuvent être minuscules ou de la couleur du fond).
+function drawSpecks(now){if(finished||INF||total<=0||total>60||parts.length||now-lastAbs<1500)return;const t=(Math.sin(now/280)+1)/2;ctx.save();ctx.strokeStyle='#ffc933';ctx.lineWidth=3;ctx.globalAlpha=.55+.4*t;
+  for(const P of pics){if(P.ice)continue;const px=M+P.c*CS,py=M+P.r*CS,pw=P.w*CS,ph=P.h*CS,seen=new Set();for(let k=0;k<P.g.length;k++)if(P.g[k]){const x=k%P.GW,y=(k/P.GW)|0,key=((x/S)|0)+','+((y/S)|0);if(seen.has(key))continue;seen.add(key);ctx.beginPath();ctx.arc(px+(x+.5)*pw/P.GW,py+(y+.5)*ph/P.GH,12+6*t,0,7);ctx.stroke()}}ctx.restore()}
 function draw(now){ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,LW,LH);
   ctx.fillStyle=TH.panel;for(let r=0;r<R;r++)for(let c=0;c<Cc;c++)if(L.m[r][c]!==' '){rr(M+c*CS-8,M+r*CS-8,CS+16,CS+16,16);ctx.fill()}
   for(let r=0;r<R;r++)for(let c=0;c<Cc;c++)if(floor[r*Cc+c]){ctx.fillStyle=TH.cell;rr(M+c*CS+2,M+r*CS+2,CS-4,CS-4,7);ctx.fill()}
@@ -811,6 +815,7 @@ function draw(now){ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,LW,LH);
     if(P.ice){ctx.fillStyle='rgba(198,236,248,.62)';ctx.fillRect(px,py,pw,ph);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=10;ctx.beginPath();for(let t=-ph;t<pw;t+=46){ctx.moveTo(px+t,py+ph);ctx.lineTo(px+t+ph,py)}ctx.stroke();
       ctx.lineWidth=3;ctx.strokeStyle='#86cbe4';rr(px+3,py+3,pw-6,ph-6,8);ctx.stroke();ctx.fillStyle='#1b5e7a';ctx.font='700 30px Outfit,sans-serif';ctx.textAlign='center';ctx.fillText(P.ice,px+pw/2,py+ph/2+10)}
     ctx.restore()}
+  drawSpecks(now);
   if(belt)drawBelt(now);
   for(const b of blocks){if(b.st==='gone'||b.st==='queue')continue;const al=b.st==='fade'?Math.max(0,1-(now-b.t)/400):1;ctx.globalAlpha=al;
     if(b.ice||b.wasIce){blockPath(b,3,10);ctx.fillStyle='#86cbe4';ctx.fill();blockPath(b,5,8);ctx.fillStyle='#c6ecf8';ctx.fill();
