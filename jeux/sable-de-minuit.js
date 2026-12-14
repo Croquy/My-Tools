@@ -396,13 +396,15 @@
   // En flux : l'entonnoir remplit un sablier en moins d'1,5 s. On ne retourne plus chaque sablier :
   // le sable coule en continu, vendu au prix de la plus belle forme, sans limite de nombre de sabliers.
   function flowMode(s) { return !!s.seller && s.slots.length >= 3 && funnelRate(s.funnel) * upMult(s, 'f') * 1.5 >= shapeOf(bestShape(s)).cap; }
+  // En flux, chaque sablier au-delà du 3e ajoute +10 % au prix de vente.
+  function flowBonus(s) { return flowMode(s) ? 1 + 0.1 * Math.max(0, s.slots.length - 3) : 1; }
   function flowSell(s, amt, sales) {
     var sh = shapeOf(bestShape(s)), keep = orderReserve(s), sur = [], tot = 0, i;
     for (i = 0; i < s.depth; i++) { sur[i] = Math.max(0, s.inv[i] - keep); tot += sur[i]; }
     var take = Math.min(amt, tot); if (take <= 1e-9) return;
     var val = 0;   // on puise dans chaque sable selon ce qu'il dépasse de la réserve : les strates baissent ensemble
     for (i = 0; i < s.depth; i++) { var t = take * sur[i] / tot; s.inv[i] -= t; val += t * STRATA[i].v; }
-    var g = boostMult(s, 'p') * val * sh.mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s);
+    var g = boostMult(s, 'p') * val * sh.mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s) * flowBonus(s);
     s.coins += g; s.earned += g; s.runEarned = (s.runEarned || 0) + g;
     s.flowSold = (s.flowSold || 0) + take / sh.cap; while (s.flowSold >= 1) { s.sold++; s.flowSold--; }
     var one = g * sh.cap / take; if (one > s.best) s.best = one;
@@ -473,7 +475,7 @@
     return (m < 10 ? m.toFixed(2) : m < 100 ? m.toFixed(1) : Math.floor(m).toString()).replace('.', ',') + ' ' + SUF[e];
   }
 
-  var API = { orderReserve: orderReserve, flowMode: flowMode,
+  var API = { orderReserve: orderReserve, flowMode: flowMode, flowBonus: flowBonus,
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,

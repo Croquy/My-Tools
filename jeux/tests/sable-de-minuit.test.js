@@ -168,3 +168,10 @@ test('constellations Outil de famille et Réputation tenace', () => {
   s.perks.push('outil', 'prix1', 'reput');
   M.storm(s); assert.strictEqual(s.hand, 20); assert.strictEqual(s.rep, 4);
 });
+
+test('flux : +10 % par sablier au-delà du 3e', () => {
+  const s = M.newState(0); s.seller = true; s.funnel = 5;
+  while (s.slots.length < 5) s.slots.push(JSON.parse(JSON.stringify(s.slots[0])));
+  assert.ok(Math.abs(M.flowBonus(s) - 1.2) < 1e-9);
+  s.seller = false; assert.strictEqual(M.flowBonus(s), 1);
+});
