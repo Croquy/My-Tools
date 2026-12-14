@@ -139,7 +139,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -474,7 +474,7 @@ function renderSheet(){
   }
   else if(k==='glass'){
     sec('💭 Commande d\'un rêveur');
-    help(`Un rêveur passe de temps en temps (seulement quand le jeu est ouvert). Refuser ou laisser passer sa commande ne coûte rien. Si tu acceptes, fabrique son sablier à la main : touche le bon sable pour chaque couche, de bas en haut, avant la fin du temps. Livré : payé ×${M.ORDER_MULT} et +1 ⭐ de réputation (toutes tes ventes ×${String(1.15).replace('.',',')} par ⭐). Raté : −${M.REP_LOSS} ⭐, et ton sable revient. La tempête remet la réputation à zéro.`);
+    help(`Un rêveur passe de temps en temps (seulement quand le jeu est ouvert). Refuser ou laisser passer sa commande ne coûte rien. Si tu acceptes, fabrique son sablier à la main : touche le bon sable pour chaque couche, de bas en haut, avant la fin du temps. Livré : payé ×${M.ORDER_MULT} (au moins 1 min 30 de tes ventes) et +1 ⭐ de réputation (toutes tes ventes ×${String(1.15).replace('.',',')} par ⭐). Raté : −${M.REP_LOSS} ⭐, et ton sable revient. La tempête remet la réputation à zéro.`);
     const rp=el('<p class="note"></p>');B.append(rp);
     upd.push(()=>{const h=`⭐ Réputation <b>${fmt(S.rep)}</b> · ventes ×${fmt(M.repMult(S))} · ${fmt(S.ordersDone||0)} livrée${(S.ordersDone||0)>1?'s':''}`;if(rp.innerHTML!==h)rp.innerHTML=h});
     {const oc=el('<div></div>');B.append(oc);
@@ -541,7 +541,7 @@ function renderSheet(){
   else if(k==='craft'){
     const bk=el('<button class="ghost back2">← Retour au jeu</button>');bk.onclick=()=>openSheet(lastTab);B.append(bk);
     sec('💭 Commande d\'un rêveur');
-    help(`Un rêveur passe de temps en temps (seulement quand le jeu est ouvert). Refuser ou laisser passer sa commande ne coûte rien. Si tu acceptes, fabrique son sablier à la main : touche le bon sable pour chaque couche, de bas en haut, avant la fin du temps. Livré : payé ×${M.ORDER_MULT} et +1 ⭐ de réputation (toutes tes ventes ×1,15 par ⭐). Raté : −${M.REP_LOSS} ⭐, et ton sable revient. La tempête remet la réputation à zéro.`);
+    help(`Un rêveur passe de temps en temps (seulement quand le jeu est ouvert). Refuser ou laisser passer sa commande ne coûte rien. Si tu acceptes, fabrique son sablier à la main : touche le bon sable pour chaque couche, de bas en haut, avant la fin du temps. Livré : payé ×${M.ORDER_MULT} (au moins 1 min 30 de tes ventes) et +1 ⭐ de réputation (toutes tes ventes ×1,15 par ⭐). Raté : −${M.REP_LOSS} ⭐, et ton sable revient. La tempête remet la réputation à zéro.`);
     const sw=c=>M.STRATA[c].star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':M.STRATA[c].col;
     const o=S.order||S.offer;
     if(!o){B.append(el(`<p class="note">Le rêveur est reparti. Prochain rêveur dans ~${mmss(Math.max(0,S.orderCd||0))}.</p>`));return}
@@ -565,7 +565,7 @@ function renderSheet(){
     {const loop=()=>{if(!cv.isConnected)return;draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
     upd.push(()=>{const ord=S.order||S.offer;if(!ord)return;const cb=S.order?M.orderBand(S.order):-1;
       lis.forEach((li,j)=>{li.classList.toggle('cur',j===cb);li.classList.toggle('ok',!!S.order&&S.order.got[j]>=per-1e-9)});
-      pay.innerHTML=S.order?`${M.orderBand(S.order)<0?'✅ Plein':'⏱ '+mmss(S.order.t)} · payé ~${fmt(M.orderValue(S,S.order))}\u00a0🪙`:`Payé ~${fmt(M.orderValue(S,S.offer))}\u00a0🪙 · ⏱\u00a0${mmss(M.orderSecs(sh))} pour le faire<br>Repart dans ${mmss(S.offer.t)}`});
+      pay.innerHTML=S.order?`${M.orderBand(S.order)<0?'✅ Plein':'⏱ '+mmss(S.order.t)} · payé ${fmt(M.orderValue(S,S.order))}\u00a0🪙`:`Payé ${fmt(M.orderValue(S,S.offer))}\u00a0🪙 · ⏱\u00a0${mmss(M.orderSecs(sh))} pour le faire<br>Repart dans ${mmss(S.offer.t)}`});
     if(!live){const bt=el('<div class="col2" style="flex-direction:row"><button class="acc" style="flex:1">Accepter</button><button class="ghost dec" style="flex:1">Refuser</button></div>');
       bt.querySelector('.acc').onclick=()=>{M.acceptOrder(S);save();renderSheet()};bt.querySelector('.dec').onclick=()=>{M.declineOrder(S);save();openSheet(lastTab)};B.append(bt);return}
     const send=el('<button class="acc send">📦 Envoyer au rêveur</button>');B.append(send);

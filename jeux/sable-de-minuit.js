@@ -232,10 +232,22 @@
   }
   // Couche en cours de la commande (-1 : toutes pleines).
   function orderBand(o) { var per = shapeOf(o.shape).cap / o.cols.length; for (var b = 0; b < o.cols.length; b++) if (o.got[b] < per - 1e-9) return b; return -1; }
+  // Revenu approximatif par seconde : ce que l'entonnoir peut verser (ou ce que les ouvriers creusent, si c'est moins),
+  // au prix moyen du sable creusé, dans la plus belle forme disponible.
+  function incomeRate(s) {
+    var dug = 0, val = 0;
+    for (var i = 0; i < s.depth; i++) { var p = production(s, i); dug += p; val += p * STRATA[i].v; }
+    if (dug <= 0) return 0;
+    var grains = Math.min(dug, funnelRate(s.funnel) * upMult(s, 'f'));
+    return grains * (val / dug) * shapeOf(bestShape(s)).mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s);
+  }
+  // Prix d'une commande : ses grains ×3, et jamais moins que ORDER_FLOOR secondes de tes ventes (sinon elle ne vaudrait rien plus tard).
+  var ORDER_FLOOR = 90;
   function orderValue(s, o) {
     var sh = shapeOf(o.shape), per = sh.cap / sh.bands, v = 0;
     o.cols.forEach(function (c) { v += per * STRATA[c].v; });
-    return ORDER_MULT * boostMult(s, 'p') * v * sh.mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s);
+    var raw = ORDER_MULT * v * sh.mult * repMult(s) * perkPrice(s) * upMult(s, 'p') * stallMult(s);
+    return boostMult(s, 'p') * Math.max(raw, ORDER_FLOOR * incomeRate(s));
   }
   // Une tape sur la couleur c : verse dans la couche en cours si c'est la bonne couleur.
   // Renvoie -1 (mauvaise couleur), 0 (plus de ce sable, ou déjà plein) ou les grains versés. Plein : il reste à l'envoyer (sendOrder).
@@ -430,7 +442,7 @@
   }
 
   var API = {
-    BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
+    BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
