@@ -158,7 +158,7 @@
     var slots = has(s, 'etal') ? s.slots.length : 1;
     s.coins = 0; s.inv = STRATA.map(function () { return 0; }); s.workers = keep || STRATA.map(function () { return 0; });
     s.depth = has(s, 'profond') ? 3 : 1; s.drill = 0; s.tool = 0; s.price = 0;
-    s.funnel = has(s, 'entonnoir') ? 3 : 1; s.boost = null; s.order = null; s.orderCd = 60;
+    s.funnel = has(s, 'entonnoir') ? 3 : 0; s.boost = null; s.order = null; s.orderCd = 60;
     if (has(s, 'depart')) s.workers[0] = Math.max(s.workers[0], 10);
     s.slots = []; for (var k = 0; k < slots; k++) s.slots.push(newSlot(bestShape(s)));
     s.runStart = s.last; s.runEarned = 0;
@@ -175,14 +175,14 @@
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(5.5, i) * Math.pow(1.15, n)); }
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
   function funnelRate(l) { return l <= 0 ? 0 : 3 * Math.pow(2.2, l - 1); }      // grains/s versés par sablier
-  function funnelCost(l) { return Math.round(80 * Math.pow(7, l)); }              // prix pour passer au niveau l+1
+  function funnelCost(l) { return l <= 0 ? 600 : Math.round(560 * Math.pow(7, l - 1)); }              // prix pour passer au niveau l+1
   function slotCost(n) { return Math.round(500 * Math.pow(22, n - 1)); }            // prix du sablier n+1 (n = déjà possédés)
   var MAX_SLOTS = 6;
   function priceMult(l) { return Math.pow(1.5, l); }
   function priceCost(l) { return Math.round(1000 * Math.pow(15, l)); }
   var OFFLINE_H = [1, 2, 4, 8, 12, 24];
   function offlineCost(l) { return Math.round(2000 * Math.pow(25, l)); }
-  var SELLER_COST = 50;
+  var SELLER_COST = 1000;
 
   // ---- Étoile filante : un bonus de 2 minutes quand on la touche ----
   var BOOST_SECS = 120;
@@ -210,7 +210,7 @@
     return {
       v: 1, coins: 0, earned: 0, inv: STRATA.map(function () { return 0; }),
       depth: 1, drill: 0, tool: 0, workers: STRATA.map(function () { return 0; }),
-      funnel: 1, seller: false, price: 0, offline: 0,
+      funnel: 0, seller: false, price: 0, offline: 0,
       shapes: ['classique'], slots: [newSlot('classique')],
       sold: 0, taps: 0, best: 0, won: false, story: -1, met: [],
       up: [], lastStorm: null, boost: null, stars: 0, order: null, orderCd: 60, ordersDone: 0, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
