@@ -135,13 +135,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="toast" id="toast" hidden></div>
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
 
-<script src="sable-de-minuit.js?v=2.24.0"></script>
+<script src="sable-de-minuit.js?v=2.24.1"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.24.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.24.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -503,10 +503,10 @@ function renderSheet(){
       const stt=el('<div class="stats"><span></span><span></span></div>');hr.querySelector('small').replaceWith(stt);
       const pb=el('<div class="bar pal"><i></i></div>');hr.querySelector('.tx').append(pb);
       upd.push(()=>{const n=S.hand,t=nx(),pv=M.TOOLS[M.toolTier(S)].lv;hl.textContent=`niv.\u00a0${n}`;pf.style.backgroundImage=`url(img/outils/o${M.toolTier(S)}.webp)`;
-        const [a1,a2]=stt.children;{const real=M.tapPower(S),base=M.handPower(n);a1.textContent=real>base?`👆 ${fmt(real)}/tape (${fmt(base)} de base)`:`👆 ${fmt(real)}/tape`}a2.textContent=t?`🏅 ${t.n} niv.\u00a0${t.lv}`:'🏅 au max';
+        const [a1,a2]=stt.children;{const real=M.tapPower(S),base=M.handPower(n);a1.textContent=real>base?`👆 ${fmt(real)}/tape (${fmt(base)} de base)`:`👆 ${fmt(real)}/tape`;a1.title='Dans le sable blond ; plus bas, le sable est plus dur'}a2.textContent=t?`🏅 ${t.n} niv.\u00a0${t.lv}`:'🏅 au max';
         pb.style.visibility=t?'visible':'hidden';if(t)pb.firstChild.style.width=(100*(n-pv)/(t.lv-pv)).toFixed(1)+'%'});
       B.append(hr)}
-    help(`Toi d'abord : chaque niveau te fait creuser plus fort à chaque tape, et ton outil change à certains niveaux. Ensuite, chaque strate a son ouvrier, qui creuse tout seul (⛏ grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (🏅, la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes. Le tout premier n'arrive qu'une fois ton outil au niveau ${M.TAO_HAND}.`);
+    help(`Toi d'abord : chaque niveau te fait creuser plus fort à chaque tape, et ton outil change à certains niveaux (tes tapes rapportent alors 1,5 fois plus). Plus une strate est profonde, plus son sable est dur : une tape y donne moins de grains, mais chaque grain vaut plus. Ensuite, chaque strate a son ouvrier, qui creuse tout seul (⛏ grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (🏅, la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes. Le tout premier n'arrive qu'une fois ton outil au niveau ${M.TAO_HAND}.`);
     for(let i=0;i<S.depth;i++){const st=M.STRATA[i];
       const known=()=>S.workers[i]>0||S.met.includes(i);
       const wr=row('',()=>known()?`${WNAME[i]} · ${st.n}`:`???? · ${st.n}`,'',

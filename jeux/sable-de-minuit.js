@@ -44,7 +44,7 @@
     { n: 'Foreuse',          lv: 200 },
     { n: 'Pelle lunaire',    lv: 400 }
   ];
-  var HAND_X2 = [25, 50, 100, 200, 400]; // à chacun de ces niveaux, tes tapes rapportent deux fois plus
+  var HAND_X2 = [25, 50, 100, 200, 400]; // à chacun de ces niveaux (nouvel outil), tes tapes rapportent 1,5 fois plus
   var TAO_HAND = 20;      // niveau de ton outil à atteindre pour recruter le premier ouvrier (1re partie seulement)
 
   var RUN = 1;            // secondes pour qu'un sablier plein s'écoule avant d'être vendu
@@ -331,7 +331,7 @@
 
   function production(s, i) { return i < s.depth ? boostMult(s, 'w') * s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
   function toolTier(s) { for (var t = TOOLS.length - 1; t > 0; t--) if (s.hand >= TOOLS[t].lv) return t; return 0; }
-  function handPower(l) { var m = 1; for (var k = 0; k < HAND_X2.length; k++) if (l >= HAND_X2[k]) m *= 2; return l * m; }
+  function handPower(l) { var m = 1; for (var k = 0; k < HAND_X2.length; k++) if (l >= HAND_X2[k]) m *= 1.5; return Math.round(l * m); }
   // Prix pour passer du niveau l à l+1. Le clic ne sert qu'en début de partie : il doit rester bon marché
   // et monter vite, bien moins cher que les ouvriers : 5 🪙 au départ, ×1,09 par niveau (les ouvriers : ×1,15).
   function handCost(l) { return Math.ceil(5 * Math.pow(1.09, l - 1)); }
@@ -450,7 +450,10 @@
     return { secs: secs, coins: s.coins - before, grains: s.inv.reduce(function (a, b) { return a + b; }, 0) - grains };
   }
 
-  function tapDig(s, i) { if (i < 0 || i >= s.depth) return 0; var p = tapPower(s); s.inv[i] += p; s.taps++; return p; }
+  // Plus une strate est profonde, plus son sable est dur : une tape y rapporte autant de pièces qu'en surface, mais moins de grains
+  // (divisé par la valeur du grain). Le clic reste utile au début et pour amorcer une strate, sans dépasser les ouvriers.
+  function tapYield(s, i) { return tapPower(s) / STRATA[i].v; }
+  function tapDig(s, i) { if (i < 0 || i >= s.depth) return 0; var p = tapYield(s, i); s.inv[i] += p; s.taps++; return p; }
   function tapPour(s, k) { var sl = s.slots[k]; if (!sl) return 0; if (sl.st === 'full') { flip(s, sl); return -1; } return pour(s, sl, tapPourAmount(s)); }
 
   // ---- Achats ----
@@ -504,7 +507,7 @@
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
     slotCost: slotCost, repMult: repMult, offlineCost: offlineCost,
-    newState: newState, load: load, production: production, tapPower: tapPower, tapPourAmount: tapPourAmount,
+    newState: newState, load: load, production: production, tapPower: tapPower, tapYield: tapYield, tapPourAmount: tapPourAmount,
     pour: pour, tick: tick, offline: offline, tapDig: tapDig, tapPour: tapPour, sell: sell, saleValue: saleValue,
     buy: buy, setShape: setShape, shapeOf: shapeOf, bestShape: bestShape, colorsAvail: colorsAvail, fmt: fmt
   };
