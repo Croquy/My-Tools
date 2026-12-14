@@ -174,7 +174,7 @@
   function unlockCost(i) { return i <= 0 ? 0 : Math.round(500 * Math.pow(16, i - 1)); }
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(5.5, i) * Math.pow(1.15, n)); }
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= 2; return m; }
-  function funnelRate(l) { return l <= 0 ? 0 : 3 * Math.pow(2.2, l - 1); }      // grains/s versés par sablier
+  function funnelRate(l) { return l <= 0 ? 0 : 3 * Math.pow(2.2, l - 1); }      // grains/s versés (un sablier à la fois)
   function funnelCost(l) { return l <= 0 ? 600 : Math.round(560 * Math.pow(7, l - 1)); }              // prix pour passer au niveau l+1
   function slotCost(n) { return Math.round(500 * Math.pow(22, n - 1)); }            // prix du sablier n+1 (n = déjà possédés)
   var MAX_SLOTS = 6;
@@ -290,9 +290,11 @@
     autoHire(s);
     for (var i = 0; i < s.depth; i++) s.inv[i] += production(s, i) * dt;
     var r = funnelRate(s.funnel) * upMult(s, 'f');
+    // Un seul entonnoir : il remplit le premier sablier disponible, puis passe au suivant.
+    var left = r * dt;
+    for (var f = 0; f < s.slots.length && left > 1e-9; f++) if (s.slots[f].st === 'fill') left -= pour(s, s.slots[f], left);
     for (var k = 0; k < s.slots.length; k++) {
       var sl = s.slots[k];
-      if (sl.st === 'fill' && r > 0) pour(s, sl, r * dt);
       if (sl.st === 'full' && s.seller) { sl.st = 'run'; sl.t = 0; }
       if (sl.st === 'run') { sl.t += dt; if (sl.t >= RUN) { var g = sell(s, sl); sales.push({ k: k, g: g, od: sl._od, oh: sl._oh }); delete sl._od; delete sl._oh; } }
     }
