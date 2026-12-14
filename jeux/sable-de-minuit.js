@@ -61,24 +61,24 @@
   var FIB = [0, 0, 0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
   var BASE_MAX_DEPTH = 4;   // sans foret amélioré, on ne perce pas plus bas que la terre rouge
   var PERKS = [
-    { id: 'foret1',   n: 'Foret renforcé',      c: 1,  d: 'Forer jusqu\'à la 6e strate (argile grise).' },
+    { id: 'foret1',   n: 'Foret renforcé',      c: 1,  d: 'Ton foret peut descendre jusqu\'à la 6e strate (argile grise).' },
     { id: 'forage2',  n: 'Foreuse huilée',      c: 1,  d: 'Le forage va 2 fois plus vite.' },
     { id: 'depart',   n: 'Équipe de départ',    c: 1,  d: 'Chaque partie commence avec l\'ouvrier du sable blond au niveau 10.' },
     { id: 'prix1',    n: 'Bouche-à-oreille',    c: 2,  d: 'Les sabliers se vendent 2 fois plus cher.' },
     { id: 'entonnoir',n: 'Entonnoir de voyage', c: 2,  d: 'Chaque partie commence avec l\'entonnoir au niveau 3.' },
     { id: 'outil',    n: 'Outil de famille',    c: 2,  d: 'Chaque partie commence avec ton outil au niveau 20.' },
     { id: 'creuse2',  n: 'Chansons d\'ouvriers', c: 3, d: 'Les ouvriers creusent 2 fois plus vite.' },
-    { id: 'foret2',   n: 'Foret de cristal',    c: 5,  d: 'Forer jusqu\'à la 8e strate (gypse blanc).', req: 'foret1' },
+    { id: 'foret2',   n: 'Foret de cristal',    c: 5,  d: 'Ton foret peut descendre jusqu\'à la 8e strate (gypse blanc).', req: 'foret1' },
     { id: 'etal',     n: 'Étal permanent',      c: 5,  d: 'Tu gardes tes emplacements de sablier après la tempête.' },
     { id: 'forage4',  n: 'Foreuse à vapeur',    c: 5,  d: 'Le forage va encore 2 fois plus vite.', req: 'forage2' },
     { id: 'memoire',  n: 'Mémoire du sable',    c: 5,  d: 'Tes ouvriers gardent 10 % de leurs niveaux après la tempête.' },
     { id: 'reput',    n: 'Réputation tenace',   c: 8,  d: 'Tu gardes la moitié de ta réputation ⭐ après la tempête.', req: 'prix1' },
     { id: 'auto',     n: 'Contremaître',        c: 8,  d: 'Fait monter tes ouvriers en niveau tout seul (désactivable).' },
-    { id: 'foret3',   n: 'Foret de lune',       c: 21,  d: 'Forer jusqu\'à la 10e strate (malachite).', req: 'foret2' },
+    { id: 'foret3',   n: 'Foret de lune',       c: 21,  d: 'Ton foret peut descendre jusqu\'à la 10e strate (malachite).', req: 'foret2' },
     { id: 'prix2',    n: 'Renommée',            c: 13, d: 'Les sabliers se vendent encore 3 fois plus cher.', req: 'prix1' },
     { id: 'forage8',  n: 'Foreuse lunaire',     c: 13, d: 'Le forage va encore 2 fois plus vite.', req: 'forage4' },
     { id: 'profond',  n: 'Départ en profondeur',c: 13, d: 'Chaque partie commence directement à la 3e strate.' },
-    { id: 'foret4',   n: 'Foret d\'étoile',     c: 89, d: 'Forer jusqu\'au sable d\'étoile.', req: 'foret3' },
+    { id: 'foret4',   n: 'Foret d\'étoile',     c: 89, d: 'Ton foret peut descendre jusqu\'au sable d\'étoile, la 12e strate.', req: 'foret3' },
     { id: 'eclat',    n: 'Sablier du temps',    c: 21, d: 'La tempête rapporte 50 % d\'Éclats en plus.' }
   ];
   // ---- Améliorations (achat unique, perdues à la tempête) ----
