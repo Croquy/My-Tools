@@ -148,13 +148,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.27.0"></script>
+<script src="sable-de-minuit.js?v=2.27.1"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.27.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.27.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -460,7 +460,13 @@ function refreshInv(){const e=$('inv');let h='';
 const helpOpen=new Set();let sheetKind=null,upd=[],sig='',bulk=(()=>{const b=+localStorage.getItem('sdm-bulk');return [1,10,-1,0].includes(b)&&localStorage.getItem('sdm-bulk')!==null?b:1})(),stormSure=false,stormFx=0;
 const TAB={dig:'tDig',drill:'tDrill',glass:'tGlass',up:'tUp',star:'tStar'};
 const FULL=['opt','soon','craft'];// pages plein écran (masquent le désert)
-function openSheet(k){if(!TAB[k]&&!FULL.includes(k))k='dig';const same=k===sheetKind;if(TAB[k])lastTab=k;sheetKind=k;document.body.classList.toggle('full',FULL.includes(k));try{if(TAB[k])localStorage.setItem('sdm-tab',k)}catch(e){}sig='';renderSheet();if(!same)$('sbody').scrollTop=0;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('cur',b.id===TAB[k]))}
+/* Bouton retour d'Android : une page plein écran ajoute une entrée d'historique ; « retour » ramène aux réglages
+   (depuis « À venir ») ou au jeu, au lieu de quitter l'appli. */
+let histOwn=false,histSkip=false;
+addEventListener('popstate',()=>{if(histSkip){histSkip=false;return}histOwn=false;if(sheetKind==='soon')openSheet('opt');else if(FULL.includes(sheetKind))openSheet(lastTab)});
+function openSheet(k){if(!TAB[k]&&!FULL.includes(k))k='dig';
+  if(FULL.includes(k)&&!histOwn){history.pushState({sdm:1},'');histOwn=true}
+  else if(!FULL.includes(k)&&histOwn){histOwn=false;histSkip=true;history.back()}const same=k===sheetKind;if(TAB[k])lastTab=k;sheetKind=k;document.body.classList.toggle('full',FULL.includes(k));try{if(TAB[k])localStorage.setItem('sdm-tab',k)}catch(e){}sig='';renderSheet();if(!same)$('sbody').scrollTop=0;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('cur',b.id===TAB[k]))}
 function closeSheet(){openSheet(lastTab)}
 $('tDig').onclick=()=>openSheet('dig');$('tDrill').onclick=()=>openSheet('drill');$('tGlass').onclick=()=>openSheet('glass');$('tUp').onclick=()=>openSheet('up');$('tStar').onclick=()=>openSheet('star');let lastTab='dig';$('opt').onclick=()=>openSheet(sheetKind==='opt'||sheetKind==='soon'?lastTab:'opt');
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
@@ -653,6 +659,7 @@ function renderSheet(){
       upd.push(()=>{b.querySelector('small').textContent=fmt(S.inv[c])});pal.append(b)}
   }
   else if(k==='soon'){
+    {const bk=el('<button class="ghost back2">← Retour aux réglages</button>');bk.onclick=()=>openSheet('opt');B.append(bk)}
     B.append(el(`<p class="note">Le désert cache encore des choses. Voici ce qui se prépare, sans tout dévoiler.</p>`));
     SOON.forEach(([ic,n,d])=>B.append(el(`<div class="row"><div class="sw" style="display:grid;place-items:center;font-size:18px;background:rgba(189,147,249,.12)">${ic}</div><div class="tx"><b>${n}</b><small>${d}</small></div></div>`)));
     B.append(el(`<p class="note">L'ordre peut changer selon ce qui manque le plus en jouant.</p>`));
