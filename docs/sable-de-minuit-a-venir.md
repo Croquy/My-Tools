@@ -41,7 +41,7 @@ Modèle de structure : *Revolution Idle* (remises à zéro imbriquées, système
   le temps pour acheter et le ROI (`TTB=1`). Un trou de plus de ~15 min en jeu actif se corrige avant de publier.
 - Un prix qui monte plus vite que le revenu crée un mur d'attente : le forage profond est rythmé par son **temps**
   (qui continue hors ligne), pas par son prix.
-- Durée actuelle du jeu : ~30 h de jeu parfait jusqu'à la 12e strate (2.34), soit quelques jours pour un vrai joueur.
+- Durée actuelle du jeu : ~30 h de jeu parfait jusqu'à la 12e strate (2.33.1), soit quelques jours pour un vrai joueur.
   C'est court pour un jeu de plusieurs mois : la longueur doit venir des prochaines couches (Éclipse, verre…).
 - Une nouvelle couche ne se construit qu'après avoir joué la précédente au ressenti.
 - Toute nouveauté garde les anciennes sauvegardes (champs par défaut dans `load()`, jamais d'effacement).

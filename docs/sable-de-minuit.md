@@ -71,7 +71,7 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - Cibles : quelques secondes entre deux achats au début, 30 s à 3 min en milieu de partie ; ROI d'un ouvrier
   de quelques minutes, jamais plus de ~10 min avant un palier.
 - Réglages qui en découlent (version 2.30) : ouvriers ×1,10 par niveau (×1,15 donnait ~50 min de ROI après 2 h),
-  paliers ×2 aux niveaux 10/25/50 puis ×1,5 tous les 25, forage ×30 par strate (×20 depuis la 2.34), +5 % de prix par Éclat gagné,
+  paliers ×2 aux niveaux 10/25/50 puis ×1,5 tous les 25, forage ×30 par strate (×20 depuis la 2.33.1), +5 % de prix par Éclat gagné,
   +10 % de creusage tant que le joueur tape (`TAP_HEAT` = 2 s).
 - Version 2.31 : tempête dès la 2e strate (`STORM_MIN`), et les améliorations « ×2 sur un ouvrier » attendent son
   niveau 25 (`UP_LV`) : elles accompagnent un palier au lieu d'arriver dès son recrutement.
@@ -98,7 +98,7 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
   (`SYN_LV`). Prix : 3 × le prix du niveau 50 de cet ouvrier. Effacées par la tempête, comme les améliorations.
 - But : redonner de l'intérêt aux premières strates quand les profondes rapportent l'essentiel.
 
-## Forage profond (version 2.34)
+## Forage profond (version 2.33.1)
 - Prix du forage ×20 par strate (au lieu de ×30). Mesuré au robot réaliste sur 72 h :
   | Prix par strate | 3e partie | Pire partie | Jeu terminé (12e strate) |
   |---|---|---|---|

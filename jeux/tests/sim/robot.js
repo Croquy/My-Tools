@@ -14,7 +14,7 @@
 //   - « TROUS > 5 min » (début, durée) : les temps morts, à garder courts (moins de ~15 min) ;
 //   - la chronologie : achats marquants, nouvelles strates, tempêtes (« TEMPÊTE #n +Éclats ») ;
 //   - l'état final (ouvriers, entonnoir, pièces, réserves).
-// Repères (version 2.34, 1200 s d'actif) : tempêtes vers 1 h 15, 3 h 05, 8 h 10, 10 h 55 ; la 2e partie atteint la
+// Repères (version 2.33.1, 1200 s d'actif) : tempêtes vers 1 h 15, 3 h 05, 8 h 10, 10 h 55 ; la 2e partie atteint la
 // 4e strate en 0 h 27 contre 1 h 05 pour la 1re ; jeu terminé (12e strate) vers 30 h de jeu parfait. Avant la 2.33, le robot n'achetait qu'une chose par minute (repères bien plus lents).
 // Le robot joue « parfaitement » sans jamais s'arrêter : un vrai joueur va plusieurs fois plus lentement.
 // Stratégie : chaque minute, il vise ce qui rapporte le plus par pièce, puis dépense le reste d'un coup (achats qui se
