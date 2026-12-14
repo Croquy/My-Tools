@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.23.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.23.1';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -241,7 +241,7 @@ function drawDesert(now){
       // tête de foreuse
       const yy=deep+dr;/* tête de foret : une mèche conique en métal, avec un filet en spirale qui défile (elle tourne), et des grains qui sautent */c.save();c.translate(sx+Math.sin(now/45)*.6,yy-9);c.scale(1.5,1.5);c.fillStyle='#5b5378';c.fillRect(-2.5,-10,5,8);c.fillStyle='#8b84a8';c.fillRect(-5,-3,10,3);const g=c.createLinearGradient(-6,0,6,0);g.addColorStop(0,'#8b84a8');g.addColorStop(.45,'#f1eefc');g.addColorStop(1,'#6b6488');c.beginPath();c.moveTo(-6,0);c.lineTo(6,0);c.lineTo(0,13);c.closePath();c.fillStyle=g;c.fill();c.save();c.clip();c.strokeStyle='rgba(45,36,80,.75)';c.lineWidth=1.4;const o=(now/60)%5;for(let y=-5+o;y<15;y+=5){c.beginPath();c.moveTo(-7,y);c.lineTo(7,y+3);c.stroke()}c.restore();c.restore();for(let k=0;k<3;k++){const a=(now/180+k*2.1)%(Math.PI*2),q=((now/300+k*.33)%1);c.globalAlpha=1-q;c.fillStyle=M.STRATA[Math.min(S.depth,M.STRATA.length-1)].col;c.fillRect(sx+Math.cos(a)*(5+q*8)-1,yy+6-q*8,2,2)}c.globalAlpha=1
       pill(c,DW/2,sky+i*bh+Math.min(lockH/2,16),t,'center',DRILL_IMG); /* le texte passe devant la tête de foreuse */}
-    else if(S.depth>=M.maxDepth(S))pill(c,DW/2,y,`🔒 ${M.STRATA[S.depth].n} : foret trop faible`,'center');else pill(c,DW/2,y,`${M.STRATA[S.depth].n} · tape pour forer`,'center',DRILL_IMG)}
+    else if(S.depth>=M.maxDepth(S))pill(c,DW/2,y,S.storms?`🔒 ${M.STRATA[S.depth].n} : améliore ton foret dans Étoiles`:`🔒 ${M.STRATA[S.depth].n} : il faut une tempête pour un meilleur foret`,'center');else pill(c,DW/2,y,`Prochaine strate : ${M.STRATA[S.depth].n}`,'center',DRILL_IMG)}
   drawFx(c,now,'d');
   c.setTransform(DPR,0,0,DPR,0,0);
   // étoile filante
@@ -478,7 +478,7 @@ function renderSheet(){
   if(k==='drill'){
     sec('Découvrir une nouvelle strate');
     help(`Sous ton sable se cachent d'autres couches, de couleurs différentes, plus rares et plus chères. Pour en découvrir une, tu paies un forage : le foret descend tout seul dans le puits, en vrai temps (il continue appli fermée). Une fois arrivé, tu peux creuser la nouvelle couche et y embaucher un ouvrier. Les beaux sabliers demandent plusieurs couleurs : c'est pour ça qu'il faut descendre.`);
-    if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret s'arrête à la strate ${S.depth} (${M.STRATA[S.depth-1].n}). Améliore-le avec les Éclats d'une tempête de sable (onglet 🌌 Étoiles).</p>`))}
+    if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret s'arrête à la strate ${S.depth} (${M.STRATA[S.depth-1].n}). Pour descendre plus bas, il faut un meilleur foret : ${S.storms?'achète-le avec tes Éclats, dans l\'onglet 🌌 Étoiles.':'lance une tempête de sable (onglet 🌌 Étoiles). Elle te donne des Éclats, et le Foret renforcé (1 Éclat) ouvre jusqu\'à la 6e strate.'}</p>`))}
     else if(S.depth<12){const nx=M.STRATA[S.depth];
       const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage en cours vers : ${nx.n}`:`Forer jusqu'à : ${nx.n}`,
         ()=>S.drill>0?`⏱ ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`Son sable vaut ${fmt(nx.v)} 🪙 le grain · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
