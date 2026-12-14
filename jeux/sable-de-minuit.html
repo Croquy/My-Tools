@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.22.6';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.22.7';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -595,7 +595,7 @@ function renderSheet(){
     if(!o){B.append(el(`<p class="note">Le rêveur est reparti. Prochain rêveur dans ~${mmss(Math.max(0,S.orderCd||0))}.</p>`));return}
     const sh=M.shapeOf(o.shape),per=sh.cap/o.cols.length,live=!!S.order;
     // L'établi : le sablier dessiné, la recette couche par couche, le temps.
-    const top=el(`<div class="bench"><canvas width="120" height="160"></canvas><div class="rec"><b>Sablier ${sh.n}</b><small class="pay" style="font-variant-numeric:tabular-nums;line-height:1.5"></small><ol>${o.cols.map((c,j)=>`<li><i style="background:${sw(c)}"></i><span><b>${j+1}. ${M.STRATA[c].n}</b><small></small></span></li>`).join('')}</ol></div></div>`);B.append(top);
+    const top=el(`<div class="bench"><canvas width="120" height="160"></canvas><div class="rec"><b>Sablier ${sh.n}</b><small class="pay" style="font-variant-numeric:tabular-nums;line-height:1.5"></small><ol>${o.cols.map((c,j)=>`<li><i style="background:${sw(c)}"></i><span><b>${M.STRATA[c].n}</b><small></small></span></li>`).join('')}</ol></div></div>`);B.append(top);
     const cv=top.querySelector('canvas'),cc=cv.getContext('2d'),lis=[...top.querySelectorAll('li')],pay=top.querySelector('.pay');
     cv.width=120*DPR;cv.height=160*DPR;
     // Le sable affiché rattrape doucement le sable versé (une couche entière met ~2 s) : on le voit couler.
