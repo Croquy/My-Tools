@@ -38,7 +38,7 @@ canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-
 button{font:500 15px Outfit,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;box-shadow:0 1px 2px rgba(20,30,60,.06)}
 button.main{background:var(--acc);border-color:var(--acc);color:#fff}
 .tools{gap:6px;flex-wrap:nowrap;width:100%;max-width:380px}.tools button{flex:1 1 0;min-width:0;max-width:68px}@media(max-width:360px){.tools button{font-size:9.5px;letter-spacing:-.2px;height:64px}.tools button i{font-size:22px}}.tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:68px;height:72px;border-radius:22px;padding:0;font-size:12px;font-weight:600;border:2px solid transparent;transition:transform .12s}
-.tools button i{font-style:normal;font-size:27px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}.tools button:active{transform:scale(.9) rotate(-5deg)}.tools button.boing{animation:boing .45s}
+.tools em{font-style:normal;font-size:10px;font-weight:700;line-height:1;opacity:.75}.tools button.big{margin-left:6px;box-shadow:0 0 0 2px color-mix(in srgb,#d4a017 55%,transparent)}.tools button i{font-style:normal;font-size:27px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}.tools button:active{transform:scale(.9) rotate(-5deg)}.tools button.boing{animation:boing .45s}
 @keyframes boing{0%{transform:scale(1)}30%{transform:scale(1.15) rotate(6deg)}60%{transform:scale(.95) rotate(-4deg)}100%{transform:scale(1)}}
 .z1{background:light-dark(#dcefff,#1d2c3d)}.z2{background:light-dark(#fff0cc,#3a3020)}.z3{background:light-dark(#ffdde8,#3d2230)}.z4{background:light-dark(#e6defe,#2b2540)}.z5{background:light-dark(#d6f5e3,#1d3528)}
 .tools button.main{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -74,7 +74,7 @@ button:focus-visible{outline:3px solid #5b8fb9;outline-offset:2px}
 /* Mode appli : tout tient dans l'écran, sans défiler. */
 body.app{overflow:hidden}body.app main{padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;justify-content:space-between}
 body.app h1{font-size:22px}body.app .info{font-size:13px}body.app .bar{margin:6px 0 8px;height:5px}
-body.app .tools{margin-top:8px}body.app .tools button{height:60px;border-radius:18px}body.app .tools button i{font-size:24px}
+body.app .tools{margin-top:8px}body.app .tools button{gap:1px;height:62px;border-radius:18px}body.app .tools button i{font-size:24px}
 body.app #bcnt{font-size:12px;margin:2px 0 0!important}body.app #hint{font-size:12px;min-height:1.2em!important}
 body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .nav button{min-height:40px;min-width:48px;font-size:20px;padding:0 12px}body.app .nav .go input{width:56px;min-height:40px}
 </style>
@@ -99,18 +99,18 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <h3>Créer un niveau avec ton image</h3><div class="row" style="margin-top:0"><label class="imp" for="imp">Importer une image</label><input type="file" id="imp" accept="image/*" hidden>
 <label class="nk">Couleurs <select id="nk"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label></div>
 <h3>Mes niveaux générés</h3><div class="mine" id="mine"></div>
-<h3>Tous les niveaux</h3><div class="mgrid" id="mgrid"></div><div class="row"><button id="more">Afficher plus de niveaux</button></div><h3>Comment jouer</h3><p class="help" style="text-align:left;max-width:none">Fais glisser les blocs dans les cases libres. Un bloc ne commence à aspirer qu'une fois que tu l'as touché ; s'il touche le tableau, il aspire le sable de sa couleur qui est contre lui. Un bloc à deux couleurs aspire d'abord celle du milieu. Les blocs et tableaux gelés fondent quand assez de blocs sont remplis ; un bloc à clé, une fois rempli, ouvre les blocs cadenassés ; ceux reliés par une ficelle bougent ensemble, ceux à flèche ne glissent que dans un sens. Le bloc arc-en-ciel mange toutes les couleurs ; le tapis roulant avance d'une case à chaque bloc rempli ; le tuyau fait entrer de nouveaux blocs au fil du niveau ; le sable mouillé (qui brille) ne coule pas : il reste en tas, va le chercher. Un bloc aspire aussi en diagonale et par les coins. Les aides sont gratuites et illimitées, mais chaque niveau démarre à 5 ★ : le seau, les ciseaux et le secouer en coûtent 1, la tornade 2, l'aspirateur 3. Il faut au moins 4 ★ pour débloquer le niveau suivant. Pas de chrono. Après les 6 premiers, les niveaux sont générés à l'infini ; tu peux aussi importer ta propre image.</p><div class="row" style="margin-top:14px"><button id="reset">Tout effacer et recommencer</button></div></div></div>
+<h3>Tous les niveaux</h3><div class="mgrid" id="mgrid"></div><div class="row"><button id="more">Afficher plus de niveaux</button></div><h3>Comment jouer</h3><p class="help" style="text-align:left;max-width:none">Fais glisser les blocs dans les cases libres. Un bloc ne commence à aspirer qu'une fois que tu l'as touché ; s'il touche le tableau, il aspire le sable de sa couleur qui est contre lui. Un bloc à deux couleurs aspire d'abord celle du milieu. Les blocs et tableaux gelés fondent quand assez de blocs sont remplis ; un bloc à clé, une fois rempli, ouvre les blocs cadenassés ; ceux reliés par une ficelle bougent ensemble, ceux à flèche ne glissent que dans un sens. Le bloc arc-en-ciel mange toutes les couleurs ; le tapis roulant avance d'une case à chaque bloc rempli ; le tuyau fait entrer de nouveaux blocs au fil du niveau ; le sable mouillé (qui brille) ne coule pas : il reste en tas, va le chercher. Un bloc aspire aussi en diagonale et par les coins. Les aides sont gratuites et illimitées, mais chaque niveau démarre à 5 ★ : les petits bonus (seau, ciseaux, secouer) coûtent 1 ★, les gros bonus : la tornade 2 ★ et l'aspirateur, qui finit presque le jeu tout seul, 3 ★. Il faut au moins 4 ★ pour débloquer le niveau suivant. Pas de chrono. Après les 6 premiers, les niveaux sont générés à l'infini ; tu peux aussi importer ta propre image.</p><div class="row" style="margin-top:14px"><button id="reset">Tout effacer et recommencer</button></div></div></div>
 <div class="bar"><i id="pg"></i></div>
 <div class="wrap" id="wrap">
   <canvas id="c" aria-label="Plateau de jeu"></canvas>
   <div class="pipeb" id="pipeb" hidden></div><div class="over" id="ov"><div class="conf" id="conf"></div><div class="star" id="ovstar">★</div><p>Tableau vidé</p><small id="ovs"></small><button class="main" id="ovb">Niveau suivant</button></div>
 </div>
 <div class="row tools">
-<button id="tv" class="z1"><i>🌀</i>Aspirateur</button>
-<button id="tf" class="z2"><i>🪣</i>Seau</button>
-<button id="tc" class="z3"><i>✂️</i>Ciseaux</button>
-<button id="tt" class="z4"><i>🌪️</i>Tornade</button>
-<button id="sh" class="z5"><i>📳</i>Secouer</button></div>
+<button id="tf" class="z2"><i>🪣</i>Seau<em>−1 ★</em></button>
+<button id="tc" class="z3"><i>✂️</i>Ciseaux<em>−1 ★</em></button>
+<button id="sh" class="z5"><i>📳</i>Secouer<em>−1 ★</em></button>
+<button id="tt" class="z4 big"><i>🌪️</i>Tornade<em>−2 ★</em></button>
+<button id="tv" class="z1 big"><i>🌀</i>Aspirateur<em>−3 ★</em></button></div>
 <p class="help" id="bcnt" style="margin:6px 0 0">Bonus utilisés : 0</p><p class="help" id="hint" style="min-height:1.5em;margin:2px 0 0"></p>
 <div class="row nav"><button id="re" aria-label="Recommencer le niveau">↺<span class="lab"> Recommencer</span></button><button id="pv" aria-label="Niveau précédent">‹<span class="lab"> Précédent</span></button><label class="go"><span class="lab">Niveau </span><input id="go" type="number" min="1" inputmode="numeric"></label><button id="sk" aria-label="Niveau suivant"><span class="lab">Suivant </span>›</button></div>
 </main>
