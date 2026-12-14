@@ -68,7 +68,7 @@
     { id: 'forage2',  n: 'Foreuse huilée',      c: 1,  d: 'Le forage va 2 fois plus vite.' },
     { id: 'depart',   n: 'Équipe de départ',    c: 1,  d: 'Chaque partie commence avec l\'ouvrier du sable blond au niveau 10.' },
     { id: 'prix1',    n: 'Bouche-à-oreille',    c: 2,  d: 'Les sabliers se vendent 2 fois plus cher.' },
-    { id: 'entonnoir',n: 'Entonnoir de voyage', c: 2,  d: 'Chaque partie commence avec l\'entonnoir au niveau 3.' },
+    { id: 'entonnoir',n: 'Entonnoir de voyage', c: 2,  d: 'Chaque partie commence avec l\'entonnoir au niveau 12.' },
     { id: 'outil',    n: 'Outil de famille',    c: 2,  d: 'Chaque partie commence avec ton outil au niveau 20.' },
     { id: 'creuse2',  n: 'Chansons d\'ouvriers', c: 3, d: 'Les ouvriers creusent 2 fois plus vite.' },
     { id: 'foret2',   n: 'Foret de cristal',    c: 5,  d: 'Ton foret peut descendre jusqu\'à la 8e strate (gypse blanc).', req: 'foret1' },
@@ -189,7 +189,7 @@
   function buyPerk(s, id) { if (!canPerk(s, id)) return false; var p = perkOf(id); s.eclats -= p.c; s.perks.push(id); startPerk(s, id); return true; }
   // Les constellations « chaque partie commence avec… » servent aussi tout de suite, pour la partie en cours.
   function startPerk(s, id) {
-    if (id === 'entonnoir') s.funnel = Math.max(s.funnel, 3);
+    if (id === 'entonnoir') s.funnel = Math.max(s.funnel, FUNNEL_PERK);
     if (id === 'outil') s.hand = Math.max(s.hand, 20);
     if (id === 'depart') s.workers[0] = Math.max(s.workers[0], 10);
     if (id === 'profond') s.depth = Math.max(s.depth, 3);
@@ -203,7 +203,7 @@
     var slots = has(s, 'etal') ? s.slots.length : 1;
     s.coins = 0; s.inv = STRATA.map(function () { return 0; }); s.workers = keep || STRATA.map(function () { return 0; });
     s.depth = has(s, 'profond') ? 3 : 1; s.drill = 0; s.hand = has(s, 'outil') ? 20 : 1; s.rep = has(s, 'reput') ? Math.floor(s.rep / 2) : 0;
-    s.funnel = has(s, 'entonnoir') ? 3 : 0; s.shapes = ['classique']; s.boost = null; s.order = null; s.offer = null; s.orderCd = 60;
+    s.funnel = has(s, 'entonnoir') ? FUNNEL_PERK : 0; s.shapes = ['classique']; s.boost = null; s.order = null; s.offer = null; s.orderCd = 60;
     if (has(s, 'depart')) s.workers[0] = Math.max(s.workers[0], 10);
     s.slots = []; for (var k = 0; k < slots; k++) s.slots.push(newSlot(bestShape(s)));
     s.runStart = s.last; s.runEarned = 0;
@@ -223,13 +223,23 @@
   // à ×1,15 le prix montait de ×33 tous les 25 niveaux et un ouvrier mettait ~50 min à se rembourser.
   function workerCost(i, n) { return Math.ceil(10 * Math.pow(18, i) * Math.pow(1.10, n)); } // ×18 par strate (×40 rendait les ouvriers profonds hors de prix face à leur sable, qui ne vaut que ×3,6)
   function workerMult(n) { var m = 1; for (var k = 0; k < MILESTONES.length; k++) if (n >= MILESTONES[k]) m *= milestoneX(k); return m; }
-  function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(4, l - 1); }      // grains/s versés (un sablier à la fois), sans les bonus
+  // Entonnoir à petits pas (version 2.35) : +30 % de débit par niveau (avant ×4), pour suivre de près le creusage des ouvriers
+  // au lieu de passer de « trop lent » à « trois fois trop ». Le bouton achète d'un coup les niveaux qu'il faut.
+  var FUNNEL_STEP = 1.3, FUNNEL_MAX = 120, FUNNEL_PERK = 12;
+  function funnelRate(l) { return l <= 0 ? 0 : 10 * Math.pow(FUNNEL_STEP, l - 1); }      // grains/s versés (un sablier à la fois), sans les bonus
   // Débit réel de l'entonnoir, améliorations comprises (au niveau l, par défaut le niveau actuel) : c'est lui qu'on affiche.
   function funnelFlow(s, l) { return funnelRate(l == null ? s.funnel : l) * upMult(s, 'f'); }
-  function funnelCost(l) { return l <= 0 ? 200 : Math.round(560 * Math.pow(6, l - 1)); }
+  function funnelCost(l) { return l <= 0 ? 200 : Math.round(60 * Math.pow(1.36, l - 1)); }
   function digRate(s) { var t = 0; for (var i = 0; i < s.depth; i++) t += production(s, i); return t; }
-  // L'entonnoir ne s'achète plus quand il verse déjà 1,5 fois plus vite que tes ouvriers ne creusent.
-  function funnelEnough(s) { return s.funnel > 0 && funnelFlow(s) >= 1.5 * Math.max(1, digRate(s)); }              // prix pour passer au niveau l+1
+  // L'entonnoir ne s'achète plus quand il verse déjà un peu plus (×1,1) que ce que tes ouvriers creusent.
+  var FUNNEL_MARGIN = 1.1;
+  function funnelEnough(s) { return s.funnel > 0 && funnelFlow(s) >= FUNNEL_MARGIN * Math.max(1, digRate(s)); }
+  // Niveaux à acheter pour rattraper le creusage, et leur prix total (au moins 1 niveau).
+  function funnelNeed(s) {
+    var need = FUNNEL_MARGIN * Math.max(1, digRate(s)), l = s.funnel, c = 0, n = 0;
+    do { c += funnelCost(l); l++; n++; } while (l < FUNNEL_MAX && funnelFlow(s, l) < need);
+    return { n: n, c: c };
+  }              // prix pour passer au niveau l+1
   function slotCost(n) { return Math.round(500 * Math.pow(22, n - 1)); }            // prix du sablier n+1 (n = déjà possédés)
   var MAX_SLOTS = 6;
   // Réputation : gagnée en livrant les commandes, perdue en ratant une commande acceptée (jamais sous 0).
@@ -328,7 +338,7 @@
     return {
       v: 1, coins: 0, earned: 0, inv: STRATA.map(function () { return 0; }),
       depth: 1, drill: 0, hand: 1, workers: STRATA.map(function () { return 0; }),
-      funnel: 0, seller: false, rep: 0, offline: 0, off2: 1,
+      funnel: 0, fv: 2, seller: false, rep: 0, offline: 0, off2: 1,
       shapes: ['classique'], slots: [newSlot('classique')],
       sold: 0, taps: 0, best: 0, won: false, story: -1, met: [], quest: 0, questOk: false,
       up: [], lastStorm: null, boost: null, stars: 0, order: null, offer: null, orderCd: 60, ordersDone: 0, ordersFailed: 0, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
@@ -422,6 +432,8 @@
     // ouvriers déjà rencontrés (leur présentation ne s'affiche qu'une fois) ; vieilles sauvegardes : ceux déjà embauchés
     if (!Array.isArray(raw.met)) d.met = d.workers.map(function (w, i) { return w > 0 ? i : -1; }).filter(function (i) { return i >= 0; });
     // Une constellation de départ achetée avant cette version n'avait pas d'effet immédiat : on l'applique.
+    // Entonnoir d'avant la 2.35 (×4 par niveau) : même débit avec les petits pas de ×1,3.
+    if (raw.fv == null && (d.funnel | 0) > 0) d.funnel = Math.min(FUNNEL_MAX, 1 + Math.round(((d.funnel | 0) - 1) * Math.log(4) / Math.log(FUNNEL_STEP)));
     if (Array.isArray(d.perks)) d.perks.forEach(function (id) { startPerk(d, id); });
     // Vieille sauvegarde sans quêtes : on saute celles déjà réussies, sans les payer (pas de pluie de pièces).
     if (raw.quest == null && d.sold > 0) { d.quest = 0; d.questOk = false; while (d.quest < QUESTS.length && questRaw(d).done) d.quest++; }
@@ -566,7 +578,9 @@
     worker: function (s, i) { return i < s.depth && !(i === 0 && taoLocked(s)) && pay(s, workerCost(i, s.workers[i])) && (s.workers[i]++, true); },
     unlock: function (s) { return s.depth < maxDepth(s) && !s.drill && pay(s, unlockCost(s.depth)) && (s.drill = drillTime(s, s.depth), true); },
     hand: function (s) { return pay(s, handCost(s.hand)) && (s.hand++, true); },
-    funnel: function (s) { return s.funnel < 20 && !funnelEnough(s) && pay(s, funnelCost(s.funnel)) && (s.funnel++, true); },
+    funnel: function (s) { return s.funnel < FUNNEL_MAX && !funnelEnough(s) && pay(s, funnelCost(s.funnel)) && (s.funnel++, true); },
+    // Tous les niveaux qu'il faut pour rattraper le creusage (autant que les pièces le permettent) ; renvoie le nombre acheté.
+    funnelUp: function (s) { var n = 0; while (buy.funnel(s)) n++; return n; },
     seller: function (s) { return !s.seller && pay(s, SELLER_COST) && (s.seller = true, true); },
     slot: function (s) {
       if (s.slots.length >= MAX_SLOTS || !pay(s, slotCost(s.slots.length))) return false;
@@ -603,7 +617,7 @@
     return (m < 10 ? m.toFixed(2) : m < 100 ? m.toFixed(1) : Math.floor(m).toString()).replace('.', ',') + ' ' + SUF[e];
   }
 
-  var API = { funnelEnough: funnelEnough, funnelFlow: funnelFlow, grainValue: grainValue, digRate: digRate, orderReserve: orderReserve, flowMode: flowMode, flowBonus: flowBonus,
+  var API = { funnelNeed: funnelNeed, FUNNEL_PERK: FUNNEL_PERK, funnelEnough: funnelEnough, funnelFlow: funnelFlow, grainValue: grainValue, digRate: digRate, orderReserve: orderReserve, flowMode: flowMode, flowBonus: flowBonus,
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, SYN_LV: SYN_LV, synMult: synMult, QUESTS: QUESTS, questState: questState, questReward: questReward, claimQuest: claimQuest, stormBase: stormBase, UP_LV: UP_LV, upLevelNeed: upLevelNeed, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
