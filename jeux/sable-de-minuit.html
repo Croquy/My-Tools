@@ -39,7 +39,7 @@ header img{width:34px;height:34px;border-radius:6px}
 .chip{flex:none;display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 9px 0 5px;height:26px;font-weight:600;font-size:12px}
 .chip.hot{border-color:#ffd479;color:#ffe9b0}
 .chip i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(255,255,255,.25)}
-.glass{flex:none;height:88px;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl)}
+.glass{position:absolute;left:4px;top:4px;height:86px;width:60px;z-index:2}
 .glass canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 nav{flex:none;display:grid;grid-template-columns:repeat(var(--tabs,3),1fr);gap:6px}
 nav button{font-size:12px;padding:0 2px;flex-direction:column;gap:0!important;line-height:16px}
@@ -103,9 +103,8 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
     <button class="icon" id="opt" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>
   <div class="goal" id="goal"></div>
-  <div class="desert" id="desertBox"><canvas id="desert" aria-label="Le désert : tape sur une couche de sable pour creuser"></canvas></div>
+  <div class="desert" id="desertBox"><canvas id="desert" aria-label="Le désert : tape sur une couche de sable pour creuser"></canvas><div class="glass" id="glassBox"><canvas id="glass" aria-label="Tes sabliers : tape dessus pour les remplir"></canvas></div></div>
   <div class="inv" id="inv"></div>
-  <div class="glass" id="glassBox"><canvas id="glass" aria-label="Tes sabliers : tape dessus pour les remplir"></canvas></div>
   <div class="panel"><div class="sbody" id="sbody"></div></div>
   <nav>
     <button id="tDig"><span>⛏️</span>Ouvriers<span class="dot"></span></button>
@@ -125,7 +124,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.2.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.3.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -163,7 +162,7 @@ function shadeCol(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&25
 // Géométrie du désert (sert au dessin ET au toucher).
 // Les strates ouvertes se partagent toute la hauteur (une seule au début : elle prend tout), la strate suivante reste une fine bande en bas.
 // Chaque strate garde au moins 34 px : au-delà, le désert défile (glisser du doigt).
-function layout(){const sky=Math.max(64,DH*.2),n=Math.min(12,S.depth+(S.depth<12?1:0)),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=Math.max(34,(avail-lockH)/S.depth),maxS=Math.max(0,sky+S.depth*bh+lockH-DH);return{sky,n,bh,lockH,maxS}}
+function layout(){const sky=Math.max(92,DH*.2),n=Math.min(12,S.depth+(S.depth<12?1:0)),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=Math.max(34,(avail-lockH)/S.depth),maxS=Math.max(0,sky+S.depth*bh+lockH-DH);return{sky,n,bh,lockH,maxS}}
 let dScroll=0,dDepth=0,dGest=null;
 const SHOOT_MS=7000;let shoot=null,shootNext=performance.now()+45000;
 function shootPos(now){const k=(now-shoot.t0)/SHOOT_MS;return{x:shoot.x0+k*DW*.55,y:shoot.y0+k*Math.min(40,DH*.12)}}
@@ -195,21 +194,21 @@ function drawDesert(now){
   c.fillStyle='rgba(13,10,26,.55)';c.fillRect(sx-sw/2,sky-4,sw,deep-sky+4+dr);
   c.strokeStyle='rgba(201,194,224,.45)';c.lineWidth=1;c.beginPath();c.moveTo(sx-4,sky);c.lineTo(sx-4,deep+dr);c.moveTo(sx+4,sky);c.lineTo(sx+4,deep+dr);for(let y=sky+6;y<deep+dr;y+=7){c.moveTo(sx-4,y);c.lineTo(sx+4,y)}c.stroke();
   // un médaillon par strate : le portrait de son ouvrier, cerclé de la couleur de son palier
-  for(let i=0;i<S.depth;i++){const L=S.workers[i];if(!L)continue;const t=tierOf(L),r=Math.max(9,Math.min(bh*.34,22)),x=sx-16-r-(i%2)*8,y=sky+i*bh+bh*.58+Math.sin(now/600+i)*1.2,im=PORT[i],rc=RING[Math.min(t,RING.length-1)];
+  for(let i=0;i<S.depth;i++){const L=S.workers[i];if(!L)continue;const t=tierOf(L),r=Math.max(9,Math.min(bh*.34,22)),x=8+r,y=sky+i*bh+bh*.55+Math.sin(now/600+i)*1.2,im=PORT[i],rc=RING[Math.min(t,RING.length-1)];
     if(t>=5){c.globalAlpha=.3+.2*Math.sin(now/400+i);c.fillStyle=rc;c.beginPath();c.arc(x,y,r+5,0,7);c.fill();c.globalAlpha=1}
     c.save();c.beginPath();c.arc(x,y,r,0,7);c.clip();if(im.complete&&im.naturalWidth)c.drawImage(im,x-r,y-r,2*r,2*r);else{c.fillStyle=M.STRATA[i].col;c.fill()}c.restore();
     c.strokeStyle=rc;c.lineWidth=t>=1?2.5:1.5;c.beginPath();c.arc(x,y,r,0,7);c.stroke();
     if(t>=1){c.fillStyle='#0d0a1a';c.beginPath();c.arc(x+r*.72,y+r*.72,7,0,7);c.fill();c.strokeStyle=rc;c.lineWidth=1.2;c.stroke();c.fillStyle='#fff';c.font='700 9px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x+r*.72,y+r*.72+.5);c.textAlign='left'}}
   // bulles : de temps en temps, un ouvrier dit quelque chose
-  if(now>bub.next){const hired=[];for(let i=0;i<S.depth;i++)if(S.workers[i])hired.push(i);if(hired.length){const i=hired[Math.random()*hired.length|0],l=WTALK[i];bub={i,txt:l[Math.random()*l.length|0],until:now+3800,next:now+9000+Math.random()*9000}}else bub.next=now+4000}
-  if(now<bub.until&&S.workers[bub.i]&&bub.i<S.depth){const i=bub.i,r=Math.max(9,Math.min(bh*.34,22)),x=sx-16-r-(i%2)*8,y=sky+i*bh+bh*.58;
+  if(now>bub.next){const hired=[];for(let i=0;i<S.depth;i++)if(S.workers[i])hired.push(i);if(hired.length){const i=hired[Math.random()*hired.length|0],l=WTALK[i];bub={i,txt:l[Math.random()*l.length|0],until:now+3800,next:now+45000+Math.random()*45000}}else bub.next=now+4000}
+  if(now<bub.until&&S.workers[bub.i]&&bub.i<S.depth){const i=bub.i,r=Math.max(9,Math.min(bh*.34,22)),x=8+r,y=sky+i*bh+bh*.55;
     c.font='600 11px Quicksand, sans-serif';const w=Math.min(DW*.55,c.measureText(bub.txt).width+16),h=22,bx=Math.min(DW-w-4,x+r+8),by=y-h/2,al=Math.min(1,(bub.until-now)/400,(now-(bub.until-3800))/250);
     c.globalAlpha=Math.max(0,al);c.fillStyle='rgba(241,238,252,.95)';c.beginPath();c.roundRect(bx,by,w,h,10);c.fill();c.beginPath();c.moveTo(bx+1,y-4);c.lineTo(bx+1,y+4);c.lineTo(bx-6,y);c.fill();
     c.fillStyle='#2e1065';c.textBaseline='middle';c.textAlign='left';let t=bub.txt;while(c.measureText(t).width>w-14&&t.length>4)t=t.slice(0,-2)+'…';c.fillText(t,bx+8,by+h/2+.5);c.globalAlpha=1}
   // étiquettes
   c.font='600 11px Quicksand, sans-serif';c.textBaseline='middle';
   for(let i=0;i<n;i++){const y=sky+i*bh+Math.min((i<S.depth?bh:lockH)/2,14),st=M.STRATA[i];
-    if(i<S.depth){pill(c,6,y,st.n,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`⛏ niv. ${w} · ${fmt(M.production(S,i))}/s`,'right')}
+    if(i<S.depth){pill(c,S.workers[i]?16+2*Math.max(9,Math.min(bh*.34,22)):6,y,st.n,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`⛏ niv. ${w} · ${fmt(M.production(S,i))}/s`,'right')}
     else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;pill(c,DW/2,sky+i*bh+Math.min(lockH/2,16),t,'center');
       // tête de foreuse
       const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()}
@@ -230,7 +229,7 @@ function pill(c,x,y,t,al){const w=c.measureText(t).width+12;let x0=al==='left'?x
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 
 // ---------- Sabliers ----------
-function slotRect(k){const n=S.slots.length,w=Math.min(78,GW/n);const x0=(GW-w*n)/2+k*w;return{x:x0,w,cx:x0+w/2}}
+const SLOT_W=58;function slotRect(k){const w=SLOT_W;const x0=k*w;return{x:x0,w,cx:x0+w/2}}
 const FRAME={classique:'#8b84a8',fiole:'#8be9fd',raye:'#bd93f9',double:'#ff79c6',spirale:'#98fbca',lune:'#c9c2e0',couronne:'#e5c3ff',etoile:'#ffffff'};
 // Contour d'un bulbe (haut ou bas) selon la forme.
 function bulb(c,shape,cx,yTop,yBot,hw,neck,down){
@@ -251,9 +250,11 @@ function stack(c,layers,cap,yA,yB,cx,hw,now){ // yA = point de départ, yB = dir
 }
 const anim=[];// par sablier : {flipT}
 function drawGlass(now){
+  {const w=S.slots.length*SLOT_W+'px',gb=$('glassBox');if(gb.style.width!==w){gb.style.width=w;sizeCanvases()}}
   const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
   S.slots.forEach((sl,k)=>{
-    const R=slotRect(k),sh=M.shapeOf(sl.shape),cx=R.cx,top=12,bot=GH-30,mid=(top+bot)/2,hw=Math.min(R.w*.36,24),neck=2.2;
+    const R=slotRect(k),sh=M.shapeOf(sl.shape),cx=R.cx,top=9,bot=GH-32,mid=(top+bot)/2,hw=Math.min(R.w*.36,(bot-top)*.4),neck=2.2;
+    if(dScroll>8){c.fillStyle='rgba(13,10,26,.55)';rrect(c,R.x+2,0,R.w-4,GH,10);c.fill()}
     const layers=sl.seg.map(g=>({c:g.c,n:g.n}));
     let rot=0,run=sl.st==='run'?Math.min(1,sl.t/M.RUN):0;const flip=.14;
     if(sl.st==='run'&&run<flip)rot=Math.PI*(run/flip);
@@ -281,9 +282,9 @@ function drawGlass(now){
     c.restore();
     // légende
     c.font='600 10px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
-    if(sl.st==='full'){c.fillStyle=Math.sin(now/220)>0?'#ff79c6':'#f1eefc';c.fillText('Tape : vendre',cx,GH-8)}
+    if(sl.st==='full'){c.fillStyle=Math.sin(now/220)>0?'#ff79c6':'#f1eefc';c.fillText('Vendre !',cx,GH-8)}
     else if(sl.st==='run'){c.fillStyle='#98fbca';c.fillText(fmt(M.saleValue(S,sl))+' 🪙',cx,GH-8)}
-    else{c.fillStyle='#8b84a8';c.fillText(R.w<70?sh.n.split(' ')[0]:sh.n,cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(`${fmt(Math.floor(sl.fill))} / ${fmt(sh.cap)}`,cx,GH-6)}
+    else{c.fillStyle='#8b84a8';c.fillText(sh.n.split(' ')[0],cx,GH-17);c.fillStyle='#c9c2e0';c.fillText(`${fmt(Math.floor(sl.fill))} / ${fmt(sh.cap)}`,cx,GH-6)}
   });
   drawFx(c,now,'g');
 }
@@ -329,8 +330,8 @@ gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);let k=
 
 // ---------- Inventaire ----------
 function refreshInv(){const e=$('inv');let h='';
-  if(S.boost)h+=`<span class="chip hot">🌠 ${S.boost.k==='w'?'ouvriers':'ventes'} ×2 · ${dur(S.boost.t)}</span>`;
-  if(S.order)h+=`<span class="chip hot" data-o="1">💭 ${S.order.done}/${S.order.n} ${M.shapeOf(S.order.shape).n} ×${S.order.m} · ${dur(S.order.t)}</span>`;for(let i=0;i<S.depth;i++){const st=M.STRATA[i];h+=`<span class="chip" title="${st.n}"><i style="background:${st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col}"></i>${fmt(S.inv[i])}</span>`}if(e.innerHTML!==h)e.innerHTML=h}
+  if(S.boost)h+=`<span class="chip hot">🌠 ${S.boost.k==='w'?'Ouvriers':'Ventes'} ×2 · encore ${dur(S.boost.t)}</span>`;
+  if(S.order)h+=`<span class="chip hot" data-o="1">💭 Commande : ${S.order.done}/${S.order.n} ${M.shapeOf(S.order.shape).n} payés ×${S.order.m} · encore ${dur(S.order.t)}</span>`;for(let i=0;i<S.depth;i++){const st=M.STRATA[i];h+=`<span class="chip" title="${st.n}"><i style="background:${st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col}"></i>${fmt(S.inv[i])}</span>`}if(e.innerHTML!==h)e.innerHTML=h}
 
 // ---------- Panneaux (construits une fois, puis seulement mis à jour : un bouton remplacé pendant l'appui perd le clic) ----------
 const helpOpen=new Set();let sheetKind=null,upd=[],sig='',bulk=1,stormSure=false,stormFx=0;
@@ -339,7 +340,7 @@ function openSheet(k){const same=k===sheetKind;sheetKind=k;sig='';renderSheet();
 function closeSheet(){openSheet('dig')}
 $('tDig').onclick=()=>openSheet('dig');$('tDrill').onclick=()=>openSheet('drill');$('tGlass').onclick=()=>openSheet('glass');$('tUp').onclick=()=>openSheet('up');$('tStar').onclick=()=>openSheet('star');$('opt').onclick=()=>openSheet('opt');
 function el(h){const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
-let bub={next:performance.now()+5000,until:0,i:0,txt:''};
+let bub={next:performance.now()+25000,until:0,i:0,txt:''};
 const WTALK=[["Encore une pelletée.","Tu entends ? Le sable chante.","On va être riches… en sable."],["Juste un grain, pour goûter.","Il fait doux, ici.","Quelqu'un a vu ma poche ?"],["Ce bouton, je le reconnais.","Plus profond, toujours !","Ça sent la cannelle, non ?"],["Aïe, c'est chaud !","Un jour, je partirai.","Les rêves d'aventure, ça pique."],["La la la…","Tout le monde sourit !","Un ruban de plus ?"],["De mon temps…","Respecte le gris, petit.","Mes genoux craquent plus que le sable."],["Même pas peur.","Les cauchemars ? Je connais.","Il fait noir, mais ça va."],["Fascinant…","Ces empreintes sont anciennes.","Note : creuser encore."],["La lanterne tient bon.","Tu crois qu'il remontera ?","Bleu comme un rêve de vol."],["Les grains me parlent.","Chut, la mousse dort.","Ça pousse, là-dessous."],["Tu entends la chanson ?","Plus bas… il dort.","Mmm mmm mmm…"],["Laisse-le dormir.","Les étoiles sont lourdes, ce soir.","Il a assez veillé."]];
 const WNAME=['Tao','Lili','Bran','Maëlle','Rosie','Gaspard','Kaï','Blanche','Elio','Jade','Iris','Sélène'],RING=['#c9c2e0','#cd8f5a','#d9dde8','#ffd479','#8be9fd','#98fbca','#ff79c6','#bd93f9','#ffffff','#ffffff'];
 const PORT=WNAME.map((_,i)=>{const im=new Image();im.src='img/ouvriers/o'+i+'.webp';return im});
@@ -348,7 +349,7 @@ function row(sw,title,sub,btnFn,onClick){const r=el(`<div class="row"><div class
   r.querySelector('.sw').style.background=sw;const b=r.querySelector('button'),tb=r.querySelector('b'),sm=r.querySelector('small');
   b.onclick=()=>{onClick();save();tickUI(true)};
   upd.push(()=>{tb.textContent=typeof title==='function'?title():title;sm.textContent=typeof sub==='function'?sub():sub;const o=btnFn();if(o.s!==undefined){const h=`<span>${o.t}</span><em>${o.s}</em>`;if(b.innerHTML!==h)b.innerHTML=h;b.classList.add('two')}else b.textContent=o.t;b.disabled=!o.ok;b.hidden=!!o.hide});return r}
-function sheetSig(){return [sheetKind,S.up.length,S.met.length,S.depth,S.drill>0,S.shapes.length,S.slots.length,S.seller,bulk,S.tool,S.offline,S.perks.length,S.storms,M.maxDepth(S),JSON.stringify(S.lv)].join('|')}
+function sheetSig(){return [sheetKind,S.up.length,S.met.length,S.depth,S.drill>0,S.shapes.length,S.slots.length,S.seller,bulk,S.tool,S.funnel,S.price,S.offline,S.perks.length,S.storms,M.maxDepth(S),JSON.stringify(S.lv)].join('|')}
 function renderSheet(){
   const B=$('sbody'),keep=B.scrollTop;B.innerHTML='';upd=[];sig=sheetSig();const k=sheetKind;
   const sec=t=>{const e=el(`<div class="sec">${t}</div>`);B.append(e);return e};
@@ -371,7 +372,7 @@ function renderSheet(){
   }
   else if(k==='dig'){
     $('stitle').textContent='⛏️ Ouvriers';
-    const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">+1 niv.</button><button data-b="10">+10</button><button data-b="0">Max</button></span></div>`);
+    const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">+1</button><button data-b="10">+10</button><button data-b="-1">Palier</button><button data-b="0">Max</button></span></div>`);
     head.querySelectorAll('button').forEach(b=>{if(+b.dataset.b===bulk)b.classList.add('on');b.onclick=()=>{bulk=+b.dataset.b;renderSheet()}});B.append(head);
     help(`Chaque strate a son ouvrier, qui creuse tout seul (⛏ grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (🏅, la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes.`);
     for(let i=0;i<S.depth;i++){const st=M.STRATA[i];
@@ -395,10 +396,12 @@ function renderSheet(){
     const oc=el('<p class="note"></p>');B.append(oc);
     upd.push(()=>{const o=S.order;oc.textContent=o?`${o.n} sabliers « ${M.shapeOf(o.shape).n} », payés ×${o.m} : ${o.done}/${o.n} livrés · encore ${dur(o.t)}.`:`Pas de commande pour l'instant. Prochain rêveur dans ${dur(Math.max(0,S.orderCd||0))} environ.`});
     sec('Ton étal');
-    if(!S.seller)B.append(row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S)));
-    B.append(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s dans chaque sablier → ${fmt(M.funnelRate(S.funnel+1))} au niveau suivant`:'Verse le sable tout seul dans tes sabliers.',
-      ()=>({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S)));
-    if(S.slots.length<M.MAX_SLOTS)B.append(row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S)));
+    {const buys=[];
+    if(!S.seller)buys.push([M.SELLER_COST,row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S))]);
+    buys.push([M.funnelCost(S.funnel),row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s dans chaque sablier → ${fmt(M.funnelRate(S.funnel+1))} au niveau suivant`:'Verse le sable tout seul dans tes sabliers.',
+      ()=>({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S))]);
+    if(S.slots.length<M.MAX_SLOTS)buys.push([M.slotCost(S.slots.length),row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S))]);
+    buys.sort((x,y)=>x[0]-y[0]).forEach(x=>B.append(x[1]))}
     sec('Formes');
     help(`Une forme à plusieurs couches veut une couleur différente par couche : il faut donc creuser plusieurs strates. Plus le sablier est beau, plus les rêveurs le paient cher.`);
     M.SHAPES.forEach(sh=>{if(sh.id==='classique')return;const own=S.shapes.includes(sh.id);
@@ -422,14 +425,13 @@ function renderSheet(){
       const sw=r.querySelector('.sw');sw.classList.add('por');sw.style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;
       r.querySelector('.tx').append(el(`<span class="q">« ${u.q} » — ${WNAME[u.who]}</span>`));if(S.depth<u.dep)r.style.opacity=.6;B.append(r)});
     const got=M.UPGRADES.filter(u=>M.hasUp(S,u.id));if(got.length)B.append(el(`<p class="note">Déjà achetées : ${got.map(u=>u.n).join(', ')}.</p>`));
-    sec('Outil pour creuser à la main');
-    if(S.tool<M.TOOLS.length-1){const nx=M.TOOLS[S.tool+1];B.append(row('#c9c2e0',()=>`${M.TOOLS[S.tool].n} → ${nx.n}`,`${M.TOOLS[S.tool].p} → ${nx.p} grains par tape (et tu verses plus vite à la main)`,()=>({t:fmt(nx.cost)+' 🪙',ok:S.coins>=nx.cost}),()=>M.buy.tool(S)))}
-    else B.append(el(`<p class="note">${M.TOOLS[S.tool].n} : le meilleur outil.</p>`));
-    sec('Commerce');
-    B.append(row('#ff79c6',()=>`Réputation du marchand · niveau ${S.price}`,()=>`Tous les sabliers se vendent ×${fmt(M.priceMult(S.price))} → ×${fmt(M.priceMult(S.price+1))}`,()=>({t:fmt(M.priceCost(S.price))+' 🪙',ok:S.coins>=M.priceCost(S.price)}),()=>M.buy.price(S)));
-    sec('Pendant ton absence');
-    if(S.offline<M.OFFLINE_H.length-1)B.append(row('#8be9fd',()=>`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`,()=>`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)));
-    else B.append(el(`<p class="note">Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.</p>`));
+    sec('Achats permanents');{const buys=[],notes=[];
+    if(S.tool<M.TOOLS.length-1){const nx=M.TOOLS[S.tool+1];buys.push([nx.cost,row('#c9c2e0',()=>`${M.TOOLS[S.tool].n} → ${nx.n}`,`${M.TOOLS[S.tool].p} → ${nx.p} grains par tape (et tu verses plus vite à la main)`,()=>({t:fmt(nx.cost)+' 🪙',ok:S.coins>=nx.cost}),()=>M.buy.tool(S))])}
+    else notes.push(`${M.TOOLS[S.tool].n} : le meilleur outil.`);
+    buys.push([M.priceCost(S.price),row('#ff79c6',()=>`Réputation du marchand · niveau ${S.price}`,()=>`Tous les sabliers se vendent ×${fmt(M.priceMult(S.price))} → ×${fmt(M.priceMult(S.price+1))}`,()=>({t:fmt(M.priceCost(S.price))+' 🪙',ok:S.coins>=M.priceCost(S.price)}),()=>M.buy.price(S))]);
+    if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),row('#8be9fd',()=>`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`,()=>`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S))]);
+    else notes.push(`Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.`);
+    buys.sort((x,y)=>x[0]-y[0]).forEach(x=>B.append(x[1]));notes.forEach(t=>B.append(el(`<p class="note">${t}</p>`)))}
     B.append(el(`<p class="note">Le forage, lui, continue toujours, même au-delà.</p>`));
   }
   else if(k==='star'){
@@ -492,7 +494,7 @@ function renderSheet(){
   }
   upd.forEach(f=>f());
 }
-function bulkQty(i){let n=0,c=0,w=S.workers[i];const max=bulk||1e4;while(n<max){const x=M.workerCost(i,w+n);if(bulk===0&&c+x>S.coins)break;c+=x;n++;if(n>2000)break}if(bulk===0&&n===0){c=M.workerCost(i,w);n=1}return{n,c}}
+function bulkQty(i){let n=0,c=0,w=S.workers[i];let max=bulk||1e4;if(bulk===-1){const nm=M.MILESTONES.find(m=>m>w);max=w&&nm?nm-w:1}while(n<max){const x=M.workerCost(i,w+n);if(bulk===0&&c+x>S.coins)break;c+=x;n++;if(n>2000)break}if(bulk===0&&n===0){c=M.workerCost(i,w);n=1}return{n,c}}
 
 // Point rose sur les onglets quand un achat est possible.
 function canDrill(){return S.depth<12&&S.depth<M.maxDepth(S)&&!S.drill&&S.coins>=M.unlockCost(S.depth)}
@@ -597,7 +599,7 @@ function frame(t){
   if(t-lastUI>250){lastUI=t;tickUI()}
   requestAnimationFrame(frame);
 }
-sizeCanvases();catchUp();tickUI(true);requestAnimationFrame(frame);
+sizeCanvases();if(window.ResizeObserver){const ro=new ResizeObserver(()=>sizeCanvases());ro.observe(dc);ro.observe(gc)}catchUp();tickUI(true);requestAnimationFrame(frame);
 </script>
 <script src="../pwa.js"></script>
 </body>
