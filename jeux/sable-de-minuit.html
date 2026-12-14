@@ -135,13 +135,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="toast" id="toast" hidden></div>
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
 
-<script src="sable-de-minuit.js?v=2.23.5"></script>
+<script src="sable-de-minuit.js?v=2.23.6"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.23.5';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.23.6';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -378,7 +378,7 @@ function drawGlass(now){
       if(it.full){c.textAlign='center';c.textBaseline='alphabetic';c.font='600 10px Quicksand, sans-serif';c.fillStyle='#8b84a8';c.fillText(lab,cx,GH-17);c.fillStyle=can?'#98fbca':'#c9c2e0';c.fillText(sub,cx,GH-6)}};
     const F=A.items.find(i=>i.k==='f'),Mi=A.items.find(i=>i.k==='m');
     med(F,S.funnel>0,(x,yy,r)=>{const z=r/18;c.fillStyle='#8be9fd';c.beginPath();c.moveTo(x-10*z,yy-8*z);c.lineTo(x+10*z,yy-8*z);c.lineTo(x+2.5*z,yy+z);c.lineTo(x+2.5*z,yy+8*z);c.lineTo(x-2.5*z,yy+8*z);c.lineTo(x-2.5*z,yy+z);c.closePath();c.fill()},
-      'Entonnoir',fmt(M.funnelCost(0))+' 🪙',S.funnel>0?fmt(M.funnelRate(S.funnel))+'/s':'',S.funnel<20&&!M.funnelEnough(S)&&S.coins>=M.funnelCost(S.funnel));
+      'Entonnoir',fmt(M.funnelCost(0))+' 🪙',S.funnel>0?fmt(M.funnelFlow(S))+'/s':'',S.funnel<20&&!M.funnelEnough(S)&&S.coins>=M.funnelCost(S.funnel));
     med(Mi,!!S.seller,(x,yy,r)=>{if(MERCH.complete&&MERCH.naturalWidth){if(!S.seller)c.filter='grayscale(1) brightness(.6)';c.drawImage(MERCH,x-r,yy-r,2*r,2*r);c.filter='none'}},
       'Marchand',fmt(M.SELLER_COST)+' 🪙','',!S.seller&&S.coins>=M.SELLER_COST);
     if(S.funnel>0){const k0=S.slots.findIndex(sl=>sl.st==='fill');if(k0>=0)[S.slots[k0]].forEach((sl)=>{const k=k0;const R=slotRect(k);c.strokeStyle='rgba(232,211,161,.7)';c.setLineDash([2,3]);c.lineDashOffset=-now/40;c.lineWidth=1.5;c.beginPath();c.moveTo(R.cx,0);c.lineTo(R.cx,8);c.stroke();c.setLineDash([])})}
@@ -423,7 +423,7 @@ dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;con
   else openSheet('drill');
 });
 gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(tryStar(p.x+4,p.y+$('glassBox').offsetTop))return;p.y-=GP;if(p.x>=gOff()+visN()*slotW()){const A=auxItems(),it=A.items.reduce((a,b)=>Math.abs(b.cx-p.x)<Math.abs(a.cx-p.x)?b:a),fun=it.k==='f';
-    if(fun&&M.buy.funnel(S)){toast(`Entonnoir niveau ${S.funnel} : ${fmt(M.funnelRate(S.funnel))} grains/s`);save()}
+    if(fun&&M.buy.funnel(S)){toast(`Entonnoir niveau ${S.funnel} : ${fmt(M.funnelFlow(S))} grains/s`);save()}
     else if(!fun&&!S.seller&&S.coins>=M.SELLER_COST){M.buy.seller(S);toast('L\'apprenti marchand vend désormais tout seul.');save()}
     else openSheet('up');return}let k=-1;S.slots.forEach((_,j)=>{const R=slotRect(j);if(p.x>=R.x&&p.x<R.x+R.w)k=j});if(k<0)return;
   if(M.flowMode(S)){ // en flux, toucher un sablier change son style (pur décor), parmi les formes que tu possèdes
@@ -481,7 +481,7 @@ function renderSheet(){
     if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret s'arrête à la strate ${S.depth} (${M.STRATA[S.depth-1].n}). Pour descendre plus bas, il faut un meilleur foret : ${S.storms?'achète-le avec tes Éclats, dans l\'onglet 🌌 Étoiles.':'lance une tempête de sable (onglet 🌌 Étoiles). Elle te donne des Éclats, et le Foret renforcé (1 Éclat) ouvre jusqu\'à la 6e strate.'}</p>`))}
     else if(S.depth<12){const nx=M.STRATA[S.depth];
       const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage en cours vers : ${nx.n}`:`Forer jusqu'à : ${nx.n}`,
-        ()=>S.drill>0?`⏱ ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`Son sable vaut ${fmt(nx.v)} 🪙 le grain · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
+        ()=>S.drill>0?`⏱ ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`Son sable vaut ${fmt(M.grainValue(S,S.depth))} 🪙 le grain · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
         ()=>S.drill>0?{t:'En cours',ok:false}:{t:fmt(M.unlockCost(S.depth))+' 🪙',ok:S.coins>=M.unlockCost(S.depth)},()=>{if(M.buy.unlock(S))toast(`Le forage commence : ${dur(S.drill)}.`)});
       if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.drillTime(S,S.depth))).toFixed(1)+'%')}
       B.append(r)}
@@ -490,7 +490,7 @@ function renderSheet(){
     for(let i=0;i<S.depth;i++){const st=M.STRATA[i],w=S.workers[i];
       const r=el(`<div class="row"><div class="sw"></div><div class="tx"><b></b><small></small></div></div>`);
       r.querySelector('.sw').style.background=st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col;r.querySelector('b').textContent=`${i+1}. ${st.n}`;
-      const sm=r.querySelector('small');upd.push(()=>{sm.textContent=`${fmt(st.v)} 🪙 le grain · ${w||S.workers[i]?`${WNAME[i]} niv.\u00a0${S.workers[i]} · ${fmt(M.production(S,i))}/s`:'pas d\'ouvrier'} · réserve ${fmt(S.inv[i])}`});B.append(r)}
+      const sm=r.querySelector('small');upd.push(()=>{sm.textContent=`${fmt(M.grainValue(S,i))} 🪙 le grain · ${w||S.workers[i]?`${WNAME[i]} niv.\u00a0${S.workers[i]} · ${fmt(M.production(S,i))}/s`:'pas d\'ouvrier'} · réserve ${fmt(S.inv[i])}`});B.append(r)}
   }
   else if(k==='dig'){
     const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">+1</button><button data-b="10">+10</button><button data-b="-1">Palier</button><button data-b="0">Max</button></span></div>`);
@@ -552,7 +552,7 @@ function renderSheet(){
       r.classList.add('wrap');r.append(el(`<span class="q">${hid?'…':u.q}</span>`));if(!M.upReady(S,u))r.style.opacity=.6;B.append(r)});
     sec('Matériel');{const buys=[],notes=[];
     if(!S.seller)buys.push([M.SELLER_COST,swIcon(row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S)),'<img src="img/marchand.webp" alt="" style="width:100%;height:100%;border-radius:8px">')]);
-    buys.push([M.funnelCost(S.funnel),swIcon(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (M.funnelEnough(S)?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s, déjà plus que ce que tes ouvriers creusent : inutile d'aller plus vite pour l'instant`:S.funnel?`Verse ${fmt(M.funnelRate(S.funnel))} grains/s → ${fmt(M.funnelRate(S.funnel+1))}, un sablier après l'autre`:'Verse le sable tout seul dans tes sabliers')+` · tes ouvriers en creusent ${fmt(pr)}/s`},
+    buys.push([M.funnelCost(S.funnel),swIcon(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (M.funnelEnough(S)?`Verse ${fmt(M.funnelFlow(S))} grains/s, déjà plus que ce que tes ouvriers creusent : inutile d'aller plus vite pour l'instant`:S.funnel?`Verse ${fmt(M.funnelFlow(S))} grains/s → ${fmt(M.funnelFlow(S,S.funnel+1))}, un sablier après l'autre`:'Verse le sable tout seul dans tes sabliers')+` · tes ouvriers en creusent ${fmt(pr)}/s`},
       ()=>M.funnelEnough(S)?{t:'Suffit',s:'pour l\'instant',ok:false}:({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S)),'<svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#0d0a1a"/></svg>')]);
     if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),swIcon(row('#8be9fd',()=>S.offline?`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`:'Veilleur de nuit',()=>S.offline?`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h (le forage, lui, continue toujours)`:`Sans lui, tes ouvriers s'arrêtent quand l'appli est fermée. Avec lui, le désert travaille ${M.OFFLINE_H[1]} h sans toi (le forage, lui, continue toujours)`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)),'🌙')]);
     else notes.push(`Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.`);
