@@ -90,7 +90,8 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 .bench{display:flex;gap:12px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px}.bench canvas{width:120px;height:160px;flex:none}.rec{flex:1;min-width:0}.rec small{display:block;color:var(--text-mid);font-size:12px;margin:3px 0 6px}.rec ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:4px}.rec li span{display:flex;flex-direction:column;min-width:0}.rec li b{font-weight:600}.rec li small{margin:0;font-size:11px;color:var(--text-dim)}.rec li.miss small{color:#ff8fa3}.rec li{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 6px;border-radius:8px;border:1px solid transparent}.rec li i{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(255,255,255,.25)}.rec li.cur{border-color:#ffd479;background:rgba(255,212,121,.08)}.rec li.ok{opacity:.55;text-decoration:line-through}
 .send{width:100%;height:46px;font-size:16px}.send[hidden]{display:none}.send:disabled{opacity:.5}.pal2[hidden],.sec[hidden]{display:none}
 .pal2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sand{height:auto;display:flex;align-items:center;gap:8px;padding:7px 8px;text-align:left;background:var(--surface-2);border-color:var(--border)}.sand i{width:22px;height:22px;border-radius:6px;flex:none;border:1px solid rgba(255,255,255,.25)}.sand span{display:flex;flex-direction:column;min-width:0}.sand b{font-size:12px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sand small{font-weight:500;font-size:11px;color:var(--text-dim)}.sand.no{animation:no .35s}@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.row.got{opacity:.75}.row.got .ok{flex:none;font-size:12px;font-weight:700;color:#98fbca;border:1px solid rgba(152,251,202,.4);border-radius:12px;padding:4px 10px}.kb{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#0d0a1a;border:1.5px solid #ffd479;display:grid;place-items:center;font-size:12px;line-height:1}
+.row.got{opacity:.75}.row.got .ok{flex:none;font-size:12px;font-weight:700;color:#98fbca;border:1px solid rgba(152,251,202,.4);border-radius:12px;padding:4px 10px}.ico{vertical-align:-2px;flex:none;display:inline-block}
+.kb{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#0d0a1a;border:1.5px solid #ffd479;display:grid;place-items:center;font-size:12px;line-height:1}
 .row.wrap{flex-wrap:wrap;row-gap:2px}.row.wrap>button{height:auto;min-height:0;padding:5px 10px;line-height:17px}.row.wrap .q{flex-basis:100%;margin-top:0;padding-left:58px}.row .q{display:block;color:#ff9ec7;font-size:11.5px;line-height:15px;margin-top:3px;font-style:italic}.row .q i{display:block;font-style:normal;font-weight:600;color:#c9c2e0;font-size:11px}
 .big{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(168,85,247,.22),rgba(56,189,248,.12));border:1px solid var(--purple);border-radius:14px;padding:12px}
 .big .n{font:700 24px/1.1 var(--font-body);color:#fff;font-variant-numeric:tabular-nums}
@@ -125,23 +126,23 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
   <div class="goal" id="goal"></div>
   <div class="panel"><div class="sbody" id="sbody"></div></div>
   <nav>
-    <button id="tDig"><span>⛏️</span>Ouvriers<span class="dot"></span></button>
+    <button id="tDig"><span><svg class="ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" style="display:block;margin:0 auto"><path d="M5 17L14 6" stroke="#c9a36b" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 7.5Q10 1 17.5 5.5" stroke="#b9c3d6" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span>Ouvriers<span class="dot"></span></button>
     <button id="tDrill"><span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" style="display:block;margin:0 auto"><defs><linearGradient id="dgt" x1="0" x2="1"><stop offset="0" stop-color="#8b84a8"/><stop offset=".45" stop-color="#f1eefc"/><stop offset="1" stop-color="#6b6488"/></linearGradient></defs><rect x="8.5" y="1" width="3" height="5" fill="#5b5378"/><rect x="6" y="5.5" width="8" height="2" rx=".5" fill="#8b84a8"/><path d="M5 8h10l-5 11z" fill="url(#dgt)"/><path d="M5.6 10.5l8.6 1.6M6.9 13.4l6 1.1M8.3 16.2l3.2.6" stroke="#2d2450" stroke-width="1.1" stroke-linecap="round"/></svg></span>Forage<span class="dot"></span></button>
-    <button id="tGlass"><span>⏳</span>Sabliers<span class="dot"></span></button>
-    <button id="tUp"><span>✨</span>Mon étal<span class="dot"></span></button>
-    <button id="tStar" hidden><span>🌌</span>Étoiles<span class="dot"></span></button>
+    <button id="tGlass"><span><svg class="ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" style="display:block;margin:0 auto"><path d="M5 2.5h10M5 17.5h10" stroke="#c9a36b" stroke-width="2" stroke-linecap="round"/><path d="M6.5 3c0 4 3.5 5 3.5 7s-3.5 3-3.5 7h7c0-4-3.5-5-3.5-7s3.5-3 3.5-7z" stroke="#f1eefc" stroke-width="1.2" fill="rgba(241,238,252,.12)"/><path d="M7.6 16.6c.6-2 2.4-2.6 2.4-3.6 0 1 1.8 1.6 2.4 3.6z" fill="#e8d3a1"/></svg></span>Sabliers<span class="dot"></span></button>
+    <button id="tUp"><span><svg class="ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" style="display:block;margin:0 auto"><path d="M3 8l1.5-5h11L17 8z" fill="#ff79c6"/><path d="M7 3.2L6.4 8M10 3v5M13 3.2l.6 4.8" stroke="#fff" stroke-width="1.2" opacity=".8"/><rect x="4" y="8.5" width="12" height="8" rx="1" fill="none" stroke="#c9c2e0" stroke-width="1.4"/><rect x="8" y="12" width="4" height="4.5" fill="#c9c2e0"/></svg></span>Mon étal<span class="dot"></span></button>
+    <button id="tStar" hidden><span><svg class="ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" style="display:block;margin:0 auto"><path d="M8 2l1.5 5L14 8.5 9.5 10 8 15 6.5 10 2 8.5 6.5 7z" fill="#8be9fd"/><path d="M15 11l.9 2.6 2.6.9-2.6.9L15 18l-.9-2.6-2.6-.9 2.6-.9z" fill="#ff79c6"/></svg></span>Étoiles<span class="dot"></span></button>
   </nav>
 </div>
 <div class="toast" id="toast" hidden></div>
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
 
-<script src="sable-de-minuit.js?v=2.24.1"></script>
+<script src="sable-de-minuit.js?v=2.25.0"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.24.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.25.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -236,7 +237,7 @@ function drawDesert(now){
   // étiquettes
   c.font='600 11px Quicksand, sans-serif';c.textBaseline='middle';
   for(let i=0;i<n;i++){const y=sky+i*bh+Math.min((i<S.depth?bh:lockH)/2,14),st=M.STRATA[i];
-    if(i<S.depth){pill(c,S.workers[i]?16+2*Math.max(9,Math.min(bh*.34,22)):6,y,`${st.n} · ${fmt(S.inv[i])}`,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`⛏ niv. ${w} · ${fmt(M.production(S,i))}/s`,'right')}
+    if(i<S.depth){pill(c,S.workers[i]?16+2*Math.max(9,Math.min(bh*.34,22)):6,y,`${st.n} · ${fmt(S.inv[i])}`,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`niv. ${w} · ${fmt(M.production(S,i))}/s`,'right',PICK_IMG)}
     else if(S.drill>0){const t=`Forage : ${dur(S.drill)} — tape pour accélérer`;
       // tête de foreuse
       const yy=deep+dr;/* tête de foret : une mèche conique en métal, avec un filet en spirale qui défile (elle tourne), et des grains qui sautent */c.save();c.translate(sx+Math.sin(now/45)*.6,yy-9);c.scale(1.5,1.5);c.fillStyle='#5b5378';c.fillRect(-2.5,-10,5,8);c.fillStyle='#8b84a8';c.fillRect(-5,-3,10,3);const g=c.createLinearGradient(-6,0,6,0);g.addColorStop(0,'#8b84a8');g.addColorStop(.45,'#f1eefc');g.addColorStop(1,'#6b6488');c.beginPath();c.moveTo(-6,0);c.lineTo(6,0);c.lineTo(0,13);c.closePath();c.fillStyle=g;c.fill();c.save();c.clip();c.strokeStyle='rgba(45,36,80,.75)';c.lineWidth=1.4;const o=(now/60)%5;for(let y=-5+o;y<15;y+=5){c.beginPath();c.moveTo(-7,y);c.lineTo(7,y+3);c.stroke()}c.restore();c.restore();for(let k=0;k<3;k++){const a=(now/180+k*2.1)%(Math.PI*2),q=((now/300+k*.33)%1);c.globalAlpha=1-q;c.fillStyle=M.STRATA[Math.min(S.depth,M.STRATA.length-1)].col;c.fillRect(sx+Math.cos(a)*(5+q*8)-1,yy+6-q*8,2,2)}c.globalAlpha=1
@@ -255,6 +256,7 @@ function drawDesert(now){
   if(stormFx&&now-stormFx<1800){const k=(now-stormFx)/1800;c.globalAlpha=Math.sin(k*Math.PI)*.85;c.fillStyle='#c9a87a';c.fillRect(0,0,DW,DH);c.globalAlpha=1;c.fillStyle=grainPat;c.fillRect(0,0,DW,DH)}
 }
 function rainbow(now,y){const g=dx.createLinearGradient(0,y,DW,y);const h=now/40%360;for(let k=0;k<=5;k++)g.addColorStop(k/5,`hsl(${(h+k*60)%360},70%,72%)`);return g}
+const PICK_IMG=new Image();PICK_IMG.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="40" height="40"><path d="M5 17L14 6" stroke="#c9a36b" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 7.5Q10 1 17.5 5.5" stroke="#b9c3d6" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>');
 const DRILL_IMG=new Image();DRILL_IMG.src='data:image/svg+xml,'+encodeURIComponent('<svg viewBox="0 0 20 20" width="40" height="40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dgc" x1="0" x2="1"><stop offset="0" stop-color="#8b84a8"/><stop offset=".45" stop-color="#f1eefc"/><stop offset="1" stop-color="#6b6488"/></linearGradient></defs><rect x="8.5" y="1" width="3" height="5" fill="#5b5378"/><rect x="6" y="5.5" width="8" height="2" rx=".5" fill="#8b84a8"/><path d="M5 8h10l-5 11z" fill="url(#dgc)"/><path d="M5.6 10.5l8.6 1.6M6.9 13.4l6 1.1M8.3 16.2l3.2.6" stroke="#2d2450" stroke-width="1.1" stroke-linecap="round"/></svg>');
 function pill(c,x,y,t,al,ic){const iw=ic?16:0,w=c.measureText(t).width+12+iw;let x0=al==='left'?x:al==='right'?x-w:x-w/2;c.fillStyle='rgba(13,10,26,.62)';rrect(c,x0,y-9,w,18,9);c.fill();if(ic&&ic.complete&&ic.naturalWidth)c.drawImage(ic,x0+5,y-7,14,14);c.fillStyle='#f1eefc';c.textAlign='left';c.fillText(t,x0+6+iw,y+.5)}
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -409,7 +411,7 @@ $('logo').onclick=()=>toast(`Le Sable de Minuit · version ${VERSION}`,2200);
 $('inv').addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(t)openSheet(t.dataset.o==='c'?'craft':'glass')});
 // Attraper l'étoile filante (x, y : position dans le désert visible, sans le défilement).
 function tryStar(x,y){if(!shoot)return false;const q=shootPos(performance.now());if(Math.hypot(x-q.x,y-q.y)>=34)return false;
-  const b=M.catchStar(S,Math.random()<.5?'w':'p');burst('d',q.x,q.y+dScroll,'#ffd479',14);shoot=null;shootNext=performance.now()+M.BOOST_SECS*1000+180000+Math.random()*180000;save();toast(`🌠 Étoile attrapée ! ${M.BOOSTS[b.k]} pendant 2 min.`,3200);refreshInv();return true}
+  const b=M.catchStar(S,Math.random()<.5?'w':'p');burst('d',q.x,q.y+dScroll,'#ffd479',14);shoot=null;shootNext=performance.now()+M.BOOST_SECS*1000+180000+Math.random()*180000;save();toast(`Étoile attrapée ! ${M.BOOSTS[b.k]} pendant 2 min.`,3200);refreshInv();return true}
 dc.addEventListener('pointercancel',()=>{dGest=null});
 dc.addEventListener('wheel',e=>{e.preventDefault();dScroll=Math.max(0,Math.min(layout().maxS,dScroll+e.deltaY))},{passive:false});
 dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;const drag=dGest.drag;dGest=null;if(drag)return;const p=pt(e,dc);
@@ -438,9 +440,9 @@ gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(try
 
 // ---------- Inventaire ----------
 function refreshInv(){const e=$('inv');let h='';
-  if(S.boost)h+=`<span class="chip hot">🌠${S.boost.k==='w'?'⛏':'🪙'}×2 ${mmss(S.boost.t)}</span>`;
-  if(S.offer)h+=`<span class="chip hot" data-o="c">💭 ${mmss(S.offer.t)}</span>`;
-  if(S.order){const b=M.orderBand(S.order);h+=`<span class="chip hot" data-o="c">💭 ${b+1}/${S.order.cols.length} ${mmss(S.order.t)}</span>`}if(e.innerHTML!==h)e.innerHTML=h;e.hidden=!h} // le sable en réserve s'affiche sur chaque strate du désert
+  if(S.boost)h+=`<span class="chip hot">${ico('shoot')}${S.boost.k==='w'?ico('pick'):'🪙'}×2 ${mmss(S.boost.t)}</span>`;
+  if(S.offer)h+=`<span class="chip hot" data-o="c">${ico('dream')} ${mmss(S.offer.t)}</span>`;
+  if(S.order){const b=M.orderBand(S.order);h+=`<span class="chip hot" data-o="c">${ico('dream')} ${b+1}/${S.order.cols.length} ${mmss(S.order.t)}</span>`}if(e.innerHTML!==h)e.innerHTML=h;e.hidden=!h} // le sable en réserve s'affiche sur chaque strate du désert
 
 // ---------- Panneaux (construits une fois, puis seulement mis à jour : un bouton remplacé pendant l'appui perd le clic) ----------
 const helpOpen=new Set();let sheetKind=null,upd=[],sig='',bulk=(()=>{const b=+localStorage.getItem('sdm-bulk');return [1,10,-1,0].includes(b)&&localStorage.getItem('sdm-bulk')!==null?b:1})(),stormSure=false,stormFx=0;
@@ -458,7 +460,10 @@ const tierOf=L=>M.MILESTONES.filter(m=>m<=L).length;
 // Petit badge sur le portrait d'une amélioration : ce qu'elle touche (rien pour un ouvrier seul, c'est son portrait).
 /* icône du foret (même dessin que la mèche du puits), en HTML et en image pour le canevas */
 function DRILL_ICO(s){return '<svg viewBox="0 0 20 20" width="'+s+'" height="'+s+'" aria-hidden="true"><defs><linearGradient id="dg'+(DRILL_ICO.n=(DRILL_ICO.n||0)+1)+'" x1="0" x2="1"><stop offset="0" stop-color="#8b84a8"/><stop offset=".45" stop-color="#f1eefc"/><stop offset="1" stop-color="#6b6488"/></linearGradient></defs><rect x="8.5" y="1" width="3" height="5" fill="#5b5378"/><rect x="6" y="5.5" width="8" height="2" rx=".5" fill="#8b84a8"/><path d="M5 8h10l-5 11z" fill="url(#dg'+(DRILL_ICO.n=(DRILL_ICO.n||0)+1)+')"/><path d="M5.6 10.5l8.6 1.6M6.9 13.4l6 1.1M8.3 16.2l3.2.6" stroke="#2d2450" stroke-width="1.1" stroke-linecap="round"/></svg>'}
-const KIND_ICON={wa:'⛏️',p:'🪙',t:'🪏',f:'<svg viewBox="0 0 20 20" width="13" height="13"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#8be9fd"/></svg>',d:DRILL_ICO(13)};
+/* Pictos dessinés (à la place des emoji) : ico('pick'), ico('rep', 12)… */
+const IC={pick:'<path d="M5 17L14 6" stroke="#c9a36b" stroke-width="2.2" stroke-linecap="round"/><path d="M3.5 7.5Q10 1 17.5 5.5" stroke="#b9c3d6" stroke-width="2.6" fill="none" stroke-linecap="round"/>',shovel:'<path d="M10 2v9" stroke="#c9a36b" stroke-width="2.2" stroke-linecap="round"/><path d="M7.5 2h5" stroke="#c9a36b" stroke-width="2" stroke-linecap="round"/><path d="M6 11h8v2.5a4 4 0 0 1-8 0z" fill="#b9c3d6"/>',glass:'<path d="M5 2.5h10M5 17.5h10" stroke="#c9a36b" stroke-width="2" stroke-linecap="round"/><path d="M6.5 3c0 4 3.5 5 3.5 7s-3.5 3-3.5 7h7c0-4-3.5-5-3.5-7s3.5-3 3.5-7z" stroke="#f1eefc" stroke-width="1.2" fill="rgba(241,238,252,.12)"/><path d="M7.6 16.6c.6-2 2.4-2.6 2.4-3.6 0 1 1.8 1.6 2.4 3.6z" fill="#e8d3a1"/>',stall:'<path d="M3 8l1.5-5h11L17 8z" fill="#ff79c6"/><path d="M7 3.2L6.4 8M10 3v5M13 3.2l.6 4.8" stroke="#fff" stroke-width="1.2" opacity=".8"/><rect x="4" y="8.5" width="12" height="8" rx="1" fill="none" stroke="#c9c2e0" stroke-width="1.4"/><rect x="8" y="12" width="4" height="4.5" fill="#c9c2e0"/>',stars:'<path d="M8 2l1.5 5L14 8.5 9.5 10 8 15 6.5 10 2 8.5 6.5 7z" fill="#8be9fd"/><path d="M15 11l.9 2.6 2.6.9-2.6.9L15 18l-.9-2.6-2.6-.9 2.6-.9z" fill="#ff79c6"/>',clock:'<circle cx="10" cy="10.5" r="7" fill="none" stroke="#c9c2e0" stroke-width="1.6"/><path d="M10 6.5v4l2.8 1.8" stroke="#f1eefc" stroke-width="1.6" fill="none" stroke-linecap="round"/>',dream:'<path d="M5.5 13.5a3.6 3.6 0 0 1 .4-7.2 4.6 4.6 0 0 1 8.6 1.2 3 3 0 0 1-.3 6z" fill="#c9c2e0"/><circle cx="5" cy="16" r="1.3" fill="#c9c2e0"/><circle cx="3" cy="18" r=".8" fill="#c9c2e0"/>',rep:'<path d="M10 2l2.4 5 5.4.6-4 3.7 1.1 5.3L10 13.9 5.1 16.6l1.1-5.3-4-3.7 5.4-.6z" fill="#ffd479"/>',medal:'<path d="M6.5 2l3.5 7M13.5 2L10 9" stroke="#ff79c6" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="13" r="4.6" fill="#ffd479"/><circle cx="10" cy="13" r="2.4" fill="none" stroke="#c9a36b" stroke-width="1"/>',tap:'<circle cx="10" cy="10" r="7" fill="none" stroke="#f1eefc" stroke-width="1.2" opacity=".45"/><circle cx="10" cy="10" r="4.3" fill="none" stroke="#f1eefc" stroke-width="1.2" opacity=".75"/><circle cx="10" cy="10" r="2.2" fill="#f1eefc"/>',moon:'<path d="M13 2.5a7.5 7.5 0 1 0 4.5 12.8A6.2 6.2 0 0 1 13 2.5z" fill="#f1eefc"/>',shoot:'<path d="M2 16L11 8" stroke="#8be9fd" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M14 3l1.2 3.3L18.5 7.5l-3.3 1.2L14 12l-1.2-3.3L9.5 7.5l3.3-1.2z" fill="#ffd479"/>',check:'<path d="M4 10.5l4 4 8-8.5" stroke="#98fbca" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',grains:'<circle cx="6" cy="13" r="2.2" fill="#e8d3a1"/><circle cx="11" cy="14.5" r="2.2" fill="#d6b25e"/><circle cx="14.5" cy="10.5" r="2.2" fill="#e8d3a1"/><circle cx="9" cy="9" r="2.2" fill="#c47f45"/>',eclipse:'<circle cx="10" cy="10" r="7.5" fill="#ffd479" opacity=".35"/><circle cx="10" cy="10" r="6" fill="#0d0a1a" stroke="#ffd479" stroke-width="1.2"/>',flame:'<path d="M10 2c2.2 4 6 5.3 6 10a6 6 0 0 1-12 0c0-3 2-4.3 2.2-6.4 1 1 1.8 2.3 1.8 3.4 0-3 .8-5 2-7z" fill="#ffb86c"/><path d="M10 10c1 1.6 2.5 2.4 2.5 4a2.5 2.5 0 0 1-5 0c0-1.3 1-2 2.5-4z" fill="#ffd479"/>',gem:'<path d="M5 7.5l3-4.5h4l3 4.5-5 10z" fill="#8be9fd"/><path d="M5 7.5h10M8 3l2 4.5L12 3M10 7.5v10" stroke="#fff" stroke-width=".9" opacity=".7" fill="none"/>',zodiac:'<circle cx="10" cy="10" r="7.5" fill="none" stroke="#bd93f9" stroke-width="1.4"/><circle cx="10" cy="10" r="3" fill="#bd93f9"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4" stroke="#bd93f9" stroke-width="1.2"/>',puzzle:'<path d="M4 6h3.5a2 2 0 1 1 4 0H15v3.5a2 2 0 1 1 0 4V17H4z" fill="#98fbca"/>',more:'<circle cx="4.5" cy="10" r="1.8" fill="#c9c2e0"/><circle cx="10" cy="10" r="1.8" fill="#c9c2e0"/><circle cx="15.5" cy="10" r="1.8" fill="#c9c2e0"/>'};
+function ico(n,s=14){return `<svg class="ico" viewBox="0 0 20 20" width="${s}" height="${s}" aria-hidden="true">${IC[n]}</svg>`}
+const KIND_ICON={wa:ico('pick',13),p:'🪙',t:ico('shovel',13),f:'<svg viewBox="0 0 20 20" width="13" height="13"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#8be9fd"/></svg>',d:DRILL_ICO(13)};
 function swIcon(r,ic){const sw=r.querySelector('.sw');sw.style.cssText+=';display:grid;place-items:center;font-size:17px;width:34px;height:34px';sw.innerHTML=ic;return r}
 function kindBadge(sw,k){if(!KIND_ICON[k])return;sw.style.position='relative';sw.append(el(`<span class="kb">${KIND_ICON[k]}</span>`))}
 // Pastille de niveau à droite du nom (le nom se coupe avec « … » si la place manque).
@@ -478,10 +483,10 @@ function renderSheet(){
   if(k==='drill'){
     sec('Découvrir une nouvelle strate');
     help(`Sous ton sable se cachent d'autres couches, de couleurs différentes, plus rares et plus chères. Pour en découvrir une, tu paies un forage : le foret descend tout seul dans le puits, en vrai temps (il continue appli fermée). Une fois arrivé, tu peux creuser la nouvelle couche et y embaucher un ouvrier. Les beaux sabliers demandent plusieurs couleurs : c'est pour ça qu'il faut descendre.`);
-    if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret s'arrête à la strate ${S.depth} (${M.STRATA[S.depth-1].n}). Pour descendre plus bas, il faut un meilleur foret : ${S.storms?'achète-le avec tes Éclats, dans l\'onglet 🌌 Étoiles.':'lance une tempête de sable (onglet 🌌 Étoiles). Elle te donne des Éclats, et le Foret renforcé (1 Éclat) ouvre jusqu\'à la 6e strate.'}</p>`))}
+    if(S.depth<12&&S.depth>=M.maxDepth(S)){B.append(el(`<p class="note">🔒 Ton foret s'arrête à la strate ${S.depth} (${M.STRATA[S.depth-1].n}). Pour descendre plus bas, il faut un meilleur foret : ${S.storms?'achète-le avec tes Éclats, dans l\'onglet Étoiles.':'lance une tempête de sable (onglet Étoiles). Elle te donne des Éclats, et le Foret renforcé (1 Éclat) ouvre jusqu\'à la 6e strate.'}</p>`))}
     else if(S.depth<12){const nx=M.STRATA[S.depth];
       const r=row(nx.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':nx.col,()=>S.drill>0?`Forage en cours vers : ${nx.n}`:`Forer jusqu'à : ${nx.n}`,
-        ()=>S.drill>0?`⏱ ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`Son sable vaut ${fmt(M.grainValue(S,S.depth))} 🪙 le grain · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
+        ()=>S.drill>0?`Encore ${dur(S.drill)}. Il continue même appli fermée. Tape sur le forage dans le désert pour l'accélérer.`:`Son sable vaut ${fmt(M.grainValue(S,S.depth))} 🪙 le grain · durée du forage : ${dur(M.drillTime(S,S.depth))}`,
         ()=>S.drill>0?{t:'En cours',ok:false}:{t:fmt(M.unlockCost(S.depth))+' 🪙',ok:S.coins>=M.unlockCost(S.depth)},()=>{if(M.buy.unlock(S))toast(`Le forage commence : ${dur(S.drill)}.`)});
       if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.drillTime(S,S.depth))).toFixed(1)+'%')}
       B.append(r)}
@@ -498,39 +503,39 @@ function renderSheet(){
     {const tl=()=>M.TOOLS[M.toolTier(S)],nx=()=>M.TOOLS[M.toolTier(S)+1];
       const hr=row('',()=>`Toi · ${tl().n}`,'',
         ()=>{const q=bulkQty(-1);return{t:`+${q.n} niv.`,s:`${fmt(q.c)} 🪙`,ok:S.coins>=q.c}},
-        ()=>{const q=bulkQty(-1),before=M.toolTier(S);for(let j=0;j<q.n;j++)M.buy.hand(S);if(M.toolTier(S)>before){toast(`🎉 Nouvel outil : ${tl().n} !`,2600);hr.classList.add('pop');setTimeout(()=>hr.classList.remove('pop'),700)}});
+        ()=>{const q=bulkQty(-1),before=M.toolTier(S);for(let j=0;j<q.n;j++)M.buy.hand(S);if(M.toolTier(S)>before){toast(`Nouvel outil : ${tl().n} !`,2600);hr.classList.add('pop');setTimeout(()=>hr.classList.remove('pop'),700)}});
       const pf=el(`<div class="pf me"></div>`);hr.querySelector('.sw').replaceWith(pf);const hl=lvlPill(hr);
       const stt=el('<div class="stats"><span></span><span></span></div>');hr.querySelector('small').replaceWith(stt);
       const pb=el('<div class="bar pal"><i></i></div>');hr.querySelector('.tx').append(pb);
       upd.push(()=>{const n=S.hand,t=nx(),pv=M.TOOLS[M.toolTier(S)].lv;hl.textContent=`niv.\u00a0${n}`;pf.style.backgroundImage=`url(img/outils/o${M.toolTier(S)}.webp)`;
-        const [a1,a2]=stt.children;{const real=M.tapPower(S),base=M.handPower(n);a1.textContent=real>base?`👆 ${fmt(real)}/tape (${fmt(base)} de base)`:`👆 ${fmt(real)}/tape`;a1.title='Dans le sable blond ; plus bas, le sable est plus dur'}a2.textContent=t?`🏅 ${t.n} niv.\u00a0${t.lv}`:'🏅 au max';
+        const [a1,a2]=stt.children;{const real=M.tapPower(S),base=M.handPower(n);a1.innerHTML=ico('tap')+' '+(real>base?`${fmt(real)}/tape (${fmt(base)} de base)`:`${fmt(real)}/tape`);a1.title='Dans le sable blond ; plus bas, le sable est plus dur'}a2.innerHTML=ico('medal')+' '+(t?`${t.n} niv.\u00a0${t.lv}`:'au max');
         pb.style.visibility=t?'visible':'hidden';if(t)pb.firstChild.style.width=(100*(n-pv)/(t.lv-pv)).toFixed(1)+'%'});
       B.append(hr)}
-    help(`Toi d'abord : chaque niveau te fait creuser plus fort à chaque tape, et ton outil change à certains niveaux (tes tapes rapportent alors 1,5 fois plus). Plus une strate est profonde, plus son sable est dur : une tape y donne moins de grains, mais chaque grain vaut plus. Ensuite, chaque strate a son ouvrier, qui creuse tout seul (⛏ grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (🏅, la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes. Le tout premier n'arrive qu'une fois ton outil au niveau ${M.TAO_HAND}.`);
+    help(`Toi d'abord : chaque niveau te fait creuser plus fort à chaque tape, et ton outil change à certains niveaux (tes tapes rapportent alors 1,5 fois plus). Plus une strate est profonde, plus son sable est dur : une tape y donne moins de grains, mais chaque grain vaut plus. Ensuite, chaque strate a son ouvrier, qui creuse tout seul (en grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers 10, 25, 50, 100… (la médaille et la barre verte) il creuse deux fois plus vite et son cadre change de couleur. Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes. Le tout premier n'arrive qu'une fois ton outil au niveau ${M.TAO_HAND}.`);
     for(let i=0;i<S.depth;i++){const st=M.STRATA[i];
       const known=()=>S.workers[i]>0||S.met.includes(i);
       const wr=row('',()=>known()?`${WNAME[i]} · ${st.n}`:`???? · ${st.n}`,'',
         ()=>{const q=bulkQty(i);return S.workers[i]?{t:`+${q.n} niv.`,s:`${fmt(q.c)} 🪙`,ok:q.n>0&&S.coins>=q.c}:i===0&&M.taoLocked(S)?{t:'🔒',s:`Toi niv.\u00a0${M.TAO_HAND}`,ok:false}:{t:'Recruter',s:`${fmt(q.c)} 🪙`,ok:S.coins>=q.c}},
-        ()=>{const q=bulkQty(i),before=tierOf(S.workers[i]);for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=tierOf(S.workers[i]);if(after>before&&before+S.workers[i]>1){toast(`🎉 ${WNAME[i]} atteint le niveau ${M.MILESTONES[after-1]} et creuse ${after>before+1?'×'+2**(after-before):'deux fois'} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
+        ()=>{const q=bulkQty(i),before=tierOf(S.workers[i]);for(let j=0;j<q.n;j++)M.buy.worker(S,i);const after=tierOf(S.workers[i]);if(after>before&&before+S.workers[i]>1){toast(`${WNAME[i]} atteint le niveau ${M.MILESTONES[after-1]} et creuse ${after>before+1?'×'+2**(after-before):'deux fois'} plus vite !`,3200);wr.classList.add('pop');setTimeout(()=>wr.classList.remove('pop'),700)}});
       const pf=el(`<div class="pf" style="background-image:url(img/ouvriers/o${i}.webp)"></div>`);wr.querySelector('.sw').replaceWith(pf);const wl=lvlPill(wr);
       const stt=el('<div class="stats"><span></span><span></span></div>');wr.querySelector('small').replaceWith(stt);
       const pb=el('<div class="bar pal"><i></i></div>');wr.querySelector('.tx').append(pb);
       upd.push(()=>{const n=S.workers[i],t=tierOf(n),rc=RING[Math.min(t,RING.length-1)],nm=M.MILESTONES.find(m=>m>n),pv=[0,...M.MILESTONES].filter(m=>m<=n).pop();
         pf.style.borderColor=rc;wl.style.color=rc;wl.textContent=n?`niv.\u00a0${n}`:'';wl.hidden=!n;pf.classList.toggle('unk',!known());
-        const [a1,a2]=stt.children;a1.textContent=n?`⛏ ${fmt(M.production(S,i))}/s`:known()?'⛏ en pause':'⛏ ??';a2.textContent=n&&nm?`🏅 palier ${nm}`:n?'🏅 au max':'';
+        const [a1,a2]=stt.children;a1.innerHTML=ico('pick')+' '+(n?`${fmt(M.production(S,i))}/s`:known()?'en pause':'??');a2.innerHTML=n?ico('medal')+' '+(nm?`palier ${nm}`:'au max'):'';
         pb.style.visibility=n&&nm?'visible':'hidden';if(nm)pb.firstChild.style.width=(100*(n-pv)/(nm-pv)).toFixed(1)+'%'});
       B.append(wr)}
   }
   else if(k==='glass'){
-    sec('💭 Commande d\'un rêveur');
-    help(`Un rêveur passe de temps en temps (seulement quand le jeu est ouvert). Refuser ou laisser passer sa commande ne coûte rien. Si tu acceptes, fabrique son sablier à la main : touche le bon sable pour chaque couche, de bas en haut, avant la fin du temps. Livré : payé ×${M.ORDER_MULT} (au moins 1 min 30 de tes ventes) et +1 ⭐ de réputation (toutes tes ventes ×${String(1.15).replace('.',',')} par ⭐). Raté : −${M.REP_LOSS} ⭐, et ton sable revient. La tempête remet la réputation à zéro.`);
+    sec('Commande d\'un rêveur');
+    help(`Un rêveur passe de temps en temps (seulement quand le jeu est ouvert). Refuser ou laisser passer sa commande ne coûte rien. Si tu acceptes, fabrique son sablier à la main : touche le bon sable pour chaque couche, de bas en haut, avant la fin du temps. Livré : payé ×${M.ORDER_MULT} (au moins 1 min 30 de tes ventes) et +1 de réputation (toutes tes ventes ×${String(1.15).replace('.',',')} par point). Raté : −${M.REP_LOSS} de réputation, et ton sable revient. La tempête remet la réputation à zéro.`);
     const rp=el('<p class="note"></p>');B.append(rp);
-    upd.push(()=>{const h=`⭐ Réputation <b>${fmt(S.rep)}</b> · ventes ×${fmt(M.repMult(S))} · ${fmt(S.ordersDone||0)} livrée${(S.ordersDone||0)>1?'s':''}`;if(rp.innerHTML!==h)rp.innerHTML=h});
+    upd.push(()=>{const h=`${ico('rep')} Réputation <b>${fmt(S.rep)}</b> · ventes ×${fmt(M.repMult(S))} · ${fmt(S.ordersDone||0)} livrée${(S.ordersDone||0)>1?'s':''}`;if(rp.innerHTML!==h)rp.innerHTML=h});
     {const oc=el('<div></div>');B.append(oc);
-      upd.push(()=>{const h=S.offer?`<button class="acc" style="width:100%">💭 Un rêveur attend : voir sa commande (${mmss(S.offer.t)})</button>`:S.order?`<button class="acc" style="width:100%">💭 Reprendre la commande (⏱ ${mmss(S.order.t)})</button>`:`<p class="note"><span class="tn">Prochain rêveur dans ~${mmss(Math.max(0,S.orderCd||0))}</span></p>`;
+      upd.push(()=>{const h=S.offer?`<button class="acc" style="width:100%">${ico('dream')} Un rêveur attend : voir sa commande (${mmss(S.offer.t)})</button>`:S.order?`<button class="acc" style="width:100%">${ico('dream')} Reprendre la commande (${mmss(S.order.t)})</button>`:`<p class="note"><span class="tn">Prochain rêveur dans ~${mmss(Math.max(0,S.orderCd||0))}</span></p>`;
         if(oc.dataset.h!==h){oc.dataset.h=h;oc.innerHTML=h;const bt=oc.querySelector('button');if(bt)bt.onclick=()=>openSheet('craft')}})}
     sec('Emplacements');
-    if(S.slots.length<M.MAX_SLOTS)B.append(swIcon(row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,()=>S.slots.length>=3?`En mode flux : +10 % sur le prix de vente${M.flowBonus(S)>1?` (aujourd'hui ×${fmt(M.flowBonus(S))})`:''}.`:'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S)),'⏳'));
+    if(S.slots.length<M.MAX_SLOTS)B.append(swIcon(row('#bd93f9',`Sablier en plus (${S.slots.length}/${M.MAX_SLOTS})`,()=>S.slots.length>=3?`En mode flux : +10 % sur le prix de vente${M.flowBonus(S)>1?` (aujourd'hui ×${fmt(M.flowBonus(S))})`:''}.`:'Un emplacement de plus sur l\'étal.',()=>({t:fmt(M.slotCost(S.slots.length))+' 🪙',ok:S.coins>=M.slotCost(S.slots.length)}),()=>M.buy.slot(S)),ico('glass',18)));
     else B.append(el(`<p class="note">Ton étal est plein : ${M.MAX_SLOTS} sabliers (en mode flux : prix ×${fmt(1+0.1*(M.MAX_SLOTS-3))}).</p>`));
     sec('Formes');
     help(`Tes sabliers prennent tout seuls la plus belle forme que tu possèdes. Une forme à plusieurs couches veut une couleur différente par couche : il faut un ouvrier qui creuse sur autant de strates (3 ouvriers pour le Rayé). Plus le sablier est beau, plus il se vend cher. L'entonnoir puise d'abord dans le sable le plus abondant, complète avec une autre couleur s'il en manque une, et garde toujours une petite réserve de chaque sable pour les commandes. Mode flux : avec au moins 3 sabliers et un entonnoir assez rapide, le sable coule en continu au prix de ta plus belle forme (touche un sablier pour changer son style, c'est juste pour le plaisir des yeux), et chaque sablier au-delà du 3e ajoute +10 % au prix.`);
@@ -546,7 +551,7 @@ function renderSheet(){
     const KN={w:u=>`${S.workers[u.a]>0?WNAME[u.a]:"????"} creuse ×${fmt(u.m)}`,wa:u=>`Tous les ouvriers creusent ×${fmt(u.m)}`,p:u=>`Les sabliers se vendent ×${fmt(u.m)}`,t:u=>`Ta pelle ramasse ×${fmt(u.m)}`,f:u=>`L'entonnoir verse ×${fmt(u.m)}`,d:u=>`Le forage va ×${fmt(u.m)} plus vite`};
     const list=M.UPGRADES.filter(u=>M.upVisible(S,u)&&!M.hasUp(S,u.id)).sort((a,b)=>a.c-b.c);
     list.forEach(u=>{const who=u.a??u.who,hid=!(S.workers[u.who]>0);const r=row('',u.n,KN[u.k](u),()=>S.depth<u.dep?{t:'🔒',s:`strate ${u.dep}`,ok:false}:!M.upReady(S,u)?{t:'🔒',s:S.workers[who]>0?`${WNAME[u.who]} à recruter`:'ouvrier à recruter',ok:false}:{t:'Débloquer',s:`${fmt(u.c)} 🪙`,ok:S.coins>=u.c},
-        ()=>{if(M.buyUp(S,u.id)){const L2=M.stallLevel(S);toast(L2>L?`🎉 L'étal passe au niveau ${L2} : +10 % sur les ventes !`:`${WNAME[u.who]} : ${u.q}`,3600)}});
+        ()=>{if(M.buyUp(S,u.id)){const L2=M.stallLevel(S);toast(L2>L?`L'étal passe au niveau ${L2} : +10 % sur les ventes !`:`${WNAME[u.who]} : ${u.q}`,3600)}});
       const sw=r.querySelector('.sw');sw.classList.add('por');sw.style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;kindBadge(sw,u.k);
       if(hid)sw.style.filter='brightness(0) opacity(.55)';
       r.classList.add('wrap');r.append(el(`<span class="q">${hid?'…':u.q}</span>`));if(!M.upReady(S,u))r.style.opacity=.6;B.append(r)});
@@ -554,7 +559,7 @@ function renderSheet(){
     if(!S.seller)buys.push([M.SELLER_COST,swIcon(row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S)),'<img src="img/marchand.webp" alt="" style="width:100%;height:100%;border-radius:8px">')]);
     buys.push([M.funnelCost(S.funnel),swIcon(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (M.funnelEnough(S)?`Verse ${fmt(M.funnelFlow(S))} grains/s, déjà plus que ce que tes ouvriers creusent : inutile d'aller plus vite pour l'instant`:S.funnel?`Verse ${fmt(M.funnelFlow(S))} grains/s → ${fmt(M.funnelFlow(S,S.funnel+1))}, un sablier après l'autre`:'Verse le sable tout seul dans tes sabliers')+` · tes ouvriers en creusent ${fmt(pr)}/s`},
       ()=>M.funnelEnough(S)?{t:'Suffit',s:'pour l\'instant',ok:false}:({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S)),'<svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#0d0a1a"/></svg>')]);
-    if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),swIcon(row('#8be9fd',()=>S.offline?`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`:'Veilleur de nuit',()=>S.offline?`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h (le forage, lui, continue toujours)`:`Sans lui, tes ouvriers s'arrêtent quand l'appli est fermée. Avec lui, le désert travaille ${M.OFFLINE_H[1]} h sans toi (le forage, lui, continue toujours)`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)),'🌙')]);
+    if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),swIcon(row('#8be9fd',()=>S.offline?`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`:'Veilleur de nuit',()=>S.offline?`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h (le forage, lui, continue toujours)`:`Sans lui, tes ouvriers s'arrêtent quand l'appli est fermée. Avec lui, le désert travaille ${M.OFFLINE_H[1]} h sans toi (le forage, lui, continue toujours)`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)),ico('moon',18))]);
     else notes.push(`Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.`);
     buys.sort((x,y)=>x[0]-y[0]).forEach(x=>B.append(x[1]));notes.forEach(t=>B.append(el(`<p class="note">${t}</p>`)))}
     const got=M.UPGRADES.filter(u=>M.hasUp(S,u.id));if(got.length){sec(`Déjà acquises (${got.length})`);
@@ -562,7 +567,7 @@ function renderSheet(){
         r.querySelector('.sw').style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;kindBadge(r.querySelector('.sw'),u.k);r.querySelector('b').textContent=u.n;r.querySelector('small').textContent=KN[u.k](u);B.append(r)})}
   }
   else if(k==='star'){
-    sec('🌪️ Tempête de sable');
+    sec('Tempête de sable');
     help(`La tempête recouvre le désert. Tu perds : pièces, sable, niveaux des ouvriers, strates, améliorations, entonnoir, emplacements, réputation et outil. Tu gardes : formes de sablier, apprenti marchand, Veilleur, histoire, Éclats et tout ce que tu as acheté avec (certaines constellations te rendent une partie de ce qui est perdu). Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (100 M → 4, 1 Md → 6, 1 T → 12). Possible dès la 3e strate.`);
     const big=el(`<div class="big"><div><small>Éclats de temps à obtenir</small><div class="n"></div><small class="nx"></small></div><button>Tempête</button></div>`);B.append(big);
     const last=el('<p class="note"></p>');B.append(last);
@@ -570,7 +575,7 @@ function renderSheet(){
     upd.push(()=>{const g=M.stormGain(S);big.querySelector('.n').textContent=S.depth<M.STORM_MIN?'—':'+'+g;
       const nx=S.depth>=M.STORM_MIN?M.stormGain(S,Math.max(1e7,(S.runEarned||0)*10)):0;
       big.querySelector('.nx').textContent=S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:`${fmt(S.runEarned||0)} 🪙 gagnées depuis la dernière tempête · à ${fmt(Math.max(1e7,(S.runEarned||0)*10))} 🪙 : +${nx}`;
-      bt.textContent=stormSure?'Sûr ? 🌪️':'🌪️ Tempête';bt.disabled=!(S.depth>=M.STORM_MIN&&!S.drill);
+      bt.textContent=stormSure?'Sûr ? Touche encore':'Tempête';bt.disabled=!(S.depth>=M.STORM_MIN&&!S.drill);
       const ls=S.lastStorm;last.textContent=`Tu as ${S.eclats} Éclat${S.eclats>1?'s':''} · ${S.storms} tempête${S.storms>1?'s':''}`+(ls?` · la dernière : +${ls.g} à la strate ${ls.depth}${ls.secs?` après ${dur(ls.secs)}`:''}`:'')});
     bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();openSheet('star');toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les ci-dessous.`,4200);stormFx=performance.now()};
     sec('Constellations');
@@ -589,8 +594,8 @@ function renderSheet(){
   }
   else if(k==='craft'){
     const bk=el('<button class="ghost back2">← Retour au jeu</button>');bk.onclick=()=>openSheet(lastTab);B.append(bk);
-    sec('💭 Commande d\'un rêveur');
-    help(`Un rêveur passe de temps en temps (seulement quand le jeu est ouvert). Refuser ou laisser passer sa commande ne coûte rien. Si tu acceptes, fabrique son sablier à la main : touche le bon sable pour chaque couche, de bas en haut, avant la fin du temps. Livré : payé ×${M.ORDER_MULT} (au moins 1 min 30 de tes ventes) et +1 ⭐ de réputation (toutes tes ventes ×1,15 par ⭐). Raté : −${M.REP_LOSS} ⭐, et ton sable revient. La tempête remet la réputation à zéro.`);
+    sec('Commande d\'un rêveur');
+    help(`Un rêveur passe de temps en temps (seulement quand le jeu est ouvert). Refuser ou laisser passer sa commande ne coûte rien. Si tu acceptes, fabrique son sablier à la main : touche le bon sable pour chaque couche, de bas en haut, avant la fin du temps. Livré : payé ×${M.ORDER_MULT} (au moins 1 min 30 de tes ventes) et +1 de réputation (toutes tes ventes ×1,15 par point). Raté : −${M.REP_LOSS} de réputation, et ton sable revient. La tempête remet la réputation à zéro.`);
     const sw=c=>M.STRATA[c].star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':M.STRATA[c].col;
     const o=S.order||S.offer;
     if(!o){B.append(el(`<p class="note">Le rêveur est reparti. Prochain rêveur dans ~${mmss(Math.max(0,S.orderCd||0))}.</p>`));return}
@@ -616,11 +621,11 @@ function renderSheet(){
       lis.forEach((li,j)=>{const done=!!S.order&&S.order.got[j]>=per-1e-9,c=ord.cols[j],left=per-(S.order?S.order.got[j]:0),miss=!done&&S.inv[c]<left-1e-9;
         li.classList.toggle('cur',j===cb);li.classList.toggle('ok',done);li.classList.toggle('miss',miss);
         li.querySelector('small').textContent=done?`${fmt(per)} grains ✓`:`${fmt(per)} grains · tu en as ${fmt(Math.floor(S.inv[c]))}`});
-      pay.innerHTML=`🪙 Payé ${fmt(M.orderValue(S,ord))}<br>`+(S.order?(M.orderBand(S.order)<0?'✅ Plein : envoie-le !':`⏱ ${mmss(S.order.t)} restantes`):`⏱ ${mmss(M.orderSecs(sh))} pour le faire<br>💭 Repart dans ${mmss(S.offer.t)}`)});
+      pay.innerHTML=`🪙 Payé ${fmt(M.orderValue(S,ord))}<br>`+(S.order?(M.orderBand(S.order)<0?ico('check')+' Plein : envoie-le !':`${ico('clock')} ${mmss(S.order.t)} restantes`):`${ico('clock')} ${mmss(M.orderSecs(sh))} pour le faire<br>${ico('dream')} Repart dans ${mmss(S.offer.t)}`)});
     if(!live){const bt=el('<div class="col2" style="flex-direction:row"><button class="acc" style="flex:1">Accepter</button><button class="ghost dec" style="flex:1">Refuser</button></div>');
       bt.querySelector('.acc').onclick=()=>{M.acceptOrder(S);save();renderSheet()};bt.querySelector('.dec').onclick=()=>{M.declineOrder(S);save();openSheet(lastTab)};B.append(bt);return}
-    const send=el('<button class="acc send">📦 Envoyer au rêveur</button>');B.append(send);
-    send.onclick=()=>{if(!S.order||M.orderBand(S.order)>=0||pouring())return;const g=M.sendOrder(S);toast(`💭 Commande livrée : +${fmt(g)} 🪙 et +1 ⭐ de réputation !`,3000);save();openSheet(lastTab)};
+    const send=el('<button class="acc send">Envoyer au rêveur</button>');B.append(send);
+    send.onclick=()=>{if(!S.order||M.orderBand(S.order)>=0||pouring())return;const g=M.sendOrder(S);toast(`Commande livrée : +${fmt(g)} 🪙 et +1 de réputation !`,3000);save();openSheet(lastTab)};
     const palT=sec('Ton sable');
     const pal=el('<div class="pal2"></div>');B.append(pal);
     upd.push(()=>{const full=!!S.order&&M.orderBand(S.order)<0;send.hidden=!full;send.disabled=!!pouring();pal.hidden=full;palT.hidden=full});
@@ -641,7 +646,7 @@ function renderSheet(){
     const bk=el('<button class="ghost back2">← Retour au jeu</button>');bk.onclick=()=>openSheet(lastTab);B.append(bk);
     sec('Statistiques');
     B.append(el(`<div class="tiles"><div class="tile"><b>${dur(age)}</b><small>de partie</small></div><div class="tile"><b>${fmt(S.sold)}</b><small>sabliers vendus</small></div><div class="tile"><b>${fmt(S.earned)} 🪙</b><small>gagnés en tout</small></div><div class="tile"><b>${fmt(S.best)} 🪙</b><small>meilleure vente</small></div><div class="tile"><b>${fmt(S.taps)}</b><small>coups de pelle</small></div><div class="tile"><b>${fmt(S.ordersDone||0)}</b><small>commandes livrées</small></div><div class="tile"><b>${S.storms||0}</b><small>tempête${(S.storms||0)>1?'s':''}</small></div></div>`));
-    const sn=el('<button class="ghost" style="text-align:left;justify-content:flex-start">🔮 À venir dans le désert</button>');sn.onclick=()=>openSheet('soon');B.append(sn);
+    const sn=el('<button class="ghost" style="text-align:left;justify-content:flex-start">À venir dans le désert</button>');sn.onclick=()=>openSheet('soon');B.append(sn);
     sec('Carnet de l\'apprenti');
     const read=[];for(let i=0;i<=S.story&&i<13;i++)read.push(i);if(S.stormSeen)read.splice(Math.min(read.length,4),0,13);
     {const g=el('<div class="grid2"></div>');for(const i of read){const b=el(`<button class="ghost"></button>`);b.textContent=(i===12?'Fin · ':i===13?'Interlude · ':`${i+1}. `)+STORY[i][0];b.onclick=()=>showChapter(i);g.append(b)}B.append(g)}
@@ -662,9 +667,9 @@ function renderSheet(){
     ld.onclick=()=>{try{const raw=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!raw||typeof raw!=='object'||!('coins' in raw))throw 0;
       if(ld.dataset.sure!=='1'){ld.dataset.sure='1';ld.textContent='Sûr ? Ça remplace ta partie';return}
       S=M.load(raw,Date.now());S.last=Date.now();save();closeSheet();toast('Partie chargée.')}catch(e){toast('Ce code ne marche pas : vérifie qu\'il est complet.')}};
-    sec('⚠️ Zone dangereuse');
+    sec('Zone dangereuse');
     const dz=el('<div class="dangerbox"><small style="color:#ffb3c1">Recommencer de zéro efface <b>tout</b> : pièces, ouvriers, strates, tempêtes, Éclats et étoiles. Impossible de revenir en arrière.</small></div>');
-    const rs=el('<button class="danger">🗑️ Recommencer de zéro</button>');rs.onclick=()=>{if(rs.dataset.sure!=='1'){rs.dataset.sure='1';rs.classList.add('sure');rs.textContent='⚠️ Vraiment ? Touche encore pour tout effacer';return}S=M.newState(Date.now());save();openSheet('dig');toast('Nouvelle partie.')};dz.append(rs);B.append(dz);
+    const rs=el('<button class="danger">Recommencer de zéro</button>');rs.onclick=()=>{if(rs.dataset.sure!=='1'){rs.dataset.sure='1';rs.classList.add('sure');rs.textContent='Vraiment ? Touche encore pour tout effacer';return}S=M.newState(Date.now());save();openSheet('dig');toast('Nouvelle partie.')};dz.append(rs);B.append(dz);
     B.append(el(`<p class="note">Version ${VERSION}</p>`));
   }
   upd.forEach(f=>f());
@@ -729,30 +734,30 @@ const WLINE=[
 function showReturn(gap,r,d0){
   const best=S.workers.map((w,i)=>[i,M.production(S,i)]).filter(x=>S.workers[x[0]]).sort((a,b)=>b[1]-a[1])[0];
   const buys=(S.depth>0?S.workers.slice(0,S.depth).filter((w,i)=>S.coins>=M.workerCost(i,w)).length:0)+M.UPGRADES.filter(u=>M.canUp(S,u.id)).length;
-  const L=r.secs>0?[`💰 +${fmt(r.coins)} 🪙`,`⏳ +${fmt(r.grains)} grains creusés`]:[];
-  if(best&&r.secs>0)L.push(`⛏ ${WNAME[best[0]]} a fait le plus gros du travail`);
+  const L=r.secs>0?[`+${fmt(r.coins)} 🪙`,`${ico('grains')} +${fmt(r.grains)} grains creusés`]:[];
+  if(best&&r.secs>0)L.push(`${ico('pick')} ${WNAME[best[0]]} a fait le plus gros du travail`);
   if(S.depth>d0)L.push(`${DRILL_ICO(14)} Forage terminé : ${M.STRATA[S.depth-1].n} !`);else if(S.drill>0)L.push(`${DRILL_ICO(14)} Forage : encore ${dur(S.drill)}`);
-  if(gap>r.secs+60)L.push(S.offline?`🌙 Le Veilleur ne couvre que ${M.OFFLINE_H[S.offline]} h : améliore-le dans Mon étal`:`🌙 Sans Veilleur de nuit, tes ouvriers dorment quand tu n'es pas là : embauche-le dans Mon étal`);
-  if(buys)L.push(`🛒 ${buys} achat${buys>1?'s':''} possible${buys>1?'s':''} tout de suite`);
+  if(gap>r.secs+60)L.push(S.offline?`${ico('moon')} Le Veilleur ne couvre que ${M.OFFLINE_H[S.offline]} h : améliore-le dans Mon étal`:`${ico('moon')} Sans Veilleur de nuit, tes ouvriers dorment quand tu n'es pas là : embauche-le dans Mon étal`);
+  if(buys)L.push(`${buys} achat${buys>1?'s':''} possible${buys>1?'s':''} tout de suite`);
   $('chp').hidden=true;$('chn').textContent=`Tu es parti ${dur(gap)}`;$('cht').textContent='Pendant ton absence';$('chx').innerHTML=L.join('<br>');$('win').hidden=false}
 function showWorker(i){$('chp').src='img/ouvriers/o'+i+'.webp';$('chp').hidden=false;$('chn').textContent='Nouvel ouvrier · '+M.STRATA[i].n;$('cht').textContent=WNAME[i];$('chx').textContent=WLINE[i];$('win').hidden=false}
 // Page « À venir » : une ligne par idée, sans détail (le détail est dans docs/sable-de-minuit-a-venir.md).
 const SOON=[
- ['🌑','L\'Éclipse et les Lunes','Une nuit plus longue que les tempêtes.'],
- ['🔥','Le verre','Quand le sable fond, on fabrique ses propres sabliers.'],
- ['💎','Les géodes','Des pierres rares cachées dans les strates.'],
- ['♈','Les sabliers du zodiaque','Douze sabliers, douze signes.'],
- ['💭','Le catalogue des rêves','Tous les rêves que tu as vendus, à collectionner.'],
- ['🧩','Les défis','Des nuits avec une règle en plus.'],
- ['❓','Et plus loin…','D\'autres couches, plus profondes encore.']
+ [ico('eclipse',20),'L\'Éclipse et les Lunes','Une nuit plus longue que les tempêtes.'],
+ [ico('flame',20),'Le verre','Quand le sable fond, on fabrique ses propres sabliers.'],
+ [ico('gem',20),'Les géodes','Des pierres rares cachées dans les strates.'],
+ [ico('zodiac',20),'Les sabliers du zodiaque','Douze sabliers, douze signes.'],
+ [ico('dream',20),'Le catalogue des rêves','Tous les rêves que tu as vendus, à collectionner.'],
+ [ico('puzzle',20),'Les défis','Des nuits avec une règle en plus.'],
+ [ico('more',20),'Et plus loin…','D\'autres couches, plus profondes encore.']
 ];
 let lastUI=0,cpsAcc=[],remind=false;
 function tickUI(force){
   $('coins').textContent=fmt(S.coins)+' 🪙';
   const now=Date.now();cpsAcc=cpsAcc.filter(x=>now-x.t<30000);const span=Math.max(5,Math.min(30,(now-(cpsAcc[0]?cpsAcc[0].t:now))/1000));
-  const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;lastCps=cps;$('cps').textContent=[cps>0?`${fmt(cps)}/s`:'',S.rep>0?`⭐×${fmt(M.repMult(S))}`:''].filter(Boolean).join(' · ');
+  const cps=cpsAcc.reduce((a,x)=>a+x.g,0)/span;lastCps=cps;$('cps').innerHTML=[cps>0?`${fmt(cps)}/s`:'',S.rep>0?`${ico('rep',12)}×${fmt(M.repMult(S))}`:''].filter(Boolean).join(' · ');
   {const g=goalText();$('goal').textContent=g;$('goal').hidden=!g}refreshInv();
-  if(!remind&&now-S.born>2*864e5&&now-(S.lastBackup||0)>7*864e5){remind=true;setTimeout(()=>toast('Petit rappel : télécharge ta sauvegarde de temps en temps (⚙ → Sauvegarde).',5000),4000)}
+  if(!remind&&now-S.born>2*864e5&&now-(S.lastBackup||0)>7*864e5){remind=true;setTimeout(()=>toast('Petit rappel : télécharge ta sauvegarde de temps en temps (Réglages → Sauvegarde).',5000),4000)}
   $('tDig').classList.toggle('has',canDig());$('tDrill').classList.toggle('has',canDrill());$('tGlass').classList.toggle('has',canGlass());$('tUp').classList.toggle('has',canUp());
   const showStar=S.storms>0||S.depth>=M.STORM_MIN;$('tStar').hidden=!showStar;document.querySelector('nav').style.setProperty('--tabs',showStar?5:4);
   $('tStar').classList.toggle('has',M.PERKS.some(p=>M.canPerk(S,p.id))||M.STARS.some(st=>S.eclats>=M.starCost(S,st.id))||(S.storms===0&&S.depth>=M.maxDepth(S)));
@@ -771,7 +776,7 @@ function frame(t){
   const sales=M.tick(S,dt);S.last=Date.now();
   for(const s of sales)cpsAcc.push({t:Date.now(),g:s.g}); // le prix s'affiche déjà sous le sablier pendant qu'il s'écoule
   // Les rêveurs ne passent que quand le jeu est à l'écran (rien pendant l'absence).
-  if(!document.hidden){const had=!!S.offer;if(M.orderStep(S,dt)==='fail'){toast(`⌛ Commande ratée : −${M.REP_LOSS} ⭐ de réputation. Ton sable est revenu.`,3200);save();if(sheetKind==='craft')openSheet(lastTab);else if(sheetKind==='glass')renderSheet()}else if(!had&&S.offer&&sheetKind!=='craft')toast('💭 Un rêveur passe commande ! Touche pour la voir.',4000,()=>openSheet('craft'))}
+  if(!document.hidden){const had=!!S.offer;if(M.orderStep(S,dt)==='fail'){toast(`Commande ratée : −${M.REP_LOSS} de réputation. Ton sable est revenu.`,3200);save();if(sheetKind==='craft')openSheet(lastTab);else if(sheetKind==='glass')renderSheet()}else if(!had&&S.offer&&sheetKind!=='craft')toast('Un rêveur passe commande ! Touche pour la voir.',4000,()=>openSheet('craft'))}
   drawDesert(t);drawGlass(t);
   if(t-lastUI>250){lastUI=t;tickUI()}
   requestAnimationFrame(frame);
