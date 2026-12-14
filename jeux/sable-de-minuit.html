@@ -152,13 +152,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.33.1"></script>
+<script src="sable-de-minuit.js?v=2.33.2"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.33.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.33.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -275,7 +275,7 @@ function drawDesert(now){
 function rainbow(now,y){const g=dx.createLinearGradient(0,y,DW,y);const h=now/40%360;for(let k=0;k<=5;k++)g.addColorStop(k/5,`hsl(${(h+k*60)%360},70%,72%)`);return g}
 const PICK_IMG=new Image();PICK_IMG.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="40" height="40"><g transform="rotate(45 10 10)"><path d="M10 19.5V2.6" stroke="#c9a36b" stroke-width="2.6" stroke-linecap="round"/><path d="M1 9.6Q4 3.4 10 3.1Q16 3.4 19 9.6Q15.5 6.4 10 6.6Q4.5 6.4 1 9.6z" fill="#d7deea" stroke="#9aa4ba" stroke-width=".5"/><rect x="8.3" y="2.4" width="3.4" height="5" rx="1" fill="#8b84a8"/></g></svg>');
 const DRILL_IMG=new Image();DRILL_IMG.src='data:image/svg+xml,'+encodeURIComponent('<svg viewBox="0 0 20 20" width="40" height="40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dgc" x1="0" x2="1"><stop offset="0" stop-color="#8b84a8"/><stop offset=".45" stop-color="#f1eefc"/><stop offset="1" stop-color="#6b6488"/></linearGradient></defs><rect x="8.5" y="1" width="3" height="5" fill="#5b5378"/><rect x="6" y="5.5" width="8" height="2" rx=".5" fill="#8b84a8"/><path d="M5 8h10l-5 11z" fill="url(#dgc)"/><path d="M5.6 10.5l8.6 1.6M6.9 13.4l6 1.1M8.3 16.2l3.2.6" stroke="#2d2450" stroke-width="1.1" stroke-linecap="round"/></svg>');
-function pill(c,x,y,t,al,ic){const iw=ic?16:0,w=c.measureText(t).width+12+iw;let x0=al==='left'?x:al==='right'?x-w:x-w/2;c.fillStyle='rgba(13,10,26,.62)';rrect(c,x0,y-9,w,18,9);c.fill();if(ic&&ic.complete&&ic.naturalWidth)c.drawImage(ic,x0+5,y-7,14,14);c.fillStyle='#f1eefc';c.textAlign='left';c.fillText(t,x0+6+iw,y+.5)}
+function pill(c,x,y,t,al,ic){const iw=ic?16:0,w=c.measureText(t).width+12+iw;let x0=al==='left'?x:al==='right'?x-w:x-w/2;c.fillStyle='rgba(13,10,26,.62)';rrect(c,x0,y-9,w,18,9);c.fill();if(ic&&ic.complete&&ic.naturalWidth)try{c.drawImage(ic,x0+5,y-7,14,14)}catch(e){} /* Brave peut refuser de dessiner une image SVG : on saute l'icône */c.fillStyle='#f1eefc';c.textAlign='left';c.fillText(t,x0+6+iw,y+.5)}
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 
 // ---------- Sabliers ----------
@@ -807,15 +807,15 @@ $('winok').onclick=()=>{$('win').hidden=true};
 // ---------- Boucle ----------
 let prev=performance.now();
 function frame(t){
+  requestAnimationFrame(frame); /* en premier : une erreur de dessin ne doit jamais arrêter le jeu */
   const dt=Math.min(.25,(t-prev)/1000);prev=t;
   if(Date.now()-S.last>3000)catchUp();
   const sales=M.tick(S,dt);S.last=Date.now();
   for(const s of sales)cpsAcc.push({t:Date.now(),g:s.g}); // le prix s'affiche déjà sous le sablier pendant qu'il s'écoule
   // Les rêveurs ne passent que quand le jeu est à l'écran (rien pendant l'absence).
   if(!document.hidden){const had=!!S.offer;if(M.orderStep(S,dt)==='fail'){toast(`Commande ratée : −${M.REP_LOSS} de réputation. Ton sable est revenu.`,3200);save();if(sheetKind==='craft')openSheet(lastTab);else if(sheetKind==='glass')renderSheet()}else if(!had&&S.offer&&sheetKind!=='craft')toast('Un rêveur passe commande ! Touche pour la voir.',4000,()=>openSheet('craft'))}
-  drawDesert(t);drawGlass(t);
+  try{drawDesert(t)}catch(e){console.error(e)}try{drawGlass(t)}catch(e){console.error(e)}
   if(t-lastUI>250){lastUI=t;tickUI()}
-  requestAnimationFrame(frame);
 }
 sizeCanvases();if(window.ResizeObserver){const ro=new ResizeObserver(()=>sizeCanvases());ro.observe(dc);ro.observe(gc)}catchUp();openSheet(localStorage.getItem('sdm-tab')||'dig');tickUI(true);requestAnimationFrame(frame);
 </script>
