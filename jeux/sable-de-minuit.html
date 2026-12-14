@@ -86,7 +86,7 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 .row .pf.unk{filter:brightness(0) opacity(.55)}
 .row .stats{display:flex;gap:12px;font-size:12px;color:var(--text-mid);font-weight:600;margin-top:2px}
 .col2{display:flex;gap:6px}
-.bench{display:flex;gap:12px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px}.bench canvas{width:150px;height:190px;flex:none}.rec{flex:1;min-width:0}.rec small{display:block;color:var(--text-mid);font-size:12px;margin:3px 0 6px}.rec ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:4px}.rec li{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 6px;border-radius:8px;border:1px solid transparent}.rec li i{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(255,255,255,.25)}.rec li.cur{border-color:#ffd479;background:rgba(255,212,121,.08)}.rec li.ok{opacity:.55;text-decoration:line-through}
+.bench{display:flex;gap:12px;align-items:center;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:10px}.bench canvas{width:120px;height:160px;flex:none}.rec{flex:1;min-width:0}.rec small{display:block;color:var(--text-mid);font-size:12px;margin:3px 0 6px}.rec ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:4px}.rec li span{display:flex;flex-direction:column;min-width:0}.rec li b{font-weight:600}.rec li small{margin:0;font-size:11px;color:var(--text-dim)}.rec li.miss small{color:#ff8fa3}.rec li{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 6px;border-radius:8px;border:1px solid transparent}.rec li i{width:14px;height:14px;border-radius:4px;flex:none;border:1px solid rgba(255,255,255,.25)}.rec li.cur{border-color:#ffd479;background:rgba(255,212,121,.08)}.rec li.ok{opacity:.55;text-decoration:line-through}
 .send{width:100%;height:46px;font-size:16px}.send[hidden]{display:none}.send:disabled{opacity:.5}.pal2[hidden],.sec[hidden]{display:none}
 .pal2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sand{height:auto;display:flex;align-items:center;gap:8px;padding:7px 8px;text-align:left;background:var(--surface-2);border-color:var(--border)}.sand i{width:22px;height:22px;border-radius:6px;flex:none;border:1px solid rgba(255,255,255,.25)}.sand span{display:flex;flex-direction:column;min-width:0}.sand b{font-size:12px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sand small{font-weight:500;font-size:11px;color:var(--text-dim)}.sand.no{animation:no .35s}@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .row.got{opacity:.75}.row.got .ok{flex:none;font-size:12px;font-weight:700;color:#98fbca;border:1px solid rgba(152,251,202,.4);border-radius:12px;padding:4px 10px}.kb{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#0d0a1a;border:1.5px solid #ffd479;display:grid;place-items:center;font-size:12px;line-height:1}
@@ -139,7 +139,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.15.3';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -547,15 +547,15 @@ function renderSheet(){
     if(!o){B.append(el(`<p class="note">Le rêveur est reparti. Prochain rêveur dans ~${mmss(Math.max(0,S.orderCd||0))}.</p>`));return}
     const sh=M.shapeOf(o.shape),per=sh.cap/o.cols.length,live=!!S.order;
     // L'établi : le sablier dessiné, la recette couche par couche, le temps.
-    const top=el(`<div class="bench"><canvas width="150" height="190"></canvas><div class="rec"><b>Sablier ${sh.n}</b><small class="tn pay"></small><ol>${o.cols.map((c,j)=>`<li><i style="background:${sw(c)}"></i>${j+1}. ${M.STRATA[c].n}</li>`).join('')}</ol></div></div>`);B.append(top);
+    const top=el(`<div class="bench"><canvas width="120" height="160"></canvas><div class="rec"><b>Sablier ${sh.n}</b><small class="pay" style="font-variant-numeric:tabular-nums;line-height:1.5"></small><ol>${o.cols.map((c,j)=>`<li><i style="background:${sw(c)}"></i><span><b>${j+1}. ${M.STRATA[c].n}</b><small></small></span></li>`).join('')}</ol></div></div>`);B.append(top);
     const cv=top.querySelector('canvas'),cc=cv.getContext('2d'),lis=[...top.querySelectorAll('li')],pay=top.querySelector('.pay');
-    cv.width=150*DPR;cv.height=190*DPR;
+    cv.width=120*DPR;cv.height=160*DPR;
     // Le sable affiché rattrape doucement le sable versé (une couche entière met ~2 s) : on le voit couler.
     const disp=o.cols.map((c,j)=>S.order?S.order.got[j]:0),speed=per/2;let last=performance.now();
     const pouring=()=>S.order&&disp.some((d,j)=>d<S.order.got[j]-1e-6);
     const draw=()=>{const ord=S.order||S.offer;if(!ord)return;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
       let flow=-1;if(S.order){let left=speed*dt;for(let j=0;j<disp.length&&left>0;j++){const need=S.order.got[j]-disp[j];if(need>1e-6){const t=Math.min(need,left);disp[j]+=t;left-=t;flow=j}}}
-      cc.setTransform(DPR,0,0,DPR,0,0);cc.clearRect(0,0,150,190);const cx=75,t0=16,b0=172,mid=(t0+b0)/2,hw=50;
+      cc.setTransform(DPR,0,0,DPR,0,0);cc.clearRect(0,0,120,160);const cx=60,t0=12,b0=146,mid=(t0+b0)/2,hw=40;
       glassBack(cc,sh.id,cx,t0,mid,b0,hw,3);
       if(S.order){cc.save();bulb(cc,sh.id,cx,mid,b0,hw,3,true);cc.clip();const y=stack(cc,S.order.cols.map((c,j)=>({c,n:disp[j]})),sh.cap,b0,mid,cx,hw,now);
         if(flow>=0){const col=M.STRATA[S.order.cols[flow]];cc.fillStyle=col.star?`hsl(${(now/30)%360},75%,75%)`:col.col;cc.fillRect(cx-1.2,mid-2,2.4,y-mid+2);
@@ -564,8 +564,10 @@ function renderSheet(){
       glassShine(cc,sh.id,cx,t0,mid,b0,hw,3);glassFrame(cc,sh.id,cx,t0,b0,hw)};
     {const loop=()=>{if(!cv.isConnected)return;draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
     upd.push(()=>{const ord=S.order||S.offer;if(!ord)return;const cb=S.order?M.orderBand(S.order):-1;
-      lis.forEach((li,j)=>{li.classList.toggle('cur',j===cb);li.classList.toggle('ok',!!S.order&&S.order.got[j]>=per-1e-9)});
-      pay.innerHTML=S.order?`${M.orderBand(S.order)<0?'✅ Plein':'⏱ '+mmss(S.order.t)} · payé ${fmt(M.orderValue(S,S.order))}\u00a0🪙`:`Payé ${fmt(M.orderValue(S,S.offer))}\u00a0🪙 · ⏱\u00a0${mmss(M.orderSecs(sh))} pour le faire<br>Repart dans ${mmss(S.offer.t)}`});
+      lis.forEach((li,j)=>{const done=!!S.order&&S.order.got[j]>=per-1e-9,c=ord.cols[j],left=per-(S.order?S.order.got[j]:0),miss=!done&&S.inv[c]<left-1e-9;
+        li.classList.toggle('cur',j===cb);li.classList.toggle('ok',done);li.classList.toggle('miss',miss);
+        li.querySelector('small').textContent=done?`${fmt(per)} grains ✓`:`${fmt(per)} grains · tu en as ${fmt(Math.floor(S.inv[c]))}`});
+      pay.innerHTML=`🪙 Payé ${fmt(M.orderValue(S,ord))}<br>`+(S.order?(M.orderBand(S.order)<0?'✅ Plein : envoie-le !':`⏱ ${mmss(S.order.t)} restantes`):`⏱ ${mmss(M.orderSecs(sh))} pour le faire<br>💭 Repart dans ${mmss(S.offer.t)}`)});
     if(!live){const bt=el('<div class="col2" style="flex-direction:row"><button class="acc" style="flex:1">Accepter</button><button class="ghost dec" style="flex:1">Refuser</button></div>');
       bt.querySelector('.acc').onclick=()=>{M.acceptOrder(S);save();renderSheet()};bt.querySelector('.dec').onclick=()=>{M.declineOrder(S);save();openSheet(lastTab)};B.append(bt);return}
     const send=el('<button class="acc send">📦 Envoyer au rêveur</button>');B.append(send);
