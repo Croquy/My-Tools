@@ -126,7 +126,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
   <div class="panel"><div class="sbody" id="sbody"></div></div>
   <nav>
     <button id="tDig"><span>⛏️</span>Ouvriers<span class="dot"></span></button>
-    <button id="tDrill"><span>🔩</span>Forage<span class="dot"></span></button>
+    <button id="tDrill"><span><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" style="display:block;margin:0 auto"><defs><linearGradient id="dgt" x1="0" x2="1"><stop offset="0" stop-color="#8b84a8"/><stop offset=".45" stop-color="#f1eefc"/><stop offset="1" stop-color="#6b6488"/></linearGradient></defs><rect x="8.5" y="1" width="3" height="5" fill="#5b5378"/><rect x="6" y="5.5" width="8" height="2" rx=".5" fill="#8b84a8"/><path d="M5 8h10l-5 11z" fill="url(#dgt)"/><path d="M5.6 10.5l8.6 1.6M6.9 13.4l6 1.1M8.3 16.2l3.2.6" stroke="#2d2450" stroke-width="1.1" stroke-linecap="round"/></svg></span>Forage<span class="dot"></span></button>
     <button id="tGlass"><span>⏳</span>Sabliers<span class="dot"></span></button>
     <button id="tUp"><span>✨</span>Mon étal<span class="dot"></span></button>
     <button id="tStar" hidden><span>🌌</span>Étoiles<span class="dot"></span></button>
@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.22.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.22.5';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -173,7 +173,8 @@ function catchUp(){
 
 // ---------- Canvases ----------
 const dc=$('desert'),dx=dc.getContext('2d'),gc=$('glass'),gx=gc.getContext('2d');let DW=0,DH=0,GW=0,GH=0;let lastCps=0;/* gains/s récents, déclaré tôt : le dessin des sabliers s'en sert dès la première image */const DPR=Math.min(2,devicePixelRatio||1);
-function sizeCanvases(){DW=dc.offsetWidth;DH=dc.offsetHeight;GW=gc.offsetWidth;GH=gc.offsetHeight;dc.width=DW*DPR;dc.height=DH*DPR;gc.width=GW*DPR;gc.height=GH*DPR}
+/* GP : marge au-dessus des sabliers (mode flux) pour que celui qui se retourne ne soit pas coupé ; GH reste la hauteur utile. */let GP=0;
+function sizeCanvases(){DW=dc.offsetWidth;DH=dc.offsetHeight;GW=gc.offsetWidth;GH=gc.offsetHeight-GP;dc.width=DW*DPR;dc.height=DH*DPR;gc.width=GW*DPR;gc.height=(GH+GP)*DPR}
 // Texture de grains, calculée une fois.
 const grain=document.createElement('canvas');grain.width=grain.height=96;{const g=grain.getContext('2d');for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.16)':'rgba(0,0,0,.2)';g.fillRect(Math.random()*96|0,Math.random()*96|0,1+(Math.random()<.3),1)}}
 let grainPat=null;
@@ -235,11 +236,11 @@ function drawDesert(now){
   c.font='600 11px Quicksand, sans-serif';c.textBaseline='middle';
   for(let i=0;i<n;i++){const y=sky+i*bh+Math.min((i<S.depth?bh:lockH)/2,14),st=M.STRATA[i];
     if(i<S.depth){pill(c,S.workers[i]?16+2*Math.max(9,Math.min(bh*.34,22)):6,y,`${st.n} · ${fmt(S.inv[i])}`,'left');const w=S.workers[i];if(w)pill(c,DW-6,y,`⛏ niv. ${w} · ${fmt(M.production(S,i))}/s`,'right')}
-    else if(S.drill>0){const t=`🔩 Forage : ${dur(S.drill)} — tape pour accélérer`;
+    else if(S.drill>0){const t=`Forage : ${dur(S.drill)} — tape pour accélérer`;
       // tête de foreuse
-      const yy=deep+dr;c.save();c.translate(sx,yy);c.rotate(now/90);c.fillStyle='#bd93f9';c.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a+.5)*3,Math.sin(a+.5)*3)}c.fill();c.restore()
-      pill(c,DW/2,sky+i*bh+Math.min(lockH/2,16),t,'center'); /* le texte passe devant la tête de foreuse */}
-    else pill(c,DW/2,y,S.depth>=M.maxDepth(S)?'🔒 Foret trop faible':'❔ Strate inconnue · tape pour forer (🔩 Forage)','center')}
+      const yy=deep+dr;/* tête de foret : une mèche conique en métal, avec un filet en spirale qui défile (elle tourne), et des grains qui sautent */c.save();c.translate(sx+Math.sin(now/45)*.6,yy-9);c.scale(1.5,1.5);c.fillStyle='#5b5378';c.fillRect(-2.5,-10,5,8);c.fillStyle='#8b84a8';c.fillRect(-5,-3,10,3);const g=c.createLinearGradient(-6,0,6,0);g.addColorStop(0,'#8b84a8');g.addColorStop(.45,'#f1eefc');g.addColorStop(1,'#6b6488');c.beginPath();c.moveTo(-6,0);c.lineTo(6,0);c.lineTo(0,13);c.closePath();c.fillStyle=g;c.fill();c.save();c.clip();c.strokeStyle='rgba(45,36,80,.75)';c.lineWidth=1.4;const o=(now/60)%5;for(let y=-5+o;y<15;y+=5){c.beginPath();c.moveTo(-7,y);c.lineTo(7,y+3);c.stroke()}c.restore();c.restore();for(let k=0;k<3;k++){const a=(now/180+k*2.1)%(Math.PI*2),q=((now/300+k*.33)%1);c.globalAlpha=1-q;c.fillStyle=M.STRATA[Math.min(S.depth,M.STRATA.length-1)].col;c.fillRect(sx+Math.cos(a)*(5+q*8)-1,yy+6-q*8,2,2)}c.globalAlpha=1
+      pill(c,DW/2,sky+i*bh+Math.min(lockH/2,16),t,'center',DRILL_IMG); /* le texte passe devant la tête de foreuse */}
+    else if(S.depth>=M.maxDepth(S))pill(c,DW/2,y,'🔒 Foret trop faible','center');else pill(c,DW/2,y,'Strate inconnue · tape pour forer','center',DRILL_IMG)}
   drawFx(c,now,'d');
   c.setTransform(DPR,0,0,DPR,0,0);
   // étoile filante
@@ -253,7 +254,8 @@ function drawDesert(now){
   if(stormFx&&now-stormFx<1800){const k=(now-stormFx)/1800;c.globalAlpha=Math.sin(k*Math.PI)*.85;c.fillStyle='#c9a87a';c.fillRect(0,0,DW,DH);c.globalAlpha=1;c.fillStyle=grainPat;c.fillRect(0,0,DW,DH)}
 }
 function rainbow(now,y){const g=dx.createLinearGradient(0,y,DW,y);const h=now/40%360;for(let k=0;k<=5;k++)g.addColorStop(k/5,`hsl(${(h+k*60)%360},70%,72%)`);return g}
-function pill(c,x,y,t,al){const w=c.measureText(t).width+12;let x0=al==='left'?x:al==='right'?x-w:x-w/2;c.fillStyle='rgba(13,10,26,.62)';rrect(c,x0,y-9,w,18,9);c.fill();c.fillStyle='#f1eefc';c.textAlign='left';c.fillText(t,x0+6,y+.5)}
+const DRILL_IMG=new Image();DRILL_IMG.src='data:image/svg+xml,'+encodeURIComponent('<svg viewBox="0 0 20 20" width="40" height="40" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dgc" x1="0" x2="1"><stop offset="0" stop-color="#8b84a8"/><stop offset=".45" stop-color="#f1eefc"/><stop offset="1" stop-color="#6b6488"/></linearGradient></defs><rect x="8.5" y="1" width="3" height="5" fill="#5b5378"/><rect x="6" y="5.5" width="8" height="2" rx=".5" fill="#8b84a8"/><path d="M5 8h10l-5 11z" fill="url(#dgc)"/><path d="M5.6 10.5l8.6 1.6M6.9 13.4l6 1.1M8.3 16.2l3.2.6" stroke="#2d2450" stroke-width="1.1" stroke-linecap="round"/></svg>');
+function pill(c,x,y,t,al,ic){const iw=ic?16:0,w=c.measureText(t).width+12+iw;let x0=al==='left'?x:al==='right'?x-w:x-w/2;c.fillStyle='rgba(13,10,26,.62)';rrect(c,x0,y-9,w,18,9);c.fill();if(ic&&ic.complete&&ic.naturalWidth)c.drawImage(ic,x0+5,y-7,14,14);c.fillStyle='#f1eefc';c.textAlign='left';c.fillText(t,x0+6+iw,y+.5)}
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 
 // ---------- Sabliers ----------
@@ -312,10 +314,10 @@ function newVis(sh,now){const av=[];for(let i=0;i<S.depth;i++)if(S.workers[i]||S
   const pool=av.slice(),cols=[];for(let b=0;b<sh.bands;b++){if(!pool.length)pool.push(...av);cols.push(pool.splice(Math.random()*pool.length|0,1)[0])}
   return{sh:sh.id,t0:now,P:7000+Math.random()*6000,layers:cols.map(c=>({c,n:sh.cap/sh.bands})),spark:0}}
 function drawGlass(now){
-  {const L=layout(),h=L.cmp?Math.round(Math.max(86,Math.min(130,L.sky-26))):86,gb=$('glassBox'),w=(M.flowMode(S)?DW-8:visN()*slotW()+auxW())+'px',hh=h+'px',tp=(L.cmp?Math.round(L.sky-h-4-dScroll):4)+'px';
+  {const L=layout(),h=L.cmp?Math.round(Math.max(86,Math.min(130,L.sky-26))):86,gb=$('glassBox'),gp=M.flowMode(S)?Math.round(h*.45):0,w=(M.flowMode(S)?DW-8:visN()*slotW()+auxW())+'px',hh=(h+gp)+'px',tp=(L.cmp?Math.round(L.sky-h-4-dScroll):4)-gp+'px';
     // en mode tassé, les sabliers sont posés sur la dune, en bas du ciel
-    if(gb.style.top!==tp)gb.style.top=tp;if(gb.style.width!==w||gb.style.height!==hh){gb.style.width=w;gb.style.height=hh;sizeCanvases()}}
-  const c=gx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,GW,GH);
+    if(gb.style.top!==tp)gb.style.top=tp;if(gb.style.width!==w||gb.style.height!==hh||GP!==gp){GP=gp;gb.style.width=w;gb.style.height=hh;sizeCanvases()}}
+  const c=gx;c.setTransform(DPR,0,0,DPR,0,DPR*GP);c.clearRect(0,-GP,GW,GH+GP);
   const flow=M.flowMode(S);
   S.slots.forEach((sl,k)=>{
     if(k>=visN())return;
@@ -418,7 +420,7 @@ dc.addEventListener('pointerup',e=>{if(!dGest||e.pointerId!==dGest.id)return;con
   else if(S.drill>0){M.tapDrill(S);burst('d',DW/2,S.depth*bh+sky,'#bd93f9',4)}
   else openSheet('drill');
 });
-gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(tryStar(p.x+4,p.y+4))return;if(p.x>=gOff()+visN()*slotW()){const A=auxItems(),it=A.items.reduce((a,b)=>Math.abs(b.cx-p.x)<Math.abs(a.cx-p.x)?b:a),fun=it.k==='f';
+gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(tryStar(p.x+4,p.y+$('glassBox').offsetTop))return;p.y-=GP;if(p.x>=gOff()+visN()*slotW()){const A=auxItems(),it=A.items.reduce((a,b)=>Math.abs(b.cx-p.x)<Math.abs(a.cx-p.x)?b:a),fun=it.k==='f';
     if(fun&&M.buy.funnel(S)){toast(`Entonnoir niveau ${S.funnel} : ${fmt(M.funnelRate(S.funnel))} grains/s`);save()}
     else if(!fun&&!S.seller&&S.coins>=M.SELLER_COST){M.buy.seller(S);toast('L\'apprenti marchand vend désormais tout seul.');save()}
     else openSheet('up');return}let k=-1;S.slots.forEach((_,j)=>{const R=slotRect(j);if(p.x>=R.x&&p.x<R.x+R.w)k=j});if(k<0)return;
@@ -452,7 +454,9 @@ const WNAME=['Tao','Lili','Bran','Maëlle','Rosie','Gaspard','Kaï','Blanche','E
 const PORT=WNAME.map((_,i)=>{const im=new Image();im.src='img/ouvriers/o'+i+'.webp';return im});
 const tierOf=L=>M.MILESTONES.filter(m=>m<=L).length;
 // Petit badge sur le portrait d'une amélioration : ce qu'elle touche (rien pour un ouvrier seul, c'est son portrait).
-const KIND_ICON={wa:'⛏️',p:'🪙',t:'🪏',f:'<svg viewBox="0 0 20 20" width="13" height="13"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#8be9fd"/></svg>',d:'🔩'};
+/* icône du foret (même dessin que la mèche du puits), en HTML et en image pour le canevas */
+function DRILL_ICO(s){return '<svg viewBox="0 0 20 20" width="'+s+'" height="'+s+'" aria-hidden="true"><defs><linearGradient id="dg'+(DRILL_ICO.n=(DRILL_ICO.n||0)+1)+'" x1="0" x2="1"><stop offset="0" stop-color="#8b84a8"/><stop offset=".45" stop-color="#f1eefc"/><stop offset="1" stop-color="#6b6488"/></linearGradient></defs><rect x="8.5" y="1" width="3" height="5" fill="#5b5378"/><rect x="6" y="5.5" width="8" height="2" rx=".5" fill="#8b84a8"/><path d="M5 8h10l-5 11z" fill="url(#dg'+(DRILL_ICO.n=(DRILL_ICO.n||0)+1)+')"/><path d="M5.6 10.5l8.6 1.6M6.9 13.4l6 1.1M8.3 16.2l3.2.6" stroke="#2d2450" stroke-width="1.1" stroke-linecap="round"/></svg>'}
+const KIND_ICON={wa:'⛏️',p:'🪙',t:'🪏',f:'<svg viewBox="0 0 20 20" width="13" height="13"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#8be9fd"/></svg>',d:DRILL_ICO(13)};
 function swIcon(r,ic){const sw=r.querySelector('.sw');sw.style.cssText+=';display:grid;place-items:center;font-size:17px;width:34px;height:34px';sw.innerHTML=ic;return r}
 function kindBadge(sw,k){if(!KIND_ICON[k])return;sw.style.position='relative';sw.append(el(`<span class="kb">${KIND_ICON[k]}</span>`))}
 // Pastille de niveau à droite du nom (le nom se coupe avec « … » si la place manque).
@@ -682,7 +686,7 @@ function goalText(){
   if(!S.funnel)return `Objectif : un entonnoir (${fmt(M.funnelCost(0))} 🪙), dans ✨ Mon étal`;
   if(S.depth<12&&S.depth>=M.maxDepth(S)&&!S.storms)return 'Le foret bloque ici : lance ta première tempête (🌌 Étoiles)';
   if(S.depth<12&&S.depth===1&&S.coins<M.unlockCost(1)/2)return `Fais monter ton ouvrier en niveau, puis fore une nouvelle strate (${fmt(M.unlockCost(1))} 🪙)`;
-  if(S.depth===1)return `Objectif : forer une 2e strate (${fmt(M.unlockCost(1))} 🪙), dans 🔩 Forage`;
+  if(S.depth===1)return `Objectif : forer une 2e strate (${fmt(M.unlockCost(1))} 🪙), dans l'onglet Forage`;
   return ''; // ensuite, les points roses des onglets suffisent
 }
 
@@ -725,7 +729,7 @@ function showReturn(gap,r,d0){
   const buys=(S.depth>0?S.workers.slice(0,S.depth).filter((w,i)=>S.coins>=M.workerCost(i,w)).length:0)+M.UPGRADES.filter(u=>M.canUp(S,u.id)).length;
   const L=r.secs>0?[`💰 +${fmt(r.coins)} 🪙`,`⏳ +${fmt(r.grains)} grains creusés`]:[];
   if(best&&r.secs>0)L.push(`⛏ ${WNAME[best[0]]} a fait le plus gros du travail`);
-  if(S.depth>d0)L.push(`🔩 Forage terminé : ${M.STRATA[S.depth-1].n} !`);else if(S.drill>0)L.push(`🔩 Forage : encore ${dur(S.drill)}`);
+  if(S.depth>d0)L.push(`${DRILL_ICO(14)} Forage terminé : ${M.STRATA[S.depth-1].n} !`);else if(S.drill>0)L.push(`${DRILL_ICO(14)} Forage : encore ${dur(S.drill)}`);
   if(gap>r.secs+60)L.push(S.offline?`🌙 Le Veilleur ne couvre que ${M.OFFLINE_H[S.offline]} h : améliore-le dans Mon étal`:`🌙 Sans Veilleur de nuit, tes ouvriers dorment quand tu n'es pas là : embauche-le dans Mon étal`);
   if(buys)L.push(`🛒 ${buys} achat${buys>1?'s':''} possible${buys>1?'s':''} tout de suite`);
   $('chp').hidden=true;$('chn').textContent=`Tu es parti ${dur(gap)}`;$('cht').textContent='Pendant ton absence';$('chx').innerHTML=L.join('<br>');$('win').hidden=false}
