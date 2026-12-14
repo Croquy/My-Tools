@@ -150,8 +150,11 @@
   function drillTime(s, i) { return DRILL[i] / drillSpeed(s); }
   function perkPrice(s) { return Math.pow(1.5, lv(s, 'sPrix')) * (has(s, 'prix1') ? 2 : 1) * (has(s, 'prix2') ? 3 : 1); }
   // Base : la strate atteinte. Bonus : un Éclat par puissance de 10 gagnée au-delà du million pendant la partie.
-  function stormGain(s) { if (s.depth < STORM_MIN) return 0; var g = FIB[s.depth] + Math.max(0, Math.floor(Math.log10((s.runEarned || 0) + 1)) - 5);
-    return Math.floor(g * (1 + 0.2 * lv(s, 'sEclat')) * (has(s, 'eclat') ? 1.5 : 1)); }
+  // Les Éclats dépendent des pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois qu'on gagne 10 fois plus
+  // (1 M → 0, 100 M → 4, 1 T → 12). La tempête reste possible dès la 3e strate.
+  function stormBase(e) { return Math.max(0, Math.floor(2 * (Math.log10((e || 0) + 1) - 6))); }
+  function stormGain(s, e) { if (s.depth < STORM_MIN) return 0;
+    return Math.floor(stormBase(e == null ? s.runEarned : e) * (1 + 0.2 * lv(s, 'sEclat')) * (has(s, 'eclat') ? 1.5 : 1)); }
   function canPerk(s, id) { var p = perkOf(id); return !!p && !has(s, id) && (!p.req || has(s, p.req)) && s.eclats >= p.c; }
   function buyPerk(s, id) { if (!canPerk(s, id)) return false; var p = perkOf(id); s.eclats -= p.c; s.perks.push(id); return true; }
   // Ce que la tempête efface et ce qu'elle laisse.
@@ -390,7 +393,7 @@
 
   // En flux : l'entonnoir remplit un sablier en moins d'1,5 s. On ne retourne plus chaque sablier :
   // le sable coule en continu, vendu au prix de la plus belle forme, sans limite de nombre de sabliers.
-  function flowMode(s) { return !!s.seller && funnelRate(s.funnel) * upMult(s, 'f') * 1.5 >= shapeOf(bestShape(s)).cap; }
+  function flowMode(s) { return !!s.seller && s.slots.length >= 3 && funnelRate(s.funnel) * upMult(s, 'f') * 1.5 >= shapeOf(bestShape(s)).cap; }
   function flowSell(s, amt, sales) {
     var sh = shapeOf(bestShape(s)), keep = orderReserve(s), sur = [], tot = 0, i;
     for (i = 0; i < s.depth; i++) { sur[i] = Math.max(0, s.inv[i] - keep); tot += sur[i]; }

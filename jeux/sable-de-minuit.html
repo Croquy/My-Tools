@@ -141,7 +141,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.16.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.17.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -172,7 +172,7 @@ function catchUp(){
 }
 
 // ---------- Canvases ----------
-const dc=$('desert'),dx=dc.getContext('2d'),gc=$('glass'),gx=gc.getContext('2d');let DW=0,DH=0,GW=0,GH=0;const DPR=Math.min(2,devicePixelRatio||1);
+const dc=$('desert'),dx=dc.getContext('2d'),gc=$('glass'),gx=gc.getContext('2d');let DW=0,DH=0,GW=0,GH=0;let lastCps=0;/* gains/s récents, déclaré tôt : le dessin des sabliers s'en sert dès la première image */const DPR=Math.min(2,devicePixelRatio||1);
 function sizeCanvases(){DW=dc.offsetWidth;DH=dc.offsetHeight;GW=gc.offsetWidth;GH=gc.offsetHeight;dc.width=DW*DPR;dc.height=DH*DPR;gc.width=GW*DPR;gc.height=GH*DPR}
 // Texture de grains, calculée une fois.
 const grain=document.createElement('canvas');grain.width=grain.height=96;{const g=grain.getContext('2d');for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.16)':'rgba(0,0,0,.2)';g.fillRect(Math.random()*96|0,Math.random()*96|0,1+(Math.random()<.3),1)}}
@@ -183,9 +183,9 @@ function shadeCol(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&25
 // Géométrie du désert (sert au dessin ET au toucher).
 // Les strates ouvertes se partagent toute la hauteur (une seule au début : elle prend tout), la strate suivante reste une fine bande en bas.
 // Chaque strate garde au moins 34 px : au-delà, le désert défile (glisser du doigt).
-// Une fois l'entonnoir et le marchand achetés, il n'y a plus besoin de taper dans les strates :
+// Une fois l'entonnoir et le marchand achetés et ton outil au niveau 20, il n'y a plus besoin de taper dans les strates :
 // elles se tassent en fines lignes en bas, et le ciel (sabliers, lune, étoiles filantes) prend la place.
-function cmpMode(){return S.funnel>0&&!!S.seller}
+function cmpMode(){return S.funnel>0&&!!S.seller&&S.hand>=20}
 function layout(){const n=Math.min(12,S.depth+(S.depth<12?1:0));
   if(cmpMode()){const lockH=S.depth<12?22:0,bh=Math.max(20,Math.min(28,(DH*.48-lockH)/S.depth)),sky=Math.max(DH*.5,DH-S.depth*bh-lockH);return{sky,n,bh,lockH,maxS:Math.max(0,sky+S.depth*bh+lockH-DH),cmp:true}}
   const sky=Math.max(92,DH*.2),avail=DH-sky,lockH=S.depth<12?Math.min(52,avail*.18):0,bh=Math.max(34,(avail-lockH)/S.depth),maxS=Math.max(0,sky+S.depth*bh+lockH-DH);return{sky,n,bh,lockH,maxS}}
@@ -227,7 +227,7 @@ function drawDesert(now){
     if(t>=1){c.fillStyle='#0d0a1a';c.beginPath();c.arc(x+r*.72,y+r*.72,7,0,7);c.fill();c.strokeStyle=rc;c.lineWidth=1.2;c.stroke();c.fillStyle='#fff';c.font='700 9px Quicksand, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x+r*.72,y+r*.72+.5);c.textAlign='left'}}
   // bulles : de temps en temps, un ouvrier dit quelque chose
   if(now>bub.next){const hired=[];for(let i=0;i<S.depth;i++)if(S.workers[i])hired.push(i);if(hired.length){const i=hired[Math.random()*hired.length|0],l=WTALK[i];bub={i,txt:l[Math.random()*l.length|0],until:now+3800,next:now+45000+Math.random()*45000}}else bub.next=now+4000}
-  if(now<bub.until&&S.workers[bub.i]&&bub.i<S.depth){const i=bub.i,r=Math.max(9,Math.min(bh*.34,22)),x=8+r,y=sky+i*bh+bh*.55;
+  if(now<bub.until&&S.workers[bub.i]&&bub.i<S.depth&&!cmpMode()){const i=bub.i,r=Math.max(9,Math.min(bh*.34,22)),x=8+r,y=sky+i*bh+bh*.55;
     c.font='600 11px Quicksand, sans-serif';const w=Math.min(DW*.55,c.measureText(bub.txt).width+16),h=22,bx=Math.min(DW-w-4,x+r+8),by=y-h/2,al=Math.min(1,(bub.until-now)/400,(now-(bub.until-3800))/250);
     c.globalAlpha=Math.max(0,al);c.fillStyle='rgba(241,238,252,.95)';c.beginPath();c.roundRect(bx,by,w,h,10);c.fill();c.beginPath();c.moveTo(bx+1,y-4);c.lineTo(bx+1,y+4);c.lineTo(bx-6,y);c.fill();
     c.fillStyle='#2e1065';c.textBaseline='middle';c.textAlign='left';let t=bub.txt;while(c.measureText(t).width>w-14&&t.length>4)t=t.slice(0,-2)+'…';c.fillText(t,bx+8,by+h/2+.5);c.globalAlpha=1}
@@ -536,13 +536,13 @@ function renderSheet(){
   }
   else if(k==='star'){
     sec('🌪️ Tempête de sable');
-    help(`La tempête recouvre le désert : tu perds tes pièces, ton sable, les niveaux de tes ouvriers, tes strates, les améliorations, l'entonnoir, la réputation et l'outil. Tu gardes les formes de sablier, l'apprenti marchand, le Veilleur, l'histoire et tes Étoiles. Plus tu es allé profond, plus elle rapporte.`);
+    help(`La tempête recouvre le désert : tu perds tes pièces, ton sable, les niveaux de tes ouvriers, tes strates, les améliorations, l'entonnoir, la réputation et l'outil. Tu gardes les formes de sablier, l'apprenti marchand, le Veilleur, l'histoire et tes Étoiles. Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (100 M → 4, 1 T → 12). Elle est possible dès la 3e strate.`);
     const big=el(`<div class="big"><div><small>Éclats de temps à obtenir</small><div class="n"></div><small class="nx"></small></div><button>Tempête</button></div>`);B.append(big);
     const last=el('<p class="note"></p>');B.append(last);
     const bt=big.querySelector('button');
     upd.push(()=>{const g=M.stormGain(S);big.querySelector('.n').textContent=S.depth<M.STORM_MIN?'—':'+'+g;
-      const nx=S.depth<12&&S.depth>=M.STORM_MIN?Math.floor(g*M.FIB[S.depth+1]/Math.max(1,M.FIB[S.depth])):0;
-      big.querySelector('.nx').textContent=S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:nx?`À la strate suivante : environ +${nx}`:'Tu es au plus profond.';
+      const nx=S.depth>=M.STORM_MIN?M.stormGain(S,(S.runEarned||0)*10):0;
+      big.querySelector('.nx').textContent=S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:nx>g?`Si tu gagnes 10 fois plus de pièces avant : +${nx}`:'Gagne encore des pièces pour obtenir des Éclats.';
       bt.textContent=stormSure?'Sûr ? 🌪️':'🌪️ Tempête';bt.disabled=!(S.depth>=M.STORM_MIN&&!S.drill);
       const ls=S.lastStorm;last.textContent=`Tu as ${S.eclats} Éclat${S.eclats>1?'s':''} · ${S.storms} tempête${S.storms>1?'s':''}`+(ls?` · la dernière : +${ls.g} à la strate ${ls.depth}${ls.secs?` après ${dur(ls.secs)}`:''}`:'')});
     bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();openSheet('star');toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les ci-dessous.`,4200);stormFx=performance.now()};
@@ -718,7 +718,7 @@ const SOON=[
  ['🧩','Les défis','Des nuits avec une règle en plus.'],
  ['❓','Et plus loin…','D\'autres couches, plus profondes encore.']
 ];
-let lastUI=0,cpsAcc=[],remind=false,lastCps=0;
+let lastUI=0,cpsAcc=[],remind=false;
 function tickUI(force){
   $('coins').textContent=fmt(S.coins)+' 🪙';
   const now=Date.now();cpsAcc=cpsAcc.filter(x=>now-x.t<30000);const span=Math.max(5,Math.min(30,(now-(cpsAcc[0]?cpsAcc[0].t:now))/1000));
