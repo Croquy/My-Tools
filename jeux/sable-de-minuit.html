@@ -148,13 +148,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.27.1"></script>
+<script src="sable-de-minuit.js?v=2.27.2"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.27.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.27.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -676,7 +676,7 @@ function renderSheet(){
     if(S.met.length){sec('L\'équipe');const g=el('<div class="grid2"></div>');B.append(g);for(const i of [...S.met].sort((a,b)=>a-b)){const b=el(`<button class="ghost mate"><img alt="" src="img/ouvriers/o${i}.webp"><span><b>${WNAME[i]}</b><br><small>${M.STRATA[i].n}</small></span></button>`);b.onclick=()=>showWorker(i);g.append(b)}}
     sec('Sauvegarde');
     help(`La partie est gardée dans ce navigateur : les mises à jour du jeu ne l'effacent pas, mais vider les données du site dans Brave, si. Garde une copie de temps en temps.`);
-    const fb=el('<div style="display:flex;gap:6px;flex-wrap:wrap"><button>⬇️ Télécharger ma sauvegarde</button><button class="ghost">Charger un fichier</button><input type="file" accept=".json,application/json" hidden></div>');B.append(fb);
+    const fb=el(`<div style="display:flex;gap:6px"><button style="flex:1;white-space:nowrap;padding-inline:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px"><span style="display:inline-flex;transform:translateY(2px)">${MT.icon('download-simple')}</span> Télécharger</button><button class="ghost" style="flex:1;white-space:nowrap;padding-inline:8px">Charger un fichier</button><input type="file" accept=".json,application/json" hidden></div>`);B.append(fb);
     const [dl,up,fi]=fb.children;
     dl.onclick=()=>{S.lastBackup=Date.now();save();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`sable-de-minuit-${new Date().toISOString().slice(0,10)}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Sauvegarde téléchargée.')};
     up.onclick=()=>fi.click();
