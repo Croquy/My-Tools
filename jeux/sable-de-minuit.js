@@ -330,7 +330,9 @@
   function production(s, i) { return i < s.depth ? boostMult(s, 'w') * s.workers[i] * WORKER_RATE * workerMult(s.workers[i]) * upMult(s, 'w', i) * upMult(s, 'wa') * (has(s, 'creuse2') ? 2 : 1) * Math.pow(1.5, lv(s, 'sCreuse')) : 0; }
   function toolTier(s) { for (var t = TOOLS.length - 1; t > 0; t--) if (s.hand >= TOOLS[t].lv) return t; return 0; }
   function handPower(l) { var m = 1; for (var k = 0; k < HAND_X2.length; k++) if (l >= HAND_X2[k]) m *= 2; return l * m; }
-  function handCost(l) { return Math.ceil(20 * Math.pow(1.28, l - 1)); }   // prix pour passer du niveau l à l+1
+  // Prix pour passer du niveau l à l+1. Le clic ne sert qu'en début de partie : il doit rester bon marché
+  // et monter vite, bien moins cher que les ouvriers (×1,15 par niveau au lieu de ×1,28).
+  function handCost(l) { return Math.ceil(20 * Math.pow(1.15, l - 1)); }
   // Le premier ouvrier n'arrive qu'une fois ton outil au niveau TAO_HAND (sauf après une tempête).
   function taoLocked(s) { return !s.storms && !s.workers[0] && s.hand < TAO_HAND; }
   function tapPower(s) { return handPower(s.hand) * upMult(s, 't'); }
