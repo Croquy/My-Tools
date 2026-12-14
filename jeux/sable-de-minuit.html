@@ -76,6 +76,10 @@ nav button.cur{background:var(--purple-light);border-color:var(--purple)}
 .shead b{font:700 15px/20px var(--font-body);flex:1}
 .sbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;gap:8px}
 .sec .info{height:22px;min-width:22px;padding:0;margin-left:6px;border-radius:50%;font-size:13px;line-height:20px;background:transparent;border-color:var(--border);color:var(--text-dim);text-transform:none;letter-spacing:0;vertical-align:middle}.sec .info.on{background:var(--purple-light);color:var(--text)}
+.subtabs{display:flex;gap:4px;padding:3px;margin:0 0 4px;border:1px solid var(--border);border-radius:14px;background:rgba(13,10,26,.5);position:sticky;top:0;z-index:3;backdrop-filter:blur(6px)}
+.subtabs button{flex:1 1 0;min-width:0;height:36px;padding:0 6px;font-size:13px;background:transparent;border:0;border-radius:11px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subtabs button.on{background:var(--purple-light);box-shadow:inset 0 0 0 1px rgba(189,147,249,.5)}
+.subtabs .sdot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
 .sec{font:700 12px/16px var(--font-body);color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin:8px 2px 0}
 .row{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 10px}
 .row .sw{width:28px;height:28px;border-radius:8px;flex:none;border:1px solid rgba(255,255,255,.2)}
@@ -152,13 +156,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.33.2"></script>
+<script src="sable-de-minuit.js?v=2.34.0"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.33.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.34.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -516,6 +520,10 @@ function renderSheet(){
   const help=t=>{const hs=[...B.querySelectorAll('.sec')].pop(),key=k+'|'+hs.firstChild.textContent,n=el(`<p class="note help">${t}</p>`),ib=el('<button class="info" aria-label="Aide">ⓘ</button>');
     n.hidden=!helpOpen.has(key);ib.classList.toggle('on',!n.hidden);ib.onclick=()=>{n.hidden=!n.hidden;ib.classList.toggle('on',!n.hidden);n.hidden?helpOpen.delete(key):helpOpen.add(key)};
     const seg=hs.querySelector('.seg');seg?hs.insertBefore(ib,seg):hs.append(ib);B.append(n)};
+  /* Sous-onglets d'un panneau (Étal, Étoiles) : le choix est gardé ; un point rose = quelque chose à acheter dedans. */
+  const subtab=opts=>{const key='sdm-sub-'+k;let cur=localStorage.getItem(key);if(!opts.some(o=>o[0]===cur))cur=opts[0][0];
+    const bar=el('<div class="subtabs"></div>');for(const [id,lab,dot] of opts){const b=el(`<button class="${id===cur?'on':''}">${lab}${dot?'<i class="sdot"></i>':''}</button>`);
+      b.onclick=()=>{localStorage.setItem(key,id);renderSheet();$('sbody').scrollTop=0};bar.append(b)}B.append(bar);return cur};
   if(k==='drill'){
     sec('Découvrir une nouvelle strate');
     help(`Sous ton sable se cachent d'autres couches, de couleurs différentes, plus rares et plus chères. Pour en découvrir une, tu paies un forage : le foret descend tout seul dans le puits, en vrai temps (il continue appli fermée). Une fois arrivé, tu peux creuser la nouvelle couche et y embaucher un ouvrier. Les beaux sabliers demandent plusieurs couleurs : c'est pour ça qu'il faut descendre.`);
@@ -574,30 +582,34 @@ function renderSheet(){
   }
   else if(k==='up'){
     const L=M.stallLevel(S),tier=M.UPGRADES.filter(u=>u.t===Math.min(L,M.UP_TIERS)),done=tier.filter(u=>M.hasUp(S,u.id)).length;
-    const top=el(`<div class="big"><div style="flex:1"><div style="display:flex;align-items:baseline;justify-content:space-between"><small>Niveau de l'étal</small><span class="n">${L>M.UP_TIERS?'MAX':L}</span></div><div class="bar" style="margin-top:6px"><i style="width:${L>M.UP_TIERS?100:100*done/tier.length}%"></i></div><small style="margin-top:3px">${L>M.UP_TIERS?'Toutes les améliorations sont achetées.':`${done}/${tier.length} améliorations · le niveau suivant : +10 % sur les ventes`}</small></div></div>`);B.append(top);
-    sec('Améliorations');
-    help(`Chacune s'achète une fois. Achète toutes celles d'un niveau pour faire monter l'étal : +10 % sur toutes les ventes, et de nouvelles améliorations apparaissent. La tempête les efface (pas le reste de l'histoire).`);
+    const upOk=u=>M.upVisible(S,u)&&!M.hasUp(S,u.id)&&S.depth>=u.dep&&M.upReady(S,u)&&S.coins>=u.c;
+    const matOk=(!S.seller&&S.coins>=M.SELLER_COST)||(!M.funnelEnough(S)&&S.coins>=M.funnelCost(S.funnel))||(S.offline<M.OFFLINE_H.length-1&&S.coins>=M.offlineCost(S.offline));
+    const sub=subtab([['up','Améliorations',M.UPGRADES.some(upOk)],['mat','Matériel',matOk],['got',`Acquises (${M.UPGRADES.filter(u=>M.hasUp(S,u.id)).length})`]]);
+    const top=el(`<div class="big"><div style="flex:1"><div style="display:flex;align-items:baseline;justify-content:space-between"><small>Niveau de l'étal</small><span class="n">${L>M.UP_TIERS?'MAX':L}</span></div><div class="bar" style="margin-top:6px"><i style="width:${L>M.UP_TIERS?100:100*done/tier.length}%"></i></div><small style="margin-top:3px">${L>M.UP_TIERS?'Toutes les améliorations sont achetées.':`${done}/${tier.length} améliorations · le niveau suivant : +10 % sur les ventes`}</small></div></div>`);if(sub==='up')B.append(top);
+    if(sub==='up'){sec('Améliorations');
+    help(`Chacune s'achète une fois. Achète toutes celles d'un niveau pour faire monter l'étal : +10 % sur toutes les ventes, et de nouvelles améliorations apparaissent. La tempête les efface (pas le reste de l'histoire).`);}
     const KN={w:u=>`${S.workers[u.a]>0?WNAME[u.a]:"????"} creuse ×${fmt(u.m)}`,wa:u=>`Tous les ouvriers creusent ×${fmt(u.m)}`,p:u=>`Les sabliers se vendent ×${fmt(u.m)}`,t:u=>`Ta pelle ramasse ×${fmt(u.m)}`,f:u=>`L'entonnoir verse ×${fmt(u.m)}`,d:u=>`Le forage va ×${fmt(u.m)} plus vite`,syn:u=>`${S.workers[u.a]>0?WNAME[u.a]:'????'} creuse +1 % par niveau de ${S.workers[u.b]>0?WNAME[u.b]:'????'}${M.hasUp(S,u.id)?` (×${(Math.round(M.synMult(S,u.a)*100)/100).toString().replace('.',',')})`:''}`};
     /* Celles qu'on peut débloquer d'abord (par prix), les bloquées (strate ou ouvrier manquant) ensuite. */
     const open=u=>S.depth>=u.dep&&M.upReady(S,u),list=M.UPGRADES.filter(u=>M.upVisible(S,u)&&!M.hasUp(S,u.id)).sort((a,b)=>(open(b)-open(a))||(a.c-b.c));
-    list.forEach(u=>{const who=u.k==='syn'?u.b:(u.a??u.who),hid=!(S.workers[u.who]>0);const r=row('',u.n,KN[u.k](u),()=>S.depth<u.dep?{t:'🔒',s:`strate ${u.dep}`,ok:false}:!M.upReady(S,u)?{t:'🔒',s:!(S.workers[u.who]>0)?'ouvrier à recruter':u.b!=null?`${WNAME[u.b]} niv. ${M.SYN_LV}`:u.a!=null&&!(S.workers[u.a]>0)?`${WNAME[u.a]} à recruter`:u.a!=null?`${WNAME[u.a]} niv. ${M.upLevelNeed(u)}`:`${WNAME[u.who]} à recruter`,ok:false}:{t:'Débloquer',s:`${fmt(u.c)} 🪙`,ok:S.coins>=u.c},
+    if(sub==='up')list.forEach(u=>{const who=u.k==='syn'?u.b:(u.a??u.who),hid=!(S.workers[u.who]>0);const r=row('',u.n,KN[u.k](u),()=>S.depth<u.dep?{t:'🔒',s:`strate ${u.dep}`,ok:false}:!M.upReady(S,u)?{t:'🔒',s:!(S.workers[u.who]>0)?'ouvrier à recruter':u.b!=null?`${WNAME[u.b]} niv. ${M.SYN_LV}`:u.a!=null&&!(S.workers[u.a]>0)?`${WNAME[u.a]} à recruter`:u.a!=null?`${WNAME[u.a]} niv. ${M.upLevelNeed(u)}`:`${WNAME[u.who]} à recruter`,ok:false}:{t:'Débloquer',s:`${fmt(u.c)} 🪙`,ok:S.coins>=u.c},
         ()=>{if(M.buyUp(S,u.id)){const L2=M.stallLevel(S);toast(L2>L?`L'étal passe au niveau ${L2} : +10 % sur les ventes !`:`${WNAME[u.who]} : ${u.q}`,3600)}});
       const sw=r.querySelector('.sw');sw.classList.add('por');sw.style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;kindBadge(sw,u.k);
       if(hid)sw.style.filter='brightness(0) opacity(.55)';
       r.classList.add('wrap');r.append(el(`<span class="q">${hid?'…':u.q}</span>`));if(!M.upReady(S,u))r.style.opacity=.6;B.append(r)});
-    sec('Matériel');{const buys=[],notes=[];
+    if(sub==='mat'){sec('Matériel');const buys=[],notes=[];
     if(!S.seller)buys.push([M.SELLER_COST,swIcon(row('#ff79c6','Apprenti marchand','Retourne et vend tout seul les sabliers pleins.',()=>({t:fmt(M.SELLER_COST)+' 🪙',ok:S.coins>=M.SELLER_COST}),()=>M.buy.seller(S)),'<img src="img/marchand.webp" alt="" style="width:100%;height:100%;border-radius:8px">')]);
     buys.push([M.funnelCost(S.funnel),swIcon(row('#8be9fd',()=>`Entonnoir · niveau ${S.funnel}`,()=>{let pr=0;for(let i=0;i<S.depth;i++)pr+=M.production(S,i);return (M.funnelEnough(S)?`Verse ${fmt(M.funnelFlow(S))} grains/s, déjà plus que ce que tes ouvriers creusent : inutile d'aller plus vite pour l'instant`:S.funnel?`Verse ${fmt(M.funnelFlow(S))} grains/s → ${fmt(M.funnelFlow(S,S.funnel+1))}, un sablier après l'autre`:'Verse le sable tout seul dans tes sabliers')+` · tes ouvriers en creusent ${fmt(pr)}/s`},
       ()=>M.funnelEnough(S)?{t:'Suffit',s:'pour l\'instant',ok:false}:({t:fmt(M.funnelCost(S.funnel))+' 🪙',ok:S.coins>=M.funnelCost(S.funnel)}),()=>M.buy.funnel(S)),'<svg viewBox="0 0 20 20" width="18" height="18"><path d="M3 4h14l-5 6v6h-4v-6z" fill="#0d0a1a"/></svg>')]);
     if(S.offline<M.OFFLINE_H.length-1)buys.push([M.offlineCost(S.offline),swIcon(row('#8be9fd',()=>S.offline?`Veilleur de nuit · ${M.OFFLINE_H[S.offline]} h`:'Veilleur de nuit',()=>S.offline?`Le désert travaille ${M.OFFLINE_H[S.offline]} h quand l'appli est fermée → ${M.OFFLINE_H[S.offline+1]} h (le forage, lui, continue toujours)`:`Sans lui, tes ouvriers s'arrêtent quand l'appli est fermée. Avec lui, le désert travaille ${M.OFFLINE_H[1]} h sans toi (le forage, lui, continue toujours)`,()=>({t:fmt(M.offlineCost(S.offline))+' 🪙',ok:S.coins>=M.offlineCost(S.offline)}),()=>M.buy.offline(S)),ico('moon',18))]);
     else notes.push(`Le Veilleur couvre ${M.OFFLINE_H[S.offline]} h d'absence, le maximum.`);
     buys.sort((x,y)=>x[0]-y[0]).forEach(x=>B.append(x[1]));notes.forEach(t=>B.append(el(`<p class="note">${t}</p>`)))}
-    const got=M.UPGRADES.filter(u=>M.hasUp(S,u.id));if(got.length){sec(`Déjà acquises (${got.length})`);
+    const got=M.UPGRADES.filter(u=>M.hasUp(S,u.id));if(sub==='got'&&!got.length)B.append(el(`<p class="note">Aucune amélioration achetée pour l'instant.</p>`));if(sub==='got'&&got.length){sec(`Déjà acquises (${got.length})`);
       got.forEach(u=>{const r=el(`<div class="row got"><div class="sw por"></div><div class="tx"><b></b><small></small></div><span class="ok">✓ Acquis</span></div>`);
         r.querySelector('.sw').style.background=`center/cover url(img/ouvriers/o${u.who}.webp)`;kindBadge(r.querySelector('.sw'),u.k);r.querySelector('b').textContent=u.n;r.querySelector('small').textContent=KN[u.k](u);B.append(r)})}
   }
   else if(k==='star'){
-    sec('Tempête de sable');
+    const sub=subtab([['storm','Tempête',S.storms===0&&S.depth>=M.maxDepth(S)],['perk','Constellations',M.PERKS.some(p=>M.canPerk(S,p.id))],['stars','Étoiles',M.STARS.some(st=>S.eclats>=M.starCost(S,st.id))]]);
+    if(sub==='storm'){sec('Tempête de sable');
     help(`La tempête recouvre le désert. Tu perds : pièces, sable, niveaux des ouvriers, strates, améliorations, entonnoir, emplacements, formes de sablier, réputation et outil. Tu gardes : apprenti marchand, Veilleur, histoire, Éclats et tout ce que tu as acheté avec (certaines constellations te rendent une partie de ce qui est perdu). Chaque Éclat gagné ajoute aussi 5 % au prix de tes ventes, pour toujours, même une fois dépensé. Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (1 M → 2, 100 M → 6, 1 T → 14). Possible dès la 2e strate : la toute première rapporte peu, juste de quoi acheter une constellation. Une tempête vaut le coup quand elle double au moins les Éclats que tu as déjà gagnés.`);
     const big=el(`<div class="big"><div><small>Éclats de temps à obtenir</small><div class="n"></div><small class="nx"></small></div><button>Tempête</button></div>`);B.append(big);
     const adv=el('<p class="note adv"></p>');B.append(adv);
@@ -613,8 +625,8 @@ function renderSheet(){
          :`Pas encore rentable : vise au moins ${need} Éclat${need>1?'s':''} à gagner (de quoi doubler les ${tot} déjà gagnés). Ventes ×${x(tot)} → ×${x(tot+g)}.`}
       bt.textContent=stormSure?'Sûr ? Touche encore':'Tempête';bt.disabled=!(S.depth>=M.STORM_MIN&&!S.drill);
       const ls=S.lastStorm,eb=M.eclatBonus(S);last.textContent=`Tu as ${S.eclats} Éclat${S.eclats>1?'s':''} · ${S.storms} tempête${S.storms>1?'s':''}`+(eb>1?` · tes ${S.eclatsTotal} Éclats gagnés : ventes ×${(Math.round(eb*100)/100).toString().replace('.',',')}`:'')+(ls?` · la dernière : +${ls.g} à la strate ${ls.depth}${ls.secs?` après ${dur(ls.secs)}`:''}`:'')});
-    bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();openSheet('star');toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les ci-dessous.`,4200);stormFx=performance.now()};
-    sec('Constellations');
+    bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();localStorage.setItem('sdm-sub-star','perk');openSheet('star');toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les ci-dessous.`,4200);stormFx=performance.now()};
+    }if(sub==='perk'){sec('Constellations');
     help(`Les Éclats de temps s'achètent ici. Une constellation s'achète une fois et reste pour toujours, même après les tempêtes. Certaines en demandent une autre d'abord.`);
     // Trois groupes : à acheter maintenant, à débloquer d'abord, déjà acquises.
     const pOwned=M.PERKS.filter(p=>M.has(S,p.id)),pOpen=M.PERKS.filter(p=>!M.has(S,p.id)&&(!p.req||M.has(S,p.req))).sort((a,b)=>a.c-b.c),pLater=M.PERKS.filter(p=>!M.has(S,p.id)&&p.req&&!M.has(S,p.req)).sort((a,b)=>a.c-b.c);
@@ -623,11 +635,11 @@ function renderSheet(){
     if(pLater.length){sec('À débloquer ensuite');pLater.forEach(p=>{const r=swIcon(row(TILE,p.n,`${p.d} Il faut d'abord : ${M.perkOf(p.req).n}.`,()=>({t:`${p.c} Éclat${p.c>1?'s':''}`,ok:false}),()=>{}),perkIco(p.id));r.style.opacity=.6;B.append(r)})}
     if(pOwned.length){sec(`Acquises (${pOwned.length})`);pOwned.forEach(p=>{const r=el(`<div class="row got"><div class="sw"></div><div class="tx"><b></b><small></small></div><span class="ok">✓ Acquise</span></div>`);swIcon(r,perkIco(p.id));r.querySelector('.sw').style.background=TILE;r.querySelector('b').textContent=p.n;r.querySelector('small').textContent=p.d;B.append(r)})}
     if(M.has(S,'auto')){const r=el(`<label class="row"><div class="tx"><b>Contremaître actif</b><small>Monte tout seul le niveau de l'ouvrier le moins cher.</small></div><input type="checkbox" style="width:22px;height:22px"></label>`);const cb=r.querySelector('input');cb.checked=S.autoBuy!==false;cb.onchange=()=>{S.autoBuy=cb.checked;save()};B.append(r)}
-    sec('Étoiles à niveaux');
+    }if(sub==='stars'){sec('Étoiles à niveaux');
     help(`Elles se rachètent sans fin, un peu plus cher à chaque niveau, et restent après les tempêtes.`);
     const SV={sPrix:l=>'×'+fmt(1.5**l),sCreuse:l=>'×'+fmt(1.5**l),sForage:l=>'×'+fmt(1.25**l),sEclat:l=>'+'+20*l+' %'};
     M.STARS.forEach(st=>B.append(swIcon(row('rgba(255,121,198,.14)',()=>`${st.n} · niv. ${M.lv(S,st.id)}`,()=>`${st.d} · ${SV[st.id](M.lv(S,st.id))} ▶ ${SV[st.id](M.lv(S,st.id)+1)}`,()=>({t:`${M.starCost(S,st.id)} Éclat${M.starCost(S,st.id)>1?'s':''}`,ok:S.eclats>=M.starCost(S,st.id)}),()=>M.buyStar(S,st.id)),ico(STAR_IC[st.id],20))));
-  }
+  }}
   else if(k==='craft'){
     const bk=el('<button class="ghost back2">← Retour au jeu</button>');bk.onclick=()=>openSheet(lastTab);B.append(bk);
     sec('Commande d\'un rêveur');
