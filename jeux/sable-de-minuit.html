@@ -39,8 +39,7 @@ body.full .desert,body.full .inv,body.full .goal{display:none}
 .dangerbox{border:1px solid rgba(255,92,122,.45);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;background:rgba(255,92,122,.06)}
 .app{display:flex;flex-direction:column;height:100vh;max-width:520px;margin:0 auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px}
 header{display:flex;align-items:center;gap:8px;height:42px;flex:none}
-header img{width:34px;height:34px;border-radius:6px}
-.wm{font:400 16px/20px var(--font-display);background:linear-gradient(135deg,var(--grad-violet),var(--grad-pink) 55%,var(--grad-blue));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px var(--wordmark-stroke);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+header img{width:34px;height:34px;border-radius:6px;cursor:pointer;flex:none}
 .coins{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;flex:none}
 .coins b{font-size:18px;font-weight:700}.coins small{font-size:11px;color:var(--text-dim)}
 .icon{width:36px;padding:0;display:grid;place-items:center;flex:none;background:transparent;border-color:var(--border)}
@@ -49,7 +48,7 @@ header img{width:34px;height:34px;border-radius:6px}
 .goal{flex:none;font-size:12px;color:var(--text-mid);text-align:center;min-height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .desert{flex:1.2 1 0;min-height:130px;position:relative;border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--border)}
 .desert canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.inv[hidden],.goal[hidden]{display:none}.inv{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
+.inv[hidden],.goal[hidden]{display:none}.inv{flex:1 1 0;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:28px;align-items:center}
 .inv::-webkit-scrollbar{display:none}
 .chip{flex:none;display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:0 9px 0 5px;height:26px;font-weight:600;font-size:12px}
 .chip.hot{border-color:#ffd479;color:#ffe9b0}
@@ -113,13 +112,12 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <body>
 <div class="app" id="app">
   <header>
-    <img src="../icons/sable-de-minuit.svg" alt="">
-    <div class="wm">Le Sable de Minuit</div>
+    <img src="../icons/sable-de-minuit.svg" alt="Le Sable de Minuit" id="logo">
+    <div class="inv" id="inv"></div>
     <div class="coins"><b id="coins">0</b><small id="cps">🪙</small></div>
     <button class="icon" id="rf" aria-label="Recharger le jeu" onclick="MT.refresh()">↻</button>
     <button class="icon" id="opt" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </header>
-  <div class="inv" id="inv"></div>
   <div class="desert" id="desertBox"><canvas id="desert" aria-label="Le désert : tape sur une couche de sable pour creuser"></canvas><div class="glass" id="glassBox"><canvas id="glass" aria-label="Tes sabliers : tape dessus pour les remplir"></canvas></div></div>
   <div class="goal" id="goal"></div>
   <div class="panel"><div class="sbody" id="sbody"></div></div>
@@ -140,7 +138,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.13.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.13.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -348,6 +346,7 @@ function pt(e,cv){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)
 dc.addEventListener('pointerdown',e=>{e.preventDefault();dGest={id:e.pointerId,y:e.clientY,s:dScroll,drag:false};try{dc.setPointerCapture(e.pointerId)}catch(_){}});
 dc.addEventListener('pointermove',e=>{if(!dGest||e.pointerId!==dGest.id)return;const r=dc.getBoundingClientRect(),dy=(e.clientY-dGest.y)*dc.offsetHeight/r.height;
   if(!dGest.drag&&Math.abs(dy)>8&&layout().maxS>0)dGest.drag=true;if(dGest.drag)dScroll=Math.max(0,Math.min(layout().maxS,dGest.s-dy))});
+$('logo').onclick=()=>toast(`Le Sable de Minuit · version ${VERSION}`,2200);
 $('inv').addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(t)openSheet(t.dataset.o==='c'?'craft':'glass')});
 // Attraper l'étoile filante (x, y : position dans le désert visible, sans le défilement).
 function tryStar(x,y){if(!shoot)return false;const q=shootPos(performance.now());if(Math.hypot(x-q.x,y-q.y)>=34)return false;
@@ -376,9 +375,9 @@ gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(try
 
 // ---------- Inventaire ----------
 function refreshInv(){const e=$('inv');let h='';
-  if(S.boost)h+=`<span class="chip hot">🌠 ${S.boost.k==='w'?'⛏':'🪙'}×2 · ${mmss(S.boost.t)}</span>`;
-  if(S.offer)h+=`<span class="chip hot" data-o="c">💭 Commande ! · ${mmss(S.offer.t)}</span>`;
-  if(S.order){const b=M.orderBand(S.order);h+=`<span class="chip hot" data-o="c">💭 ${M.shapeOf(S.order.shape).n} · couche ${b+1}/${S.order.cols.length} · ${mmss(S.order.t)}</span>`}if(e.innerHTML!==h)e.innerHTML=h;e.hidden=!h} // le sable en réserve s'affiche sur chaque strate du désert
+  if(S.boost)h+=`<span class="chip hot">🌠${S.boost.k==='w'?'⛏':'🪙'}×2 ${mmss(S.boost.t)}</span>`;
+  if(S.offer)h+=`<span class="chip hot" data-o="c">💭 ${mmss(S.offer.t)}</span>`;
+  if(S.order){const b=M.orderBand(S.order);h+=`<span class="chip hot" data-o="c">💭 ${b+1}/${S.order.cols.length} ${mmss(S.order.t)}</span>`}if(e.innerHTML!==h)e.innerHTML=h;e.hidden=!h} // le sable en réserve s'affiche sur chaque strate du désert
 
 // ---------- Panneaux (construits une fois, puis seulement mis à jour : un bouton remplacé pendant l'appui perd le clic) ----------
 const helpOpen=new Set();let sheetKind=null,upd=[],sig='',bulk=(()=>{const b=+localStorage.getItem('sdm-bulk');return [1,10,-1,0].includes(b)&&localStorage.getItem('sdm-bulk')!==null?b:1})(),stormSure=false,stormFx=0;
