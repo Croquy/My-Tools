@@ -150,13 +150,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.29.0"></script>
+<script src="sable-de-minuit.js?v=2.30.0"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.29.0';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.30.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -458,6 +458,7 @@ gc.addEventListener('pointerdown',e=>{e.preventDefault();const p=pt(e,gc);if(try
 
 // ---------- Inventaire ----------
 function refreshInv(){const e=$('inv');let h='';
+  if(M.tapMult(S)>1)h+=`<span class="chip">${ico('tap')}ouvriers +10 %</span>`; /* clic actif : tant que tu tapes */
   if(S.boost)h+=`<span class="chip hot">${ico('shoot')}${S.boost.k==='w'?ico('pick'):'🪙'}×2 ${mmss(S.boost.t)}</span>`;
   {const d=$('dreamer'),o=S.order||S.offer;d.hidden=!o;if(o){const t=S.order?(M.orderBand(S.order)<0?'Prêt !':mmss(S.order.t)):mmss(S.offer.t);if($('dreamT').textContent!==t)$('dreamT').textContent=t}}if(e.innerHTML!==h)e.innerHTML=h;e.hidden=!h} // le sable en réserve s'affiche sur chaque strate du désert
 
@@ -544,7 +545,7 @@ function renderSheet(){
         const [a1,a2]=stt.children;{const real=M.tapPower(S),base=M.handPower(n);a1.innerHTML=ico('tap')+' '+`${fmt(real)}/tape`;a1.title=(real>base?`${fmt(base)} de base, bonus compris : ${fmt(real)}. `:'')+'Dans le sable blond ; plus bas, le sable est plus dur'}a2.innerHTML=ico('medal')+' '+(t?`${t.n} niv.\u00a0${t.lv}`:'au max');
         pb.style.visibility=t?'visible':'hidden';if(t)pb.firstChild.style.width=(100*(n-pv)/(t.lv-pv)).toFixed(1)+'%'});
       B.append(hr)}
-    help(`Toi d'abord : chaque niveau te fait creuser plus fort à chaque tape, et ton outil change à certains niveaux (tes tapes rapportent alors 1,5 fois plus). Plus une strate est profonde, plus son sable est dur : une tape y donne moins de grains, mais chaque grain vaut plus. Ensuite, chaque strate a son ouvrier, qui creuse tout seul (en grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers (la médaille et la barre verte) il creuse plus vite et son cadre change de couleur : deux fois plus vite aux niveaux 10, 25 et 50, puis 1,5 fois plus vite tous les 25 niveaux (75, 100, 125…). Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes. Le tout premier n'arrive qu'une fois ton outil au niveau ${M.TAO_HAND}.`);
+    help(`Toi d'abord : tant que tu tapes, tes ouvriers creusent 10 % plus vite. Chaque niveau te fait creuser plus fort à chaque tape, et ton outil change à certains niveaux (tes tapes rapportent alors 1,5 fois plus). Plus une strate est profonde, plus son sable est dur : une tape y donne moins de grains, mais chaque grain vaut plus. Ensuite, chaque strate a son ouvrier, qui creuse tout seul (en grains par seconde). Chaque niveau le fait creuser un peu plus. Aux paliers (la médaille et la barre verte) il creuse plus vite et son cadre change de couleur : deux fois plus vite aux niveaux 10, 25 et 50, puis 1,5 fois plus vite tous les 25 niveaux (75, 100, 125…). Un nouvel ouvrier reste un mystère jusqu'à ce que tu le recrutes. Le tout premier n'arrive qu'une fois ton outil au niveau ${M.TAO_HAND}.`);
     for(let i=0;i<S.depth;i++){const st=M.STRATA[i];
       const known=()=>S.workers[i]>0||S.met.includes(i);
       const wr=row('',()=>known()?`${WNAME[i]} · ${st.n}`:`???? · ${st.n}`,'',
@@ -595,7 +596,7 @@ function renderSheet(){
   }
   else if(k==='star'){
     sec('Tempête de sable');
-    help(`La tempête recouvre le désert. Tu perds : pièces, sable, niveaux des ouvriers, strates, améliorations, entonnoir, emplacements, formes de sablier, réputation et outil. Tu gardes : apprenti marchand, Veilleur, histoire, Éclats et tout ce que tu as acheté avec (certaines constellations te rendent une partie de ce qui est perdu). Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (100 M → 4, 1 Md → 6, 1 T → 12). Possible dès la 3e strate.`);
+    help(`La tempête recouvre le désert. Tu perds : pièces, sable, niveaux des ouvriers, strates, améliorations, entonnoir, emplacements, formes de sablier, réputation et outil. Tu gardes : apprenti marchand, Veilleur, histoire, Éclats et tout ce que tu as acheté avec (certaines constellations te rendent une partie de ce qui est perdu). Chaque Éclat gagné ajoute aussi 5 % au prix de tes ventes, pour toujours, même une fois dépensé. Elle rapporte selon les pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois que tu en gagnes 10 fois plus (100 M → 4, 1 Md → 6, 1 T → 12). Possible dès la 3e strate.`);
     const big=el(`<div class="big"><div><small>Éclats de temps à obtenir</small><div class="n"></div><small class="nx"></small></div><button>Tempête</button></div>`);B.append(big);
     const last=el('<p class="note"></p>');B.append(last);
     const bt=big.querySelector('button');
@@ -603,7 +604,7 @@ function renderSheet(){
       const nx=S.depth>=M.STORM_MIN?M.stormGain(S,Math.max(1e7,(S.runEarned||0)*10)):0;
       big.querySelector('.nx').textContent=S.depth<M.STORM_MIN?`Possible dès la 3e strate (l'ocre)`:`${fmt(S.runEarned||0)} 🪙 gagnées depuis la dernière tempête · à ${fmt(Math.max(1e7,(S.runEarned||0)*10))} 🪙 : +${nx}`;
       bt.textContent=stormSure?'Sûr ? Touche encore':'Tempête';bt.disabled=!(S.depth>=M.STORM_MIN&&!S.drill);
-      const ls=S.lastStorm;last.textContent=`Tu as ${S.eclats} Éclat${S.eclats>1?'s':''} · ${S.storms} tempête${S.storms>1?'s':''}`+(ls?` · la dernière : +${ls.g} à la strate ${ls.depth}${ls.secs?` après ${dur(ls.secs)}`:''}`:'')});
+      const ls=S.lastStorm,eb=M.eclatBonus(S);last.textContent=`Tu as ${S.eclats} Éclat${S.eclats>1?'s':''} · ${S.storms} tempête${S.storms>1?'s':''}`+(eb>1?` · tes ${S.eclatsTotal} Éclats gagnés : ventes ×${(Math.round(eb*100)/100).toString().replace('.',',')}`:'')+(ls?` · la dernière : +${ls.g} à la strate ${ls.depth}${ls.secs?` après ${dur(ls.secs)}`:''}`:'')});
     bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();openSheet('star');toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les ci-dessous.`,4200);stormFx=performance.now()};
     sec('Constellations');
     help(`Les Éclats de temps s'achètent ici. Une constellation s'achète une fois et reste pour toujours, même après les tempêtes. Certaines en demandent une autre d'abord.`);
