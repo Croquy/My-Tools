@@ -134,7 +134,7 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.7.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.8.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -405,6 +405,11 @@ function renderSheet(){
       if(S.drill>0){const bar=el('<div class="bar"><i></i></div>');r.querySelector('.tx').append(bar);upd.push(()=>bar.firstChild.style.width=(100*(1-S.drill/M.drillTime(S,S.depth))).toFixed(1)+'%')}
       B.append(r)}
     else B.append(el(`<p class="note">Tu as atteint le fond du désert : le sable d'étoile.</p>`));
+    sec(`Tes strates (${S.depth}/12)`);
+    for(let i=S.depth-1;i>=0;i--){const st=M.STRATA[i],w=S.workers[i];
+      const r=el(`<div class="row"><div class="sw"></div><div class="tx"><b></b><small></small></div></div>`);
+      r.querySelector('.sw').style.background=st.star?'conic-gradient(#ff79c6,#8be9fd,#98fbca,#bd93f9,#ff79c6)':st.col;r.querySelector('b').textContent=`${i+1}. ${st.n}`;
+      const sm=r.querySelector('small');upd.push(()=>{sm.textContent=`${fmt(st.v)} 🪙 le grain · ${w||S.workers[i]?`${WNAME[i]} niv.\u00a0${S.workers[i]} · ${fmt(M.production(S,i))}/s`:'pas d\'ouvrier'} · réserve ${fmt(S.inv[i])}`});B.append(r)}
   }
   else if(k==='dig'){
     const head=el(`<div class="sec" style="display:flex;align-items:center;justify-content:space-between">Ouvriers <span class="seg"><button data-b="1">+1</button><button data-b="10">+10</button><button data-b="-1">Palier</button><button data-b="0">Max</button></span></div>`);
@@ -482,12 +487,16 @@ function renderSheet(){
     bt.onclick=()=>{if(!stormSure){stormSure=true;upd.forEach(f=>f());setTimeout(()=>{stormSure=false},4000);return}stormSure=false;const g=M.storm(S);save();openSheet('star');toast(`La tempête est passée : +${g} Éclat${g>1?'s':''}. Dépense-les ci-dessous.`,4200);stormFx=performance.now()};
     sec('Constellations');
     help(`Une constellation s'achète une fois et reste pour toujours.`);
-    M.PERKS.forEach(p=>{const r=row('#bd93f9',p.n,()=>p.d+(p.req&&!M.has(S,p.req)?` (il faut d'abord : ${M.perkOf(p.req).n})`:''),
-      ()=>M.has(S,p.id)?{t:'Acquise ✓',ok:false}:{t:`${p.c} Éclat${p.c>1?'s':''}`,ok:M.canPerk(S,p.id)},()=>{if(M.buyPerk(S,p.id))toast(`${p.n} : acquise.`)});if(M.has(S,p.id))r.classList.add('owned');B.append(r)});
+    // Trois groupes : à acheter maintenant, à débloquer d'abord, déjà acquises.
+    const pOwned=M.PERKS.filter(p=>M.has(S,p.id)),pOpen=M.PERKS.filter(p=>!M.has(S,p.id)&&(!p.req||M.has(S,p.req))).sort((a,b)=>a.c-b.c),pLater=M.PERKS.filter(p=>!M.has(S,p.id)&&p.req&&!M.has(S,p.req)).sort((a,b)=>a.c-b.c);
+    pOpen.forEach(p=>B.append(row('#bd93f9',p.n,p.d,()=>({t:`${p.c} Éclat${p.c>1?'s':''}`,ok:M.canPerk(S,p.id)}),()=>{if(M.buyPerk(S,p.id))toast(`${p.n} : acquise.`)})));
+    if(!pOpen.length)B.append(el(`<p class="note">Rien de plus à acheter pour l'instant.</p>`));
+    if(pLater.length){sec('À débloquer ensuite');pLater.forEach(p=>{const r=row('#5b5378',p.n,`${p.d} Il faut d'abord : ${M.perkOf(p.req).n}.`,()=>({t:`${p.c} Éclat${p.c>1?'s':''}`,ok:false}),()=>{});r.style.opacity=.6;B.append(r)})}
+    if(pOwned.length){sec(`Acquises (${pOwned.length})`);pOwned.forEach(p=>{const r=el(`<div class="row got"><div class="sw" style="background:#bd93f9"></div><div class="tx"><b></b><small></small></div><span class="ok">✓ Acquise</span></div>`);r.querySelector('b').textContent=p.n;r.querySelector('small').textContent=p.d;B.append(r)})}
     if(M.has(S,'auto')){const r=el(`<label class="row"><div class="tx"><b>Contremaître actif</b><small>Monte tout seul le niveau de l'ouvrier le moins cher.</small></div><input type="checkbox" style="width:22px;height:22px"></label>`);const cb=r.querySelector('input');cb.checked=S.autoBuy!==false;cb.onchange=()=>{S.autoBuy=cb.checked;save()};B.append(r)}
     sec('Étoiles à niveaux');
     help(`Elles se rachètent sans fin, un peu plus cher à chaque niveau.`);
-    const SV={sPrix:l=>'×'+fmt(1.5**l),sCreuse:l=>'×'+fmt(1.5**l),sForage:l=>'×'+fmt(1.25**l),sEclat:l=>'+'+20*l+' %'};
+    const SV={sPrix:l=>'×'+fmt(1.5**l),sCreuse:l=>'×'+fmt(1.5**l),sForage:l=>'×'+fmt(1.25**l),sEclat:l=>'+'+20*l+' %'};
     M.STARS.forEach(st=>B.append(row('#ff79c6',()=>`${st.n} · niv. ${M.lv(S,st.id)}`,()=>`${st.d} · ${SV[st.id](M.lv(S,st.id))} ▶ ${SV[st.id](M.lv(S,st.id)+1)}`,()=>({t:`${M.starCost(S,st.id)} Éclat${M.starCost(S,st.id)>1?'s':''}`,ok:S.eclats>=M.starCost(S,st.id)}),()=>M.buyStar(S,st.id))));
   }
   else if(k==='soon'){
