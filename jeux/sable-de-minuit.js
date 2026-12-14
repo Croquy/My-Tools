@@ -60,7 +60,7 @@
   // ---- Tempête de sable (ascension) ----
   // On peut la lancer dès la strate 3. Elle rapporte des Éclats de temps selon la strate atteinte (suite de Fibonacci),
   // et chaque Éclat achète une Constellation : une seule évolution, gardée pour toujours.
-  var STORM_MIN = 3;
+  var STORM_MIN = 2;   // la 1re tempête est possible tôt (dès la 2e strate) : elle rapporte peu, mais de quoi acheter une constellation
   var FIB = [0, 0, 0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
   var BASE_MAX_DEPTH = 4;   // sans foret amélioré, on ne perce pas plus bas que la terre rouge
   var PERKS = [
@@ -132,7 +132,10 @@
   function stallLevel(s) { var L = 1; for (var t = 1; t <= UP_TIERS; t++) { var all = UPGRADES.every(function (u) { return u.t !== t || hasUp(s, u.id); }); if (all) L = t + 1; else break; } return L; }
   function upVisible(s, u) { return u.t <= stallLevel(s); }
   // L'ouvrier qui propose l'amélioration (et celui qu'elle concerne) doit déjà être recruté.
-  function upReady(s, u) { return s.depth >= u.dep && s.workers[u.who] > 0 && (u.a == null || s.workers[u.a] > 0); }
+  // Une amélioration propre à un ouvrier (k 'w' avec a) attend qu'il atteigne le palier UP_LV : elle accompagne ce palier.
+  var UP_LV = 25;
+  function upLevelNeed(u) { return u.k === 'w' && u.a != null ? UP_LV : 1; }
+  function upReady(s, u) { return s.depth >= u.dep && s.workers[u.who] > 0 && (u.a == null || s.workers[u.a] >= upLevelNeed(u)); }
   function canUp(s, id) { var u = upOf(id); return !!u && !hasUp(s, id) && upVisible(s, u) && upReady(s, u) && s.coins >= u.c - 1e-9; }
   function buyUp(s, id) { if (!canUp(s, id)) return false; s.coins -= upOf(id).c; s.up.push(id); return true; }
   // Produit des bonus d'un type (et d'une strate pour k = 'w').
@@ -159,7 +162,7 @@
   // Base : la strate atteinte. Bonus : un Éclat par puissance de 10 gagnée au-delà du million pendant la partie.
   // Les Éclats dépendent des pièces gagnées depuis la dernière tempête : +2 Éclats chaque fois qu'on gagne 10 fois plus
   // (1 M → 0, 100 M → 4, 1 T → 12). La tempête reste possible dès la 3e strate.
-  function stormBase(e) { return Math.max(0, Math.floor(2 * (Math.log10((e || 0) + 1) - 6))); }
+  function stormBase(e) { return Math.max(0, Math.floor(2 * (Math.log10((e || 0) + 1) - 5))); } // 316 k → 1, 1 M → 2, 10 M → 4, 1 Md → 8
   function stormGain(s, e) { if (s.depth < STORM_MIN) return 0;
     return Math.floor(stormBase(e == null ? s.runEarned : e) * (1 + 0.2 * lv(s, 'sEclat')) * (has(s, 'eclat') ? 1.5 : 1)); }
   function canPerk(s, id) { var p = perkOf(id); return !!p && !has(s, id) && (!p.req || has(s, p.req)) && s.eclats >= p.c; }
@@ -526,7 +529,7 @@
   var API = { funnelEnough: funnelEnough, funnelFlow: funnelFlow, grainValue: grainValue, digRate: digRate, orderReserve: orderReserve, flowMode: flowMode, flowBonus: flowBonus,
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
     UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
-    PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
+    PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, stormBase: stormBase, UP_LV: UP_LV, upLevelNeed: upLevelNeed, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, eclatBonus: eclatBonus, tapMult: tapMult, TAP_BONUS: TAP_BONUS, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,
     slotCost: slotCost, repMult: repMult, offlineCost: offlineCost,
