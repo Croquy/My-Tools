@@ -67,7 +67,7 @@ test('tempête : rien avant la 3e strate, puis des Éclats selon les pièces gag
   assert.strictEqual(M.stormGain(s, 1e12), 12);
   const g = M.storm(s); assert.strictEqual(g, 4);
   assert.strictEqual(s.depth, 1); assert.strictEqual(s.coins, 0); assert.strictEqual(s.workers[0], 0);
-  assert.ok(s.shapes.includes('fiole') && s.seller, 'formes et marchand gardés');
+  assert.ok(!s.shapes.includes('fiole') && s.shapes.includes('classique') && s.seller, 'formes remises à zéro, marchand gardé');
   assert.strictEqual(s.eclats, 4);
 });
 
