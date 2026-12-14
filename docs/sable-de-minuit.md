@@ -30,6 +30,13 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
   améliorations, entonnoir, emplacements, **formes**, réputation et outil. On garde : marchand, Veilleur, histoire, Éclats,
   constellations et étoiles à niveaux. Les constellations « chaque partie commence avec… » agissent aussi tout de suite.
 
+## Début de partie (guidage)
+
+- Le chapitre 1 affiche un encadré « Comment jouer » : creuser, verser dans le sablier, le vendre, améliorer l'outil.
+- La ligne de consigne (sous le désert) est dorée et pulse tant que le joueur débute (3 premières ventes, puis jusqu'au
+  1er ouvrier) ; un halo doré pulse sur le sablier à toucher. Vécu : une testeuse ne comprenait pas qu'il fallait
+  remplir le sablier puis le vendre.
+
 ## Choix de l'utilisateur à respecter
 
 - Pas de son, pas de vibration, peu d'animations. Pas de pub ni de « regarde une vidéo ».
