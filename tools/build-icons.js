@@ -13,6 +13,7 @@ const LISTE = [
   'moon', 'game-controller', 'heart', 'question', 'info', 'shopping-cart', 'coins', 'download-simple', 'list',
   'snowflake', 'martini', 'warning', 'umbrella', 'orange-slice', 'chat-circle', 'door', 'check-circle',
   'sparkle', 'smiley', 'smiley-meh', 'smiley-sad',
+  'baby', 'brain', 'map-trifold', 'folders', 'users-three', 'wrench', 'laptop', 'arrow-left', 'arrow-right', 'arrow-u-up-left',
 ];
 const dir = process.env.PHOSPHOR_DIR || path.join(process.cwd(), 'node_modules/@phosphor-icons/core/assets/duotone');
 const P = {};

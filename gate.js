@@ -16,6 +16,9 @@
       });
   }
 
+  // Dossier de gate.js (pour charger icons.js, absent de certaines pages).
+  var BASE = document.currentScript ? document.currentScript.src.replace(/gate\.js.*$/, '') : '';
+
   document.addEventListener('DOMContentLoaded', function(){
     var gate = document.createElement('div');
     gate.innerHTML =
@@ -24,7 +27,7 @@
         '<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);' +
         'border-radius:16px;padding:32px 28px;text-align:center;max-width:300px;width:90%;' +
         'font-family:Quicksand,sans-serif;">' +
-          '<div style="font-size:36px;margin-bottom:8px;">🔒</div>' +
+          '<div style="font-size:36px;margin-bottom:8px;color:#f0ecff;line-height:1;"><i data-ic="lock"></i></div>' +
           '<h2 style="color:#f0ecff;margin-bottom:16px;font-size:18px;">Accès protégé</h2>' +
           '<input id="pwd-input" type="password" placeholder="Mot de passe" autocomplete="off" ' +
           'style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);' +
@@ -36,6 +39,9 @@
       '</div>';
     document.body.appendChild(gate);
     document.documentElement.style.visibility = 'visible';
+    function fill(){ if (window.MT && MT.fillIcons) MT.fillIcons(gate); }
+    if (window.MT && MT.fillIcons) fill();
+    else { var ic = document.createElement('script'); ic.src = BASE + 'icons.js'; ic.onload = fill; document.head.appendChild(ic); }
 
     var input = document.getElementById('pwd-input');
     var error = document.getElementById('pwd-error');
