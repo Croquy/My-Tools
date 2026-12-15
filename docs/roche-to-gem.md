@@ -1,0 +1,67 @@
+# Roche to Gem
+
+Jeu « idle + physique » (15/12/2026). Idée tirée d'un jeu du store montré par l'utilisateur (roches qui tombent, piston,
+broyeur, robots, fonderie) : on a repris **la mécanique**, pas le visuel ni les textes. Nom et logo : décidés avec l'utilisateur
+(« Gravats » écarté : « c'est des déchets de pierre »).
+
+Fichiers : `jeux/roche-to-gem.html` (page, dessin canvas, interface), `jeux/roche-to-gem.js` (moteur sans DOM, testé),
+`jeux/roche-to-gem.webmanifest`, `icons/roche-to-gem-*.png` (+ `roche-to-gem.svg`, le logo, dessiné à la main),
+`jeux/img/roche-to-gem/planche.webp` (minerais et textures), `jeux/lib/matter/` (Matter.js 0.20.0, MIT, en local pour le hors ligne).
+Sauvegarde : `localStorage['rocheToGemSave']` = `{ v, money, stage, progress, lv:{ore,piston,crush,robot}, earned }`
+(nettoyée par `RTG.sanitize` au chargement). Pas de gain hors ligne dans cette version.
+
+## Le jeu
+Un écran portrait 360 × 720 « unités » mis à l'échelle (`transform: scale`, hauteur recalée sur `innerHeight / zoom` pour le mode
+ordinateur de Brave). Tout est en physique Matter.js sauf les robots (déplacement simple au sol).
+1. **Tuyau** (haut droite) : laisse tomber une roche par cycle de piston, si l'étagère n'est pas pleine (3 roches) ni le puits (4).
+   La pastille montre la roche la plus haute débloquée, la jauge cyan l'avancement du cycle.
+2. **Piston** : sort pour pousser la roche au bord de l'étagère, elle tombe dans le puits.
+3. **Broyeur** : 5 rouleaux sur lesquels les roches se posent (diamètre trop grand pour passer) ; elles s'usent puis se brisent
+   en **gemmes** (éclats de 5,6 de diamètre, qui passent entre les rouleaux).
+4. **Robots** : roulent au sol, ramassent l'éclat le plus proche (et ceux d'à côté, selon la capacité), le portent à la **fonderie** (bas droite).
+5. Chaque livraison : argent + barre d'étape. Barre pleine : étape suivante (objectif ×1,55, gemmes +10 % de valeur par étape).
+Plus de 60 éclats au sol : les deux plus proches fusionnent en un seul, de valeur cumulée.
+
+## Les 4 améliorations (boutons posés sur les machines, niveau dans la pastille blanche)
+| Bouton | Effet | Prix (niv. n → n+1) |
+|---|---|---|
+| Minerai | valeur des gemmes ×1,05 par niveau ; une nouvelle roche tous les 2 niveaux : Fer, Cuivre, Étain, Argent, Or, Mithril, Rubis, Améthyste, Opale, Diamant (valeurs 1, 2, 3, 5, 8, 14, 24, 41, 70, 120) | 20 × 1,9^(n-1) |
+| Piston | déplacement plus rapide (1,15 s → 0,35 s), jusqu'au niveau 11 ; le repos de 0,6 s reste fixe | 15 × 1,7^(n-1) |
+| Broyeur | usure par seconde 1 + 0,35 (n-1) ; gemmes par roche 3 + 1 tous les 4 niveaux (max 8) | 18 × 1,7^(n-1) |
+| Robots | 2 robots au départ, +1 tous les 3 niveaux (max 6) ; vitesse ×1,06 par niveau ; capacité 1 + 1 tous les 4 niveaux (max 5) | 25 × 1,9^(n-1) |
+Les formules sont dans `roche-to-gem.js` (`BASE`, `GROW`, `GOAL`, `ECO`, `TIERS`).
+
+## Équilibrage (mesuré, robot qui achète toujours la moins chère)
+Réglé à la simulation sans interface (`node` + `createGame`), pas au jugé : étape 5 vers 4 min, étape 10 vers 10 min,
+étape 20 vers 34 min, étape 30 vers 2 h 20. Un vrai joueur sera 2 fois plus lent. Pistes de réglage : `GROW` (prix),
+`GOAL.g` (objectifs), `ECO` (gains), `TIERS[].v`. **Piège** : quand la valeur d'un achat croît aussi vite que son prix
+(roche + valeur ≈ ×1,5 par niveau contre un prix ×1,6), le retour sur investissement reste constant et tout s'emballe
+(29 étapes en 16 min) ; il faut un prix qui croît plus vite que le gain.
+
+## Pièges rencontrés
+- **Piston rapide = jeu bloqué** (trouvé en simulation, test de non-régression `à tous les niveaux de piston…`). Avec un cycle
+  qui raccourcit tout, la roche tombait derrière la tête du piston, se coinçait contre le mur et remplissait l'étagère pour
+  toujours. Corrigé : le cycle a un **repos fixe de 0,6 s** piston rentré, seul le déplacement accélère. Garde-fou en plus :
+  une roche derrière la tête est retirée.
+- Le piston est un corps Matter dynamique piloté en position et en vitesse à chaque pas (filtre de collision : il ne touche que les roches).
+- Éclats coincés en équilibre sur un rouleau : petite poussée au bout de 0,6 s d'immobilité.
+- Pas de `shadowBlur` (lent sur téléphone) : ombres dessinées en ellipses.
+
+## Images et licences
+Une **planche unique** `planche.webp` (640 × 352, 49 Ko) : 10 minerais du pack **Vol15 Raw Ores & Rough Gemstones** (M-Xing) réduits à
+112 px, et 2 textures (béton, briques sombres) du pack **Industrial & Underground 2D Mega Props** (nacl1234). Ces licences interdisent
+de redistribuer les fichiers d'origine : on ne publie qu'une planche recomposée, jamais les originaux. Les packs sont dans le dépôt
+privé `croquy/assets-packs` (catalogue : `CATALOGUE.md`). Pour la refaire : `python3 -I tools/build-roche-to-gem-planche.py <assets-packs cloné>`.
+Les machines, robots, gemmes et le logo sont dessinés en vectoriel (rien de ces packs).
+
+## Tests
+`node --test jeux/tests/roche-to-gem.test.js` : formules, sauvegarde abîmée, achats, chaîne complète, piston à tous les niveaux,
+partie de 20 min du robot d'équilibrage (≥ étape 8, éclats ≤ 63, pas de blocage). Vérifié à la main (Playwright) : Pixel 7, mode
+ordinateur de Brave (980 × 2040, écran 384 × 800), petit écran 360 × 560, fenêtre large.
+
+## Feuille de route (pas fait)
+- Gain hors ligne (à acheter, comme le Veilleur du Sable de Minuit).
+- Prestige : repartir de zéro contre une monnaie permanente (par ex. « Fusion » qui multiplie la valeur des gemmes).
+- Achat par 10 / max, bouton maintenu pour répéter.
+- Décor : les sprites du pack nacl1234 (tuyaux, caisses, engrenages) sur les briques sombres ; plusieurs ambiances (égouts, usine).
+- Autres machines : trieur par couleur, bonus de gemme rare, commandes.

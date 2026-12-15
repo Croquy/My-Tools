@@ -17,6 +17,7 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 | Sable chill (puzzle de blocs) | `jeux/sable.html` | `docs/sable-chill.md` |
 | Le Bar de Minuit | `jeux/bar-de-minuit.html` | `docs/bar-de-minuit.md` |
 | Brick Workshop (nettoyer des briques, construire des maquettes) | `jeux/brick-workshop.html` | `docs/brick-workshop.md` |
+| Roche to Gem (idle + physique : roches, broyeur, robots, gemmes) | `jeux/roche-to-gem.html` + `.js` | `docs/roche-to-gem.md` |
 | Enfant : comportement, aventure, quiz | `enfant/` | pas encore de fiche |
 | Organisation : agenda (+ variantes), calendrier de garde, comptes, carnet, morning | `organisation/` | pas encore de fiche |
 | Projet : équipe, chiffrage | `projet/` | pas encore de fiche |
