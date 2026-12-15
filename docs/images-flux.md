@@ -65,8 +65,10 @@ pelle, pioche, bêche en cristal, foreuse, pelle lunaire. Décrire l'objet de fa
 Pour la pioche, préciser : « pickaxe, long wooden handle, metal head shaped like a crescent with two sharp points
 on both sides, T shape, tilted 45 degrees ».
 
-## À faire
+## Refaits le 15/12/2026 (4 images générées)
 
-- Pioche (`o4`) : elle ressemble encore à une hache, à refaire.
-- Rêveur (le client des commandes, dans le ciel) : vraie image à faire pour remplacer le dessin SVG
-  (pyjama, bonnet de nuit, à moitié endormi, même style `$S` que les ouvriers).
+- Pioche (`jeux/img/outils/o4.webp`) : « classic mining pick, wooden shaft, symmetric double pointed iron pick head
+  perpendicular to the shaft forming a T, no axe blade, diagonal, $S ». Le prompt « crescent » donnait encore une hache.
+- Rêveur (`jeux/img/reveur.webp`, rond 160 px, vignette du ciel) : « sleepy young man in his twenties in striped lavender
+  pajamas and a long floppy blue nightcap with a pompom, half-closed drowsy eyes, small yawn, holding a tiny pillow »
+  + style portrait des ouvriers, fond violet nuit avec étoiles.
