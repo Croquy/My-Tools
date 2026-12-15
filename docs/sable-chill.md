@@ -19,6 +19,10 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
   (`variant` ne fait que retourner l'image). Tout ce qui est abstrait (motifs, ornements, mandalas, vitraux, carreaux) vient de
   `KAW`/`genPal` : pastel kawaii en cinq familles (licorne, galaxie, turquoise et cyan, rose et pourpre, fleurs), sans couleur sombre.
   Pour changer l'ambiance, c'est `KAW` qu'on modifie.
+- Arc-en-ciel : ce n'est plus un bloc du générateur (supprimé du niveau 181) mais un bonus du joueur. Chaque niveau difficile réussi (≥ 4 ★,
+  une fois par niveau) donne 1 création (`sc2-cred`) et 1 arc-en-ciel (`sc2-rb`). Le bouton à côté du compteur de bonus pose un bloc joker
+  d'une case sur une case libre (`placeRb`, capacité = sable de départ / nombre de blocs). Aucune étoile perdue ; rendu si on recommence le niveau
+  sans l'avoir fini ; désactivé en mode infini. Les anciens niveaux avec un bloc arc-en-ciel du générateur n'existent plus (le bloc `glu` reste dans le moteur).
 - Tuyau : un bloc n'en sort que si la case devant la bouche est libre, si toute sa forme tient à l'entrée (contre le bord) et s'il peut
   ensuite s'en dégager en glissant (`releasePipe`). Sinon il attend, et réessaie dès que la place se libère.
 - Fin de niveau bloquée : si les derniers grains sont hors de portée des blocs restants (ex. un L de 3 cases de haut ne passe pas

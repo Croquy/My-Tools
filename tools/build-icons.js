@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 const LISTE = [
   'arrow-clockwise', 'arrow-counter-clockwise', 'caret-left', 'caret-right', 'caret-up', 'caret-down',
-  'calendar-dots', 'infinity', 'image', 'lock', 'lock-open', 'shovel', 'scissors', 'vibrate', 'shuffle', 'spiral',
+  'calendar-dots', 'infinity', 'image', 'lock', 'lock-open', 'shovel', 'rainbow', 'scissors', 'vibrate', 'shuffle', 'spiral',
   'star', 'house', 'gear-six', 'x', 'check', 'plus', 'minus', 'trash', 'pencil-simple', 'hourglass', 'trophy',
   'moon', 'game-controller', 'heart', 'question', 'info', 'shopping-cart', 'coins', 'download-simple', 'list',
   'snowflake', 'martini', 'warning', 'umbrella', 'orange-slice', 'chat-circle', 'door', 'check-circle',
