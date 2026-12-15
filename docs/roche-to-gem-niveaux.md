@@ -14,10 +14,13 @@ marcher le niveau 1.
 | Trampoline | En fait un **piston qui vient du bas** : il descend, remonte, et soulève les roches jusqu'à un toboggan de l'autre côté. Pas de rebond libre | champignon rebondissant (chapeau qui s'écrase), mais mû comme un piston | à faire |
 | Blocs fixes (bumpers) | Obstacles ronds fixes qui empêchent les roches de tomber droit | bulles d'eau | à faire |
 | Portique x2 | Les roches qui le traversent se dédoublent | arc de lumière sous le tuyau | fait (bonus, 15 s) |
+| Hélice tournante | Grande croix qui tourne au milieu d'une cavité arrondie ; les roches rebondissent dessus et sont projetées ; c'est une machine améliorable (vitesse de rotation) avec son propre prix | fleur à 4 pétales ou moulin à vent à pétales ; rotation lente, grands espaces entre pétales, test anti-blocage | à faire |
+| Circuit en miroir | Certains niveaux inversent le circuit : tuyau à droite, fonderie à gauche, piston qui pousse vers la droite, scies à droite | même univers, côtés inversés | à faire (demande un moteur modulable) |
 | Décors par niveau | Chaque niveau a ses couleurs (tube vert, rose, mosaïque bleue…) | biomes : forêt, champignons, cristaux, nuages (mêmes briques et mousse, couleurs changées) | à faire |
 | Niveau « difficile » | Un niveau marqué « HARD » avec un cadre rouge | à voir | idée |
 
 ## Détails
+- Chaque niveau repart de zéro (argent, prix de départ bas, tout au niveau 1) ; seuls les saphirs et les technologies restent.
 - **Chaque amélioration de machine** fait gagner en vitesse ou en durée : tapis plus rapides, poussoirs plus rapides, portails ouverts plus
   longtemps et plus souvent.
 - Les portails sont **fixes** (A et B) et prévisibles, avec une lueur avant l'ouverture. Pas de position aléatoire.
