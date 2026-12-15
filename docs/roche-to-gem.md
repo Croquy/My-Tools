@@ -7,13 +7,17 @@ broyeur, robots, fonderie) : on a repris **la mécanique**, pas le visuel ni les
 Fichiers : `jeux/roche-to-gem.html` (page, dessin canvas, interface), `jeux/roche-to-gem.js` (moteur sans DOM, testé),
 `jeux/roche-to-gem.webmanifest`, `icons/roche-to-gem-*.png` (+ `roche-to-gem.svg`, le logo, dessiné à la main),
 `jeux/img/roche-to-gem/planche.webp` (minerais et textures), `jeux/lib/matter/` (Matter.js 0.20.0, MIT, en local pour le hors ligne).
-Sauvegarde : `localStorage['rocheToGemSave']` = `{ v, money, stage, progress, lv:{ore,piston,crush,robot}, earned }`
+Sauvegarde : `localStorage['rocheToGemSave']` = `{ v, money, stage, progress, lv:{ore,piston,crush,robot}, earned, stock }` (`stock` : roches prêtes dans le tuyau ; absent des vieilles sauvegardes = 2)
 (nettoyée par `RTG.sanitize` au chargement). Pas de gain hors ligne dans cette version.
 
 ## Le jeu
 Un écran portrait 360 × 720 « unités » mis à l'échelle (`transform: scale`, hauteur recalée sur `innerHeight / zoom` pour le mode
 ordinateur de Brave). Tout est en physique Matter.js sauf les robots (déplacement simple au sol).
-1. **Tuyau** (haut droite) : laisse tomber une roche par cycle de piston, si l'étagère n'est pas pleine (3 roches) ni le puits (4).
+1. **Tuyau** (haut droite) : une **réserve** de roches se remplit toute seule (5 au départ, une roche prête toutes les 2,5 s, en pause quand
+   elle est pleine). Le joueur **touche l'écran** (hors boutons) pour en lâcher une, et garde le doigt appuyé pour en lâcher une toutes les 0,25 s.
+   Rien ne tombe tout seul. Une roche ne tombe que si l'étagère (3 roches) et le puits (4) ont de la place ; sinon le stock n'est pas consommé.
+   La jauge à côté du tuyau a un segment par roche, avec un compteur « 3 / 5 ». Le tuyau recule en se comprimant à chaque lâcher, un son
+   mécanique synthétisé (WebAudio, sans fichier) est joué, coupable dans les réglages (`rocheToGemSound`).
    La pastille montre la roche la plus haute débloquée, la jauge cyan l'avancement du cycle.
 2. **Piston** : sort pour pousser la roche au bord de l'étagère, elle tombe dans le puits.
 3. **Broyeur** : deux grandes scies circulaires côte à côte (rayon 30, écart de 10). Celle de gauche tourne dans le sens horaire, celle de droite
@@ -29,15 +33,16 @@ Plus de 60 éclats au sol : les deux plus proches fusionnent en un seul, de vale
 ## Les 4 améliorations (petits boutons bombés posés sur les machines, niveau dans la pastille blanche)
 | Bouton | Effet | Prix (niv. n → n+1) |
 |---|---|---|
-| Minerai | valeur des gemmes ×1,05 par niveau ; une nouvelle roche tous les 2 niveaux : Fer, Cuivre, Étain, Argent, Or, Mithril, Rubis, Améthyste, Opale, Diamant (valeurs 1, 2, 3, 5, 8, 14, 24, 41, 70, 120) | 20 × 1,9^(n-1) |
-| Piston | déplacement plus rapide (3 s → 0,35 s, ×0,81 par niveau), jusqu'au niveau 11 ; le repos de 0,6 s reste fixe. Niveau 1 : une roche toutes les 6,7 s | 15 × 1,7^(n-1) |
+| Minerai | **réserve du tuyau +1 tous les 2 niveaux, rechargement ×0,93 par niveau (2,5 s → 0,7 s mini)** ; valeur des gemmes ×1,05 par niveau ; une nouvelle roche tous les 2 niveaux : Fer, Cuivre, Étain, Argent, Or, Mithril, Rubis, Améthyste, Opale, Diamant (valeurs 1, 2, 3, 5, 8, 14, 24, 41, 70, 120) | 20 × 1,9^(n-1) |
+| Piston | déplacement plus rapide (1,6 s → 0,35 s, ×0,86 par niveau), jusqu'au niveau 11 ; le repos de 0,6 s reste fixe. Niveau 1 : aller-retour de 3,85 s | 15 × 1,7^(n-1) |
 | Broyeur | usure par seconde 1 + 0,35 (n-1) ; gemmes par roche 3 + 1 tous les 4 niveaux (max 8) | 18 × 1,7^(n-1) |
 | Robots | 2 robots au départ, +1 tous les 3 niveaux (max 6) ; vitesse ×1,06 par niveau ; capacité 1 + 1 tous les 4 niveaux (max 5) | 25 × 1,9^(n-1) |
 Les formules sont dans `roche-to-gem.js` (`BASE`, `GROW`, `GOAL`, `ECO`, `TIERS`).
 
 ## Équilibrage (mesuré, robot qui achète toujours la moins chère)
-Réglé à la simulation sans interface (`node` + `createGame`), pas au jugé : étape 2 vers 2 min, étape 5 vers 9 min, étape 10
-vers 18 min (1.2.0, début volontairement lent : avant, étape 2 en 47 s). Un vrai joueur sera plus lent. Pistes de réglage : `GROW` (prix),
+Réglé à la simulation sans interface (`node` + `createGame`), pas au jugé : joueur parfait (doigt toujours appuyé) : étape 2 vers 95 s,
+étape 5 vers 6 min, étape 10 vers 13 min. Joueur qui touche 4 s toutes les 20 s : étape 2 vers 2 min, étape 4 vers 6 min. Le jeu récompense donc
+là où le joueur touche (1.3.0) ; avant, tout se jouait seul. Pistes de réglage : `GROW` (prix),
 `GOAL.g` (objectifs), `ECO` (gains), `TIERS[].v`. **Piège** : quand la valeur d'un achat croît aussi vite que son prix
 (roche + valeur ≈ ×1,5 par niveau contre un prix ×1,6), le retour sur investissement reste constant et tout s'emballe
 (29 étapes en 16 min) ; il faut un prix qui croît plus vite que le gain.
@@ -81,3 +86,10 @@ Robot : chenilles (maillons qui défilent avec le déplacement réel, 3 roues qu
 télescopique à aimant en fer à cheval qui monte quand le robot ramasse : les gemmes sont tenues au-dessus de la tête. Fonderie : à chaque
 livraison l'ouverture brille (jaune puis orange, halo), le corps s'éclaire, des étincelles sortent et « +$N » monte en s'estompant.
 Boutons : texte blanc sans contour, ombre vers le bas seulement, vert émeraude plus profond.
+
+## Réserve, toucher, particules (1.3.0)
+Changements de physique : le piston tourne en boucle sans plus rien lâcher ; au retour sa tête n'entre plus en collision avec les roches
+(sinon une roche lâchée derrière elle serait écrasée contre le mur) ; le garde-fou ne retire qu'une roche coincée contre le mur.
+Particules : à chaque roche broyée, étoiles qui scintillent (halo) et bulles brillantes aux couleurs du cristal, plus quelques éclats qui
+brillent sur les gemmes qui tombent. Décor : mur de briques saumon dessinées une à une, béton bleuté, d'après les captures du jeu d'origine.
+Tests ajoutés : réserve (capacité, recharge, pause), toucher et doigt maintenu, étagère pleine, vieille sauvegarde.

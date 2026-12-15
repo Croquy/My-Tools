@@ -7,6 +7,7 @@ function rng(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; 
 const KINDS = ['ore', 'piston', 'crush', 'robot'];
 /* Robot d'équilibrage : achète toutes les secondes l'amélioration la moins chère si elle est abordable. */
 function run(sim, secs, buyer) {
+  sim.press();                                   // un joueur qui garde le doigt appuyé : lâche dès qu'il y a du stock
   for (let t = 0; t < secs; t += 1 / 30) {
     sim.step(1 / 30);
     if (buyer && Math.round(t * 30) % 30 === 0) {
@@ -79,7 +80,7 @@ test('à tous les niveaux de piston, rien ne se coince : les roches sont broyée
     const g = R.createGame({ rng: rng(11 + L) });
     g.state.lv.piston = L; g.state.lv.crush = 4; g.state.lv.robot = 8;
     run(g, 150, false);
-    assert.ok(g.spawned > 120 / R.pistonPeriod(L), 'piston ' + L + ' : ' + g.spawned + ' roches');
+    assert.ok(g.spawned > Math.min(100 / R.pistonPeriod(L), 35), 'piston ' + L + ' : ' + g.spawned + ' roches');
     assert.ok(g.spawned - g.crushedRocks <= 8, 'piston ' + L + ' : ' + (g.spawned - g.crushedRocks) + ' roches en attente');
     assert.ok(g.rocks.length <= 7, 'trop de roches dans le puits');
   }
@@ -92,4 +93,47 @@ test('partie complète d\'un robot qui achète tout : pas de blocage, éclats li
   assert.ok(g.shards.length <= R.SHARD_MAX + 3, g.shards.length + ' éclats');
   assert.ok(g.rocks.length <= 8);
   for (const k of ['money', 'progress', 'earned']) assert.ok(Number.isFinite(g.state[k]) && g.state[k] >= 0);
+});
+
+test('réserve du tuyau : capacité +1 tous les 2 niveaux, rechargement plus rapide', () => {
+  assert.strictEqual(R.pipeCap(1), 5); assert.strictEqual(R.pipeCap(2), 5); assert.strictEqual(R.pipeCap(3), 6); assert.strictEqual(R.pipeCap(9), 9);
+  assert.strictEqual(R.pipeReload(1), 2.5);
+  for (let L = 2; L < 30; L++) assert.ok(R.pipeReload(L) <= R.pipeReload(L - 1) && R.pipeReload(L) >= .7);
+});
+
+test('la réserve se remplit seule (une roche / 2,5 s), puis la production s\'arrête quand elle est pleine', () => {
+  const g = R.createGame({ rng: rng(2) });
+  assert.strictEqual(g.state.stock, 2);
+  for (let t = 0; t < 2.5 * 60; t++) g.step(1 / 60);
+  assert.ok(Math.abs(g.state.stock - 3) < .05, 'stock ' + g.state.stock);
+  for (let t = 0; t < 60 * 60; t++) g.step(1 / 60);
+  assert.strictEqual(g.state.stock, 5);
+  assert.strictEqual(g.spawned, 0, 'rien ne tombe tout seul');
+});
+
+test('toucher lâche une roche ; garder le doigt en lâche une toutes les 0,25 s ; sans stock rien ne tombe', () => {
+  const g = R.createGame({ rng: rng(4) }); g.state.stock = 5;
+  g.press(); assert.strictEqual(g.spawned, 1); assert.ok(Math.abs(g.state.stock - 4) < 1e-9);
+  assert.ok(g.events.some(e => e.k === 'drop'));
+  g.unpress(); g.step(1 / 60); assert.strictEqual(g.spawned, 1, 'doigt levé : plus rien');
+  const g2 = R.createGame({ rng: rng(4) }); g2.state.stock = 5; g2.press();
+  for (let t = 0; t < 0.8 * 60; t++) g2.step(1 / 60);            // 0,8 s : 1 immédiate + environ 3 de plus (l'étagère limite à 3 roches)
+  assert.ok(g2.spawned >= 3 && g2.spawned <= 4, 'lâchées : ' + g2.spawned);
+  const g3 = R.createGame({ rng: rng(4) }); g3.state.stock = 0;
+  g3.press(); assert.strictEqual(g3.spawned, 0); assert.ok(g3.events.some(e => e.k === 'empty'));
+});
+
+test('étagère pleine : le toucher ne consomme pas de stock', () => {
+  const g = R.createGame({ rng: rng(6) }); g.state.stock = 5; g.state.lv.piston = 1;
+  g.press(); for (let t = 0; t < 3 * 60; t++) { g.step(1 / 60); g.events.length = 0; }
+  g.unpress(); g.state.stock = 5;
+  const before = g.state.stock, rocks = g.rocks.filter(r => r.body.position.x > R.G.ledgeX).length;
+  g.cool = 0;
+  if (rocks >= 3) { g.press(); assert.ok(Math.abs(g.state.stock - before) < 1e-9); assert.ok(g.events.some(e => e.k === 'full')); }
+});
+
+test('la sauvegarde sans réserve (ancienne version) reçoit la réserve de départ', () => {
+  const s = R.sanitize({ money: 10, stage: 2, lv: { ore: 3 } });
+  assert.strictEqual(s.stock, 2);
+  assert.ok(R.sanitize({ stock: 99, lv: { ore: 1 } }).stock <= R.pipeCap(1));
 });

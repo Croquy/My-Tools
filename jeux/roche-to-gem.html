@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -26,7 +26,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.2 system-ui
 body{height:100vh;display:flex;align-items:center;justify-content:center} /* recalé en JS (fit) : 100vh × zoom cassait le mode ordinateur de Brave */
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 .wrap{position:relative;flex:none}
-.stage{position:absolute;left:0;top:0;width:360px;height:720px;transform-origin:0 0}
+.stage{position:absolute;left:0;top:0;width:360px;height:720px;transform-origin:0 0;touch-action:none}
 #cv{position:absolute;left:0;top:0;width:360px;height:720px;display:block}
 .stroke{text-shadow:0 2px 0 #0b0d10,2px 0 0 #0b0d10,-2px 0 0 #0b0d10,0 -2px 0 #0b0d10,1.5px 1.5px 0 #0b0d10,-1.5px 1.5px 0 #0b0d10,1.5px -1.5px 0 #0b0d10,-1.5px -1.5px 0 #0b0d10}
 .hud button.sq{position:absolute;left:8px;width:34px;height:34px;border-radius:10px;background:#2d3a52;border:2px solid #0b0d10;display:flex;align-items:center;justify-content:center;color:#e8eefc}
@@ -50,7 +50,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .upg.pop{animation:pop .3s}
 @keyframes pulse{50%{box-shadow:0 3px 0 #10131a,0 6px 7px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(0,0,0,.2),0 0 14px 3px rgba(120,255,160,.85)}}
 @keyframes pop{40%{transform:scale(1.14)}}
-.info{position:absolute;left:166px;top:456px;width:172px;padding:7px 9px;border-radius:10px;background:rgba(10,12,16,.62);border:1px solid rgba(255,255,255,.12);font-size:12px;line-height:1.5;color:#dfe5ee}
+.info{position:absolute;left:166px;top:456px;width:172px;padding:7px 9px;border-radius:10px;background:rgba(40,22,18,.82);border:1px solid rgba(255,255,255,.12);font-size:12px;line-height:1.5;color:#dfe5ee}
 .info b{color:#fff}.info .row{display:flex;justify-content:space-between;gap:6px}
 .ver{position:absolute;right:8px;bottom:6px;font-size:10px;color:#7b8594}
 .banner{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:34px;font-weight:900;pointer-events:none;opacity:0;transform:scale(.8);color:var(--gold)}
@@ -90,6 +90,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <h2>Roche to Gem</h2>
       <p id="mVer"></p>
       <p>Les roches tombent, le piston les pousse, le broyeur les transforme en gemmes, les robots les portent à la fonderie.</p>
+      <button id="mSound">Son : activé</button>
       <button class="main" id="mClose">Retour au jeu</button>
       <button class="danger" id="mReset">Tout effacer et recommencer</button>
     </div>
@@ -98,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=1.2.0"></script>
+<script src="roche-to-gem.js?v=1.3.0"></script>
 <script>
 (function () {
 'use strict';
@@ -154,24 +155,28 @@ function buildBg() {
   bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
   const c = bg.getContext('2d');
   c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
-  // mur extérieur : briques chaudes et lumineuses
-  c.fillStyle = '#c4622b'; c.fillRect(0, 0, W, H);
-  if (tiles) {
-    c.save(); c.scale(.5, .5); c.fillStyle = c.createPattern(tiles[1], 'repeat'); c.fillRect(0, 0, W / .5, H / .5); c.restore();
-    c.globalCompositeOperation = 'overlay'; c.fillStyle = 'rgba(230,120,50,.6)'; c.fillRect(0, 0, W, H);
-    c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(205,100,36,.55)'; c.fillRect(0, 0, W, H);
-    c.globalCompositeOperation = 'source-over';
+  // mur extérieur : briques saumon dessinées une à une (rangées décalées, teintes légèrement variées, joints clairs)
+  c.fillStyle = '#fbd3bc'; c.fillRect(0, 0, W, H);
+  const BH = 15, BW = 34;
+  for (let row = 0; row * BH < H; row++) {
+    const off = row % 2 ? BW / 2 : 0;
+    for (let col = -1; col * BW - off < W + BW; col++) {
+      const h = (row * 73 + col * 151 + 17) % 11 / 11, x = col * BW - off, y = row * BH;
+      c.fillStyle = 'rgb(' + Math.round(238 + 8 * h) + ',' + Math.round(138 + 22 * h) + ',' + Math.round(100 + 18 * h) + ')';
+      c.beginPath(); c.roundRect ? c.roundRect(x + 1, y + 1, BW - 2, BH - 2, 2) : c.rect(x + 1, y + 1, BW - 2, BH - 2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(x + 2, y + 1.5, BW - 4, 2);
+    }
   }
-  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,200,120,.18)'); g.addColorStop(.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(60,20,0,.32)');
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,235,200,.22)'); g.addColorStop(.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(120,40,10,.16)');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   // cavité : béton clair, légèrement bleuté
   c.save(); cavityPath(c); c.clip();
   if (tiles) {
     c.save(); c.scale(.7, .7); c.fillStyle = c.createPattern(tiles[0], 'repeat'); c.fillRect(0, 0, W / .7, H / .7); c.restore();
-    c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(100,130,185,.4)'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(105,160,235,.62)'; c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = 'source-over';
   } else { c.fillStyle = '#b8c3d6'; c.fillRect(0, 0, W, H); }
-  const v = c.createLinearGradient(0, 170, 0, 650); v.addColorStop(0, 'rgba(255,255,255,.12)'); v.addColorStop(1, 'rgba(30,50,90,.22)');
+  const v = c.createLinearGradient(0, 170, 0, 650); v.addColorStop(0, 'rgba(255,255,255,.1)'); v.addColorStop(1, 'rgba(40,80,170,.18)');
   c.fillStyle = v; c.fillRect(0, 0, W, H);
   const l = c.createRadialGradient(250, 130, 10, 250, 200, 220); l.addColorStop(0, 'rgba(255,240,190,.45)'); l.addColorStop(1, 'rgba(255,240,190,0)');
   c.fillStyle = l; c.fillRect(0, 0, W, H);
@@ -208,8 +213,12 @@ function rockSprite(tier, x, y, size, ang) {
 }
 
 /* ---------- Machines ---------- */
+let pipeKick = 0, pipeWobble = 0, tapped = false;
+try { tapped = localStorage.getItem('rocheToGemTapped') === '1'; } catch (e) {}
 function drawPipe(t) {
-  const x = G.pipeX, w = G.pipeW;
+  const x = G.pipeX, w = G.pipeW, cap = RTG.pipeCap(S.lv.ore), stock = Math.max(0, S.stock || 0), n = Math.floor(stock + 1e-6);
+  // recul / compression à chaque roche lâchée (ancré en haut), petit tremblement si on touche sans stock
+  ctx.save(); ctx.translate(x + Math.sin(pipeWobble * 38) * pipeWobble * 2.4, 96); ctx.scale(1 + .06 * pipeKick, 1 - .11 * pipeKick); ctx.translate(-x, -96);
   ctx.fillStyle = vgrad(x - w / 2, 0, x + w / 2, 0, '#1d4f9c', '#4b9bff', '#173f80');
   ctx.fillRect(x - w / 2, 96, w, 76); ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, 96, w, 76);
   ctx.fillStyle = vgrad(x - 30, 0, x + 30, 0, '#b8870a', '#ffd23a', '#a87806'); rrect(x - 31, 166, 62, 16, 5); ctx.fill(); ctx.stroke();
@@ -217,9 +226,27 @@ function drawPipe(t) {
   const top = RTG.oreTier(S.lv.ore);
   ctx.fillStyle = '#23272f'; ctx.beginPath(); ctx.arc(x, 128, 17, 0, 6.3); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#d9dde4'; ctx.stroke();
   rockSprite(top, x, 128, 27, 0);
-  // jauge : avancement vers la prochaine roche
-  ctx.fillStyle = '#2a2f38'; rrect(x + 34, 98, 9, 72, 4); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#0b0d10'; ctx.stroke();
-  const f = Math.max(0, Math.min(1, game.phase)); ctx.fillStyle = '#22d3ee'; rrect(x + 35, 99 + 70 * (1 - f), 7, 70 * f, 3); ctx.fill();
+  ctx.restore();
+  // jauge de réserve : un segment par roche, qui se remplit doucement ; dorée quand elle est pleine
+  const gx = x + 34, gy = 98, gh = 72, gap = 2, sh = (gh - (cap - 1) * gap) / cap, full = n >= cap;
+  ctx.fillStyle = '#2a2f38'; rrect(gx - 1.5, gy - 1.5, 12, gh + 3, 5); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#0b0d10'; ctx.stroke();
+  for (let i = 0; i < cap; i++) {
+    const y1 = gy + gh - i * (sh + gap), f = Math.max(0, Math.min(1, stock - i));
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; rrect(gx, y1 - sh, 9, sh, 2); ctx.fill();
+    if (f > 0) {
+      ctx.fillStyle = full ? (Math.sin(t * 6) > 0 ? '#ffe26a' : '#ffc83a') : (f >= 1 ? '#22d3ee' : '#1b9db5');
+      rrect(gx, y1 - sh * f, 9, sh * f, 2); ctx.fill();
+    }
+  }
+  // compteur « 3 / 5 »
+  ctx.fillStyle = 'rgba(10,12,16,.82)'; rrect(gx + 14, 100, 44, 20, 9); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = full ? '#ffd24a' : '#0b0d10'; ctx.stroke();
+  ctx.font = '900 13px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = full ? '#ffe26a' : '#fff'; ctx.fillText(n + ' / ' + cap, gx + 36, 115);
+  // consigne tant qu'on n'a jamais lâché de roche
+  if (!tapped && n >= 1) {
+    ctx.globalAlpha = .55 + .45 * Math.sin(t * 4); ctx.font = '900 16px system-ui,sans-serif'; ctx.textAlign = 'center'; if ('wordSpacing' in ctx) ctx.wordSpacing = '5px';
+    ctx.lineWidth = 4; ctx.strokeStyle = '#0b0d10'; ctx.lineJoin = 'round'; ctx.strokeText('Touche pour lâcher une roche', 180, 232);
+    ctx.fillStyle = '#fff'; ctx.fillText('Touche pour lâcher une roche', 180, 232); ctx.globalAlpha = 1; if ('wordSpacing' in ctx) ctx.wordSpacing = '0px';
+  }
 }
 function drawPiston() {
   const hx = game.head.position.x, y0 = G.pistonY - G.pistonH / 2, H = G.pistonH, ink = '#0b0d10';
@@ -329,6 +356,7 @@ function drawShards() {
   for (const s of game.shards) {
     const p = s.body.position, z = 4.4 * (1 + .22 * Math.log2(s.m));
     gem(p.x, p.y, z, TIERS[s.tier].gem);
+    if (parts.length < 200 && Math.random() < .012) sparkle(p.x, p.y, shade(TIERS[s.tier].gem, .55), { vx: (Math.random() - .5) * 20, vy: -10 - Math.random() * 20, life: .45, s: 2 + Math.random() * 1.2 });
   }
 }
 const ROBOT_COL = [['#f2b632', '#b88410'], ['#33c8c8', '#1f8f8f'], ['#52cc6c', '#2f8f44']];
@@ -410,18 +438,26 @@ function drawFurnace(t) {
 /* ---------- Particules et textes flottants ---------- */
 const parts = [], floats = [];
 let furnaceGlow = 0, shakeT = 0;
+function sparkle(x, y, col, o) {                  // étincelle mignonne : étoile qui scintille, halo de la couleur du cristal
+  parts.push(Object.assign({ x, y, vx: (Math.random() - .5) * 150, vy: -50 - Math.random() * 130, life: .6 + Math.random() * .5, t: 0, col, s: 3 + Math.random() * 2.6, star: true, rot: Math.random() * 3, vr: (Math.random() - .5) * 9 }, o));
+}
 function onEvent(e) {
   if (e.k === 'crush') {
-    const col = TIERS[e.tier].gem;
-    for (let i = 0; i < 14; i++) parts.push({ x: e.x + (Math.random() - .5) * 30, y: e.y - 4, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 110, life: .5 + Math.random() * .4, t: 0, col: i % 3 ? col : '#ffe9b0', s: 1.2 + Math.random() * 1.6 });
-    for (let i = 0; i < 6; i++) parts.push({ x: e.x + (Math.random() - .5) * 26, y: e.y + 6, vx: (Math.random() - .5) * 40, vy: -10 - Math.random() * 30, life: .7, t: 0, col: 'rgba(200,200,200,.5)', s: 3 + Math.random() * 2, dust: true });
+    const col = TIERS[e.tier].gem, light = shade(col, .45);
+    for (let i = 0; i < 9; i++) sparkle(e.x + (Math.random() - .5) * 30, e.y - 2, i % 3 ? light : '#ffffff');
+    for (let i = 0; i < 11; i++) parts.push({ x: e.x + (Math.random() - .5) * 28, y: e.y, vx: (Math.random() - .5) * 140, vy: -30 - Math.random() * 120, life: .55 + Math.random() * .4, t: 0, col: i % 2 ? col : light, s: 1.6 + Math.random() * 1.8, bubble: true });
+    for (let i = 0; i < 4; i++) parts.push({ x: e.x + (Math.random() - .5) * 26, y: e.y + 6, vx: (Math.random() - .5) * 40, vy: -10 - Math.random() * 30, life: .6, t: 0, col: 'rgba(255,255,255,.55)', s: 3 + Math.random() * 2, dust: true });
   } else if (e.k === 'float') {
     floats.push({ x: e.x, y: e.y, t: 0, text: e.text });
   } else if (e.k === 'furnace') { furnaceGlow = 1; for (let i = 0; i < 8; i++) parts.push({ x: G.furnaceX + 14, y: G.furnaceTop + 8 + Math.random() * 50, vx: -20 - Math.random() * 70, vy: -40 - Math.random() * 60, life: .35 + Math.random() * .25, t: 0, col: ['#ffe36a', '#ffb020', '#ff7a1a'][i % 3], s: 1 + Math.random() * 1.1 }); }
+  else if (e.k === 'drop') {
+    pipeKick = 1; sfxDrop();
+    if (!tapped) { tapped = true; try { localStorage.setItem('rocheToGemTapped', '1'); } catch (er) {} }
+    for (let i = 0; i < 6; i++) parts.push({ x: G.pipeX + (Math.random() - .5) * 30, y: G.spawnY + 4, vx: (Math.random() - .5) * 70, vy: 10 + Math.random() * 30, life: .4, t: 0, col: 'rgba(255,255,255,.7)', s: 2 + Math.random() * 2, dust: true });
+  } else if (e.k === 'empty' || e.k === 'full') pipeWobble = 1;
   else if (e.k === 'stage') showBanner('Étape ' + e.stage, 'Les gemmes valent plus');
   else if (e.k === 'buy') { const b = document.querySelector('.upg[data-k="' + e.kind + '"]'); if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } save(); }
 }
-/* Contact roche / dents : les lames tremblent et projettent des étincelles dans le sens de rotation */
 function sparks(dt) {
   const bites = game.bites;
   sawShake = bites.length ? 1 : Math.max(0, sawShake - dt * 5);
@@ -434,8 +470,19 @@ function sparks(dt) {
 function drawFx(dt) {
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; }
-    p.vy += (p.dust ? -10 : 420) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-    ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.3); ctx.fill();
+    p.vy += (p.dust ? -10 : p.star ? 240 : 420) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    const k = 1 - p.t / p.life;
+    if (p.star) {                                         // halo doux puis étoile à 4 branches qui tourne et rétrécit
+      p.rot += p.vr * dt; const r = p.s * (.5 + .5 * k);
+      ctx.globalAlpha = k * .55; const hg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.6); hg.addColorStop(0, p.col); hg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hg; ctx.fillRect(p.x - r * 2.6, p.y - r * 2.6, r * 5.2, r * 5.2);
+      ctx.globalAlpha = Math.min(1, k * 1.6); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.col; ctx.beginPath();
+      for (let j = 0; j < 8; j++) { const rr = j % 2 ? r * .38 : r * 1.35, a = j * Math.PI / 4; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r * .3, 0, 6.3); ctx.fill(); ctx.restore();
+    } else {
+      ctx.globalAlpha = k; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.3); ctx.fill();
+      if (p.bubble) { ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(p.x - p.s * .3, p.y - p.s * .3, p.s * .35, 0, 6.3); ctx.fill(); }
+    }
   }
   ctx.globalAlpha = 1;
   ctx.font = '900 19px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
@@ -469,19 +516,46 @@ function updateUi() {
     if (last['s' + k] !== st) { last['s' + k] = st; b.el.className = 'upg ' + st; }
   }
   const nextTier = RTG.oreTier(S.lv.ore) < 9 ? 'Suivante : ' + TIERS[RTG.oreTier(S.lv.ore) + 1].n + ', niv. ' + (2 * (RTG.oreTier(S.lv.ore) + 1) + 1) : 'Toutes les roches débloquées';
-  const per = (1 / RTG.pistonPeriod(S.lv.piston)).toFixed(2).replace('.', ',');
+  const per = RTG.pipeReload(S.lv.ore).toFixed(1).replace('.', ',') + ' s';
   const html = '<div class="row"><span>Roche</span><b>' + TIERS[RTG.oreTier(S.lv.ore)].n + '</b></div>'
-    + '<div class="row"><span>Roches / s</span><b>' + per + '</b></div>'
+    + '<div class="row"><span>Recharge</span><b>' + per + '</b></div>'
     + '<div class="row"><span>Gemmes / roche</span><b>' + RTG.shardsPer(S.lv.crush) + '</b></div>'
     + '<div class="row"><span>Robots</span><b>' + RTG.robotCount(S.lv.robot) + ' × ' + RTG.robotCap(S.lv.robot) + '</b></div>'
     + '<div style="color:#8a94a5;font-size:11px;margin-top:2px">' + nextTier + '</div>';
   if (last.info !== html) { last.info = html; els.info.innerHTML = html; }
 }
 
+/* Toucher = lâcher une roche ; garder le doigt = une toutes les 0,25 s. Son synthétisé (pas de fichier), coupable dans les réglages. */
+let ac = null, noiseBuf = null, soundOn = true;
+try { soundOn = localStorage.getItem('rocheToGemSound') !== '0'; } catch (e) {}
+function unlockAudio() {
+  try {
+    if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) { ac = new A(); noiseBuf = ac.createBuffer(1, ac.sampleRate * .1, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } }
+    if (ac && ac.state === 'suspended') ac.resume();
+  } catch (e) {}
+}
+function sfxDrop() {                                // « clonk » mécanique : coup sourd qui descend + claquement métallique
+  if (!soundOn || !ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(52, t + .15);
+  g.gain.setValueAtTime(.45, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .2);
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), ng = ac.createGain();
+  n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 1.4; ng.gain.setValueAtTime(.22, t); ng.gain.exponentialRampToValueAtTime(.001, t + .08);
+  n.connect(f); f.connect(ng); ng.connect(ac.destination); n.start(t); n.stop(t + .1);
+}
+function pressStart(e) { if (e.target.closest('.upg,.sq,.modal')) return; unlockAudio(); game.press(); }
+function pressEnd() { game.unpress(); }
+stage.addEventListener('pointerdown', pressStart);
+['pointerup', 'pointercancel', 'blur'].forEach(ev => addEventListener(ev, pressEnd));
+document.addEventListener('visibilitychange', () => { if (document.hidden) pressEnd(); });
+
 /* Réglages */
 $('ver').textContent = 'v' + VERSION; $('mVer').textContent = 'Version ' + VERSION;
 $('bRefresh').addEventListener('click', () => MT.refresh());
 $('bSet').addEventListener('click', () => $('modal').classList.add('on'));
+const syncSound = () => { $('mSound').textContent = 'Son : ' + (soundOn ? 'activé' : 'coupé'); };
+$('mSound').addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('rocheToGemSound', soundOn ? '1' : '0'); } catch (e) {} syncSound(); if (soundOn) { unlockAudio(); sfxDrop(); } });
+syncSound();
 $('mClose').addEventListener('click', () => { $('modal').classList.remove('on'); rb.classList.remove('sure'); rb.textContent = 'Tout effacer et recommencer'; });
 const rb = $('mReset');
 rb.addEventListener('click', () => {
@@ -496,7 +570,7 @@ function frame(now) {
   game.step(dt);
   for (const e of game.events.splice(0)) onEvent(e);
   sparks(dt);
-  furnaceGlow -= dt * 1.7;
+  furnaceGlow -= dt * 1.7; pipeKick = Math.max(0, pipeKick - dt * 6); pipeWobble = Math.max(0, pipeWobble - dt * 3);
   ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   ctx.clearRect(0, 0, W, H);
   ctx.save();
