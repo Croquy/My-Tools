@@ -28,3 +28,10 @@ marcher le niveau 1.
   (= notre arbre de technologies) ; des étiquettes de prix posées sur les plateformes.
 - Un niveau doit pouvoir se décrire par des données (plateformes, pentes, tapis avec leur vitesse, portails avec leur calendrier,
   position du tuyau, du piston, des scies) : le moteur actuel est écrit pour un seul circuit, il faudra le rendre modulable avant le niveau 2.
+
+## Ce qui est fait et ce qui est prévu (15/12/2026)
+- **Niveau 1** « Le puits fleuri » : piston à course courte, scies à gauche, forge à droite. Fait.
+- **Niveau 2** « Le tapis des lucioles » : deux tapis (le 1 sous le tuyau vers la gauche, le 2 plus bas vers la droite), scies à droite, forge à gauche. Fait (2.3.0). Le moteur lit déjà `mech`, `shaftSide`, `fdir`, `belts`, `btn` et `info` dans la donnée du niveau.
+- **Niveau 3** (à construire) : on garde le circuit du niveau 2, mais en inversant les deux mécanismes : **en haut, le piston à course courte** posé sur l'étagère sous le tuyau (qui pousse les roches vers la gauche, comme au niveau 1), puis **en bas, le tapis** qui amène les roches vers les scies, à droite. Il faudra que le moteur accepte un piston et des tapis dans le même niveau (aujourd'hui `mech` est l'un ou l'autre).
+- **Niveau 5** : la croix tournante. Remarque de l'utilisateur : elle tourne **en continu**, et son sens est celui qui **remonte** les roches : les bras les soulèvent et leur font faire tout le tour. Elle **ralentit** les roches, elle ne les accélère pas. C'est donc la croix qui entraîne les roches, pas l'inverse (les roches ne la font pas tourner).
+
