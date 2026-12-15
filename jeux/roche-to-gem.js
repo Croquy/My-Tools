@@ -40,8 +40,13 @@
   /* Cycle du piston : sortie (mv), pause sortie, retour (mv), repos fixe REST (la roche tombe pendant ce temps, piston rentré).
    L'amélioration ne raccourcit que le déplacement : à tout niveau, la roche a le temps de tomber devant la tête. */
 const REST = .6, HOLD = .05;
-const pistonMove = L => Math.max(.35, 3 * Math.pow(.81, L - 1));       // niveau 1 : 3 s pour sortir (départ lent), niveau 11 : 0,35 s
-const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes par roche
+const pistonMove = L => Math.max(.35, 1.6 * Math.pow(.86, L - 1));       // niveau 1 : 1,6 s pour sortir, niveau 11 : 0,35 s
+const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes pour un aller-retour du piston
+  /* Réserve du tuyau : les roches s'accumulent toutes seules, le joueur les lâche au toucher (une toutes les DROP_GAP s en maintenant).
+     L'amélioration Minerai agrandit la réserve (+1 tous les 2 niveaux) et accélère le rechargement. */
+  const DROP_GAP = .25;
+  const pipeCap = L => 5 + Math.floor((L - 1) / 2);
+  const pipeReload = L => Math.max(.7, 2.5 * Math.pow(.93, L - 1));  // secondes pour une roche prête
   const oreTier = L => Math.min(9, Math.floor((L - 1) / 2));
   const ECO = { ore: 1.05, stage: .1 };
   const oreMult = L => Math.pow(ECO.ore, L - 1);
@@ -65,7 +70,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
   }
 
   function newState() {
-    return { v: 1, money: 0, stage: 1, progress: 0, lv: { ore: 1, piston: 1, crush: 1, robot: 1 }, earned: 0 };
+    return { v: 1, money: 0, stage: 1, progress: 0, lv: { ore: 1, piston: 1, crush: 1, robot: 1 }, earned: 0, stock: 2 };
   }
   function sanitize(d) {
     const s = newState();
@@ -74,6 +79,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
     s.money = num(d.money, 0); s.stage = Math.max(1, Math.floor(num(d.stage, 1))); s.progress = num(d.progress, 0); s.earned = num(d.earned, 0);
     for (const k of Object.keys(s.lv)) s.lv[k] = Math.max(1, Math.floor(num(d.lv && d.lv[k], 1)));
     s.lv.piston = Math.min(s.lv.piston, PISTON_MAX);
+    s.stock = Math.min(num(d.stock, s.stock), pipeCap(s.lv.ore));      // vieilles sauvegardes : réserve de départ
     return s;
   }
 
@@ -119,7 +125,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
 
     const sim = {
       state, engine, W, H, G, TIERS, rollers, head, rocks: [], shards: [], robots: [], events: [], bites: [],
-      mv: pistonMove(state.lv.piston), period: pistonPeriod(state.lv.piston), cyc: 2 * pistonMove(state.lv.piston) + HOLD, phase: 0, spawnedThis: false, spawned: 0, delivered: 0, time: 0, acc: 0, crushedRocks: 0, shake: 0
+      mv: pistonMove(state.lv.piston), period: pistonPeriod(state.lv.piston), cyc: 2 * pistonMove(state.lv.piston) + HOLD, phase: 0, spawnedThis: false, hold: false, cool: 0, spawned: 0, delivered: 0, time: 0, acc: 0, crushedRocks: 0, shake: 0
     };
 
     function refreshRobots() {
@@ -139,7 +145,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
       const top = oreTier(state.lv.ore);
       const tier = (top === 0 || rng() < .55) ? top : Math.floor(rng() * top);
       const r = 14 + tier * .9;
-      const body = Bodies.polygon(G.pipeX + (rng() - .5) * 8, G.spawnY, 7, r, {
+      const body = Bodies.polygon(G.pipeX + (rng() - .5) * 14, G.spawnY, 7, r, {
         friction: .7, frictionStatic: 1, restitution: .15, density: .002, frictionAir: .008,
         collisionFilter: { category: CAT.ROCK, mask: CAT.STATIC | CAT.ROCK | CAT.PISTON }
       });
@@ -151,6 +157,17 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
       sim.spawned++;
       return true;
     }
+
+    /* Lâcher une roche : il faut du stock et de la place sur l'étagère. Renvoie vrai si elle est tombée. */
+    function release() {
+      if (state.stock < 1) { sim.events.push({ k: 'empty' }); return false; }
+      if (!trySpawn()) { sim.events.push({ k: 'full' }); return false; }
+      state.stock -= 1; sim.cool = DROP_GAP;
+      sim.events.push({ k: 'drop' });
+      return true;
+    }
+    sim.press = function () { sim.hold = true; if (sim.cool <= 0) release(); };     // toucher : une roche tout de suite, puis au rythme si on garde le doigt
+    sim.unpress = function () { sim.hold = false; };
 
     function addShard(x, y, tier, value, merged) {
       const b = Bodies.circle(x, y, SHARD_R, {
@@ -257,9 +274,15 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
       // piston : les durées du cycle sont fixées au début de chaque cycle
       sim.cyc += dt;
       if (sim.cyc >= sim.period) { sim.cyc -= sim.period; sim.mv = pistonMove(state.lv.piston); sim.period = pistonPeriod(state.lv.piston); sim.spawnedThis = false; }
-      sim.phase = sim.cyc / sim.period;                                           // 0..1, pour la jauge du tuyau
-      if (!sim.spawnedThis && sim.cyc >= 2 * sim.mv + HOLD) { sim.spawnedThis = true; trySpawn(); }   // une tentative par cycle, piston rentré
+      sim.phase = sim.cyc / sim.period;
+      // réserve du tuyau : se remplit seule, en pause quand elle est pleine
+      const cap = pipeCap(state.lv.ore);
+      state.stock = state.stock < cap ? Math.min(cap, state.stock + dt / pipeReload(state.lv.ore)) : cap;
+      sim.cool = Math.max(0, sim.cool - dt);
+      if (sim.hold && sim.cool <= 0) release();
       const nx = pistonX(sim.cyc, sim.mv);
+      // au retour la tête passe à travers les roches tombées derrière elle (sinon elle les écraserait contre le mur)
+      head.collisionFilter.mask = sim.cyc >= sim.mv + HOLD ? 0 : CAT.ROCK;
       Body.setVelocity(head, { x: nx - head.position.x, y: 0 });                // vitesse Matter = px par pas
       Body.setPosition(head, { x: nx, y: G.pistonY });
       Body.setAngle(head, 0);
@@ -290,7 +313,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
       for (const rock of sim.rocks.slice()) {
         const p = rock.body.position;
         if (p.x < -20 || p.x > W + 20 || p.y > H + 20 || p.y < 100) { Composite.remove(world, rock.body); sim.rocks.splice(sim.rocks.indexOf(rock), 1); continue; }
-        if (p.x > head.position.x + 6 && p.y > G.shelfY - 60 && p.y < G.shelfY + 5) {    // garde-fou : roche coincée derrière la tête
+        if (p.x > G.xRet + 12 && p.y > G.shelfY - 60 && p.y < G.shelfY + 5) {            // garde-fou : roche coincée contre le mur, derrière la tête
           Composite.remove(world, rock.body); sim.rocks.splice(sim.rocks.indexOf(rock), 1); continue;
         }
         if (p.x < G.ledgeX && p.y > G.crushY - 62 && p.y < G.crushY + 6) {
@@ -335,7 +358,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
 
   const API = {
     W, H, G, TIERS, BASE, GROW, GOAL, ECO, PISTON_MAX, SHARD_MAX, SHARD_R,
-    cost, maxed, pistonPeriod, pistonMove, REST, oreTier, oreMult, stageMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
+    cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, stageMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;
