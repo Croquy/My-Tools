@@ -23,21 +23,21 @@ ordinateur de Brave). Tout est en physique Matter.js sauf les robots (déplaceme
    rotation visuelle monte avec le niveau du Broyeur (3 + 0,4 par niveau, plafonnée à 10 rad/s). L'usure par seconde ne dépend pas du contact
    physique mais de la zone au-dessus des scies.
 4. **Robots** : roulent au sol, ramassent l'éclat le plus proche (et ceux d'à côté, selon la capacité), le portent à la **fonderie** (bas droite).
-5. Chaque livraison : argent + barre d'étape. Barre pleine : étape suivante (objectif ×1,55, gemmes +10 % de valeur par étape).
+5. Chaque livraison : argent + barre d'étape. Barre pleine : étape suivante (objectif 60 à l'étape 1 puis ×1,5, gemmes +10 % de valeur par étape).
 Plus de 60 éclats au sol : les deux plus proches fusionnent en un seul, de valeur cumulée.
 
 ## Les 4 améliorations (petits boutons bombés posés sur les machines, niveau dans la pastille blanche)
 | Bouton | Effet | Prix (niv. n → n+1) |
 |---|---|---|
 | Minerai | valeur des gemmes ×1,05 par niveau ; une nouvelle roche tous les 2 niveaux : Fer, Cuivre, Étain, Argent, Or, Mithril, Rubis, Améthyste, Opale, Diamant (valeurs 1, 2, 3, 5, 8, 14, 24, 41, 70, 120) | 20 × 1,9^(n-1) |
-| Piston | déplacement plus rapide (1,15 s → 0,35 s), jusqu'au niveau 11 ; le repos de 0,6 s reste fixe | 15 × 1,7^(n-1) |
+| Piston | déplacement plus rapide (3 s → 0,35 s, ×0,81 par niveau), jusqu'au niveau 11 ; le repos de 0,6 s reste fixe. Niveau 1 : une roche toutes les 6,7 s | 15 × 1,7^(n-1) |
 | Broyeur | usure par seconde 1 + 0,35 (n-1) ; gemmes par roche 3 + 1 tous les 4 niveaux (max 8) | 18 × 1,7^(n-1) |
 | Robots | 2 robots au départ, +1 tous les 3 niveaux (max 6) ; vitesse ×1,06 par niveau ; capacité 1 + 1 tous les 4 niveaux (max 5) | 25 × 1,9^(n-1) |
 Les formules sont dans `roche-to-gem.js` (`BASE`, `GROW`, `GOAL`, `ECO`, `TIERS`).
 
 ## Équilibrage (mesuré, robot qui achète toujours la moins chère)
-Réglé à la simulation sans interface (`node` + `createGame`), pas au jugé : étape 5 vers 4 min, étape 10 vers 10 min,
-étape 20 vers 34 min, étape 30 vers 2 h 20. Un vrai joueur sera 2 fois plus lent. Pistes de réglage : `GROW` (prix),
+Réglé à la simulation sans interface (`node` + `createGame`), pas au jugé : étape 2 vers 2 min, étape 5 vers 9 min, étape 10
+vers 18 min (1.2.0, début volontairement lent : avant, étape 2 en 47 s). Un vrai joueur sera plus lent. Pistes de réglage : `GROW` (prix),
 `GOAL.g` (objectifs), `ECO` (gains), `TIERS[].v`. **Piège** : quand la valeur d'un achat croît aussi vite que son prix
 (roche + valeur ≈ ×1,5 par niveau contre un prix ×1,6), le retour sur investissement reste constant et tout s'emballe
 (29 étapes en 16 min) ; il faut un prix qui croît plus vite que le gain.
@@ -75,3 +75,9 @@ Retour de l'utilisateur sur la 1.0.0 : décor gris et terne, gros boutons plats,
 piston plat. Refait : mur de briques orange et béton clair éclairé par le haut, petits boutons brillants posés sur chaque machine (nom en petit,
 prix), deux scies à dents inclinées avec trou d'aération et moyeu bleu / jaune, support du piston en acier bombé avec rivets.
 Le dessin de chaque machine est dans `jeux/roche-to-gem.html` (`saw`, `drawPiston`, `drawPipe`, `buildBg`).
+
+## Robots et fonderie (1.2.0)
+Robot : chenilles (maillons qui défilent avec le déplacement réel, 3 roues qui tournent), antenne sur le côté dont le voyant pulse, bras
+télescopique à aimant en fer à cheval qui monte quand le robot ramasse : les gemmes sont tenues au-dessus de la tête. Fonderie : à chaque
+livraison l'ouverture brille (jaune puis orange, halo), le corps s'éclaire, des étincelles sortent et « +$N » monte en s'estompant.
+Boutons : texte blanc sans contour, ombre vers le bas seulement, vert émeraude plus profond.
