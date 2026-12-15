@@ -49,6 +49,8 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
 - Les jeux se comportent comme une **appli mobile** : tout tient dans l'écran, sans défilement de page.
 - Pas de voile bleu au toucher sur Android : `-webkit-tap-highlight-color: transparent` dans chaque page (vécu : Brick
   Workshop, l'atelier se couvrait d'un voile bleu pendant qu'on frottait, pris pour une pause).
+- **Sons et vibrations toujours réglables** : tout jeu qui fait du bruit ou vibre (`navigator.vibrate`) a un interrupteur son et un interrupteur
+  vibration dans ses réglages (mémorisés en `localStorage`). L'utilisateur joue sans son ni vibration. Aujourd'hui seul Roche to Gem a un son (réglage présent).
 - Pas de zoom au double tap (viewport `maximum-scale=1, user-scalable=no` + `touch-action: manipulation`
   + garde-fou en JS dans les jeux, car Brave peut forcer le zoom).
 
