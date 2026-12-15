@@ -17,7 +17,9 @@
       pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
       pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 225, rodX: 322,    // course courte : la tête s'arrête à 45 % de l'étagère, les roches suivantes poussent celles de devant
       crushY: 430, rollerR: 30, sawX: [48, 118], nipX: 83,   // deux scies côte à côte ; nipX : milieu, là où elles se rejoignent
-      furnaceX: 232, furnaceTop: 580, entryX: 222
+      furnaceX: 232, furnaceTop: 580, entryX: 222,
+      mech: 'piston', mover: 'Piston', shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,   // le broyeur est à gauche, la fonderie à droite
+      btn: { ore: [150, 130], piston: [270, 308], crush: [170, 412], robot: [262, 598] }, info: [166, 456]
     },
     cavity: [[16, 170], [344, 170], [344, 300], [150, 300], [150, 580], [344, 580], [344, 650], [16, 650]],
     rects: g => [
@@ -29,13 +31,40 @@
       [g.furnaceX, g.furnaceTop, 400, 780],                        // fonderie
       [-40, g.floorY, 400, 780]                                    // sol
     ]
+  }, {
+    /* Niveau 2 : deux tapis roulants posés sur des blocs de brique, pas de piston. Les roches tombent du tuyau sur le tapis 1 (vers la gauche),
+       puis sur le tapis 2 (vers la droite), puis dans le puits des scies, à droite : elles ne peuvent pas passer à côté. Les éclats tombent
+       en bas à droite, les robots les portent vers la forge, en bas à gauche (le niveau 1 en miroir). */
+    id: 'tapis-lucioles', name: 'Le tapis des lucioles',
+    G: {
+      wallL: 16, wallR: 344, ceil: 170, ledgeX: 212, floorY: 650,
+      pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
+      crushY: 500, rollerR: 30, sawX: [244, 314], nipX: 279,
+      furnaceX: 112, furnaceTop: 580, entryX: 122,
+      mech: 'belt', mover: 'Tapis', shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      belts: [{ x0: 110, x1: 344, y: 300, dir: -1 }, { x0: 16, x1: 212, y: 430, dir: 1 }],
+      btn: { ore: [150, 130], piston: [232, 312], crush: [236, 552], robot: [12, 596] }, info: [20, 452]
+    },
+    cavity: [[16, 170], [344, 170], [344, 300], [110, 300], [110, 350], [344, 350], [344, 650], [112, 650], [112, 580], [212, 580], [212, 430], [16, 430]],
+    rects: g => [
+      [-40, 100, g.wallL, 780],                                    // mur gauche
+      [g.wallR, 100, 400, 780],                                    // mur droit
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil],                   // plafond, de part et d'autre du tuyau
+      [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [110, 312, g.wallR, 350],                                    // bloc du tapis 1, accroché au mur de droite
+      [g.wallL, 442, g.ledgeX, 580],                               // bloc du tapis 2, accroché au mur de gauche
+      [-40, g.furnaceTop, g.furnaceX, 780],                        // forge
+      [-40, g.floorY, 400, 780]                                    // sol
+    ]
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
+  const inShaft = x => G.shaftSide < 0 ? x < G.ledgeX : x > G.ledgeX;   // le puits des scies est à gauche (niveau 1) ou à droite (niveau 2)
   const SHINY_P = .08, SHINY_MULT = 3;                 // roche brillante : rare, vaut 3 fois plus (mêmes PV : elle rapporte plus pour le même effort)
   const VISIT_FIRST = 25, VISIT_GAP = [45, 60], VISIT_LIFE = 9, RING_LIFE = 15, COIN_GEMS = 12;   // visiteurs et bonus
   const PAUSE = .5;                                   // pause des robots au ramassage et au dépôt
-  const SHARD_R = 2.8, SHARD_MAX = 60, ROCK_MAX_SHELF = 5, ROCK_MAX_SHAFT = 4;
+  const SHARD_R = 2.8, SHARD_MAX = 60;
+  const ROCK_CAP = 60;                                 // garde-fou de performance seulement : les roches ont le droit de s'entasser, c'est le principe du jeu
 
   /* Dix paliers de roche : de la roche brute à la gemme. */
   const TIERS = [
@@ -84,6 +113,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const pipeReload = L => Math.max(.7, 5 * Math.pow(.96, L - 1));   // secondes pour une roche prête : 5 s au départ
   const oreTier = stage => Math.min(9, stage - 1);                   // minerai le plus précieux du niveau (les précédents tombent aussi)
   const oreMult = L => 1 + .2 * (L - 1);
+  const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
+  const beltSpeed = (L, t) => BELT_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
   const crushDps = C => Math.pow(1.05, C - 1);
   const rockHp = t => 4 + .8 * t;
   const shardsPer = O => Math.min(8, 3 + Math.floor((O - 1) / 4));    // +1 gemme par roche tous les 4 niveaux de Minerai
@@ -139,10 +170,13 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     let statics = [], curLevel = null;
     function applyLevel(level) {                                      // charge la géométrie d'un niveau : murs, scies ; l'ancienne est retirée
       for (const b of statics) Composite.remove(world, b);
+      for (const k of Object.keys(G)) delete G[k];                // la géométrie d'un niveau ne doit rien garder du précédent
       Object.assign(G, level.G); curLevel = level; sim.level = level;
       statics = level.rects(G).map(r => Bodies.rectangle((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, r[2] - r[0], r[3] - r[1], solid));
       rollers.length = 0;
       G.sawX.forEach((x, i) => { const b = Bodies.circle(x, G.crushY, G.rollerR, solid); rollers.push({ x, body: b, ang: i * .5 }); statics.push(b); });
+      /* Tapis : un corps statique sans friction ; c'est le moteur qui donne leur vitesse aux roches posées dessus (voir tickBelts). */
+      for (const b of (G.belts || [])) statics.push(Bodies.rectangle((b.x0 + b.x1) / 2, b.y + 6, b.x1 - b.x0, 12, { isStatic: true, friction: 0, frictionStatic: 0, restitution: .02, collisionFilter: { category: CAT.STATIC, mask: CAT.ROCK | CAT.SHARD } }));
       Composite.add(world, statics);
     }
     const sim0 = {}; const sim = sim0;
@@ -152,17 +186,18 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
        et les envoyait voler. Statique, elle pousse les roches par la correction de pénétration : doucement, sans choc. */
     /* Pour la physique, la tête est plus haute que son dessin (74 px au lieu de 36) : une roche poussée ne peut plus monter sur le bout
        et passer par-dessus (bug vu sur la 2.2.0). Le dessin, lui, garde la tête d'origine. */
-    const plateY = () => G.pistonY + G.pistonH / 2 - 2 - G.plateH / 2;
-    const head = Bodies.rectangle(G.xRet, plateY(), G.headW, G.plateH, {
+    const plateY = () => G.mech === 'belt' ? -300 : G.pistonY + G.pistonH / 2 - 2 - G.plateH / 2;
+    const head = Bodies.rectangle(G.xRet || -300, plateY(), G.headW || 14, G.plateH || 74, {
       isStatic: true, friction: .3, restitution: 0,
       collisionFilter: { category: CAT.PISTON, mask: CAT.ROCK }
     });
     Composite.add(world, head);
     /* Tige : de la tête au support du mur. Elle est pleine : une roche qui tombe dessus y reste posée (elle ne la traverse plus),
        puis tombe devant la tête quand celle-ci rentre. Sa longueur suit la tête à chaque pas. */
-    const rod = Bodies.rectangle(G.xRet + 14, G.pistonY, 14, G.pistonH, { isStatic: true, friction: .8, restitution: .05, collisionFilter: { category: CAT.STATIC, mask: CAT.ROCK } });
+    const rod = Bodies.rectangle((G.xRet || -300) + 14, G.pistonY || -300, 14, G.pistonH || 36, { isStatic: true, friction: .8, restitution: .05, collisionFilter: { category: CAT.STATIC, mask: CAT.ROCK } });
     Composite.add(world, rod);
     function fitRod() {
+      if (G.mech === 'belt') return;                                    // pas de piston sur ce niveau
       const rodTop = G.pistonY - G.pistonH / 2;
       const rx0 = Math.min(head.position.x + G.headW / 2, G.rodX - 3);
       Body.setVertices(rod, Vertices.fromPath([rx0, rodTop, G.rodX, rodTop, G.rodX, rodTop + G.pistonH, rx0, rodTop + G.pistonH].join(' ')));
@@ -179,7 +214,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       const n = robotCount(state.lv.robot);
       while (sim.robots.length < n) {
         const i = sim.robots.length;
-        sim.robots.push({ i, x: 40 + i * 30, st: 'idle', target: null, carry: [], t: 0, face: 1, hue: i % 3 });
+        sim.robots.push({ i, x: G.homeX + G.homeStep * i, st: 'idle', target: null, carry: [], t: 0, face: G.fdir, hue: i % 3 });
       }
     }
     refreshRobots();
@@ -201,9 +236,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     }
     function pickTier() { const top = oreTier(state.stage); return (top === 0 || rng() < .55) ? top : Math.floor(rng() * top); }
     function trySpawn() {
-      const onShelf = sim.rocks.filter(r => r.body.position.x > G.ledgeX).length;
-      const inShaft = sim.rocks.length - onShelf;
-      if (onShelf >= ROCK_MAX_SHELF || inShaft >= ROCK_MAX_SHAFT) return false;
+      if (sim.rocks.length >= ROCK_CAP) return false;
       makeRock(pickTier(), G.pipeX + (rng() - .5) * 14, G.spawnY, rng() < SHINY_P);
       return true;
     }
@@ -302,7 +335,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     };
 
     /* --- les robots --- */
-    const floorShards = () => sim.shards.filter(s => !s.claimed && s.body.position.y > G.floorY - 12 && s.body.position.x < G.furnaceX - 4);
+    const floorShards = () => sim.shards.filter(s => !s.claimed && s.body.position.y > G.floorY - 12 && (G.fdir > 0 ? s.body.position.x < G.furnaceX - 4 : s.body.position.x > G.furnaceX + 4));
     function tickRobots(dt) {
       const R = state.lv.robot, speed = robotSpeed(R, state.tech), cap = robotCap(R);
       for (const r of sim.robots) {
@@ -312,7 +345,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
           for (const s of floorShards()) { const d = Math.abs(s.body.position.x - r.x); if (d < bd) { bd = d; best = s; } }
           if (best) { best.claimed = r; r.target = best; r.st = 'go'; }
           else {                                                      // sans éclat : retour au coin
-            const home = 40 + r.i * 30, d = home - r.x;
+            const home = G.homeX + G.homeStep * r.i, d = home - r.x;
             if (Math.abs(d) > 1) { r.x += Math.sign(d) * Math.min(Math.abs(d), speed * .5 * dt); r.face = Math.sign(d); }
           }
         } else if (r.st === 'go') {
@@ -333,7 +366,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
           if (Math.abs(d) <= 3) { r.st = 'drop'; r.t = 0; }
           else { r.x += Math.sign(d) * Math.min(Math.abs(d), speed * dt); r.face = Math.sign(d); }
         } else if (r.st === 'drop') {                                 // brève pause devant la fonderie, puis on encaisse
-          r.face = 1;
+          r.face = G.fdir;
           if (r.t >= PAUSE) {
             let gain = 0;
             for (const s of r.carry) gain += s.v;
@@ -375,11 +408,16 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       state.stock = state.stock < cap ? Math.min(cap, state.stock + dt / pipeReload(state.lv.ore)) : cap;
       sim.cool = Math.max(0, sim.cool - dt);
       if (sim.hold && sim.cool <= 0) release();
-      const nx = pistonX(sim.cyc, sim.mv);
-      // au retour la tête passe à travers les roches tombées derrière elle (sinon elle les écraserait contre le mur)
-      head.collisionFilter.mask = sim.cyc >= sim.mv + HOLD ? 0 : CAT.ROCK;
-      Body.setPosition(head, { x: nx, y: plateY() });
-      fitRod(); sim.headX = nx;
+      if (G.mech === 'belt') {                                           // pas de piston : tête et tige rangées hors de la carte
+        head.collisionFilter.mask = 0; rod.collisionFilter.mask = 0;
+        Body.setPosition(head, { x: -300, y: -300 }); Body.setPosition(rod, { x: -300, y: -300 }); sim.headX = -300;
+      } else {
+        const nx = pistonX(sim.cyc, sim.mv);
+        // au retour la tête passe à travers les roches tombées derrière elle (sinon elle les écraserait contre le mur)
+        head.collisionFilter.mask = sim.cyc >= sim.mv + HOLD ? 0 : CAT.ROCK; rod.collisionFilter.mask = CAT.ROCK;
+        Body.setPosition(head, { x: nx, y: plateY() });
+        fitRod(); sim.headX = nx;
+      }
       // rouleaux (rotation visuelle)
       const om = Math.min(10, 1.4 + .5 * state.lv.crush);                            // vitesse visuelle : monte avec le Broyeur
       rollers.forEach((r, i) => { r.ang += om * dt * (i % 2 ? -1 : 1); });
@@ -387,7 +425,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       sim.bites.length = 0;
       for (const rock of sim.rocks) {
         const p = rock.body.position;
-        if (p.x >= G.ledgeX || p.y < G.crushY - G.rollerR - 60 || p.y > G.crushY + 4) continue;
+        if (!inShaft(p.x) || p.y < G.crushY - G.rollerR - 60 || p.y > G.crushY + 4) continue;
         let near = false;
         G.sawX.forEach((sx, i) => {
           const dx = p.x - sx, dy = p.y - G.crushY, d = Math.hypot(dx, dy);
@@ -400,6 +438,16 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         }
       }
 
+      /* Tapis roulants : une roche posée sur un tapis prend sa vitesse (le corps du tapis est sans friction, on pilote la roche) et roule. */
+      for (const b of (G.belts || [])) {
+        const target = b.dir * beltSpeed(state.lv.piston, state.tech) / 60;
+        for (const rock of sim.rocks) {
+          const p = rock.body.position, gap = b.y - p.y;
+          if (p.x < b.x0 - rock.r * .3 || p.x > b.x1 + rock.r * .3 || gap < rock.r * .8 || gap > rock.r * 1.12 + 3 || Math.abs(rock.body.velocity.y) > 1.5) continue;
+          Body.setVelocity(rock.body, { x: rock.body.velocity.x + (target - rock.body.velocity.x) * .25, y: rock.body.velocity.y });
+          Body.setAngularVelocity(rock.body, rock.body.angularVelocity + (target / rock.r - rock.body.angularVelocity) * .2);
+        }
+      }
       for (const rk of sim.rocks) rk.py = rk.body.position.y;
       Engine.update(engine, dt * 1000);
       if (sim.ring > 0) {                                               // portique x2 : une roche qui le traverse se dédouble
@@ -426,15 +474,16 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
            on la remet devant la tête, en l'air, au-dessus de la pile. Avant, ces roches étaient effacées (3 % des roches lâchées) et,
            comme le jeu repose sur des roches qui s'entrechoquent, il en tombait encore moins. */
         const lostRock = p.x < -20 || p.x > W + 20 || p.y > H + 20 || p.y < 100;
-        const behindHead = p.x > G.xRet + 12 && p.y > G.shelfY - 60 && p.y < G.shelfY + 5;
+        const behindHead = G.mech === 'piston' && p.x > G.xRet + 12 && p.y > G.shelfY - 130 && p.y < G.shelfY + 5;
         if (lostRock || behindHead) {
           const hx = sim.headX === undefined ? G.xRet : sim.headX;
           sim.relocated = (sim.relocated || 0) + 1;
-          Body.setPosition(rock.body, { x: Math.max(G.ledgeX + 30, hx - 30 - rng() * 20), y: G.shelfY - 120 });
+          if (G.mech === 'belt') Body.setPosition(rock.body, { x: G.pipeX + (rng() - .5) * 14, y: G.spawnY });     // sans piston : elle repart du tuyau
+          else Body.setPosition(rock.body, { x: Math.max(G.ledgeX + 30, hx - 30 - rng() * 20), y: G.shelfY - 120 });
           Body.setVelocity(rock.body, { x: 0, y: 0 }); Body.setAngularVelocity(rock.body, 0);
           continue;
         }
-        if (p.x < G.ledgeX && p.y > G.crushY - 62 && p.y < G.crushY + 6) {
+        if (inShaft(p.x) && p.y > G.crushY - 62 && p.y < G.crushY + 6) {
           rock.hp -= dps * dt;
           if (rock.hp <= 0) crush(rock);
         }
@@ -483,7 +532,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.queue.length = 0;
       sim.cool = 0; sim.hold = false; sim.cyc = 2 * pistonMove(1, state.tech) + HOLD; sim.mv = pistonMove(1, state.tech); sim.period = pistonPeriod(1, state.tech);
       const nl = levelOf(state.stage);
-      if (nl !== curLevel) { applyLevel(nl); Body.setPosition(head, { x: G.xRet, y: plateY() }); fitRod(); sim.events.push({ k: 'layout', id: nl.id }); }
+      if (nl !== curLevel) { applyLevel(nl); if (G.mech === 'piston') { Body.setPosition(head, { x: G.xRet, y: plateY() }); fitRod(); } sim.events.push({ k: 'layout', id: nl.id }); }
       refreshRobots();
       sim.events.push({ k: 'level', stage: state.stage });
       return true;
@@ -500,7 +549,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
-    cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
+    beltSpeed, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;

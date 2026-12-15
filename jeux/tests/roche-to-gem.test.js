@@ -126,13 +126,12 @@ test('toucher lâche une roche ; garder le doigt en lâche une toutes les 0,25 s
   g3.press(); assert.strictEqual(g3.spawned, 0); assert.ok(g3.events.some(e => e.k === 'empty'));
 });
 
-test('étagère pleine : le toucher ne consomme pas de stock', () => {
-  const g = R.createGame({ rng: rng(6) }); g.state.stock = 5; g.state.lv.piston = 1;
-  g.press(); for (let t = 0; t < 40 * 60; t++) { g.step(1 / 60); g.events.length = 0; g.state.stock = 5; g.state.lv.crush = 1; if (g.rocks.filter(r => r.body.position.x > R.G.ledgeX).length >= 5) break; }
-  g.unpress(); g.state.stock = 5;
-  const before = g.state.stock, rocks = g.rocks.filter(r => r.body.position.x > R.G.ledgeX).length;
-  g.cool = 0;
-  if (rocks >= 5) { g.press(); assert.ok(Math.abs(g.state.stock - before) < 1e-9); assert.ok(g.events.some(e => e.k === 'full')); } else assert.fail('l\'étagère ne s\'est pas remplie : ' + rocks);
+test('les roches peuvent s\'entasser sans limite de jeu ; seul le garde-fou de 60 roches bloque, sans consommer de stock', () => {
+  const g = R.createGame({ rng: rng(6) });
+  for (let i = 0; i < 60; i++) { g.cool = 0; g.state.stock = 5; g.press(); g.unpress(); }
+  assert.strictEqual(g.rocks.length, 60);
+  g.cool = 0; g.state.stock = 5; g.events.length = 0; g.press();
+  assert.ok(Math.abs(g.state.stock - 5) < 1e-9); assert.ok(g.events.some(e => e.k === 'full')); assert.strictEqual(g.rocks.length, 60);
 });
 
 test('la sauvegarde sans réserve (ancienne version) reçoit la réserve de départ', () => {
@@ -259,18 +258,31 @@ test('course courte : la tête s\'arrête à 45 % de l\'étagère ; les roches s
   assert.ok(g.crushedRocks >= 3, 'broyées : ' + g.crushedRocks);
 });
 
-test('niveaux en données : changer de niveau recharge la géométrie, les murs et les scies', () => {
-  const alt = { id: 'test', name: 'Test', G: Object.assign({}, R.LEVELS[0].G, { crushY: 450, sawX: [60, 130], nipX: 95 }), cavity: R.LEVELS[0].cavity, rects: R.LEVELS[0].rects };
-  R.LEVELS.push(alt);
-  try {
-    const g = R.createGame({ rng: rng(4) }); g.state.stage = 1; g.state.done = true;
-    assert.strictEqual(g.level.id, 'puits-fleuri');
-    assert.ok(g.nextLevel());                                    // niveau 2 = deuxième entrée du tableau
-    assert.strictEqual(g.level.id, 'test'); assert.strictEqual(R.G.crushY, 450); assert.strictEqual(g.rollers[0].x, 60);
-    g.state.done = true; g.nextLevel();                          // retour au premier (le tableau boucle)
-    assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430);
-    for (let i = 0; i < 300; i++) g.step(1 / 60);
-  } finally { R.LEVELS.pop(); Object.assign(R.G, R.LEVELS[0].G); }
+test('niveaux en données : changer de niveau recharge la géométrie, les murs, les scies et le mécanisme', () => {
+  const g = R.createGame({ rng: rng(4) }); g.state.stage = 1; g.state.done = true;
+  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.mech, 'piston');
+  assert.ok(g.nextLevel());                                    // niveau 2 : les tapis
+  assert.strictEqual(g.level.id, 'tapis-lucioles'); assert.strictEqual(R.G.mech, 'belt');
+  assert.strictEqual(R.G.crushY, 500); assert.strictEqual(g.rollers[0].x, 244); assert.strictEqual(R.G.belts.length, 2);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder des tapis
+  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+});
+
+test('niveau 2 : tapis -> scies -> robots -> forge ; aucune roche n\'arrive en bas sans être broyée', () => {
+  const g = R.createGame({ rng: rng(9), state: { v: 2, stage: 2, stock: 5 } }); g.press();
+  assert.strictEqual(g.level.id, 'tapis-lucioles');
+  let unbroken = 0;
+  for (let i = 0; i < 240 * 60; i++) {
+    g.step(1 / 60); g.state.stock = Math.max(g.state.stock, 2); g.state.done = false;
+    for (const k of g.rocks) if (k.body.position.y > R.G.crushY + R.G.rollerR + 25) unbroken++;
+    if (i === 20 * 60) g.state.money += 1e5;
+  }
+  assert.ok(g.crushedRocks >= 10, 'broyées : ' + g.crushedRocks);
+  assert.strictEqual(unbroken, 0);
+  assert.ok(g.delivered > 0, 'rien n\'est arrivé à la forge');
+  assert.strictEqual(g.spawned - g.crushedRocks - g.rocks.length, 0);
 });
 
 test('la tête pousse sans projeter les roches : vitesse horizontale des roches de l\'étagère reste douce', () => {
