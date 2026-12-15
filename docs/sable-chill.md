@@ -19,6 +19,9 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
   (`variant` ne fait que retourner l'image). Tout ce qui est abstrait (motifs, ornements, mandalas, vitraux, carreaux) vient de
   `KAW`/`genPal` : pastel kawaii en cinq familles (licorne, galaxie, turquoise et cyan, rose et pourpre, fleurs), sans couleur sombre.
   Pour changer l'ambiance, c'est `KAW` qu'on modifie.
+- Fin de niveau bloquée : si les derniers grains sont hors de portée des blocs restants (ex. un L de 3 cases de haut ne passe pas
+  un couloir d'une case), le niveau se termine tout seul, sans pénalité d'étoiles, quand il reste au plus max(24, 3 % du sable de départ)
+  grains et que rien ne bouge depuis 7 s (anneau doré dès 60 grains restants). Le générateur ne modélise pas la physique du sable, d'où ce filet.
 - Dessins qui arrivent plus tard : `CANDY` (6 bonbons : sucette, bonbon, donut, sucette cœur, barbe à papa, bocal) dès le niveau 151,
   puis `SPACE` (6 dessins d'espace sur fond violet : planète à anneau, lune, étoile filante, galaxie, deux planètes, soucoupe) dès le 201.
   Un niveau à dessin sur trois est tiré de ces listes (à partir de 200, bonbons et espace alternent) ; les niveaux difficiles gardent

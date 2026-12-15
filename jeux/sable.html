@@ -85,7 +85,7 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 // Double tap : certains navigateurs (Brave, option « forcer le zoom ») zooment malgré le viewport.
 // Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste (les tapes du jeu passent par pointerdown).
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,input,select,textarea,a,label,#inv,#toast'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
@@ -816,7 +816,7 @@ function update(dt,now){gAcc+=dt;let gs_=0;while(gAcc>=40&&gs_<3){gAcc-=40;gs_++
     if(!blocks.some(x=>(x.st==='live'||x.st==='queue')&&x!==b&&x.seq.includes(c))&&!(b.st==='live'&&b.seq.includes(c))&&cnt[c]>0&&!INF)sweep(c,b)}}
   if(INF)infTick(now,fin);
   else if(pendSw.length&&!parts.length&&!drag&&now-lastAbs>1200&&!blocks.some(x=>(x.st==='live'||x.st==='queue')&&!x.ice&&x.seq.some(c=>cnt[c]>0))){const[c,b]=pendSw.shift();if(cnt[c]>0)sweep(c,b);lastAbs=now}
-  else if(!finished&&total>0&&total<=start*.02&&!parts.length&&!drag&&now-lastAbs>1500&&(!blocks.some(x=>(x.st==='live'||x.st==='queue')&&!x.ice&&x.seq.some(c=>cnt[c]>0))||(total<=SPECK&&now-lastAbs>9000))){const lb=blocks.filter(x=>x.st==='live'&&!x.ice);const any=lb[0]||blocks[0];
+  else if(!finished&&total>0&&total<=start*.02&&!parts.length&&!drag&&now-lastAbs>1500&&(!blocks.some(x=>(x.st==='live'||x.st==='queue')&&!x.ice&&x.seq.some(c=>cnt[c]>0))||(total<=Math.max(SPECK,start*.03)&&now-lastAbs>7000))){const lb=blocks.filter(x=>x.st==='live'&&!x.ice);const any=lb[0]||blocks[0];
     cnt.forEach((v,c)=>{if(v>0){const bb=lb.find(x=>x.seq.includes(c))||any;sweep(c,bb)}});pendSw=[];let f=0;for(const x of lb){x.got=x.shown=x.cap;x.st='fade';x.t=now;f++;if(x.key)keys++}if(f){done+=f;reocc()}lastAbs=now}
   if(fin){if(belt)moveBelt(now);if(pipe)pipe.due+=fin}
   if(pipe&&pipe.q.length){if(!drag&&now-lastAbs>6000&&now-(pipe.last||0)>6000){pipe.due=Math.max(pipe.due,1)}if(pipe.due>0&&!drag&&releasePipe(now)){pipe.due--;pipe.last=now;lastAbs=now}}
