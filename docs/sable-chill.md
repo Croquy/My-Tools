@@ -15,6 +15,10 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
 - Un niveau difficile (flamme) tous les 10 niveaux (`BOSS`) : dessin plus grand, plateau plus serré, plus de blocs spéciaux. Le réussir
   (4 ★ minimum, une seule fois par niveau) donne 1 crédit de création (`sc2-cred`, `sc2-boss`) ; importer une image en coûte 1.
 - `sc2-ver` : quand la courbe change, mettre une nouvelle valeur pour remettre la progression des niveaux à zéro une fois (le calendrier et les niveaux créés sont gardés).
+- Couleurs : les dessins prédéfinis (abeille, soleil, herbe…) gardent leurs couleurs naturelles, y compris quand on les retrouve plus loin
+  (`variant` ne fait que retourner l'image). Tout ce qui est abstrait (motifs, ornements, mandalas, vitraux, carreaux) vient de
+  `KAW`/`genPal` : pastel kawaii en cinq familles (licorne, galaxie, turquoise et cyan, rose et pourpre, fleurs), sans couleur sombre.
+  Pour changer l'ambiance, c'est `KAW` qu'on modifie.
 - Les blocs ont une bouille (endormis tant qu'on ne les a pas touchés, repus, ennuyés…).
 - Génération des niveaux dans un Worker, avec une file (le niveau ouvert passe devant les vignettes), un cache dans le
   `localStorage` (`sable-gen`, effacé tout seul quand le générateur change) et la préparation à l'avance du niveau

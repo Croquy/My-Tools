@@ -85,7 +85,7 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 // Double tap : certains navigateurs (Brave, option « forcer le zoom ») zooment malgré le viewport.
 // Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste (les tapes du jeu passent par pointerdown).
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,input,select,textarea,a,label,#inv,#toast'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
@@ -174,11 +174,11 @@ const LEVELS=[
  m:["PPPPPPPP","PPPPPPPP","PPPPPPPP","PPPPPPPP","aa....b.","ca......","dd.....e","d......e","ffgh..i.","fggh..ij"],
  b:{a:0,b:[2,0],c:2,d:0,e:2,f:1,g:1,h:[2,1],i:[1,0],j:1},
  f:(x,y,W,H)=>{const cx=W*.5,cy=H*.45,r=Math.hypot(x+.5-cx,y+.5-cy),th=Math.atan2(y+.5-cy,x+.5-cx);if(r<H*.13)return 1;if(r<H*(.24+.12*Math.abs(Math.cos(3*th))))return 2;if(Math.abs(x+.5-cx)<W*.025&&y>cy)return 1;if(y>H*.86&&(x*7+y*3)%11<3)return 1;return 0}},
-{n:'Vitraux jumeaux',p:['#33363b','#3a8ee6','#f7f7f2','#d9d2e9','#ffd23f'],
+{n:'Vitraux jumeaux',p:['#6a4fc4','#6fd3f2','#fff6fb','#f2c4ee','#ffe08a'],
  m:["PPPaaQQQ","PPPbbQQQ","PPPbbQQQ","PPPxxQQQ","PPPcdQQQ","PPPceQQQ","ff...ggg","ff.hh...","iij....k","i.j..lkk"],
  b:{a:1,b:2,c:3,d:0,e:4,f:0,g:{c:1,ax:'h'},h:3,i:2,j:0,k:2,l:4},ice:{x:4},
  f:(x,y,W,H)=>vit(x,y,W,H),f2:(x,y,W,H)=>vit(W-1-x,y,W,H)},
-{n:'Carreau violet',p:['#ece8f2','#5a189a','#33363b','#c8b6e2'],
+{n:'Carreau violet',p:['#fdf0fa','#8a5fd6','#ff8fcf','#cbb6f5'],
  m:["aab....iii","a.bPPPP..j","c..PPPP.jj","cc.PPPP..k","d..PPPP..k","dd.PPPP.xx","e..PPPP.xx","ee......yy","ffg.hh..yy","f.ggh..zzz"],
  b:{a:0,b:1,i:0,j:2,c:3,k:1,d:2,e:0,f:1,g:3,h:0},ice:{x:2,y:3,z:5},
  f:(x,y,W,H)=>{const X=(x+.5-W/2)/(W/2),Y=(y+.5-H/2)/(W/2),r=Math.hypot(X,Y),th=Math.atan2(Y,X);
@@ -217,15 +217,20 @@ const PATS={
 const lab=h=>{let[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v>.04045?((v+.055)/1.055)**2.4:v/12.92);const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;const X=f((r*.4124+g*.3576+b*.1805)/.9505),Y=f(r*.2126+g*.7152+b*.0722),Z=f((r*.0193+g*.1192+b*.9505)/1.089);return[116*Y-16,500*(X-Y),200*(Y-Z)]},
  dE=(a,b)=>{const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
 const SCH=[[0,30,60,-30,90,-60],[0,180,30,210,-30,150],[0,120,240,60,180,300],[0,150,210,30,330,180],[0,90,180,270,45,225],[0,72,144,216,288,36],[0,20,-20,180,40,200],[0,40,80,120,160,200]];
-function genPal(R,n,o={}){const av=o.avoid||[];
-  for(let t=0;t<300;t++){const thr=Math.max(14,26-t/15),sch=SCH[R()*SCH.length|0],h0=(o.hue!=null&&t<150?o.hue+R()*30:R()*360)%360,mood=R()*5|0,out=[];
-    if(o.bg){const dark=R()<.28;out.push(dark?hsl2hx((h0+R()*60)%360,.25+R()*.35,.09+R()*.07):hsl2hx((h0+R()*60)%360,.2+R()*.6,.9+R()*.06));out.push(dark?hsl2hx((h0+R()*40)%360,.2+R()*.4,.86+R()*.08):hsl2hx((h0+180+R()*60)%360,.2+R()*.4,.1+R()*.1))}
-    const need=n-out.length;for(let i=0;i<need;i++){const H=(h0+sch[i%sch.length]+(i>=sch.length?R()*50-25:0)+R()*14-7+720)%360;let S,L;
-      if(mood===0){S=.65+R()*.33;L=.42+R()*.2}else if(mood===1){S=.45+R()*.45;L=.66+R()*.18}else if(mood===2){S=.5+R()*.45;L=.24+R()*.2}else{S=.35+R()*.62;L=.22+R()*.6}
-      if(mood<3&&need>=3)L+=[0,.16,-.14][i%3]*(mood===1?-1:1);out.push(hsl2hx(H,Math.min(1,S),Math.max(.12,Math.min(.9,L))))}
-    let ok=true;for(let i=0;i<out.length&&ok;i++){for(let j=0;j<i;j++)if(dE(out[i],out[j])<thr){ok=false;break}for(const a of av)if(dE(out[i],a)<thr*.8){ok=false;break}}
-    if(ok)return out}
-  return['#f7f7f2','#33363b','#e63946','#3a86ff','#ffbe0b','#06d6a0','#9b5de5'].slice(0,n)}
+// Palettes des niveaux abstraits (motifs, ornements, mandalas) : pastel kawaii, licorne, galaxie, fleurs.
+// Chaque famille a ses couleurs, un fond très clair (bg) et une encre (ink, jamais noire) pour les contours des ornements.
+const KAW=[
+ {c:['#ffb3d9','#c9b3ff','#a6e3ff','#b8f2d8','#ffe9a8','#ff9ccb','#8fd3ff','#d8c2ff'],bg:'#ffeaf6',ink:'#8a63d2'},   // licorne
+ {c:['#7b61e0','#b57cf0','#ff80c8','#52d6e6','#8ab8ff','#ffa6e0','#e2c4ff','#6ee0d0'],bg:'#e9dcff',ink:'#4f3fb0'},   // galaxie
+ {c:['#6fe0dc','#9be9f2','#52c6e8','#b8f5ef','#ffc6e2','#c8b8ff','#7ad8c0','#ffe4a0'],bg:'#d9faf6',ink:'#1f8aa6'},   // turquoise et cyan
+ {c:['#ff8fcf','#e58bd8','#b86be0','#ff9eb5','#f7c1ec','#9b7be8','#ffc4a8','#ffdb8a'],bg:'#ffe0f1',ink:'#a43d9a'},   // rose et pourpre
+ {c:['#ffb7d5','#ffd6e8','#c9a7ff','#fff0a8','#a8e6a1','#ff9fb6','#ffe1c4','#b0e0ff'],bg:'#fff0e0',ink:'#c24a7e'}];  // fleurs
+function genPal(R,n,o={}){const av=o.avoid||[],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  for(let t=0;t<200;t++){const F=KAW[o.hue!=null&&t<100?Math.floor((o.hue%360)/360*KAW.length):R()*KAW.length|0],thr=Math.max(9,24-t/8),out=o.bg?[F.bg,F.ink]:[];
+    const pool=shuf(F.c.concat(R()<.4?KAW[R()*KAW.length|0].c:[]));
+    for(const c of pool){if(out.length>=n)break;if(!out.includes(c)&&out.every(x=>dE(c,x)>=thr)&&av.every(a=>dE(c,a)>=thr*.8))out.push(c)}
+    if(out.length>=n)return out}
+  return KAW[0].c.slice(0,n)}
 const EL=(X,Y,cx,cy,rx,ry)=>((X-cx)/rx)**2+((Y-cy)/ry)**2<=1,CI=(X,Y,cx,cy,r)=>(X-cx)**2+(Y-cy)**2<=r*r,TR=(X,Y,a,b,c)=>tri(X,Y,a,b,c),RE=(X,Y,x0,x1,y0,y1)=>X>=x0&&X<=x1&&Y>=y0&&Y<=y1;
 const DR=(n,p,g)=>({n,p,f:(x,y,W,H)=>{const s=Math.min(W,H)*1.05;return g((x+.5-W/2)/s,(y+.5-H/2)/s,x,y)}});
 const DRAW=[
@@ -337,7 +342,7 @@ function sepPal(p){p=p.slice();const mv=p.map(()=>0),sc=(h,f)=>'#'+[1,3,5].map(k
   for(let it=0;it<80;it++){let w=null,wd=0;for(let i=0;i<p.length;i++)for(let j=0;j<i;j++){if(mv[i]>=6&&mv[j]>=6)continue;const a=lab(p[i])[0],b=lab(p[j])[0],need=(a>78&&b>78)||(a<42&&b<42)?30:24,d=dE(p[i],p[j]);if(need-d>wd){wd=need-d;w=[i,j,a,b]}}
     if(!w)break;const[i,j,La,Lb]=w,hi=La>=Lb?i:j,lo=hi===i?j:i;
     if(La>78&&Lb>78)sh(lo,-.05);else if(La<42&&Lb<42)sh(hi,.05);else{sh(hi,.035);sh(lo,-.035)}}return p}
-function variant(d,v){if(!v)return d;const sh=(v*67)%360,mir=v%2===1;const p=d.p.map((h,i)=>{const[H,S,l]=hx2hsl(h);if(i&&(S<.18||(H>=12&&H<=50&&S<.75&&l<.8)||l>.9||l<.15))return h;return hsl2hx((H+sh*(i?1:.6))%360,S,l)});return{n:d.n+' · version '+(v+1),p,f:mir?(x,y,W,H)=>d.f(W-1-x,y,W,H):d.f}}
+function variant(d,v){if(!v)return d;return{n:d.n,p:d.p,f:v%2===1?(x,y,W,H)=>d.f(W-1-x,y,W,H):d.f}}
 function ornament(R,kind,hue){const ri=n=>Math.floor(R()*n),P=genPal(R,7,{bg:1,hue});let reg,name,pal;
   const ell=(X,Y,cx,cy,rx,ry,a)=>{const c=Math.cos(a),s=Math.sin(a),dx=X-cx,dy=Y-cy,u=dx*c+dy*s,v=-dx*s+dy*c;return(u/rx)**2+(v/ry)**2};
   if(kind===0){// papillon
