@@ -19,6 +19,10 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
   (`variant` ne fait que retourner l'image). Tout ce qui est abstrait (motifs, ornements, mandalas, vitraux, carreaux) vient de
   `KAW`/`genPal` : pastel kawaii en cinq familles (licorne, galaxie, turquoise et cyan, rose et pourpre, fleurs), sans couleur sombre.
   Pour changer l'ambiance, c'est `KAW` qu'on modifie.
+- Dessins qui arrivent plus tard : `CANDY` (6 bonbons : sucette, bonbon, donut, sucette cœur, barbe à papa, bocal) dès le niveau 151,
+  puis `SPACE` (6 dessins d'espace sur fond violet : planète à anneau, lune, étoile filante, galaxie, deux planètes, soucoupe) dès le 201.
+  Un niveau à dessin sur trois est tiré de ces listes (à partir de 200, bonbons et espace alternent) ; les niveaux difficiles gardent
+  les dessins classiques. Pour en ajouter : `DR(nom,[5 couleurs],(X,Y,x,y)=>indice)` dans la liste, avant `DPOOL`.
 - Les blocs ont une bouille (endormis tant qu'on ne les a pas touchés, repus, ennuyés…).
 - Génération des niveaux dans un Worker, avec une file (le niveau ouvert passe devant les vignettes), un cache dans le
   `localStorage` (`sable-gen`, effacé tout seul quand le générateur change) et la préparation à l'avance du niveau
