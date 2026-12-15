@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>Brick Workshop</title>
-    <meta name="theme-color" content="#3d2b20">
+    <meta name="theme-color" content="#13151a">
     <link rel="manifest" href="brick-workshop.webmanifest">
     <link rel="apple-touch-icon" href="../icons/brick-workshop-180.png">
     <link rel="icon" type="image/png" href="../icons/brick-workshop-192.png">
@@ -12,20 +12,22 @@
     <script src="../icons.js"></script>
     <script>
     /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-    const VERSION = '1.0.2';
+    const VERSION = '1.1.0';
     /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
-    (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,.tray,.slot'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
+    (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
     </script>
     <script src="../pwa.js"></script>
     <style>
         :root {
-            --bg-wood: #2c1e16;
-            --bg-panel: #3d2b20;
-            --border-wood: #5c4030;
+            --bg-dark: #13151a;
+            --surface-card: #1e2128;
+            --surface-pill: #282c35;
+            --border-subtle: #2f3440;
+            --text-primary: #f1f3f5;
+            --text-secondary: #9aa0a6;
+            --accent-blue: #8ab4f8;
+            --accent-blue-text: #101828;
             --accent-gold: #f5b041;
-            --text-light: #fdf2e9;
-            --green-btn: #27ae60;
-            --green-btn-disabled: #566573;
         }
 
         * {
@@ -33,789 +35,1166 @@
             user-select: none;
             -webkit-user-select: none;
             touch-action: manipulation;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
         body {
             margin: 0;
             padding: 0;
-            background-color: var(--bg-wood);
-            color: var(--text-light);
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
             display: flex;
-            flex-direction: column;
-            height: 100dvh;
-            overflow: hidden;
-        }
-
-        header {
-            background: var(--bg-panel);
-            padding: 10px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 3px solid var(--border-wood);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-        }
-
-        .stats-badge {
-            background: rgba(0,0,0,0.35);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            border: 1px solid var(--border-wood);
-        }
-
-        .gold-text { color: var(--accent-gold); }
-        .refresh { background: none; border: 0; padding: 4px; color: var(--text-light); font-size: 20px; line-height: 1; cursor: pointer; }
-        .refresh svg { width: 1.1em; height: 1.1em; display: block; }
-        header { padding-top: max(10px, env(safe-area-inset-top)); }
-        #upgrades-section { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-
-        #blueprint-section {
-            flex: 1.2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
-            padding: 10px;
-            background: radial-gradient(circle at center, #243b55 0%, #141e30 100%);
-            position: relative;
-            border-bottom: 3px solid var(--border-wood);
-        }
-
-        .blueprint-header {
-            width: 100%;
-            max-width: 340px;
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            margin-bottom: 6px;
-            color: #aed6f1;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        .progress-bar-bg {
-            width: 100%;
-            max-width: 340px;
-            height: 8px;
-            background: rgba(255,255,255,0.15);
-            border-radius: 4px;
+            height: 100vh; /* recalée en JS sur l'écran réel (fitLayout) : 100vh × zoom cassait le mode ordinateur de Brave */
             overflow: hidden;
-            margin-bottom: 12px;
         }
 
-        .progress-bar-fill {
+        .app-shell {
+            width: 100%;
+            max-width: 440px;
+            padding: max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)) 14px;
             height: 100%;
-            background: #3498db;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .top-card .refresh { background: none; border: 0; padding: 2px; color: var(--text-secondary); cursor: pointer; display: flex; }
+        .top-card .refresh svg, .pause-btn svg, .pill-btn svg { width: 18px; height: 18px; }
+        .reset-link.sure { background: #c92a2a; border-color: #ff6b6b; color: #fff; }
+        .pill-btn:disabled { opacity: .55; cursor: default; }
+        .upg-row { padding: 9px 14px; }
+
+        /* TOP BAR */
+        .top-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .model-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .progress-wrap {
+            flex: 1;
+            max-width: 110px;
+            height: 8px;
+            background: #2c313c;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
             width: 0%;
+            background: var(--accent-blue);
+            border-radius: 6px;
             transition: width 0.3s ease;
         }
 
-        #model-grid {
-            display: flex;
-            flex-direction: column-reverse;
-            gap: 4px;
-            align-items: center;
-        }
-
-        .model-row {
-            display: flex;
-            gap: 4px;
-        }
-
-        .slot {
-            width: 46px;
-            height: 24px;
-            border-radius: 4px;
-            border: 2px dashed rgba(255,255,255,0.35);
-            position: relative;
-            cursor: pointer;
-            transition: transform 0.15s, background-color 0.2s;
+        .money-row {
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
+            padding: 0 4px;
         }
 
-        .slot::before, .slot::after {
-            content: '';
-            width: 12px;
-            height: 4px;
-            background: inherit;
-            border: inherit;
-            border-bottom: none;
-            position: absolute;
-            top: -6px;
-            border-radius: 2px 2px 0 0;
-        }
-        .slot::before { left: 7px; }
-        .slot::after { right: 7px; }
-
-        .slot.built {
-            border-style: solid;
-            border-color: rgba(0,0,0,0.3);
-            box-shadow: inset 0 3px 0 rgba(255,255,255,0.3), 0 3px 5px rgba(0,0,0,0.4);
-            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        .money-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: 800;
         }
 
-        .slot.ready-to-build {
-            animation: pulseSlot 1.2s infinite;
-            border-color: #fff;
-        }
-
-        @keyframes popIn {
-            0% { transform: scale(1.3); }
-            100% { transform: scale(1); }
-        }
-
-        @keyframes pulseSlot {
-            0%, 100% { box-shadow: 0 0 0px rgba(255,255,255,0.2); }
-            50% { box-shadow: 0 0 12px rgba(255,255,255,0.8); }
-        }
-
-        #tray-section {
-            background: var(--bg-panel);
-            padding: 10px;
-            border-bottom: 3px solid var(--border-wood);
-        }
-
-        .section-label {
+        .coin-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ffe082, #f59f00);
+            color: #4a2e00;
             font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #d7bde2;
-            margin-bottom: 6px;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        #trays-container {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            max-width: 400px;
-            margin: 0 auto;
-        }
-
-        .tray {
-            background: #231710;
-            border: 2px solid var(--border-wood);
-            border-radius: 8px;
-            padding: 8px 4px;
-            display: flex;
-            flex-direction: column;
+            font-weight: 900;
+            display: inline-flex;
             align-items: center;
-            gap: 4px;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+
+        .reset-link {
+            background: var(--surface-pill);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: transform 0.1s;
         }
 
-        .tray:active { transform: scale(0.95); }
-
-        .tray-icon {
-            width: 34px;
-            height: 18px;
-            border-radius: 3px;
-            position: relative;
-            box-shadow: inset 0 2px 0 rgba(255,255,255,0.3);
-        }
-
-        .tray-count {
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .tray-name {
-            font-size: 10px;
-            opacity: 0.8;
-        }
-
-        #cleaning-section {
-            flex: 1.3;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 10px;
-            background: #332218;
-            position: relative;
-        }
-
-        #brick-stage {
-            position: relative;
-            width: 220px;
-            height: 120px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 8px 0;
-        }
-
-        #clean-brick-visual {
-            width: 180px;
-            height: 90px;
-            border-radius: 10px;
-            position: relative;
-            box-shadow: inset 0 6px 0 rgba(255,255,255,0.35), 0 8px 15px rgba(0,0,0,0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s;
-        }
-
-        .stud-row {
-            display: flex;
-            gap: 24px;
-            position: absolute;
-            top: -12px;
-        }
-        .stud {
-            width: 28px;
-            height: 12px;
-            border-radius: 4px 4px 0 0;
-            background: inherit;
-            box-shadow: inset 0 3px 0 rgba(255,255,255,0.4);
-        }
-
-        #dirt-canvas {
-            position: absolute;
-            top: 15px;
-            left: 20px;
-            width: 180px;
-            height: 90px;
-            border-radius: 10px;
-            cursor: grab;
-            touch-action: none;
-        }
-
-        #sort-btn {
-            background: var(--green-btn);
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            border-radius: 25px;
-            font-weight: bold;
-            font-size: 15px;
-            box-shadow: 0 4px 0 #1e8449;
-            cursor: pointer;
-            display: none;
-            animation: popIn 0.2s ease;
-        }
-
-        #sort-btn:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #1e8449;
-        }
-
-        .clean-hint {
-            font-size: 13px;
-            color: #f8c471;
-            font-weight: bold;
-        }
-
-        #upgrades-section {
-            background: var(--bg-panel);
-            padding: 10px;
-            border-top: 3px solid var(--border-wood);
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-        }
-
-        .upgrade-card {
-            background: #231710;
-            border: 1px solid var(--border-wood);
-            border-radius: 8px;
-            padding: 8px 6px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        .upg-title { font-size: 11px; font-weight: bold; margin-bottom: 2px; }
-        .upg-lvl { font-size: 10px; color: #f5b041; margin-bottom: 6px; }
-
-        .upg-btn {
+        /* MAIN WORKBENCH CANVAS CARD */
+        .workbench-card {
             width: 100%;
-            background: var(--green-btn);
-            color: white;
-            border: none;
-            padding: 6px 4px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 12px;
+            aspect-ratio: 1 / 1.02;
+            flex: none;
+            align-self: center;
+            border-radius: 18px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #3a2d22;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+            background: #5c4028;
+        }
+
+        #workshop-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
             cursor: pointer;
         }
 
-        .upg-btn:disabled {
-            background: var(--green-btn-disabled);
-            opacity: 0.6;
-            cursor: not-allowed;
+        .pause-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(20, 22, 27, 0.78);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 5;
         }
 
-        /* Petits écrans : tout doit tenir sans défilement. */
-        @media (max-height: 720px) {
-            #blueprint-section, #cleaning-section { padding: 4px 10px; }
-            .slot { height: 18px; } .progress-bar-bg { margin-bottom: 8px; }
-            #brick-stage { margin: 2px 0; transform: scale(.8); height: 100px; }
-            .tray { padding: 4px; } .upgrade-card { padding: 5px 4px; } .upg-lvl { margin-bottom: 3px; }
+        /* INSTRUCTION & WATER JET */
+        .helper-text {
+            font-size: 13px;
+            color: #d2d6dc;
+            line-height: 1.35;
+            margin: 2px 2px;
         }
-        /* Les tenons de la grosse brique prennent sa couleur (background: inherit ne traversait pas .stud-row). */
-        .c-red .stud { background-color: #e74c3c; } .c-yellow .stud { background-color: #f1c40f; }
-        .c-blue .stud { background-color: #3498db; } .c-white .stud { background-color: #ecf0f1; }
-        .c-red { background-color: #e74c3c; }
-        .c-yellow { background-color: #f1c40f; }
-        .c-blue { background-color: #3498db; }
-        .c-white { background-color: #ecf0f1; }
 
-        .toast {
-            position: fixed;
-            top: 60px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.85);
-            color: #f1c40f;
+        .actions-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill-btn {
+            background: var(--surface-pill);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
             padding: 8px 16px;
             border-radius: 20px;
             font-size: 13px;
-            font-weight: bold;
-            pointer-events: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        .pill-btn:active {
+            transform: scale(0.96);
+        }
+
+        .pill-btn.active-jet {
+            background: #1d4ed8;
+            border-color: #60a5fa;
+            color: #fff;
+        }
+
+        /* UPGRADE CARDS */
+        .upgrades-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .upg-row {
+            background: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .upg-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .upg-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .upg-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .price-pill {
+            background: var(--accent-blue);
+            color: var(--accent-blue-text);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            min-width: 78px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .price-pill:active {
+            transform: scale(0.95);
+        }
+
+        .price-pill:disabled {
+            background: #2c313c;
+            color: #6c7380;
+            cursor: not-allowed;
+        }
+
+        /* PAUSE OVERLAY */
+        #pause-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 17, 22, 0.82);
+            backdrop-filter: blur(4px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #282c35;
+            border: 1px solid var(--accent-blue);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
             opacity: 0;
-            transition: opacity 0.3s;
-            z-index: 100;
+            pointer-events: none;
+            transition: opacity 0.25s;
+            z-index: 50;
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <div style="display:flex;align-items:center;gap:8px"><button class="refresh" aria-label="Recharger le jeu" onclick="MT.refresh()"><i data-ic="arrow-clockwise"></i></button><div class="stats-badge">Maquette n°&nbsp;<span id="model-num">1</span></div></div>
-        <div class="stats-badge gold-text">🪙 <span id="coins">0</span></div>
-    </header>
-
-    <section id="blueprint-section">
-        <div class="blueprint-header">
-            <span id="model-name">Phare Côtier</span>
-            <span id="build-percent">0%</span>
+<div class="app-shell">
+    <!-- Barre de progression de la maquette -->
+    <div class="top-card">
+        <div class="model-info">
+            <button class="refresh" aria-label="Recharger le jeu" onclick="MT.refresh()"><i data-ic="arrow-clockwise"></i></button>
+            <span id="model-name">Phare côtier</span>
+            <span style="color: var(--text-secondary); font-weight: 500;" id="build-percent">0 % construit</span>
         </div>
-        <div class="progress-bar-bg">
-            <div class="progress-bar-fill" id="build-progress"></div>
+        <div class="progress-wrap">
+            <div class="progress-bar" id="build-progress"></div>
         </div>
-        <div id="model-grid"></div>
-    </section>
+    </div>
 
-    <section id="tray-section">
-        <div class="section-label">Briques propres : touche un bac ou le plan pour poser</div>
-        <div id="trays-container">
-            <div class="tray" onclick="autoPlaceColor('red')">
-                <div class="tray-icon c-red"></div>
-                <div class="tray-count" id="count-red">0</div>
-                <div class="tray-name">Rouge</div>
+    <!-- Argent -->
+    <div class="money-row">
+        <div class="money-badge">
+            <span id="coins">0 🪙</span>
+        </div>
+        <button class="reset-link" onclick="resetGame()">Réinitialiser</button>
+    </div>
+
+    <!-- Scène principale 3D isométrique unifiée -->
+    <div class="workbench-card">
+        <button class="pause-btn" id="pause-btn" aria-label="Pause" onclick="togglePause()"><i data-ic="pause"></i></button>
+        <div id="pause-overlay">
+            <div style="font-size: 18px; font-weight: 800;">Atelier en pause</div>
+            <button class="price-pill" onclick="togglePause()">Reprendre</button>
+        </div>
+        <canvas id="workshop-canvas" width="400" height="408"></canvas>
+    </div>
+
+    <!-- Consigne & Bouton Jet d'eau -->
+    <div class="helper-text" id="helper-text">
+        Frotte la brique sale, elle va dans son bac. Touche un bac ou un emplacement de la maquette pour poser.
+    </div>
+
+    <div class="actions-row">
+        <button class="pill-btn" id="jet-btn" onclick="useWaterJet()">
+            <i data-ic="drop"></i> <span id="jet-label">Jet d'eau</span>
+        </button>
+    </div>
+
+    <!-- Liste des améliorations -->
+    <div class="upgrades-list">
+        <div class="upg-row">
+            <div class="upg-meta">
+                <div class="upg-title">Brosse rapide</div>
+                <div class="upg-sub" id="lvl-brush">Niv. 1</div>
             </div>
-            <div class="tray" onclick="autoPlaceColor('yellow')">
-                <div class="tray-icon c-yellow"></div>
-                <div class="tray-count" id="count-yellow">0</div>
-                <div class="tray-name">Jaune</div>
+            <button class="price-pill" id="btn-brush" onclick="buyUpgrade('brush')">150 🪙</button>
+        </div>
+
+        <div class="upg-row">
+            <div class="upg-meta">
+                <div class="upg-title">Capacité bacs</div>
+                <div class="upg-sub" id="lvl-cap">Niv. 1 (5)</div>
             </div>
-            <div class="tray" onclick="autoPlaceColor('blue')">
-                <div class="tray-icon c-blue"></div>
-                <div class="tray-count" id="count-blue">0</div>
-                <div class="tray-name">Bleu</div>
+            <button class="price-pill" id="btn-cap" onclick="buyUpgrade('cap')">200 🪙</button>
+        </div>
+
+        <div class="upg-row">
+            <div class="upg-meta">
+                <div class="upg-title">Valeur des pièces</div>
+                <div class="upg-sub" id="lvl-value">Niv. 1</div>
             </div>
-            <div class="tray" onclick="autoPlaceColor('white')">
-                <div class="tray-icon c-white"></div>
-                <div class="tray-count" id="count-white">0</div>
-                <div class="tray-name">Blanc</div>
-            </div>
+            <button class="price-pill" id="btn-value" onclick="buyUpgrade('value')">250 🪙</button>
         </div>
-    </section>
+    </div>
+</div>
 
-    <section id="cleaning-section">
-        <div class="clean-hint" id="clean-status">Frotte la brique pour la nettoyer (0%)</div>
-        <div id="brick-stage">
-            <div id="clean-brick-visual" class="c-red">
-                <div class="stud-row">
-                    <div class="stud"></div>
-                    <div class="stud"></div>
-                    <div class="stud"></div>
-                </div>
-            </div>
-            <canvas id="dirt-canvas" width="180" height="90"></canvas>
-        </div>
-        <button id="sort-btn" onclick="collectCleanBrick()">Ranger dans le bac</button>
-    </section>
+<div class="toast" id="toast">Message</div>
 
-    <section id="upgrades-section">
-        <div class="upgrade-card">
-            <div class="upg-title">Éponge large</div>
-            <div class="upg-lvl" id="lvl-brush">Niv. 1</div>
-            <button class="upg-btn" id="btn-brush" onclick="buyUpgrade('brush')">50 🪙</button>
-        </div>
-        <div class="upgrade-card">
-            <div class="upg-title">Robot laveur</div>
-            <div class="upg-lvl" id="lvl-auto">Niv. 0</div>
-            <button class="upg-btn" id="btn-auto" onclick="buyUpgrade('auto')">120 🪙</button>
-        </div>
-        <div class="upgrade-card">
-            <div class="upg-title">Valeur des briques</div>
-            <div class="upg-lvl" id="lvl-value">Niv. 1</div>
-            <button class="upg-btn" id="btn-value" onclick="buyUpgrade('value')">80 🪙</button>
-        </div>
-    </section>
+<script>
+    const COLORS = ['red', 'yellow', 'blue', 'white', 'special'];
+    const COLOR_LABELS = {
+        red: 'Rouge',
+        yellow: 'Jaune',
+        blue: 'Bleu',
+        white: 'Blanc',
+        special: 'Spécial'
+    };
 
-    <div class="toast" id="toast">Message</div>
+    const PALETTE = {
+        red:     { top: '#ff4d4d', left: '#d93636', right: '#b32424', stud: '#ff7070', alpha: 1 },
+        yellow:  { top: '#ffd43b', left: '#fcc419', right: '#e0a800', stud: '#ffe066', alpha: 1 },
+        blue:    { top: '#339af0', left: '#1c7ed6', right: '#1864ab', stud: '#5c7cfa', alpha: 1 },
+        white:   { top: '#f8f9fa', left: '#dee2e6', right: '#ced4da', stud: '#ffffff', alpha: 1 },
+        special: { top: '#74c0fc', left: '#4dabf7', right: '#339af0', stud: '#a5d8ff', alpha: 0.65 }
+    };
 
-    <script>
-        const COLORS = ['red', 'yellow', 'blue', 'white'];
-        const COLOR_FR = { red: 'rouge', yellow: 'jaune', blue: 'bleue', white: 'blanche' };
-        const COLOR_HEX = {
-            red: '#e74c3c',
-            yellow: '#f1c40f',
-            blue: '#3498db',
-            white: '#ecf0f1'
-        };
+    const MODELS = [
+        {
+            name: "Phare côtier",
+            blocks: [
+                // Base (z = 0)
+                { x: 0, y: 0, z: 0, c: 'blue' }, { x: 1, y: 0, z: 0, c: 'blue' }, { x: 2, y: 0, z: 0, c: 'blue' },
+                { x: 0, y: 1, z: 0, c: 'red' },  { x: 1, y: 1, z: 0, c: 'yellow' }, { x: 2, y: 1, z: 0, c: 'blue' },
+                { x: 0, y: 2, z: 0, c: 'red' },  { x: 1, y: 2, z: 0, c: 'white' },  { x: 2, y: 2, z: 0, c: 'blue' },
+                // Tour niveau 1 (z = 1)
+                { x: 1, y: 1, z: 1, c: 'white' }, { x: 2, y: 1, z: 1, c: 'red' },
+                { x: 1, y: 2, z: 1, c: 'red' },   { x: 2, y: 2, z: 1, c: 'white' },
+                // Tour niveau 2 (z = 2)
+                { x: 1, y: 1, z: 2, c: 'red' },   { x: 2, y: 1, z: 2, c: 'white' },
+                { x: 1, y: 2, z: 2, c: 'white' }, { x: 2, y: 2, z: 2, c: 'red' },
+                // Vitre spéciale + Toit (z = 3 & 4)
+                { x: 1.5, y: 1.5, z: 3, c: 'special' },
+                { x: 1.5, y: 1.5, z: 4, c: 'yellow' }
+            ]
+        },
+        {
+            name: "Serre botanique",
+            blocks: [
+                { x: 0, y: 0, z: 0, c: 'white' }, { x: 1, y: 0, z: 0, c: 'white' }, { x: 2, y: 0, z: 0, c: 'white' },
+                { x: 0, y: 1, z: 0, c: 'white' }, { x: 1, y: 1, z: 0, c: 'yellow' }, { x: 2, y: 1, z: 0, c: 'white' },
+                { x: 0, y: 2, z: 0, c: 'white' }, { x: 1, y: 2, z: 0, c: 'white' }, { x: 2, y: 2, z: 0, c: 'white' },
+                // Murs vitrés spéciaux
+                { x: 0, y: 0, z: 1, c: 'special' }, { x: 1, y: 0, z: 1, c: 'special' }, { x: 2, y: 0, z: 1, c: 'special' },
+                { x: 0, y: 1, z: 1, c: 'special' }, { x: 2, y: 1, z: 1, c: 'special' },
+                // Toit verrière
+                { x: 0.5, y: 0.5, z: 2, c: 'blue' }, { x: 1.5, y: 0.5, z: 2, c: 'blue' },
+                { x: 1, y: 1, z: 3, c: 'special' }
+            ]
+        },
+        {
+            name: "Navette orbitale",
+            blocks: [
+                { x: 0, y: 0, z: 0, c: 'red' },  { x: 1, y: 0, z: 0, c: 'white' }, { x: 2, y: 0, z: 0, c: 'red' },
+                { x: 0, y: 1, z: 0, c: 'blue' }, { x: 1, y: 1, z: 0, c: 'white' }, { x: 2, y: 1, z: 0, c: 'blue' },
+                { x: 1, y: 1, z: 1, c: 'white' }, { x: 1, y: 2, z: 1, c: 'white' },
+                { x: 1, y: 1.5, z: 2, c: 'special' },
+                { x: 1, y: 1.5, z: 3, c: 'yellow' }
+            ]
+        }
+    ];
 
-        let state = {
-            coins: 0,
-            modelIndex: 1,
-            inventory: { red: 1, yellow: 1, blue: 1, white: 1 },
-            upgrades: {
-                brush: 1,
-                auto: 0,
-                value: 1
-            },
-            blueprint: []
-        };
+    let state = {
+        coins: 250,
+        modelIndex: 1,
+        inventory: { red: 1, yellow: 1, blue: 1, white: 0, special: 0 },
+        upgrades: { brush: 1, cap: 1, value: 1 },
+        blocks: []
+    };
 
-        const MODELS = [
-            {
-                name: "Phare Côtier",
-                rows: [
-                    ['blue', 'blue', 'blue', 'blue'],
-                    ['white', 'red', 'red', 'white'],
-                    ['white', 'white', 'white'],
-                    ['red', 'yellow', 'red'],
-                    ['yellow', 'yellow']
-                ]
-            },
-            {
-                name: "Maison Cosy",
-                rows: [
-                    ['yellow', 'yellow', 'yellow', 'yellow'],
-                    ['white', 'blue', 'blue', 'white'],
-                    ['white', 'white', 'white', 'white'],
-                    ['red', 'red', 'red'],
-                    ['red', 'red']
-                ]
-            },
-            {
-                name: "Fusée Spatiale",
-                rows: [
-                    ['red', 'blue', 'blue', 'red'],
-                    ['white', 'white', 'white'],
-                    ['white', 'yellow', 'white'],
-                    ['white', 'white'],
-                    ['red']
-                ]
-            }
+    const canvas = document.getElementById('workshop-canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    // Buffer de saleté pour la brique sur l'assiette de lavage
+    const dirtCanvas = document.createElement('canvas');
+    dirtCanvas.width = 140;
+    dirtCanvas.height = 90;
+    const dirtCtx = dirtCanvas.getContext('2d', { willReadFrequently: true });
+
+    let currentBrick = {
+        color: 'yellow',
+        cleanPct: 0,
+        isClean: false,
+        brushX: 295,
+        brushY: 325,
+        isScrubbing: false
+    };
+
+    let isPaused = false;
+    let finishing = false;
+    let jetReady = 0; // heure (ms) à laquelle le jet d'eau est de nouveau prêt
+    let projectedSlots = [];
+    let trayHitboxes = [];
+    const scrubPlateBox = { x: 205, y: 285, w: 155, h: 90, cx: 280, cy: 336 };
+
+    function getTrayCapacity() {
+        return 5 + (state.upgrades.cap - 1) * 3;
+    }
+
+    // --- DESSIN BRIQUE LEGO 3D ISOMETRIQUE ---
+    function drawIsoBrick(targetCtx, cx, cy, scale, colorKey, isGhost = false, isHighlight = false) {
+        const w = 22 * scale;
+        const h = 11 * scale;
+        const d = 13 * scale;
+
+        targetCtx.save();
+
+        if (isGhost) {
+            targetCtx.strokeStyle = isHighlight ? '#ffffff' : 'rgba(210, 225, 245, 0.55)';
+            targetCtx.lineWidth = isHighlight ? 2 : 1.1;
+            targetCtx.setLineDash([3, 3]);
+            targetCtx.fillStyle = isHighlight ? 'rgba(138, 180, 248, 0.25)' : 'rgba(255, 255, 255, 0.05)';
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx, cy - h - d);
+            targetCtx.lineTo(cx + w, cy - d);
+            targetCtx.lineTo(cx + w, cy);
+            targetCtx.lineTo(cx, cy + h);
+            targetCtx.lineTo(cx - w, cy);
+            targetCtx.lineTo(cx - w, cy - d);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // Arêtes internes
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - w, cy - d);
+            targetCtx.lineTo(cx, cy + h - d);
+            targetCtx.lineTo(cx + w, cy - d);
+            targetCtx.moveTo(cx, cy + h - d);
+            targetCtx.lineTo(cx, cy + h);
+            targetCtx.stroke();
+            targetCtx.restore();
+            return;
+        }
+
+        const pal = PALETTE[colorKey];
+        targetCtx.globalAlpha = pal.alpha;
+
+        // Face gauche
+        targetCtx.fillStyle = pal.left;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx - w, cy - d);
+        targetCtx.lineTo(cx, cy + h - d);
+        targetCtx.lineTo(cx, cy + h);
+        targetCtx.lineTo(cx - w, cy);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.strokeStyle = 'rgba(0,0,0,0.22)';
+        targetCtx.lineWidth = 0.9;
+        targetCtx.stroke();
+
+        // Face droite
+        targetCtx.fillStyle = pal.right;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, cy + h - d);
+        targetCtx.lineTo(cx + w, cy - d);
+        targetCtx.lineTo(cx + w, cy);
+        targetCtx.lineTo(cx, cy + h);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Face dessus
+        targetCtx.fillStyle = pal.top;
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, cy - h - d);
+        targetCtx.lineTo(cx + w, cy - d);
+        targetCtx.lineTo(cx, cy + h - d);
+        targetCtx.lineTo(cx - w, cy - d);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        // Reflet vitré pour les briques spéciales
+        if (colorKey === 'special') {
+            targetCtx.strokeStyle = 'rgba(255,255,255,0.75)';
+            targetCtx.lineWidth = 1.2;
+            targetCtx.beginPath();
+            targetCtx.moveTo(cx - w * 0.4, cy - d - h * 0.2);
+            targetCtx.lineTo(cx, cy - d + h * 0.2);
+            targetCtx.stroke();
+        }
+
+        // 4 Tenons
+        const studs = [
+            { dx: 0, dy: -h * 0.46 },
+            { dx: w * 0.45, dy: 0 },
+            { dx: -w * 0.45, dy: 0 },
+            { dx: 0, dy: h * 0.46 }
         ];
 
-        const canvas = document.getElementById('dirt-canvas');
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        let isDrawing = false;
-        let currentBrickColor = 'red';
-        let isBrickCleaned = false;
-        let completing = false; // verrou : une maquette pleine n'est validée qu'une fois
+        studs.forEach(st => {
+            const sx = cx + st.dx;
+            const sy = cy - d + st.dy;
+            const rx = 4.4 * scale;
+            const ry = 2.3 * scale;
+            const sh = 2.8 * scale;
 
-        function initGame() {
-            const saved = localStorage.getItem('brickWorkshopSave');
-            if (saved) {
-                try {
-                    const d = JSON.parse(saved);
-                    state = Object.assign(state, d);
-                    state.inventory = Object.assign({ red: 0, yellow: 0, blue: 0, white: 0 }, d.inventory);
-                    state.upgrades = Object.assign({ brush: 1, auto: 0, value: 1 }, d.upgrades);
-                } catch (e) {}
+            targetCtx.fillStyle = pal.left;
+            targetCtx.beginPath();
+            targetCtx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI);
+            targetCtx.lineTo(sx - rx, sy - sh);
+            targetCtx.ellipse(sx, sy - sh, rx, ry, 0, Math.PI, 0, true);
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            targetCtx.fillStyle = pal.stud;
+            targetCtx.beginPath();
+            targetCtx.ellipse(sx, sy - sh, rx, ry, 0, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.strokeStyle = 'rgba(0,0,0,0.2)';
+            targetCtx.lineWidth = 0.7;
+            targetCtx.stroke();
+        });
+
+        targetCtx.restore();
+    }
+
+    // --- RENDU GLOBAL DU CANVAS ATELIER ---
+    const LW = 400, LH = 408;
+    function renderScene() {
+        const k = canvas.width / LW;
+        ctx.setTransform(k, 0, 0, k, 0, 0);
+        ctx.clearRect(0, 0, LW, LH);
+
+        // 1. Fond mur marron + plan de travail bois
+        ctx.fillStyle = '#5c3f28';
+        ctx.fillRect(0, 0, 400, 210);
+
+        // Ligne d'horizon de l'établi
+        ctx.fillStyle = '#3b2616';
+        ctx.fillRect(0, 208, 400, 4);
+
+        const deskGrad = ctx.createLinearGradient(0, 212, 0, 408);
+        deskGrad.addColorStop(0, '#785233');
+        deskGrad.addColorStop(1, '#5e3e24');
+        ctx.fillStyle = deskGrad;
+        ctx.fillRect(0, 212, 400, 196);
+
+        // 2. Maquette isométrique en haut
+        drawBlueprintModel();
+
+        // 3. Casier de tri à 5 compartiments au milieu
+        drawSortingTray();
+
+        // 4. Carton "Briques sales" en bas à gauche
+        drawDirtyCardboardBox();
+
+        // 5. Plateau de nettoyage + Brique + Barre + Brosse en bas à droite
+        drawCleaningStation();
+    }
+
+    function drawBlueprintModel() {
+        projectedSlots = [];
+        const baseCx = 200;
+        const baseCy = 152;
+        const scale = 0.92;
+        const tileW = 22 * scale;
+        const tileH = 11 * scale;
+        const brickH = 13 * scale;
+
+        // Ombre douce sous la maquette
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(baseCx, baseCy + 16, 75, 32, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        const sorted = state.blocks.map((_, i) => i).sort((a, b) => {
+            const ba = state.blocks[a];
+            const bb = state.blocks[b];
+            if (ba.z !== bb.z) return ba.z - bb.z;
+            return (ba.x + ba.y) - (bb.x + bb.y);
+        });
+
+        let built = 0;
+        sorted.forEach(idx => {
+            const b = state.blocks[idx];
+            if (b.built) built++;
+
+            const sx = baseCx + (b.x - b.y) * tileW;
+            const sy = (baseCy - 12) + (b.x + b.y) * tileH - (b.z * brickH);
+            const hasStock = !b.built && state.inventory[b.c] > 0;
+
+            drawIsoBrick(ctx, sx, sy, scale, b.c, !b.built, hasStock);
+
+            if (!b.built) {
+                projectedSlots.push({ idx, x: sx, y: sy - 6, r: 22 });
             }
-            if (!state.blueprint || state.blueprint.length === 0) {
-                generateBlueprint();
+        });
+
+        const pct = Math.round((built / state.blocks.length) * 100);
+        document.getElementById('build-percent').textContent = `${pct} % construit`;
+        document.getElementById('build-progress').style.width = `${pct}%`;
+
+        if (built === state.blocks.length && !finishing) {
+            finishing = true; // verrou : une maquette pleine n'est validée qu'une fois
+            setTimeout(finishCurrentModel, 400);
+        }
+    }
+
+    function drawSortingTray() {
+        trayHitboxes = [];
+        const trayX = 36;
+        const trayY = 186;
+        const trayW = 328;
+        const trayH = 86;
+
+        // Cadre extérieur bois
+        ctx.save();
+        ctx.fillStyle = '#6e492b';
+        ctx.strokeStyle = '#3b2514';
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, trayX, trayY, trayW, trayH, 8, true, true);
+
+        const pad = 6;
+        const gap = 5;
+        const cellW = (trayW - pad * 2 - gap * 4) / 5;
+        const cellH = trayH - pad * 2;
+        const cap = getTrayCapacity();
+
+        COLORS.forEach((col, i) => {
+            const cx = trayX + pad + i * (cellW + gap);
+            const cy = trayY + pad;
+
+            trayHitboxes.push({ color: col, x: cx, y: cy, w: cellW, h: cellH });
+
+            // Fond du compartiment
+            ctx.fillStyle = '#57381f';
+            ctx.strokeStyle = '#3b2514';
+            ctx.lineWidth = 1.5;
+            roundRect(ctx, cx, cy, cellW, cellH, 5, true, true);
+
+            // Pastille compteur en haut
+            const count = state.inventory[col];
+            ctx.fillStyle = count >= cap ? '#c92a2a' : '#212529';
+            roundRect(ctx, cx + cellW / 2 - 11, cy + 4, 22, 14, 7, true, false);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(count, cx + cellW / 2, cy + 14);
+
+            // Mini-briques empilées dans le bac
+            const visible = Math.min(count, 4);
+            for (let k = 0; k < visible; k++) {
+                const bx = cx + cellW / 2 + (k % 2 === 0 ? -6 : 6);
+                const by = cy + 48 - Math.floor(k / 2) * 8;
+                drawIsoBrick(ctx, bx, by, 0.45, col, false);
             }
-            renderBlueprint();
-            spawnDirtyBrick();
+
+            // Nom de la couleur en bas
+            ctx.fillStyle = '#f8f9fa';
+            ctx.font = '600 10px sans-serif';
+            ctx.fillText(COLOR_LABELS[col], cx + cellW / 2, cy + cellH - 5);
+        });
+
+        ctx.restore();
+    }
+
+    function drawDirtyCardboardBox() {
+        ctx.save();
+        // Boîte en perspective légère
+        ctx.fillStyle = '#4a301c';
+        ctx.beginPath();
+        ctx.moveTo(45, 300);
+        ctx.lineTo(148, 290);
+        ctx.lineTo(162, 315);
+        ctx.lineTo(58, 326);
+        ctx.closePath();
+        ctx.fill();
+
+        // Briques sales à l'intérieur
+        drawIsoBrick(ctx, 84, 318, 0.55, 'red', false);
+        drawIsoBrick(ctx, 114, 315, 0.55, 'blue', false);
+        drawIsoBrick(ctx, 136, 312, 0.55, 'yellow', false);
+
+        // Voile de saleté sur les briques du carton
+        ctx.fillStyle = 'rgba(85, 58, 38, 0.65)';
+        ctx.fillRect(65, 298, 86, 22);
+
+        // Face avant du carton
+        ctx.fillStyle = '#a47e5c';
+        ctx.strokeStyle = '#4a301c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(58, 324);
+        ctx.lineTo(162, 314);
+        ctx.lineTo(156, 355);
+        ctx.lineTo(54, 365);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Texte "Briques sales" incliné
+        ctx.translate(108, 342);
+        ctx.rotate(-0.09);
+        ctx.fillStyle = '#2b180c';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Briques sales', 0, 0);
+        ctx.restore();
+    }
+
+    function drawCleaningStation() {
+        const { cx, cy } = scrubPlateBox;
+
+        ctx.save();
+        // Plateau ovale gris
+        ctx.fillStyle = '#7f838a';
+        ctx.strokeStyle = '#52565c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 6, 76, 34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Brique 3D propre sur le plateau
+        drawIsoBrick(ctx, cx - 10, cy + 4, 1.45, currentBrick.color, false);
+
+        // Superposition de la saleté non encore frottée
+        if (!currentBrick.isClean) {
+            ctx.drawImage(dirtCanvas, cx - 75, cy - 42);
+        }
+
+        // Petite barre de progression bleue sous l'assiette
+        const barW = 105;
+        const barH = 7;
+        const barX = cx - barW / 2;
+        const barY = cy + 32;
+        ctx.fillStyle = '#343a40';
+        roundRect(ctx, barX, barY, barW, barH, 4, true, false);
+        ctx.fillStyle = '#4dabf7';
+        roundRect(ctx, barX, barY, (barW * currentBrick.cleanPct) / 100, barH, 4, true, false);
+
+        // Brosse bleu et blanc posée à droite (ou qui suit le doigt)
+        drawBrushTool(currentBrick.brushX, currentBrick.brushY);
+
+        ctx.restore();
+    }
+
+    function drawBrushTool(bx, by) {
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(-0.42);
+
+        // Poils de la brosse (blanc)
+        ctx.fillStyle = '#f1f3f5';
+        ctx.strokeStyle = '#adb5bd';
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, -26, 2, 52, 10, 4, true, true);
+
+        // Manche de la brosse (bleu)
+        ctx.fillStyle = '#228be6';
+        ctx.strokeStyle = '#1864ab';
+        roundRect(ctx, -28, -8, 66, 11, 5, true, true);
+
+        ctx.restore();
+    }
+
+    function roundRect(c, x, y, w, h, r, fill, stroke) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+        if (fill) c.fill();
+        if (stroke) c.stroke();
+    }
+
+    // --- LOGIQUE DE NETTOYAGE & TRI ---
+    function spawnDirtyBrick() {
+        currentBrick.cleanPct = 0;
+        currentBrick.isClean = false;
+        currentBrick.brushX = 305;
+        currentBrick.brushY = 328;
+
+        // Choisir une couleur utile pour la maquette
+        const needed = state.blocks.filter(b => !b.built).map(b => b.c);
+        if (needed.length > 0 && Math.random() < 0.85) {
+            currentBrick.color = needed[Math.floor(Math.random() * needed.length)];
+        } else {
+            currentBrick.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        }
+
+        // Générer le masque de boue
+        dirtCtx.globalCompositeOperation = 'source-over';
+        dirtCtx.clearRect(0, 0, dirtCanvas.width, dirtCanvas.height);
+
+        dirtCtx.fillStyle = 'rgba(78, 52, 36, 0.92)';
+        dirtCtx.beginPath();
+        dirtCtx.ellipse(65, 44, 38, 24, 0, 0, Math.PI * 2);
+        dirtCtx.fill();
+
+        for (let i = 0; i < 24; i++) {
+            dirtCtx.fillStyle = i % 2 === 0 ? 'rgba(62, 40, 26, 0.95)' : 'rgba(105, 72, 48, 0.9)';
+            dirtCtx.beginPath();
+            dirtCtx.arc(32 + Math.random() * 66, 22 + Math.random() * 44, 5 + Math.random() * 9, 0, Math.PI * 2);
+            dirtCtx.fill();
+        }
+
+        renderScene();
+    }
+
+    function scrubAtCanvasPos(cx, cy) {
+        if (currentBrick.isClean || isPaused) return;
+
+        currentBrick.brushX = cx;
+        currentBrick.brushY = cy;
+
+        const localX = cx - (scrubPlateBox.cx - 75);
+        const localY = cy - (scrubPlateBox.cy - 42);
+        const radius = 14 + (state.upgrades.brush - 1) * 4;
+
+        dirtCtx.globalCompositeOperation = 'destination-out';
+        dirtCtx.beginPath();
+        dirtCtx.arc(localX, localY, radius, 0, Math.PI * 2);
+        dirtCtx.fill();
+
+        // Calcul du pourcentage nettoyé
+        const img = dirtCtx.getImageData(28, 18, 74, 52).data;
+        let cleared = 0;
+        let total = 0;
+        for (let i = 3; i < img.length; i += 16) {
+            total++;
+            if (img[i] < 90) cleared++;
+        }
+
+        currentBrick.cleanPct = Math.min(100, Math.round((cleared / (total * 0.68)) * 100));
+
+        if (currentBrick.cleanPct >= 100) {
+            completeBrickCleaning();
+        } else {
+            renderScene();
+        }
+    }
+
+    function completeBrickCleaning() {
+        const cap = getTrayCapacity();
+        const col = currentBrick.color;
+
+        if (state.inventory[col] >= cap) {
+            const gain = 6 * state.upgrades.value;
+            currentBrick.isClean = true;
+            currentBrick.cleanPct = 100;
+            state.coins += gain;
+            showToast(`Bac ${COLOR_LABELS[col].toLowerCase()} plein : brique revendue +${gain} 🪙`);
             updateUI();
-
-            setInterval(() => {
-                if (state.upgrades.auto > 0 && !isBrickCleaned) {
-                    const rx = Math.random() * canvas.width;
-                    const ry = Math.random() * canvas.height;
-                    scrubAt(rx, ry, 10 + state.upgrades.auto * 4);
-                }
-            }, 400);
-        }
-
-        function saveGame() {
-            localStorage.setItem('brickWorkshopSave', JSON.stringify(state));
-        }
-
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.style.opacity = 1;
-            setTimeout(() => { t.style.opacity = 0; }, 1800);
-        }
-
-        function spawnDirtyBrick() {
-            isBrickCleaned = false;
-            document.getElementById('sort-btn').style.display = 'none';
-            document.getElementById('clean-status').style.display = 'block';
-
-            const needed = [];
-            state.blueprint.forEach(row => {
-                row.forEach(slot => {
-                    if (!slot.built) needed.push(slot.color);
-                });
-            });
-
-            if (needed.length > 0 && Math.random() < 0.85) {
-                currentBrickColor = needed[Math.floor(Math.random() * needed.length)];
-            } else {
-                currentBrickColor = COLORS[Math.floor(Math.random() * COLORS.length)];
-            }
-
-            const brickDiv = document.getElementById('clean-brick-visual');
-            brickDiv.className = 'c-' + currentBrickColor;
-
-            ctx.globalCompositeOperation = 'source-over';
-            ctx.fillStyle = '#5d4037';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            for (let i = 0; i < 45; i++) {
-                ctx.fillStyle = i % 2 === 0 ? '#4e342e' : '#795548';
-                ctx.beginPath();
-                ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 6 + Math.random() * 12, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            document.getElementById('clean-status').textContent = "Frotte la brique pour la nettoyer (0%)";
-        }
-
-        function scrubAt(x, y, radius) {
-            if (isBrickCleaned) return;
-            ctx.globalCompositeOperation = 'destination-out';
-            ctx.beginPath();
-            ctx.arc(x, y, radius, 0, Math.PI * 2);
-            ctx.fill();
-            checkCleanProgress();
-        }
-
-        function checkCleanProgress() {
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-            let transparentPixels = 0;
-            const totalPixels = imgData.length / 4;
-
-            for (let i = 3; i < imgData.length; i += 16) {
-                if (imgData[i] < 128) transparentPixels++;
-            }
-
-            const ratio = transparentPixels / (totalPixels / 4);
-            const pct = Math.min(100, Math.round((ratio / 0.78) * 100));
-            document.getElementById('clean-status').textContent = `Nettoyage : ${pct}%`;
-
-            if (pct >= 100 && !isBrickCleaned) {
-                isBrickCleaned = true;
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                document.getElementById('clean-status').style.display = 'none';
-                document.getElementById('sort-btn').style.display = 'inline-block';
-
-                const reward = 10 * state.upgrades.value;
-                state.coins += reward;
-                updateUI();
-                saveGame();
-            }
-        }
-
-        function collectCleanBrick() {
-            if (!isBrickCleaned) return;
-            state.inventory[currentBrickColor]++;
-            updateUI();
-            renderBlueprint();
             saveGame();
+            setTimeout(spawnDirtyBrick, 180);
+            return;
+        }
+
+        currentBrick.isClean = true;
+        currentBrick.cleanPct = 100;
+        state.inventory[col]++;
+        state.coins += 12 * state.upgrades.value;
+
+        updateUI();
+        saveGame();
+
+        // Faire apparaître la brique suivante automatiquement
+        setTimeout(() => {
             spawnDirtyBrick();
-        }
+        }, 180);
+    }
 
-        function getPointerPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return {
-                x: (clientX - rect.left) * (canvas.width / rect.width),
-                y: (clientY - rect.top) * (canvas.height / rect.height)
-            };
-        }
+    // Bouton "Jet d'eau" : nettoie instantanément la brique en cours
+    const JET_MS = 20000;
+    function useWaterJet() {
+        if (isPaused || currentBrick.isClean || Date.now() < jetReady) return;
+        jetReady = Date.now() + JET_MS;
+        tickJet();
+        const btn = document.getElementById('jet-btn');
+        btn.classList.add('active-jet');
+        setTimeout(() => btn.classList.remove('active-jet'), 220);
 
-        canvas.addEventListener('pointerdown', (e) => {
-            isDrawing = true;
-            const pos = getPointerPos(e);
-            scrubAt(pos.x, pos.y, 14 + state.upgrades.brush * 4);
-        });
+        dirtCtx.clearRect(0, 0, dirtCanvas.width, dirtCanvas.height);
+        currentBrick.cleanPct = 100;
+        completeBrickCleaning();
+    }
 
-        window.addEventListener('pointermove', (e) => {
-            if (!isDrawing) return;
-            const pos = getPointerPos(e);
-            scrubAt(pos.x, pos.y, 14 + state.upgrades.brush * 4);
-        });
+    // --- INTERACTIONS TACTILES SUR LE CANVAS ---
+    function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+            x: (clientX - rect.left) * (LW / rect.width),
+            y: (clientY - rect.top) * (LH / rect.height)
+        };
+    }
 
-        window.addEventListener('pointerup', () => { isDrawing = false; });
+    canvas.addEventListener('pointerdown', (e) => {
+        if (isPaused) return;
+        const pos = getCanvasCoords(e);
 
-        function generateBlueprint() {
-            const template = MODELS[(state.modelIndex - 1) % MODELS.length];
-            state.blueprint = template.rows.map(row =>
-                row.map(color => ({ color, built: false }))
-            );
-        }
-
-        function renderBlueprint() {
-            const grid = document.getElementById('model-grid');
-            grid.innerHTML = '';
-            const template = MODELS[(state.modelIndex - 1) % MODELS.length];
-            document.getElementById('model-name').textContent = template.name;
-
-            let totalSlots = 0;
-            let builtSlots = 0;
-
-            state.blueprint.forEach((row, rIdx) => {
-                const rowDiv = document.createElement('div');
-                rowDiv.className = 'model-row';
-
-                row.forEach((slot, cIdx) => {
-                    totalSlots++;
-                    if (slot.built) builtSlots++;
-
-                    const slotDiv = document.createElement('div');
-                    slotDiv.className = 'slot';
-
-                    if (slot.built) {
-                        slotDiv.classList.add('built', 'c-' + slot.color);
-                    } else {
-                        slotDiv.style.borderColor = COLOR_HEX[slot.color];
-                        slotDiv.style.backgroundColor = COLOR_HEX[slot.color] + '22';
-                        if (state.inventory[slot.color] > 0) {
-                            slotDiv.classList.add('ready-to-build');
-                        }
-                        slotDiv.onclick = () => placeBrickOnSlot(rIdx, cIdx);
-                    }
-
-                    rowDiv.appendChild(slotDiv);
-                });
-
-                grid.appendChild(rowDiv);
-            });
-
-            const pct = Math.round((builtSlots / totalSlots) * 100);
-            document.getElementById('build-percent').textContent = pct + '%';
-            document.getElementById('build-progress').style.width = pct + '%';
-
-            if (builtSlots === totalSlots && !completing) {
-                completing = true;
-                setTimeout(completeModel, 400);
-            }
-        }
-
-        function placeBrickOnSlot(rIdx, cIdx) {
-            const slot = state.blueprint[rIdx][cIdx];
-            if (slot.built) return;
-
-            if (state.inventory[slot.color] > 0) {
-                state.inventory[slot.color]--;
-                slot.built = true;
-                state.coins += 15 * state.upgrades.value;
-                updateUI();
-                renderBlueprint();
-                saveGame();
-            } else {
-                showToast(`Nettoie d'abord une brique ${COLOR_FR[slot.color]} !`);
-            }
-        }
-
-        function autoPlaceColor(color) {
-            if (state.inventory[color] <= 0) {
-                showToast("Aucune brique propre de cette couleur !");
+        // 1. Clic sur un emplacement fantôme de la maquette ?
+        for (let i = projectedSlots.length - 1; i >= 0; i--) {
+            const s = projectedSlots[i];
+            if (Math.hypot(pos.x - s.x, pos.y - s.y) <= s.r) {
+                placeBrickOnModel(s.idx);
                 return;
             }
-            for (let r = 0; r < state.blueprint.length; r++) {
-                for (let c = 0; c < state.blueprint[r].length; c++) {
-                    if (!state.blueprint[r][c].built && state.blueprint[r][c].color === color) {
-                        placeBrickOnSlot(r, c);
-                        return;
-                    }
-                }
-            }
-            showToast("Plus besoin de cette couleur sur cette maquette !");
         }
 
-        function completeModel() {
-            const bonus = 100 * state.modelIndex * state.upgrades.value;
-            state.coins += bonus;
-            state.modelIndex++;
-            completing = false;
-            showToast(`Maquette terminée ! +${bonus} 🪙`);
-            generateBlueprint();
-            renderBlueprint();
+        // 2. Clic sur un des 5 bacs de tri pour poser automatiquement ?
+        for (const box of trayHitboxes) {
+            if (pos.x >= box.x && pos.x <= box.x + box.w && pos.y >= box.y && pos.y <= box.y + box.h) {
+                autoPlaceFromTray(box.color);
+                return;
+            }
+        }
+
+        // 3. Début de frottage sur la zone de lavage
+        if (pos.y > 265) {
+            currentBrick.isScrubbing = true;
+            scrubAtCanvasPos(pos.x, pos.y);
+        }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!currentBrick.isScrubbing || isPaused) return;
+        const pos = getCanvasCoords(e);
+        scrubAtCanvasPos(pos.x, pos.y);
+    });
+
+    window.addEventListener('pointerup', () => {
+        if (currentBrick.isScrubbing) {
+            currentBrick.isScrubbing = false;
+            currentBrick.brushX = 305;
+            currentBrick.brushY = 328;
+            renderScene();
+        }
+    });
+
+    // --- CONSTRUCTION DE LA MAQUETTE ---
+    function placeBrickOnModel(idx) {
+        const b = state.blocks[idx];
+        if (b.built) return;
+
+        if (state.inventory[b.c] > 0) {
+            state.inventory[b.c]--;
+            b.built = true;
+            state.coins += 20 * state.upgrades.value;
+            updateUI();
+            saveGame();
+
+            // Si la brique propre attendait car le bac était plein, la ranger maintenant
+            if (currentBrick.isClean && currentBrick.color === b.c) {
+                completeBrickCleaning();
+            }
+        } else {
+            showToast(`Nettoie d'abord une brique ${COLOR_LABELS[b.c].toLowerCase()} !`);
+        }
+    }
+
+    function autoPlaceFromTray(color) {
+        if (state.inventory[color] <= 0) {
+            showToast(`Bac ${COLOR_LABELS[color]} vide !`);
+            return;
+        }
+        const candidates = state.blocks
+            .map((b, i) => ({ b, i }))
+            .filter(item => !item.b.built && item.b.c === color)
+            .sort((a, b) => a.b.z - b.b.z);
+
+        if (candidates.length > 0) {
+            placeBrickOnModel(candidates[0].i);
+        } else {
+            showToast(`Aucune pièce ${COLOR_LABELS[color]} requise sur ce plan.`);
+        }
+    }
+
+    function generateModel() {
+        const tpl = MODELS[(state.modelIndex - 1) % MODELS.length];
+        document.getElementById('model-name').textContent = tpl.name;
+        state.blocks = tpl.blocks.map(b => ({ ...b, built: false }));
+    }
+
+    function finishCurrentModel() {
+        const bonus = 150 * state.modelIndex * state.upgrades.value;
+        state.coins += bonus;
+        state.modelIndex++;
+        finishing = false;
+        showToast(`Maquette terminée ! +${bonus} 🪙`);
+        generateModel();
+        updateUI();
+        saveGame();
+    }
+
+    // --- AMELIORATIONS ---
+    function getUpgradeCost(type) {
+        const lvl = state.upgrades[type];
+        if (type === 'brush') return Math.round(150 * Math.pow(1.65, lvl - 1));
+        if (type === 'cap')   return Math.round(200 * Math.pow(1.75, lvl - 1));
+        if (type === 'value') return Math.round(250 * Math.pow(1.7, lvl - 1));
+    }
+
+    function buyUpgrade(type) {
+        const cost = getUpgradeCost(type);
+        if (state.coins >= cost) {
+            state.coins -= cost;
+            state.upgrades[type]++;
             updateUI();
             saveGame();
         }
+    }
 
-        function getUpgradeCost(type) {
-            const lvl = state.upgrades[type];
-            if (type === 'brush') return Math.round(50 * Math.pow(1.6, lvl - 1));
-            if (type === 'auto') return Math.round(120 * Math.pow(1.8, lvl));
-            if (type === 'value') return Math.round(80 * Math.pow(1.7, lvl - 1));
-        }
+    function updateUI() {
+        document.getElementById('coins').textContent = `${state.coins.toLocaleString('fr-FR')} 🪙`;
+        const tpl = MODELS[(state.modelIndex - 1) % MODELS.length];
+        document.getElementById('model-name').textContent = tpl.name;
 
-        function buyUpgrade(type) {
+        document.getElementById('lvl-brush').textContent = `Niv. ${state.upgrades.brush}`;
+        document.getElementById('lvl-cap').textContent = `Niv. ${state.upgrades.cap} (${getTrayCapacity()})`;
+        document.getElementById('lvl-value').textContent = `Niv. ${state.upgrades.value}`;
+
+        ['brush', 'cap', 'value'].forEach(type => {
             const cost = getUpgradeCost(type);
-            if (state.coins >= cost) {
-                state.coins -= cost;
-                state.upgrades[type]++;
-                updateUI();
-                saveGame();
-            }
+            const btn = document.getElementById('btn-' + type);
+            btn.textContent = `${cost.toLocaleString('fr-FR')} 🪙`;
+            btn.disabled = state.coins < cost;
+        });
+
+        renderScene();
+    }
+
+    function tickJet() {
+        const left = Math.ceil((jetReady - Date.now()) / 1000), btn = document.getElementById('jet-btn');
+        btn.disabled = left > 0;
+        document.getElementById('jet-label').textContent = left > 0 ? `Jet d'eau (${left} s)` : "Jet d'eau";
+        if (left > 0) setTimeout(tickJet, 250);
+    }
+
+    function togglePause() {
+        isPaused = !isPaused;
+        document.getElementById('pause-overlay').style.display = isPaused ? 'flex' : 'none';
+        document.getElementById('pause-btn').innerHTML = MT.icon(isPaused ? 'play' : 'pause');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.opacity = 1;
+        setTimeout(() => { t.style.opacity = 0; }, 1800);
+    }
+
+    function saveGame() {
+        localStorage.setItem('brickWorkshopStudioSave', JSON.stringify(state));
+    }
+
+    let resetSure = false;
+    function resetGame() {
+        const b = document.querySelector('.reset-link');
+        if (!resetSure) {
+            resetSure = true; b.classList.add('sure'); b.textContent = 'Tout effacer ? Touche encore';
+            setTimeout(() => { resetSure = false; b.classList.remove('sure'); b.textContent = 'Réinitialiser'; }, 4000);
+            return;
         }
+        localStorage.removeItem('brickWorkshopStudioSave');
+        location.reload();
+    }
 
-        function updateUI() {
-            document.getElementById('coins').textContent = state.coins;
-            document.getElementById('model-num').textContent = state.modelIndex;
-
-            COLORS.forEach(c => {
-                document.getElementById('count-' + c).textContent = state.inventory[c];
-            });
-
-            ['brush', 'auto', 'value'].forEach(type => {
-                const cost = getUpgradeCost(type);
-                document.getElementById('lvl-' + type).textContent = 'Niv. ' + state.upgrades[type];
-                const btn = document.getElementById('btn-' + type);
-                btn.textContent = cost + ' 🪙';
-                btn.disabled = state.coins < cost;
-            });
+    function init() {
+        const saved = localStorage.getItem('brickWorkshopStudioSave');
+        if (saved) {
+            try {
+                const d = JSON.parse(saved);
+                state = Object.assign(state, d);
+                state.inventory = Object.assign({ red: 0, yellow: 0, blue: 0, white: 0, special: 0 }, d.inventory);
+                state.upgrades = Object.assign({ brush: 1, cap: 1, value: 1 }, d.upgrades);
+                if (!Array.isArray(state.blocks)) state.blocks = [];
+            } catch (e) {}
         }
-
-        /* Hauteur du jeu = hauteur réelle de l'écran. En mode « site pour ordinateur », pwa.js met un zoom sur body :
-           100dvh était alors multiplié par ce zoom et le bas du jeu (bacs, brique, améliorations) sortait de l'écran. */
-        function fitHeight() {
-            const z = parseFloat(document.body.style.zoom) || 1;
-            document.body.style.height = (innerHeight / z) + 'px';
+        if (!state.blocks || state.blocks.length === 0) {
+            generateModel();
         }
-        addEventListener('resize', () => setTimeout(fitHeight, 50));
-        addEventListener('load', fitHeight);
-        setTimeout(fitHeight, 300);
-        fitHeight();
-        window.save = saveGame;
-        initGame();
-    </script>
+        spawnDirtyBrick();
+        updateUI();
+    }
+
+    /* Tout tient dans l'écran : la hauteur vient de innerHeight / zoom (le mode ordinateur de Brave met un zoom sur body,
+       et 100vh/100dvh était alors multiplié par ce zoom). L'atelier prend la place qui reste, en gardant ses proportions. */
+    function fitLayout() {
+        const z = parseFloat(document.body.style.zoom) || 1, H = innerHeight / z;
+        document.body.style.height = H + 'px';
+        const shell = document.querySelector('.app-shell'), card = document.querySelector('.workbench-card');
+        const cs = getComputedStyle(shell);
+        let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), n = 0;
+        for (const el of shell.children) { if (el !== card) used += el.offsetHeight; n++; }
+        used += (n - 1) * parseFloat(cs.rowGap || cs.gap || 0);
+        const innerW = shell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const h = Math.max(200, Math.min(H - used, innerW * 1.02));
+        card.style.height = h + 'px'; card.style.width = (h / 1.02) + 'px';
+        const k = Math.min(3, Math.max(1, (window.devicePixelRatio || 1) * (h / LH) * z));
+        canvas.width = Math.round(LW * k); canvas.height = Math.round(LH * k);
+        renderScene();
+    }
+    addEventListener('resize', () => setTimeout(fitLayout, 50));
+    addEventListener('load', fitLayout);
+    setTimeout(fitLayout, 300);
+
+    window.save = saveGame; // pwa.js l'appelle avant un rechargement
+    init();
+    fitLayout();
+</script>
 </body>
 </html>

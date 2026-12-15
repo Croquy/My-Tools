@@ -8,8 +8,8 @@
   "scope": "./brick-workshop.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#2c1e16",
-  "theme_color": "#3d2b20",
+  "background_color": "#13151a",
+  "theme_color": "#13151a",
   "icons": [
     {
       "src": "../icons/brick-workshop-192.png",
