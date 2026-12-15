@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34425e"/><stop offset="1" stop-color="#121722"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#4fd8ff" stop-opacity=".45"/><stop offset="1" stop-color="#4fd8ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a98059"/><stop offset="1" stop-color="#5b4129"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="250" r="230" fill="url(#glow)"/>
+  <g id="art" stroke-linejoin="round" stroke-linecap="round">
+    <!-- gemme -->
+    <g stroke="#0a1c3a" stroke-width="9">
+      <path d="M190 138 L322 138 L366 204 L256 372 L146 204 Z" fill="#2a9be8"/>
+      <path d="M190 138 L322 138 L298 204 L214 204 Z" fill="#c4f4ff"/>
+      <path d="M190 138 L146 204 L214 204 Z" fill="#7fe3ff"/>
+      <path d="M322 138 L366 204 L298 204 Z" fill="#58b8ff"/>
+      <path d="M146 204 L214 204 L256 372 Z" fill="#33a9f0"/>
+      <path d="M214 204 L298 204 L256 372 Z" fill="#1f84e0"/>
+      <path d="M298 204 L366 204 L256 372 Z" fill="#1766c8"/>
+    </g>
+    <path d="M205 158 L236 158" stroke="#fff" stroke-width="10" opacity=".85"/>
+    <!-- morceaux de roche -->
+    <g stroke="#1b130c" stroke-width="9">
+      <path d="M36 440 L58 350 L128 312 L196 338 L262 396 L248 440 Z" fill="url(#rk)"/>
+      <path d="M58 350 L128 312 L150 352 L112 392 Z" fill="#c29c72" stroke-width="0"/>
+      <path d="M258 440 L276 380 L344 338 L420 322 L474 376 L478 440 Z" fill="url(#rk)"/>
+      <path d="M344 338 L420 322 L430 368 L372 380 Z" fill="#c29c72" stroke-width="0"/>
+    </g>
+    <path d="M128 312 L150 352 L112 392 L120 428 M420 322 L430 368 L396 400 L404 436" stroke="#2a1d12" stroke-width="6" fill="none"/>
+    <!-- éclats projetés -->
+    <path d="M96 280 L118 262 L128 286 Z M404 272 L430 256 L432 284 Z" fill="#8a6743" stroke="#1b130c" stroke-width="6"/>
+    <!-- étincelles -->
+    <g fill="#ffd24a">
+      <path d="M92 150 L102 176 L128 186 L102 196 L92 222 L82 196 L56 186 L82 176 Z" transform="translate(0,-34) scale(.9)"/>
+      <path d="M420 96 L432 128 L464 140 L432 152 L420 184 L408 152 L376 140 L408 128 Z"/>
+      <path d="M450 232 L456 248 L472 254 L456 260 L450 276 L444 260 L428 254 L444 248 Z"/>
+    </g>
+  </g>
+</svg>
