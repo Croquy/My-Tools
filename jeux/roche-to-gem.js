@@ -186,7 +186,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
     /* --- apparition d'une roche au bout du tuyau --- */
     function makeRock(tier, x, y, shiny) {
-      const r = 14 + tier * .9;
+      const r = (14 + tier * .9) * 1.1;                 // un peu plus grosses qu'avant : le dessin est maintenant calé sur la forme, il paraissait trop petit sinon
       const body = Bodies.polygon(x, y, 7, r, {
         friction: .7, frictionStatic: 1, restitution: .15, density: .002, frictionAir: .008,
         collisionFilter: { category: CAT.ROCK, mask: CAT.STATIC | CAT.ROCK | CAT.PISTON }
@@ -406,8 +406,13 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         for (const rk of sim.rocks.slice()) {
           const p = rk.body.position;
           if (!rk.dup && rk.py < G.ringY && p.y >= G.ringY && Math.abs(p.x - G.pipeX) < 36) {
-            rk.dup = true; const c = makeRock(rk.tier, p.x + (rng() < .5 ? -11 : 11), p.y, rk.shiny); c.dup = true;
-            Body.setVelocity(c.body, { x: (rng() - .5) * 1.5, y: rk.body.velocity.y });
+            /* Les deux roches côte à côte, sans se chevaucher : une jumelle posée à 11 px de l'original l'enfonçait dans celui-ci, et la
+               physique les repoussait si fort qu'elles étaient éjectées (vu avec le portique x2). */
+            rk.dup = true; const gap = rk.r * 2 + 4, vy = rk.body.velocity.y;
+            const c = makeRock(rk.tier, p.x + gap / 2, p.y, rk.shiny); c.dup = true;
+            Body.setPosition(rk.body, { x: p.x - gap / 2, y: p.y });
+            Body.setVelocity(rk.body, { x: -.15, y: vy }); Body.setVelocity(c.body, { x: .15, y: vy });
+            Body.setAngularVelocity(rk.body, 0); Body.setAngularVelocity(c.body, 0);
             sim.events.push({ k: 'ring', x: p.x, y: G.ringY });
           }
         }
@@ -417,9 +422,17 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       const dps = crushDps(state.lv.crush);
       for (const rock of sim.rocks.slice()) {
         const p = rock.body.position;
-        if (p.x < -20 || p.x > W + 20 || p.y > H + 20 || p.y < 100) { Composite.remove(world, rock.body); sim.rocks.splice(sim.rocks.indexOf(rock), 1); continue; }
-        if (p.x > G.xRet + 12 && p.y > G.shelfY - 60 && p.y < G.shelfY + 5) {            // garde-fou : roche coincée contre le mur, derrière la tête
-          Composite.remove(world, rock.body); sim.rocks.splice(sim.rocks.indexOf(rock), 1); continue;
+        /* Une roche ne disparaît jamais (seul le broyeur la supprime) : si elle sort de la carte ou passe derrière la tête du piston,
+           on la remet devant la tête, en l'air, au-dessus de la pile. Avant, ces roches étaient effacées (3 % des roches lâchées) et,
+           comme le jeu repose sur des roches qui s'entrechoquent, il en tombait encore moins. */
+        const lostRock = p.x < -20 || p.x > W + 20 || p.y > H + 20 || p.y < 100;
+        const behindHead = p.x > G.xRet + 12 && p.y > G.shelfY - 60 && p.y < G.shelfY + 5;
+        if (lostRock || behindHead) {
+          const hx = sim.headX === undefined ? G.xRet : sim.headX;
+          sim.relocated = (sim.relocated || 0) + 1;
+          Body.setPosition(rock.body, { x: Math.max(G.ledgeX + 30, hx - 30 - rng() * 20), y: G.shelfY - 120 });
+          Body.setVelocity(rock.body, { x: 0, y: 0 }); Body.setAngularVelocity(rock.body, 0);
+          continue;
         }
         if (p.x < G.ledgeX && p.y > G.crushY - 62 && p.y < G.crushY + 6) {
           rock.hp -= dps * dt;

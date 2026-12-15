@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.2.1';
+const VERSION = '2.2.2';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -141,7 +141,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.2.1"></script>
+<script src="roche-to-gem.js?v=2.2.2"></script>
 <script>
 (function () {
 'use strict';
@@ -255,22 +255,22 @@ function buildBg() {
   c.restore();
   // ombre intérieure douce, trait de contour plum
   const P = cavityPoly(); const path = () => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
-  path(); c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = 'rgba(150,70,110,.22)'; c.stroke();
   // bordure de mousse menthe : petites bosses du côté mur, le long de tout le contour
   const mr = lcg(21);
   for (let i = 0; i < P.length; i++) {
     const p0 = P[i], p1 = P[(i + 1) % P.length], dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy), nx = dy / len, ny = -dx / len;
     for (let d = 0; d < len; d += 5.5) {
-      const ox = p0[0] + dx / len * d, oy = p0[1] + dy / len * d, off = 1 + mr() * 3, r = 3.2 + mr() * 2.8;
+      const ox = p0[0] + dx / len * d, oy = p0[1] + dy / len * d, r = 3.2 + mr() * 2.8, off = r * .85 + mr() * 1.2;   // centre assez loin du bord pour que la bosse reste hors du puits
+      
       c.fillStyle = '#74c9a8'; c.beginPath(); c.arc(ox + nx * off, oy + ny * off + 1.2, r + .8, 0, 6.3); c.fill();
     }
     for (let d = 0; d < len; d += 5.5) {
-      const ox = p0[0] + dx / len * d, oy = p0[1] + dy / len * d, off = 1 + mr() * 3, r = 3.2 + mr() * 2.8;
+      const ox = p0[0] + dx / len * d, oy = p0[1] + dy / len * d, r = 3.2 + mr() * 2.8, off = r * .85 + mr() * 1.2;   // centre assez loin du bord pour que la bosse reste hors du puits
+      
       c.fillStyle = '#A8E6CF'; c.beginPath(); c.arc(ox + nx * off, oy + ny * off, r, 0, 6.3); c.fill();
       c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(ox + nx * off - 1, oy + ny * off - 1.3, r * .4, 0, 6.3); c.fill();
     }
   }
-  path(); c.lineWidth = 2; c.strokeStyle = 'rgba(90,45,82,.45)'; c.stroke();
   // fleurs et champignons posés sur la mousse : bord haut (à gauche du tuyau) et sol
   const PETAL = ['#ffb7d5', '#ffffff', '#ffe08a', '#d9c6ff', '#ffb3a1'];
   [[30, 166, 'f', 0], [52, 167, 'm', 13], [76, 166, 'f', 1], [100, 167, 'm', 10], [124, 166, 'f', 2], [330, 166, 'f', 3]].forEach(d => d[2] === 'f' ? flower(c, d[0], d[1], 5.2, PETAL[d[3]], '#ffcf5a') : mushroom(c, d[0], d[1], d[3], d[0] > 80 ? '#ffb3a1' : '#ff9db8'));
@@ -315,6 +315,9 @@ function gem(x, y, s, col) {                   // éclat de gemme à facettes
   ctx.beginPath(); ctx.moveTo(0, .1 * s); ctx.lineTo(s * .62, s * .85); ctx.lineTo(0, s * .85); ctx.closePath(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill();
   ctx.restore();
 }
+/* Taille du dessin de chaque roche par rapport à sa forme de collision : mesurée sur la planche (rayon visible à 95 %), pour que l'image
+   ne dépasse plus du corps physique (avant : 40 % de plus, d'où des roches qui « rentraient dans le décor »). */
+const ROCK_K = [1.12, .98, .92, .9, .89, 1, .99, .95, .88, .85];
 function rockSprite(tier, x, y, size, ang) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   if (atlasOk) ctx.drawImage(atlas, (tier % 5) * ATLAS.cell, Math.floor(tier / 5) * ATLAS.cell, ATLAS.cell, ATLAS.cell, -size / 2, -size / 2, size, size);
@@ -414,7 +417,7 @@ function drawRocks(t) {
     let jx = 0, jy = 0;
     if (dmg > 0 && p.y > G.crushY - 62) { jx = Math.sin(t * 90 + r.body.id) * dmg * 1.6; jy = Math.cos(t * 77) * dmg * 1.2; }
     ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x + jx, p.y + r.r * .8, r.r * .9, r.r * .3, 0, 0, 6.3); ctx.fill();
-    rockSprite(r.tier, p.x + jx, p.y + jy, r.r * 2.8, r.body.angle);
+    rockSprite(r.tier, p.x + jx, p.y + jy, r.r * 2 * ROCK_K[r.tier], r.body.angle);
     if (r.shiny) {                                                          // brillante : halo et étincelles, vaut 3 fois plus
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const hg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, r.r * 1.9);
       hg.addColorStop(0, 'rgba(255,245,200,.6)'); hg.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = hg; ctx.fillRect(p.x - r.r * 2, p.y - r.r * 2, r.r * 4, r.r * 4); ctx.restore();
