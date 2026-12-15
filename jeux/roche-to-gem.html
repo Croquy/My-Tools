@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.2.0';
+const VERSION = '2.2.1';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -53,6 +53,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .upg .ico{position:absolute;left:-13px;top:-13px;width:28px;height:28px;border-radius:50%;background:linear-gradient(#fffaf0,#f2e6ff);border:3px solid #fff;box-shadow:0 2px 0 rgba(90,45,82,.5);display:flex;align-items:center;justify-content:center}
 .upg .ico .sp{--s:22px}
 .upg .lv{position:absolute;right:-9px;top:-11px;min-width:21px;height:21px;padding:0 4px;border-radius:11px;background:linear-gradient(#fff0b8,#ffd66b);color:#7a4a12;border:2px solid #fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(150,95,20,.5)}
+.upg.no{background:linear-gradient(#e0dce6 0%,#c3bccd 48%,#aaa2b8 52%,#9a92aa 100%);box-shadow:0 3px 0 rgba(90,70,100,.4),0 5px 6px rgba(90,45,82,.12),inset 0 -2px 0 rgba(60,40,80,.15)}
+.upg.no .ico{filter:grayscale(.85) opacity(.85)}
+.upg.no .pr,.upg.no .nm{color:#5f4f70;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.upg.no .bar{position:absolute;left:9px;right:9px;bottom:-9px;height:6px;border-radius:3px;border:2px solid #fff;box-shadow:0 2px 0 rgba(90,45,82,.35);background:linear-gradient(90deg,#ffd45a calc(var(--f,0) * 100%),rgba(255,255,255,.55) 0)}
+.upg .bar{display:none}.upg.no .bar{display:block}
 .upg.ok{background:linear-gradient(#a8f7d3 0%,#46d69c 48%,#1fb383 52%,#14946d 100%);animation:pulse 1.4s ease-in-out infinite}
 .upg.max{background:linear-gradient(#ffeeb0,#ffc94d 52%,#e6a92a);filter:saturate(.8)}
 .upg.pop{animation:pop .3s}
@@ -97,10 +102,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
     <div class="money"><i class="sp" style="--c:0;--r:0;--s:24px"></i><span id="money">0</span></div>
     <div class="gems"><i class="sap"></i><span id="gems">0</span></div>
   </div>
-  <button class="upg" data-k="ore" style="left:150px;top:130px"><span class="ico"><i class="sp" style="--c:2;--r:0"></i></span><span class="nm">Minerai</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">20</span></span><span class="lv">1</span></button>
-  <button class="upg" data-k="piston" style="left:270px;top:308px"><span class="ico"><i class="sp" style="--c:0;--r:1"></i></span><span class="nm">Piston</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="lv">1</span></button>
-  <button class="upg" data-k="crush" style="left:170px;top:412px"><span class="ico"><i class="sp" style="--c:1;--r:1"></i></span><span class="nm">Broyeur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">18</span></span><span class="lv">1</span></button>
-  <button class="upg" data-k="robot" style="left:262px;top:598px"><span class="ico"><i class="sp" style="--c:2;--r:1"></i></span><span class="nm">Robots</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">25</span></span><span class="lv">1</span></button>
+  <button class="upg" data-k="ore" style="left:150px;top:130px"><span class="ico"><i class="sp" style="--c:2;--r:0"></i></span><span class="nm">Minerai</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">20</span></span><span class="bar"></span><span class="lv">1</span></button>
+  <button class="upg" data-k="piston" style="left:270px;top:308px"><span class="ico"><i class="sp" style="--c:0;--r:1"></i></span><span class="nm">Piston</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
+  <button class="upg" data-k="crush" style="left:170px;top:412px"><span class="ico"><i class="sp" style="--c:1;--r:1"></i></span><span class="nm">Broyeur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">18</span></span><span class="bar"></span><span class="lv">1</span></button>
+  <button class="upg" data-k="robot" style="left:262px;top:598px"><span class="ico"><i class="sp" style="--c:2;--r:1"></i></span><span class="nm">Robots</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">25</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="visitor" id="visitor" aria-label="Bonus"></button>
   <div class="info" id="info"></div>
   <div class="ver" id="ver"></div>
@@ -136,7 +141,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.2.0"></script>
+<script src="roche-to-gem.js?v=2.2.1"></script>
 <script>
 (function () {
 'use strict';
@@ -627,7 +632,10 @@ function drawRing(t) {                                                         /
   ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, y, 4, x, y, 52); gl.addColorStop(0, 'rgba(255,225,160,' + (.5 + .2 * pu).toFixed(2) + ')'); gl.addColorStop(1, 'rgba(255,170,220,0)');
   ctx.fillStyle = gl; ctx.fillRect(x - 60, y - 50, 120, 100); ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = bg; rrect(x - 40, y - 9, 80, 18, 9); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
-  for (const sx of [-1, 1]) { flower(ctx, x + sx * 40, y + 12, 5, sx < 0 ? '#ffc2dd' : '#cfeeff', '#ffd66b'); }
+  for (const sx of [-1, 1]) {                                                       // deux grandes fleurs aux extrémités : elles couvrent toute la hauteur du côté et débordent
+    const sway = Math.sin(t * 2 + sx) * .6, r = 9;
+    flower(ctx, x + sx * 42 + sway * .4, y + r * 1.5 + 1, r, sx < 0 ? '#ffc2dd' : '#cfeeff', '#ffd66b');
+  }
   ctx.font = '900 15px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = PLUM; ctx.lineJoin = 'round'; ctx.strokeText('x2', x, y + 5.5); ctx.fillStyle = '#fff'; ctx.fillText('x2', x, y + 5.5);
   ctx.fillStyle = 'rgba(255,255,255,.7)'; rrect(x - 40, y + 14, 80 * Math.min(1, game.ring / RTG.RING_LIFE), 3, 1.5); ctx.fill();   // temps restant
   ctx.restore();
@@ -718,6 +726,7 @@ function updateUi() {
     setText(b.lv, 'l' + k, S.lv[k]);
     const st = mx ? 'max' : game.canBuy(k) ? 'ok' : 'no';
     if (last['s' + k] !== st) { last['s' + k] = st; b.el.className = 'upg ' + st; }
+    if (st === 'no') { const f = Math.floor(Math.min(1, S.money / RTG.cost(k, S.lv[k], S.stage)) * 50) / 50; if (last['f' + k] !== f) { last['f' + k] = f; b.el.style.setProperty('--f', f); } }
   }
   const top = RTG.oreTier(S.stage);
   const nextTier = top < 9 ? 'Niveau suivant : ' + TIERS[top + 1].n : 'Dernier minerai atteint';

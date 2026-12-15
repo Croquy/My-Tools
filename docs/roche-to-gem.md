@@ -184,3 +184,9 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
   elle rebondissait, clignotait et les envoyait voler (mesuré : jusqu'à 40 px par pas, contre 1,9 maintenant). Elle est maintenant un
   corps statique déplacé à la main, comme la tige : elle pousse par correction de pénétration, sans choc. Le dessin lit `headX`.
   Tests : « la tête pousse sans projeter les roches », « course courte », « la tige du piston est pleine ».
+
+## 2.2.1 : boutons non achetables, fleurs du x2, piston
+- **Boutons d'amélioration** : quand on n'a pas assez d'argent, le bouton devient gris lavande, l'icône est désaturée, le texte est prune, et un petit trait jaune sous le bouton se remplit selon argent / prix (variable CSS `--f`). Vert et animé quand on peut payer.
+- **Portique x2** : les deux fleurs des extrémités sont plus grandes (rayon 9) et dépassent la hauteur de la barre.
+- **Piston** : pour la physique, la tête est plus haute que son dessin (`G.plateH` = 74 px, dessin inchangé à 36 px). Avant, une roche poussée pouvait monter sur le bout de la tête et passer derrière ; mesuré : 48 passages en 6 parties de 2,5 min, 0 maintenant (test `piston : une roche poussée ne passe jamais par-dessus…`). Une roche lâchée pile sur la tête peut encore s'y poser un instant, puis glisse : voulu.
+
