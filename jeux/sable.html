@@ -28,6 +28,7 @@ h1{font-size:28px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01e
 canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 10px 24px rgba(20,30,60,.12))}
 .over{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:16px;text-align:center;padding:20px}
 .over.on{display:flex}.over{overflow:hidden}
+.rbb{display:flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;font-size:13px;font-weight:700;border:2px solid transparent;background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(20,30,60,.12)}.rbb i{font-size:18px;line-height:0}.rbb:disabled{opacity:.45}.rbb.main{border-color:var(--acc)}
 .pipeb[hidden]{display:none}.pipeb{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;color:var(--mute);box-shadow:0 2px 6px rgba(20,30,60,.12);white-space:nowrap}.pipeb i{width:11px;height:11px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .conf{position:absolute;inset:0;pointer-events:none}.conf i{position:absolute;top:-12px;width:7px;height:11px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:.2}}
@@ -85,7 +86,7 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.1.2';
+const VERSION = '1.2.0';
 // Double tap : certains navigateurs (Brave, option « forcer le zoom ») zooment malgré le viewport.
 // Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste (les tapes du jeu passent par pointerdown).
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,input,select,textarea,a,label,#inv,#toast'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
@@ -115,7 +116,6 @@ const VERSION = '1.1.2';
 <li><div class="lh"><b>Bloc gelé</b><span class="nv">niveau 101</span></div>il fond quand assez de blocs sont remplis.</li>
 <li><div class="lh"><b>Tableau gelé</b><span class="nv">niveau 141</span></div>une partie du tableau fond de la même façon.</li>
 <li><div class="lh"><b>Bloc mystère</b><span class="nv">niveau 161</span></div>sa couleur est cachée (?) tant que le nombre de blocs indiqué n'est pas rempli.</li>
-<li><div class="lh"><b>Arc-en-ciel</b><span class="nv">niveau 181</span></div>il mange toutes les couleurs.</li>
 <li><div class="lh"><b>Tapis roulant</b><span class="nv">niveau 201</span></div>la rangée du bas avance d'une case à chaque bloc rempli.</li>
 <li><div class="lh"><b>Tuyau</b><span class="nv">niveau 221</span></div>de nouveaux blocs entrent au fil du niveau.</li>
 <li><div class="lh"><b>Sable mouillé</b><span class="nv">niveau 241</span></div>il brille, ne coule pas et reste en tas : va le chercher.</li>
@@ -129,7 +129,7 @@ const VERSION = '1.1.2';
 </ul>
 <p>Il faut au moins <b>4 ★</b> pour débloquer le niveau suivant. Le calendrier et tes propres niveaux restent libres. Pas de chrono.</p>
 <h4>Niveaux difficiles</h4>
-<p>Tous les 10 niveaux, un niveau difficile (la <span class="bf"><i data-ic="flame"></i></span> flamme) : plus grand dessin, plateau plus serré, plus de blocs spéciaux. Le réussir (4 ★ minimum) te donne <b>1 création</b> : un crédit pour fabriquer un niveau avec ta propre image.</p>
+<p>Tous les 10 niveaux, un niveau difficile (la <span class="bf"><i data-ic="flame"></i></span> flamme) : plus grand dessin, plateau plus serré, plus de blocs spéciaux. Le réussir (4 ★ minimum) te donne <b>1 création</b> : un crédit pour fabriquer un niveau avec ta propre image, et <b>1 arc-en-ciel</b> : un bloc joker que tu poses sur une case libre (bouton à côté du compteur de bonus). Il mange toutes les couleurs et ne coûte aucune étoile. Si tu recommences le niveau, il t'est rendu.</p>
 <h4>Encore plus de niveaux</h4>
 <p>Après les 6 premiers, les niveaux sont générés à l'infini, de plus en plus compliqués : blocs de 5 cases, plateaux avec des murs, plus de blocs spéciaux à la fois.</p></div><div class="row" style="margin-top:14px"><button id="reset">Tout effacer et recommencer</button></div></div></div>
 <div class="bar"><i id="pg"></i></div>
@@ -143,7 +143,7 @@ const VERSION = '1.1.2';
 <button id="sh" class="z5"><i data-ic="vibrate"></i>Secouer<em>−1 ★</em></button>
 <button id="tt" class="z4"><i data-ic="shuffle"></i>Mélangeur<em>−2 ★</em></button>
 <button id="tv" class="z1"><i data-ic="spiral"></i>Tornade<em>−3 ★</em></button></div>
-<div class="stat"><p class="help" id="bcnt" style="margin:0">Bonus utilisés : 0</p><div class="pipeb" id="pipeb" hidden></div></div><p class="help" id="hint" style="min-height:1.5em;margin:2px 0 0"></p>
+<div class="stat"><p class="help" id="bcnt" style="margin:0">Bonus utilisés : 0</p><button id="rb" class="rbb" disabled><i data-ic="rainbow"></i><span id="rbn">0</span></button><div class="pipeb" id="pipeb" hidden></div></div><p class="help" id="hint" style="min-height:1.5em;margin:2px 0 0"></p>
 <div class="row nav"><button id="re" aria-label="Recommencer le niveau"><i data-ic="arrow-counter-clockwise"></i><span class="lab"> Recommencer</span></button><button id="pv" aria-label="Niveau précédent"><i data-ic="arrow-left"></i><span class="lab"> Précédent</span></button><label class="go"><span class="lab">Niveau </span><input id="go" type="number" min="1" inputmode="numeric"></label><button id="sk" aria-label="Niveau suivant"><span class="lab">Suivant </span><i data-ic="arrow-right"></i></button></div>
 </main>
 <script>
@@ -621,7 +621,7 @@ function build(R,li,pal,C,Rw,rects,pfs,name,force,holes){const SPc=(th,b)=>li<th
   const out={...(stkC?{sticky:stkC}:{}),n:name,p:pal,m:g.map(r=>r.join('')),b:leg,ice,picIce,ropes:ropes.map(([a,b])=>[a.ch,b.ch]),pf:PF,...(cc&&Object.keys(W).length?{w:W,cc}:{})};
   {const fr=(r,c)=>r>=0&&r<Rw&&c>=0&&c<C&&out.m[r][c]==='.',setm=(r,c,ch)=>{out.m[r]=out.m[r].slice(0,c)+ch+out.m[r].slice(c+1)};
     // Bloc glouton (arc-en-ciel) : mange n'importe quelle couleur. Petit, en plus des blocs prévus : il ne peut que faciliter.
-    if(li>=180&&SPc(180,.45)){const cand=[];for(let r=0;r<Rw;r++)for(let c=0;c<C;c++)if(fr(r,c))cand.push([r,c]);sh(cand);
+    if(false){const cand=[];for(let r=0;r<Rw;r++)for(let c=0;c<C;c++)if(fr(r,c))cand.push([r,c]);sh(cand);
       for(const[r,c]of cand){const two=fr(r,c+1)&&R()<.6,cells=two?[[r,c],[r,c+1]]:[[r,c]];const mv=[[0,1],[0,-1],[1,0],[-1,0]].some(([a,d])=>cells.every(([y,x])=>{const yy=y+a,xx=x+d;return cells.some(q=>q[0]===yy&&q[1]===xx)||fr(yy,xx)}));if(mv){out.glu=[cells];cells.forEach(([y,x])=>setm(y,x,'+'));break}}}
     // Tapis roulant : la rangée du bas avance d'une case à chaque bloc rempli.
     if(li>=200&&SPc(200,.4)){for(let r=Rw-1;r>=Rw-4;r--){let ok=true;for(let c=0;c<C;c++)if(' #PQO'.includes(out.m[r][c]))ok=false;if(ok){out.belt={r,d:R()<.5?1:-1};break}}}
@@ -720,8 +720,8 @@ let li=0;try{li=+localStorage.getItem('sc2-level')||0}catch(e){}
 const dKey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,dIdx=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const rdJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},wrJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let pendSw=[],lastAbs=0,bon=0,pen=0,bst=rdJ('sc2-bon',{});const bKey=()=>custom?(custom.daily?'d'+custom.daily:null):String(li);const NEED=4,sst=()=>'★'.repeat(stars())+'☆'.repeat(5-stars()),stars=()=>Math.max(0,5-pen);
-let sts=rdJ('sc2-stars',{}),cred=+rdJ('sc2-cred',0)||0,bossOk=new Set(rdJ('sc2-boss',[]));const passed=i=>(sts[i]||0)>=NEED||(doneSet.has(i)&&!(i in sts)),maxOpen=()=>{let i=0;while(i<5000&&passed(i))i++;return i};
-function bump(c=1){bon++;pen+=c;bshow()}function bshow(){const e=$('bcnt');if(e)e.textContent=sst()+' · bonus utilisés : '+bon;if($('sk'))lockNav()}
+let sts=rdJ('sc2-stars',{}),cred=+rdJ('sc2-cred',0)||0,rbk=+rdJ('sc2-rb',0)||0,rbSp=0,bossOk=new Set(rdJ('sc2-boss',[]));const passed=i=>(sts[i]||0)>=NEED||(doneSet.has(i)&&!(i in sts)),maxOpen=()=>{let i=0;while(i<5000&&passed(i))i++;return i};
+function bump(c=1){bon++;pen+=c;bshow()}function bshow(){rbUI();const e=$('bcnt');if(e)e.textContent=sst()+' · bonus utilisés : '+bon;if($('sk'))lockNav()}
 function lockNav(){const k=!custom&&!passed(li);$('sk').disabled=k;$('sk').title=k?'Il faut '+NEED+' ★ pour passer au suivant':''}let mine=rdJ('sc2-mine',[]),daily=new Set(rdJ('sc2-daily',[]));
 let doneSet=new Set((()=>{try{return JSON.parse(localStorage.getItem('sc2-done')||'[]')}catch(e){return[]}})()),keys=0,custom=null,TH={},pics,rgb,cnt,tool=null,L,R,Cc,LW,LH,floor,occ,blocks,ropes,parts,total,start,done,drag,finished,shade;
 const rnd=n=>Math.random()*n|0;
@@ -737,7 +737,7 @@ function fit(){if(!LW)return;const z=parseFloat(document.body.style.zoom)||1,W=i
   mn.style.height=H+'px';wr.style.width='10px';let other=0;for(const ch of mn.children){if(ch===wr||ch.hidden||ch.id==='menu')continue;const cs=getComputedStyle(ch);if(cs.position==='fixed'||cs.display==='none')continue;other+=ch.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom)}
   const cs=getComputedStyle(mn),avH=H-other-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4,avW=mn.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);wr.style.width=Math.max(120,Math.min(avW,avH*LW/LH))+'px'}
 addEventListener('resize',()=>fit());addEventListener('DOMContentLoaded',()=>fit());
-function load(){if(!custom&&!GC.has(li)&&!INFO.has(li)&&WK){const want=li;waitUI();ask(li,null,true).then(()=>{if(li===want&&!custom)load()});return}pendSw=[];L=custom||gen(li);setTimeout(()=>{ask(li+1);ask(li+2);if(L.daily){const q=L.daily.split('-').map(Number),n=new Date(q[0],q[1]-1,q[2]+1);if(!isNaN(n))prefetchDay(n)}},300);L.PF=L.pf||(L.f2?{P:L.f,Q:L.f2}:{P:L.f});R=L.m.length;Cc=L.m[0].length;LW=Cc*CS+2*M;LH=R*CS+2*M;
+function load(){if(rbSp&&!finished){rbk+=rbSp;wrJ('sc2-rb',rbk)}rbSp=0;if(!custom&&!GC.has(li)&&!INFO.has(li)&&WK){const want=li;waitUI();ask(li,null,true).then(()=>{if(li===want&&!custom)load()});return}pendSw=[];L=custom||gen(li);setTimeout(()=>{ask(li+1);ask(li+2);if(L.daily){const q=L.daily.split('-').map(Number),n=new Date(q[0],q[1]-1,q[2]+1);if(!isNaN(n))prefetchDay(n)}},300);L.PF=L.pf||(L.f2?{P:L.f,Q:L.f2}:{P:L.f});R=L.m.length;Cc=L.m[0].length;LW=Cc*CS+2*M;LH=R*CS+2*M;
   cv.width=LW*2;cv.height=LH*2;fit();
   floor=new Uint8Array(R*Cc);occ=new Int32Array(R*Cc);blocks=[];const by={};const rect={};
   for(let r=0;r<R;r++)for(let c=0;c<Cc;c++){const ch=L.m[r][c];if(L.PF[ch]){const q=rect[ch]||(rect[ch]={r0:99,c0:99,r1:-1,c1:-1});q.r0=Math.min(q.r0,r);q.c0=Math.min(q.c0,c);q.r1=Math.max(q.r1,r);q.c1=Math.max(q.c1,c);continue}
@@ -823,7 +823,7 @@ function update(dt,now){gAcc+=dt;let gs_=0;while(gAcc>=40&&gs_<3){gAcc-=40;gs_++
   if(fin){done+=fin;for(const x of blocks)if(x.lock&&keys>=x.lock){x.lock=0;x.unl=now}for(const P of pics)if(P.ice)P.ice=Math.max(0,P.ice-fin);for(const b of blocks)if(b.myst&&b.st==='live'){b.myst=Math.max(0,b.myst-fin);if(!b.myst)b.rev=now}for(const b of blocks)if(b.ice&&b.st==='live'){b.ice=Math.max(0,b.ice-fin);if(!b.ice){b.st='fade';b.t=now;b.wasIce=1}}reocc();
     if(drag&&drag.gr.some(b=>b.st!=='live'))drag=null}
   for(const b of blocks)if(b.st==='fade'&&now-b.t>400)b.st='gone';
-  if(!INF&&!finished&&total===0&&!parts.length){finished=true;{const k=bKey();if(k!=null){bst[k]=k in bst?Math.min(bst[k],bon):bon;wrJ('sc2-bon',bst);sts[k]=Math.max(sts[k]||0,stars());wrJ('sc2-stars',sts)}}if(!custom){doneSet.add(li);wrJ('sc2-done',[...doneSet])}else if(custom.daily){daily.add(custom.daily);wrJ('sc2-daily',[...daily])}else if(custom.mineId){const it=mine.find(m=>m.id===custom.mineId);if(it){it.done=1;wrJ('sc2-mine',mine)}}const ok=custom||stars()>=NEED;let gain=0;if(!custom&&BOSS(li)&&stars()>=NEED&&!bossOk.has(li)){bossOk.add(li);cred++;gain=1;wrJ('sc2-boss',[...bossOk]);wrJ('sc2-cred',cred)}$('ovb').textContent=!ok?'Rejouer':nextDay()?'Jour suivant':'Niveau suivant';$('ovs').textContent=`${L.n} : plus un grain, ${sst()}. `+(ok?'Prends ton temps pour le suivant.':`Il faut ${NEED} ★ minimum pour passer au suivant : retente avec moins de bonus.`);if(gain)$('ovs').textContent+=` Niveau difficile réussi : +1 création (tu en as ${cred}).`;$('ov').classList.add('on');confetti(stars()===5);lockNav()}
+  if(!INF&&!finished&&total===0&&!parts.length){finished=true;{const k=bKey();if(k!=null){bst[k]=k in bst?Math.min(bst[k],bon):bon;wrJ('sc2-bon',bst);sts[k]=Math.max(sts[k]||0,stars());wrJ('sc2-stars',sts)}}if(!custom){doneSet.add(li);wrJ('sc2-done',[...doneSet])}else if(custom.daily){daily.add(custom.daily);wrJ('sc2-daily',[...daily])}else if(custom.mineId){const it=mine.find(m=>m.id===custom.mineId);if(it){it.done=1;wrJ('sc2-mine',mine)}}const ok=custom||stars()>=NEED;let gain=0;if(!custom&&BOSS(li)&&stars()>=NEED&&!bossOk.has(li)){bossOk.add(li);cred++;rbk++;gain=1;wrJ('sc2-boss',[...bossOk]);wrJ('sc2-cred',cred);wrJ('sc2-rb',rbk);rbUI()}$('ovb').textContent=!ok?'Rejouer':nextDay()?'Jour suivant':'Niveau suivant';$('ovs').textContent=`${L.n} : plus un grain, ${sst()}. `+(ok?'Prends ton temps pour le suivant.':`Il faut ${NEED} ★ minimum pour passer au suivant : retente avec moins de bonus.`);if(gain)$('ovs').textContent+=` Niveau difficile réussi : +1 création (tu en as ${cred}) et +1 arc-en-ciel (tu en as ${rbk}).`;$('ov').classList.add('on');confetti(stars()===5);lockNav()}
   hud()}
 function blockPath(b,ins,rad){ctx.beginPath();const has=(a,d)=>b.cells.some(([p,q])=>p===a&&q===d);
   for(const[r,c]of b.cells){const U=has(r-1,c),Dn=has(r+1,c),Lf=has(r,c-1),Rt=has(r,c+1),x=M+c*CS+b.ox,y=M+r*CS+b.oy;
@@ -927,7 +927,7 @@ function draw(now){ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,LW,LH);
     const[x,y]=at(k),[x2,y2]=at(Math.max(0,k-.07)),r=1.7*(1-k*.45);ctx.fillStyle=shade[p.c][p.s];ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(x2,y2,r*.8,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
   if(pipe)drawPipe(now);drawFx(now)}
 function loc(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*LW,y:(e.clientY-r.top)/r.height*LH}}
-cv.addEventListener('pointerdown',e=>{if(finished)return;const{x,y}=loc(e),r=Math.floor((y-M)/CS),c=Math.floor((x-M)/CS);if(r<0||r>=R||c<0||c>=Cc)return;const o=occ[r*Cc+c];if(!o)return;const b=blocks[o-1];if(b.ice)return;
+cv.addEventListener('pointerdown',e=>{if(finished)return;const{x,y}=loc(e),r=Math.floor((y-M)/CS),c=Math.floor((x-M)/CS);if(r<0||r>=R||c<0||c>=Cc)return;if(tool==='rb'){placeRb(r,c);return}const o=occ[r*Cc+c];if(!o)return;const b=blocks[o-1];if(b.ice)return;
   if(tool){useTool(b);return}
   drag={gr:group(b),x,y,dr:0,dc:0};{const t=performance.now();drag.gr.forEach(x=>{if(!x.armed)x.armT=t;x.armed=true;x.armT=t})}cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const p=loc(e),tr=Math.round((p.y-drag.y)/CS),tc=Math.round((p.x-drag.x)/CS);
@@ -968,9 +968,14 @@ function useTool(b){const now=performance.now();if(b.myst)return;
     nb.forEach((x,i)=>{x.cap=x.caps[0];const g=i===0?b.got-Math.floor(b.got*(1-best[0].length/n)):Math.floor(b.got*best[1].length/n);x.got=x.shown=Math.min(x.cap,g)});
     blocks.splice(blocks.indexOf(b),1,...nb);ropes=ropes.filter(([x,y])=>x!==b&&y!==b);reocc()}
   if(used)bump(tool==='vac'?3:1);setTool(null)}
-function setTool(t){tool=t;for(const[id,k]of[['tv','vac'],['tf','fill'],['tc','cut']])$(id).classList.toggle('main',tool===k);$('hint').textContent=tool?{vac:'Touche un bloc : la tornade emporte toute sa couleur du tableau.',fill:'Touche un bloc : il se remplit d\'un coup.',cut:'Touche un bloc : il est coupé en deux. Recoupe si besoin.'}[tool]:'';}
+function rbUI(){const n=$('rbn');if(!n)return;n.textContent=rbk;const b=$('rb');b.disabled=rbk<=0||INF;b.setAttribute('aria-label','Bloc arc-en-ciel : '+rbk+' en réserve')}
+function placeRb(r,c){if(rbk<=0||INF||!floor[r*Cc+c]||occ[r*Cc+c]){$('hint').textContent=rbk<=0?'Plus d\'arc-en-ciel : gagne un niveau difficile.':'Il faut une case libre.';return}
+  const sz=blocks.filter(b=>!b.glu&&b.st!=='queue').length||1,cap=Math.max(45,Math.round(start/sz));
+  const b={ch:'*r'+Date.now(),glu:1,ax:null,key:0,lock:0,myst:0,cells:[[r,c]],seq:[-1],c:-1,ice:0,armed:true,armT:performance.now(),got:0,shown:0,st:'live',ox:0,oy:0,t:0,caps:[cap],bases:[cap],cap,base:cap};
+  blocks.push(b);reocc();rbk--;rbSp++;wrJ('sc2-rb',rbk);rbUI();setTool(null);boing('rb')}
+function setTool(t){tool=t;for(const[id,k]of[['tv','vac'],['tf','fill'],['tc','cut'],['rb','rb']])$(id).classList.toggle('main',tool===k);$('hint').textContent=tool?{vac:'Touche un bloc : la tornade emporte toute sa couleur du tableau.',fill:'Touche un bloc : il se remplit d\'un coup.',cut:'Touche un bloc : il est coupé en deux. Recoupe si besoin.',rb:'Touche une case libre : un bloc arc-en-ciel y apparaît. Il mange toutes les couleurs, sans perdre d\'étoile.'}[tool]:'';}
 function save(){try{localStorage.setItem('sc2-level',li)}catch(e){}}
-$('sh').onclick=shake;$('tt').onclick=tornado;$('tv').onclick=()=>setTool(tool==='vac'?null:'vac');$('tf').onclick=()=>setTool(tool==='fill'?null:'fill');$('tc').onclick=()=>setTool(tool==='cut'?null:'cut');$('re').onclick=load;const CAL_GRACE=6;function playableDays(now=new Date()){const L=[];if(now.getDate()<=CAL_GRACE){const pm=new Date(now.getFullYear(),now.getMonth(),0);for(let d=1;d<=pm.getDate();d++)L.push(new Date(pm.getFullYear(),pm.getMonth(),d))}for(let d=1;d<=now.getDate();d++)L.push(new Date(now.getFullYear(),now.getMonth(),d));return L}
+$('sh').onclick=shake;$('tt').onclick=tornado;$('tv').onclick=()=>setTool(tool==='vac'?null:'vac');$('tf').onclick=()=>setTool(tool==='fill'?null:'fill');$('tc').onclick=()=>setTool(tool==='cut'?null:'cut');$('rb').onclick=()=>setTool(tool==='rb'?null:'rb');$('re').onclick=load;const CAL_GRACE=6;function playableDays(now=new Date()){const L=[];if(now.getDate()<=CAL_GRACE){const pm=new Date(now.getFullYear(),now.getMonth(),0);for(let d=1;d<=pm.getDate();d++)L.push(new Date(pm.getFullYear(),pm.getMonth(),d))}for(let d=1;d<=now.getDate();d++)L.push(new Date(now.getFullYear(),now.getMonth(),d));return L}
 const nextDay=()=>{if(!custom||!custom.daily)return null;const L=playableDays(),i=L.findIndex(d=>dKey(d)===custom.daily),ord=i<0?L:L.slice(i+1).concat(L.slice(0,i));for(const dt of ord)if(!daily.has(dKey(dt)))return dt;return null};
 const next=()=>{if(!custom&&!passed(li)){load();return}const nd=nextDay();if(nd){save();openDaily(nd);return}if(custom)custom=null;else li++;save();load()};$('sk').onclick=next;
 function dailyLevel(d=new Date()){const lv={...genDay(d)};const ds=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});lv.n=(dKey(d)===dKey(new Date())?'Niveau du jour · '+ds:'Jour du '+ds)+' · '+lv.n;lv.daily=dKey(d);return lv}
@@ -1017,7 +1022,7 @@ function renderMenu(){mq=mq.filter(e=>e[0]>=1e6);wq=wq.filter(j=>{const keepJ=j.
 function openMenu(){renderExtra();$('infrec').textContent=infBest?'record '+infBest:'';mPage=Math.floor((custom?maxOpen():li)/PG);renderPager();renderMenu();$('menu').hidden=false;pumpMenu();setTimeout(()=>{$('mclose').focus()},0)}
 function closeMenu(){$('menu').hidden=true;$('mn').focus()}
 $('mn').onclick=openMenu;const calShow=v=>{$('cal').hidden=!v;if(v){renderCal();pumpMenu()}$('calt').setAttribute('aria-expanded',v);if(v)mkShow(false)},mkShow=v=>{$('mk').hidden=!v;$('crt').setAttribute('aria-expanded',v);if(v)calShow(false)};$('calt').onclick=()=>calShow($('cal').hidden);$('crt').onclick=()=>mkShow($('mk').hidden);$('calb').onclick=()=>{openMenu();calShow(true);setTimeout(()=>$('calt').scrollIntoView({block:'start'}),30)};$('reset').onclick=()=>{const b=$('reset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sûr ? Touche encore : progression ET niveaux perso effacés';clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.sure;b.textContent='Tout effacer et recommencer'},4000);return}
-  try{['sc2-level','sc2-done','sc2-daily','sc2-mine','sc2-bon','sc2-stars','sc2-cred','sc2-boss'].forEach(k=>localStorage.removeItem(k))}catch(e){}doneSet=new Set();bst={};sts={};daily=new Set();mine=[];cred=0;bossOk=new Set();custom=null;li=0;delete b.dataset.sure;b.textContent='Tout effacer et recommencer';try{save()}catch(e){}load();closeMenu()};$('mclose').onclick=closeMenu;$('mrefresh').onclick=()=>MT.refresh();$('infb').onclick=startInf;
+  try{['sc2-level','sc2-done','sc2-daily','sc2-mine','sc2-bon','sc2-stars','sc2-cred','sc2-rb','sc2-boss'].forEach(k=>localStorage.removeItem(k))}catch(e){}doneSet=new Set();bst={};sts={};daily=new Set();mine=[];cred=0;rbk=0;bossOk=new Set();custom=null;li=0;delete b.dataset.sure;b.textContent='Tout effacer et recommencer';try{save()}catch(e){}load();closeMenu()};$('mclose').onclick=closeMenu;$('mrefresh').onclick=()=>MT.refresh();$('infb').onclick=startInf;
 $('menu').onclick=e=>{if(e.target===$('menu'))closeMenu()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden)closeMenu()});$('pv').onclick=()=>{if(custom)custom=null;else if(li>0)li--;save();load()};
 $('go').onchange=()=>{const v=Math.max(1,Math.min(maxOpen()+1,parseInt($('go').value)||1));custom=null;li=v-1;save();load();$('go').blur()};$('ovb').onclick=next;
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{if(cred<1){URL.revokeObjectURL(img.src);crUI();return}try{custom=fromImage(img,+$('nk').value);saveMine(custom);closeMenu();load()}catch(err){$('hint').textContent='Image illisible, essaie une autre.'}URL.revokeObjectURL(img.src)};
