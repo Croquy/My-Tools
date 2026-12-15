@@ -46,6 +46,8 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
   (voir `fitHeight()` de `jeux/brick-workshop.html`). Tester chaque page dans ce mode avant de publier : Playwright
   `viewport 980 × 2040`, `screen 384 × 800`, `hasTouch: true` (en plus de `devices['Pixel 7']`).
 - Les jeux se comportent comme une **appli mobile** : tout tient dans l'écran, sans défilement de page.
+- Pas de voile bleu au toucher sur Android : `-webkit-tap-highlight-color: transparent` dans chaque page (vécu : Brick
+  Workshop, l'atelier se couvrait d'un voile bleu pendant qu'on frottait, pris pour une pause).
 - Pas de zoom au double tap (viewport `maximum-scale=1, user-scalable=no` + `touch-action: manipulation`
   + garde-fou en JS dans les jeux, car Brave peut forcer le zoom).
 

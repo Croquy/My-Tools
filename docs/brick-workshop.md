@@ -23,3 +23,4 @@ Sauvegarde : `localStorage['brickWorkshopStudioSave']` (la première version uti
 - Sauvegarde fusionnée avec l'état par défaut ; canvas net sur écran haute densité.
 - Tout tient dans l'écran, y compris en mode ordinateur de Brave (`fitLayout()`, hauteur = `innerHeight / zoom`).
 - Pièces 🪙 au lieu d'euros, icônes Phosphor (pause, lecture, goutte) au lieu d'emoji et de caractères, bouton ↻, PWA.
+- Bouton pause retiré (rien ne tourne tout seul) ; voile bleu d'Android au toucher supprimé (`-webkit-tap-highlight-color`) (1.1.1).

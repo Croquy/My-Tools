@@ -12,7 +12,7 @@
     <script src="../icons.js"></script>
     <script>
     /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-    const VERSION = '1.1.0';
+    const VERSION = '1.1.1';
     /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
     (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
     </script>
@@ -35,6 +35,7 @@
             user-select: none;
             -webkit-user-select: none;
             touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent; /* Android : sinon un voile bleu couvre l'atelier pendant qu'on frotte */
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
 
@@ -336,11 +337,6 @@
 
     <!-- Scène principale 3D isométrique unifiée -->
     <div class="workbench-card">
-        <button class="pause-btn" id="pause-btn" aria-label="Pause" onclick="togglePause()"><i data-ic="pause"></i></button>
-        <div id="pause-overlay">
-            <div style="font-size: 18px; font-weight: 800;">Atelier en pause</div>
-            <button class="price-pill" onclick="togglePause()">Reprendre</button>
-        </div>
         <canvas id="workshop-canvas" width="400" height="408"></canvas>
     </div>
 
@@ -1125,9 +1121,7 @@
     }
 
     function togglePause() {
-        isPaused = !isPaused;
-        document.getElementById('pause-overlay').style.display = isPaused ? 'flex' : 'none';
-        document.getElementById('pause-btn').innerHTML = MT.icon(isPaused ? 'play' : 'pause');
+        isPaused = false; /* bouton pause retiré (1.1.1) : rien ne tourne tout seul dans ce jeu */
     }
 
     function showToast(msg) {
