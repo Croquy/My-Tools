@@ -112,5 +112,14 @@ Le décor passe en « cozy kawaii féerique » ; mécaniques, physique, scies m�
   originaux non redistribuables). Fichier → source : pièce du royaume féerique (monnaie), pioche en bois (Minerai), tuyaux de cuivre (Piston),
   pierre de gravité (Broyeur), drone assistant (Robots), fiole de lune (réserve). Pack généré par IA puis retouché, d'après sa page.
 - Pas de Flux ni d'image générée : tout le reste est du vectoriel. Moss & Magic écarté (« final production use is excluded »).
-- **À faire (phases 2 et 3, si validé)** : tuyau doré/rose avec lierre, piston coussin étoilé, fonderie en chaudron féerique ;
-  slimes à la place des robots (à confirmer, les robots à chenilles venaient d'être demandés).
+
+## Univers féerique, phase 2 (1.5.0)
+Machines passées en **violet et argent** (pas d'or, demandé par l'utilisateur). Les scies et les robots restent des machines.
+- Palette commune `VIO`, `SIL`, `INK` (contours prune au lieu de noir) ; étoiles `star()`, lierre `ivy()`/`leaf()`.
+- **Tuyau** : corps violet, colliers d'argent, lierre et petites fleurs sur les côtés. **Piston** : tige violette, tête et carter d'argent,
+  motif d'étoiles à la place des rayures de chantier. **Fonderie** : chaudron violet à anneau d'argent, potion turquoise/rose qui bouillonne ;
+  la lueur jaune/orange de livraison est conservée.
+- **Scies** : acier teinté lavande, moyeux turquoise et rose. Pas de filtre global de plus : teinter les scies directement est plus
+  précis qu'un `filter` sur tout le canvas (qui change aussi le décor). Le filtre reste à `saturate(1.08)`.
+- **Robots** (gardés) : têtes pêche / menthe / ciel, chenilles violettes, joues roses, antenne et aimant roses.
+- **Pas fait** : slimes à la place des robots (l'utilisateur a choisi de garder les robots).

@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -104,7 +104,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=1.4.0"></script>
+<script src="roche-to-gem.js?v=1.5.0"></script>
 <script>
 (function () {
 'use strict';
@@ -255,6 +255,7 @@ function drawDust(t, dt) {
 }
 
 /* ---------- Petits outils de dessin ---------- */
+const VIO = ['#d9c2fa', '#9a72dc', '#5d3ea6'], SIL = ['#fbf9ff', '#c4bfd8', '#7e7899'], INK = '#3b2457';   // violet et argent
 function shade(hex, k) {                       // k > 0 éclaircit, k < 0 assombrit
   const n = parseInt(hex.slice(1), 16);
   const f = v => Math.max(0, Math.min(255, Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k))));
@@ -283,16 +284,26 @@ function rockSprite(tier, x, y, size, ang) {
 /* ---------- Machines ---------- */
 let pipeKick = 0, pipeWobble = 0, tapped = false;
 try { tapped = localStorage.getItem('rocheToGemTapped') === '1'; } catch (e) {}
+function leaf(x, y, a, sz) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#7fd6a3'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sz * .6, -sz * .55, sz * 1.5, 0); ctx.quadraticCurveTo(sz * .6, sz * .55, 0, 0); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#3f8f68'; ctx.stroke(); ctx.restore(); }
+function ivy(x, y, d) {                          // lierre qui grimpe le long d'un bord (d = côté)
+  ctx.strokeStyle = '#3f8f68'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y + 44); ctx.quadraticCurveTo(x + d * 5, y + 22, x - d * 1, y - 2); ctx.stroke();
+  for (let i = 0; i < 5; i++) leaf(x + d * Math.sin(i * 1.3) * 3, y + 40 - i * 9, d * (-.9 - (i % 2) * .9) + (d < 0 ? 3.14 : 0), 6);
+  flower(ctx, x + d * 4, y + 12, 3.6, '#ffd1e6', '#ffd66b');
+}
 function drawPipe(t) {
   const x = G.pipeX, w = G.pipeW, cap = RTG.pipeCap(S.lv.ore), stock = Math.max(0, S.stock || 0), n = Math.floor(stock + 1e-6), full = n >= cap;
   // recul / compression à chaque roche lâchée (ancré en haut), petit tremblement si on touche sans stock
   ctx.save(); ctx.translate(x + Math.sin(pipeWobble * 38) * pipeWobble * 2.4, 96); ctx.scale(1 + .06 * pipeKick, 1 - .11 * pipeKick); ctx.translate(-x, -96);
-  ctx.fillStyle = vgrad(x - w / 2, 0, x + w / 2, 0, '#1d4f9c', '#4b9bff', '#173f80');
-  ctx.fillRect(x - w / 2, 96, w, 76); ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, 96, w, 76);
-  ctx.fillStyle = vgrad(x - 30, 0, x + 30, 0, '#b8870a', '#ffd23a', '#a87806'); rrect(x - 31, 166, 62, 16, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = vgrad(x - w / 2, 0, x + w / 2, 0, '#6a45b8', '#b793f0', '#52328f');
+  ctx.fillRect(x - w / 2, 96, w, 76); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, 96, w, 76);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - w / 2 + 5, 98, 3, 72);       // reflet
+  
+  ctx.fillStyle = vgrad(x - 30, 0, x + 30, 0, SIL[2], SIL[0], SIL[2]); rrect(x - 31, 166, 62, 16, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = vgrad(x - 29, 0, x + 29, 0, SIL[2], SIL[0], SIL[2]); rrect(x - 29, 94, 58, 9, 4); ctx.fill(); ctx.stroke();   // collier d'argent en haut
+  ivy(x - w / 2, 108, 1); ivy(x + w / 2, 138, -1);   // lierre et petites fleurs
   // pastille : palier de roche distribué
   const top = RTG.oreTier(S.lv.ore);
-  ctx.fillStyle = '#23272f'; ctx.beginPath(); ctx.arc(x, 128, 17, 0, 6.3); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#d9dde4'; ctx.stroke();
+  ctx.fillStyle = '#35255a'; ctx.beginPath(); ctx.arc(x, 128, 17, 0, 6.3); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = SIL[1]; ctx.stroke();
   rockSprite(top, x, 128, 27, 0);
   ctx.restore();
   // jauge de réserve : une fiole magique qui se remplit de lumière de lune ; dorée et brillante quand elle est pleine
@@ -326,33 +337,34 @@ function drawPipe(t) {
     ctx.fillStyle = PLUM; ctx.fillText('Touche pour lâcher une roche', 180, 233);
   }
 }
+function star(x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.5708 + i * .6283, rr = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
 function drawPiston() {
-  const hx = game.head.position.x, y0 = G.pistonY - G.pistonH / 2, H = G.pistonH, ink = '#0b0d10';
+  const hx = game.head.position.x, y0 = G.pistonY - G.pistonH / 2, H = G.pistonH, ink = INK;
   // ombre portée du bras sur le fond
-  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(hx + 4, y0 + H - 2, G.wallR - hx - 4, 7);
+  ctx.fillStyle = 'rgba(90,45,82,.25)'; ctx.fillRect(hx + 4, y0 + H - 2, G.wallR - hx - 4, 7);
   // tige : cylindre horizontal bleu, dégradé vertical + reflet + joints
   const rx = hx + 4, rw = 322 - rx;
-  ctx.fillStyle = vgrad(0, y0 + 3, 0, y0 + H - 3, '#7fbcff', '#2f78d8', '#123f86'); ctx.fillRect(rx, y0 + 3, rw, H - 6);
+  ctx.fillStyle = vgrad(0, y0 + 3, 0, y0 + H - 3, '#d9c2fa', '#8d63d4', '#4d2f8c'); ctx.fillRect(rx, y0 + 3, rw, H - 6);
   ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(rx, y0 + 6, rw, 2.5);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 322 - 26; x > rx + 4; x -= 26) ctx.fillRect(x, y0 + 3, 2.2, H - 6);
+  ctx.fillStyle = 'rgba(59,36,87,.3)'; for (let x = 322 - 26; x > rx + 4; x -= 26) ctx.fillRect(x, y0 + 3, 2.2, H - 6);
   ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.strokeRect(rx, y0 + 3, rw, H - 6);
   // tête jaune : bloc bombé avec reflet et boulons
-  let g = ctx.createLinearGradient(hx - 8, 0, hx + 8, 0); g.addColorStop(0, '#a8780a'); g.addColorStop(.35, '#ffe27a'); g.addColorStop(1, '#b4830a');
+  let g = ctx.createLinearGradient(hx - 8, 0, hx + 8, 0); g.addColorStop(0, SIL[2]); g.addColorStop(.35, SIL[0]); g.addColorStop(1, SIL[2]);
   ctx.fillStyle = g; rrect(hx - 8, y0, 16, H, 5); ctx.fill();
   ctx.fillStyle = vgrad(0, y0, 0, y0 + H, 'rgba(255,255,255,.35)', 'rgba(255,255,255,0)', 'rgba(0,0,0,.35)'); rrect(hx - 8, y0, 16, H, 5); ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#5a4005'; for (const by of [y0 + 7, y0 + H - 7]) { disc(hx - 1, by, 1.7); ctx.fill(); }
+  ctx.fillStyle = VIO[2]; for (const by of [y0 + 7, y0 + H - 7]) { disc(hx - 1, by, 1.7); ctx.fill(); }
   // support fixé au mur : carter d'acier bombé, bande de sécurité sous reflet, rivets
   const mx = 318, mw = 28, my = y0 - 6, mh = H + 12;
-  g = ctx.createLinearGradient(0, my, 0, my + mh); g.addColorStop(0, '#d5dbe6'); g.addColorStop(.35, '#8892a4'); g.addColorStop(1, '#313847');
+  g = ctx.createLinearGradient(0, my, 0, my + mh); g.addColorStop(0, SIL[0]); g.addColorStop(.4, SIL[1]); g.addColorStop(1, SIL[2]);
   ctx.fillStyle = g; rrect(mx, my, mw, mh, 6); ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = ink; ctx.stroke();
   ctx.save(); rrect(mx + 4, y0 + 2, mw - 8, H - 4, 3); ctx.clip();
-  ctx.fillStyle = '#1b1d22'; ctx.fillRect(mx, y0, mw, H); ctx.fillStyle = '#ffc928';
-  for (let k = -2; k < 6; k++) { ctx.beginPath(); ctx.moveTo(mx, y0 + k * 9); ctx.lineTo(mx + mw, y0 + k * 9 + 11); ctx.lineTo(mx + mw, y0 + k * 9 + 18); ctx.lineTo(mx, y0 + k * 9 + 7); ctx.fill(); }
-  ctx.fillStyle = vgrad(0, y0 + 2, 0, y0 + H - 2, 'rgba(255,255,255,.45)', 'rgba(255,255,255,0)', 'rgba(0,0,0,.5)'); ctx.fillRect(mx, y0, mw, H);
+  ctx.fillStyle = vgrad(0, y0, 0, y0 + H, '#7d55c8', '#4d2f8c'); ctx.fillRect(mx, y0, mw, H); ctx.fillStyle = '#ffe9a8';
+  for (const [sx, sy, sr] of [[mx + 9, y0 + H * .26, 4.2], [mx + 19, y0 + H * .5, 3.4], [mx + 9, y0 + H * .76, 3.4]]) star(sx, sy, sr);
+  ctx.fillStyle = vgrad(0, y0 + 2, 0, y0 + H - 2, 'rgba(255,255,255,.4)', 'rgba(255,255,255,0)', 'rgba(40,20,70,.45)'); ctx.fillRect(mx, y0, mw, H);
   ctx.restore(); ctx.lineWidth = 1.6; ctx.strokeStyle = ink; rrect(mx + 4, y0 + 2, mw - 8, H - 4, 3); ctx.stroke();
   for (const [bx, by] of [[mx + 4, my + 4], [mx + mw - 4, my + 4], [mx + 4, my + mh - 4], [mx + mw - 4, my + mh - 4]]) {
-    const rg = ctx.createRadialGradient(bx - .6, by - .6, .3, bx, by, 2.3); rg.addColorStop(0, '#fff'); rg.addColorStop(1, '#7c8596'); ctx.fillStyle = rg; disc(bx, by, 2); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
+    const rg = ctx.createRadialGradient(bx - .6, by - .6, .3, bx, by, 2.3); rg.addColorStop(0, '#fff'); rg.addColorStop(1, '#7e7899'); ctx.fillStyle = rg; disc(bx, by, 2); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
   }
 }
 function drawRocks(t) {
@@ -373,7 +385,7 @@ function drawRocks(t) {
 /* Broyeur : deux grandes scies circulaires côte à côte. Celle de gauche tourne dans le sens horaire, celle de droite dans l'autre :
    le haut des deux avance vers le milieu et happe la roche. Le sens se lit sur les dents (inclinées vers l'avant), les trous et le moyeu. */
 function disc(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); }
-const SAW_TEETH = 18, SAW_HUB = ['#3f8cf0', '#f6bb22'];
+const SAW_TEETH = 18, SAW_HUB = ['#3fc8d4', '#ff86b8'];
 function sawTooth(dir, rootR, tipR, step, a0) {          // dent « crochet » : flanc d'attaque raide, dos en rampe
   const a1 = a0 + dir * step, at = a0 + dir * step * .86;
   ctx.beginPath(); ctx.moveTo(Math.cos(a0) * (rootR - 1), Math.sin(a0) * (rootR - 1));
@@ -381,17 +393,17 @@ function sawTooth(dir, rootR, tipR, step, a0) {          // dent « crochet » :
   return at;
 }
 function saw(x, y, ang, dir, hubCol, sh) {
-  const Rb = 27, Rt = 33.5, step = 6.2832 / SAW_TEETH, ink = '#0b0d10';
+  const Rb = 27, Rt = 33.5, step = 6.2832 / SAW_TEETH, ink = INK;
   ctx.save(); ctx.translate(x + (Math.random() - .5) * 1.6 * sh, y + (Math.random() - .5) * 1.6 * sh);
   // ombre portée et épaisseur de la lame
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; disc(3, 5, Rt); ctx.fill();
-  ctx.fillStyle = '#39414f'; disc(1.6, 2.4, Rb + 1.5); ctx.fill();
+  ctx.fillStyle = 'rgba(90,45,82,.3)'; disc(3, 5, Rt); ctx.fill();
+  ctx.fillStyle = '#4a4068'; disc(1.6, 2.4, Rb + 1.5); ctx.fill();
   // dents : acier, contour sombre, arête d'attaque claire
   ctx.save(); ctx.rotate(ang);
   for (let k = 0; k < SAW_TEETH; k++) {
     const a0 = k * step;
     sawTooth(dir, Rb, Rt, step, a0);
-    const g = ctx.createRadialGradient(0, 0, Rb - 2, 0, 0, Rt); g.addColorStop(0, '#8d97a8'); g.addColorStop(1, '#e9eef6');
+    const g = ctx.createRadialGradient(0, 0, Rb - 2, 0, 0, Rt); g.addColorStop(0, '#9a92bb'); g.addColorStop(1, '#f1edfb');
     ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = ink; ctx.lineJoin = 'round'; ctx.stroke();
     const at = a0 + dir * step * .86;                                 // bordure plus claire : le tranchant, côté attaque
     ctx.beginPath(); ctx.moveTo(Math.cos(a0 + dir * step) * (Rb - .5), Math.sin(a0 + dir * step) * (Rb - .5)); ctx.lineTo(Math.cos(at) * Rt, Math.sin(at) * Rt);
@@ -399,10 +411,10 @@ function saw(x, y, ang, dir, hubCol, sh) {
   }
   ctx.restore();
   // disque d'acier brossé : dégradé radial, anneaux fins et reflet fixe (la lumière ne tourne pas)
-  const f = ctx.createRadialGradient(-9, -11, 2, 0, 0, Rb); f.addColorStop(0, '#fbfcfe'); f.addColorStop(.3, '#c3cad6'); f.addColorStop(.72, '#818b9b'); f.addColorStop(1, '#4b5362');
+  const f = ctx.createRadialGradient(-9, -11, 2, 0, 0, Rb); f.addColorStop(0, '#fdfcff'); f.addColorStop(.3, '#cfc9e6'); f.addColorStop(.72, '#8f88ae'); f.addColorStop(1, '#585074');
   ctx.fillStyle = f; disc(0, 0, Rb); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
   ctx.lineWidth = .7;
-  for (let r = 9; r < Rb - 1; r += 2.2) { ctx.strokeStyle = (r * 7 | 0) % 2 ? 'rgba(255,255,255,.14)' : 'rgba(20,30,50,.14)'; disc(0, 0, r); ctx.stroke(); }
+  for (let r = 9; r < Rb - 1; r += 2.2) { ctx.strokeStyle = (r * 7 | 0) % 2 ? 'rgba(255,255,255,.14)' : 'rgba(50,30,90,.14)'; disc(0, 0, r); ctx.stroke(); }
   if (ctx.createConicGradient) {
     const cg = ctx.createConicGradient(-.7, 0, 0); cg.addColorStop(0, 'rgba(255,255,255,.4)'); cg.addColorStop(.12, 'rgba(255,255,255,0)'); cg.addColorStop(.5, 'rgba(255,255,255,.28)'); cg.addColorStop(.62, 'rgba(255,255,255,0)'); cg.addColorStop(1, 'rgba(255,255,255,.4)');
     ctx.fillStyle = cg; disc(0, 0, Rb - 1); ctx.fill();
@@ -411,14 +423,14 @@ function saw(x, y, ang, dir, hubCol, sh) {
   ctx.save(); ctx.rotate(ang);
   for (let k = 0; k < 6; k++) {
     const a = k * 1.0472 + .3, hx = Math.cos(a) * 16.5, hy = Math.sin(a) * 16.5;
-    ctx.fillStyle = '#10141c'; disc(hx, hy, 4.2); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = ink; ctx.stroke();
+    ctx.fillStyle = '#2a1f45'; disc(hx, hy, 4.2); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = ink; ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(hx, hy, 4.2, .5, 2.6); ctx.stroke();
   }
   const hg = ctx.createRadialGradient(-3, -4, 1, 0, 0, 9.5); hg.addColorStop(0, shade(hubCol, .65)); hg.addColorStop(.5, hubCol); hg.addColorStop(1, shade(hubCol, -.5));
   ctx.fillStyle = hg; disc(0, 0, 9.5); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
-  for (let k = 0; k < 6; k++) { const a = k * 1.0472; ctx.fillStyle = '#e9edf3'; disc(Math.cos(a) * 6.2, Math.sin(a) * 6.2, 1.5); ctx.fill(); ctx.lineWidth = .8; ctx.stroke(); }
+  for (let k = 0; k < 6; k++) { const a = k * 1.0472; ctx.fillStyle = '#f3f0fb'; disc(Math.cos(a) * 6.2, Math.sin(a) * 6.2, 1.5); ctx.fill(); ctx.lineWidth = .8; ctx.stroke(); }
   ctx.restore();
-  ctx.fillStyle = '#d7dce6'; disc(0, 0, 2.6); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.fillStyle = '#e4dff2'; disc(0, 0, 2.6); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
   ctx.restore();
 }
 let sawShake = 0;
@@ -437,29 +449,29 @@ function drawShards() {
     if (parts.length < 200 && Math.random() < .012) sparkle(p.x, p.y, shade(TIERS[s.tier].gem, .55), { vx: (Math.random() - .5) * 20, vy: -10 - Math.random() * 20, life: .45, s: 2 + Math.random() * 1.2 });
   }
 }
-const ROBOT_COL = [['#f2b632', '#b88410'], ['#33c8c8', '#1f8f8f'], ['#52cc6c', '#2f8f44']];
+const ROBOT_COL = [['#ffc2ad', '#e8836a'], ['#9fe6c8', '#52b892'], ['#a9d2ff', '#5f98e6']];   // pêche, menthe, ciel
 function robotWheel(x, y, ang, rad) {
-  const g = ctx.createRadialGradient(x - 1, y - 1, .5, x, y, rad); g.addColorStop(0, '#e6eaf0'); g.addColorStop(1, '#6c7586');
-  ctx.fillStyle = g; disc(x, y, rad); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#0b0d10'; ctx.stroke();
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.strokeStyle = '#2b3039'; ctx.lineWidth = 1;
+  const g = ctx.createRadialGradient(x - 1, y - 1, .5, x, y, rad); g.addColorStop(0, '#f3f0fb'); g.addColorStop(1, '#8f88ae');
+  ctx.fillStyle = g; disc(x, y, rad); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.strokeStyle = '#4a3c70'; ctx.lineWidth = 1;
   for (let k = 0; k < 3; k++) { ctx.rotate(1.0472); ctx.beginPath(); ctx.moveTo(-rad + 1, 0); ctx.lineTo(rad - 1, 0); ctx.stroke(); }
   ctx.restore();
 }
 function magnet(mx, my) {                         // aimant en fer à cheval, pôles vers le haut
-  ctx.lineCap = 'butt'; ctx.lineWidth = 6.4; ctx.strokeStyle = '#0b0d10'; ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI); ctx.stroke();
-  ctx.lineWidth = 4; ctx.strokeStyle = '#e8453c'; ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI); ctx.stroke();
+  ctx.lineCap = 'butt'; ctx.lineWidth = 6.4; ctx.strokeStyle = INK; ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI); ctx.stroke();
+  ctx.lineWidth = 4; ctx.strokeStyle = '#ff6f8f'; ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI); ctx.stroke();
   ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(mx - .6, my - .4, 3, .35, 1.4); ctx.stroke();
-  for (const sx of [-4, 4]) { ctx.fillStyle = '#dfe5ee'; ctx.fillRect(mx + sx - 2, my - 3, 4, 3.4); ctx.lineWidth = 1; ctx.strokeStyle = '#0b0d10'; ctx.strokeRect(mx + sx - 2, my - 3, 4, 3.4); }
+  for (const sx of [-4, 4]) { ctx.fillStyle = '#f3f0fb'; ctx.fillRect(mx + sx - 2, my - 3, 4, 3.4); ctx.lineWidth = 1; ctx.strokeStyle = INK; ctx.strokeRect(mx + sx - 2, my - 3, 4, 3.4); }
 }
 function drawRobots(t) {
   for (const r of game.robots) {
     const moving = r.st === 'go' || r.st === 'deliver', carrying = r.carry.length > 0;
     r.lift = (r.lift || 0) + ((carrying ? 1 : 0) - (r.lift || 0)) * .16;        // le bras monte quand une gemme est prise
-    const x = r.x, by = G.floorY - 1, c = ROBOT_COL[r.hue], bob = moving ? Math.sin(t * 16 + r.i * 2) * .7 : 0, ink = '#0b0d10';
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, by + .5, 15, 3, 0, 0, 6.3); ctx.fill();
+    const x = r.x, by = G.floorY - 1, c = ROBOT_COL[r.hue], bob = moving ? Math.sin(t * 16 + r.i * 2) * .7 : 0, ink = INK;
+    ctx.fillStyle = 'rgba(90,45,82,.28)'; ctx.beginPath(); ctx.ellipse(x, by + .5, 15, 3, 0, 0, 6.3); ctx.fill();
     // chenilles : boîtier, maillons qui défilent avec le déplacement réel, roues qui tournent
     const tw = 27, th = 9, ty = by - th;
-    ctx.fillStyle = vgrad(0, ty, 0, by, '#5a6272', '#2d323c', '#171a20'); rrect(x - tw / 2, ty, tw, th, 4.5); ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = ink; ctx.stroke();
+    ctx.fillStyle = vgrad(0, ty, 0, by, '#8a77b4', '#54438a', '#33265c'); rrect(x - tw / 2, ty, tw, th, 4.5); ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = ink; ctx.stroke();
     ctx.save(); rrect(x - tw / 2 + 1, ty + 1, tw - 2, th - 2, 3.5); ctx.clip();
     ctx.fillStyle = 'rgba(255,255,255,.2)';
     for (let k = -1; k < tw / 3.6 + 2; k++) ctx.fillRect(x - tw / 2 + ((-x % 3.6) + 3.6) % 3.6 + k * 3.6, ty + 1, 1.5, th - 2);
@@ -470,20 +482,21 @@ function drawRobots(t) {
     const hy = by - 20 + bob;
     const g = ctx.createRadialGradient(x - 3.5, hy - 6, 2, x, hy, 13); g.addColorStop(0, shade(c[0], .4)); g.addColorStop(1, c[1]);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, hy, 10.6, 0, 6.3); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
-    ctx.fillStyle = '#10223a'; rrect(x - 8, hy - 5, 16, 9, 4); ctx.fill();
+    ctx.fillStyle = '#35255a'; rrect(x - 8, hy - 5, 16, 9, 4); ctx.fill();
     const blink = (t * .8 + r.i * .37) % 3 < .12, ex = r.face * 1.8;
-    ctx.fillStyle = '#6ff0ff';
+    ctx.fillStyle = '#b6f6ff';
     if (blink) { ctx.fillRect(x - 5 + ex, hy - .5, 3.5, 1.2); ctx.fillRect(x + 1.5 + ex, hy - .5, 3.5, 1.2); }
     else { ctx.beginPath(); ctx.ellipse(x - 3 + ex, hy - .5, 1.9, 2.4, 0, 0, 6.3); ctx.ellipse(x + 3.4 + ex, hy - .5, 1.9, 2.4, 0, 0, 6.3); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,120,160,.55)'; disc(x - 8.4 + r.face * 1.2, hy + 4, 2); ctx.fill(); disc(x + 8.4 + r.face * 1.2, hy + 4, 2); ctx.fill();
     // antenne sur le côté, qui clignote doucement
     const pulse = .5 + .5 * Math.sin(t * 3.2 + r.i * 1.7), ax = x - 7.5, ay = hy - 8;
     ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax - 3.5, ay - 8); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,70,60,' + (.18 + .3 * pulse).toFixed(2) + ')'; disc(ax - 3.5, ay - 9, 4.6); ctx.fill();
-    ctx.fillStyle = 'rgb(' + Math.round(200 + 55 * pulse) + ',' + Math.round(40 + 40 * pulse) + ',40)'; disc(ax - 3.5, ay - 9, 2.3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,110,170,' + (.18 + .3 * pulse).toFixed(2) + ')'; disc(ax - 3.5, ay - 9, 4.6); ctx.fill();
+    ctx.fillStyle = 'rgb(255,' + Math.round(110 + 50 * pulse) + ',' + Math.round(170 + 30 * pulse) + ')'; disc(ax - 3.5, ay - 9, 2.3); ctx.fill();
     // bras télescopique + aimant : soulève clairement la gemme au-dessus de la tête
     const px = x + 3.5, py = hy - 9, ext = 3 + 11 * r.lift, my = py - ext - 3;
-    ctx.fillStyle = '#4b5260'; ctx.fillRect(px - 2.6, py - 4, 5.2, 4.5); ctx.lineWidth = 1.2; ctx.strokeStyle = ink; ctx.strokeRect(px - 2.6, py - 4, 5.2, 4.5);
-    ctx.fillStyle = vgrad(px - 1.5, 0, px + 1.5, 0, '#8f99aa', '#e9eef6', '#7b8596'); ctx.fillRect(px - 1.5, my + 2, 3, py - my - 5); ctx.strokeRect(px - 1.5, my + 2, 3, py - my - 5);
+    ctx.fillStyle = '#6b5a92'; ctx.fillRect(px - 2.6, py - 4, 5.2, 4.5); ctx.lineWidth = 1.2; ctx.strokeStyle = ink; ctx.strokeRect(px - 2.6, py - 4, 5.2, 4.5);
+    ctx.fillStyle = vgrad(px - 1.5, 0, px + 1.5, 0, SIL[2], SIL[0], SIL[2]); ctx.fillRect(px - 1.5, my + 2, 3, py - my - 5); ctx.strokeRect(px - 1.5, my + 2, 3, py - my - 5);
     magnet(px, my);
     if (carrying) {
       const n = r.carry.length;
@@ -495,12 +508,23 @@ function drawRobots(t) {
 }
 function drawFurnace(t) {
   const x0 = G.furnaceX, y0 = G.furnaceTop, w = G.wallR - x0, h = G.floorY - y0;
-  ctx.fillStyle = vgrad(0, y0, 0, y0 + h, '#d9a508', '#ffd83e', '#a87806'); rrect(x0 + 6, y0 + 2, w - 6, h - 2, 6); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#0b0d10'; ctx.stroke();
-  ctx.fillStyle = vgrad(0, y0, 0, y0 + h, '#1c5bb8', '#4f9dff', '#174c9a'); rrect(x0 + 4, y0, 20, h, 5); ctx.fill(); ctx.stroke();
-  rrect(x0 + w - 14, y0, 14, h, 4); ctx.fill(); ctx.stroke();
+  // chaudron féerique : ventre violet rond, anneau d'argent, potion turquoise et rose qui bouillonne
+  const bx = x0 + 6, bw = w - 6, rimH = 13;
+  ctx.fillStyle = vgrad(0, y0, 0, y0 + h, '#a77fe6', '#7a4fc4', '#4d2f8c');
+  ctx.beginPath(); ctx.moveTo(bx + 4, y0 + 8); ctx.lineTo(bx + bw - 4, y0 + 8); ctx.quadraticCurveTo(bx + bw + 3, y0 + h * .6, bx + bw - 14, y0 + h); ctx.lineTo(bx + 14, y0 + h); ctx.quadraticCurveTo(bx - 3, y0 + h * .6, bx + 4, y0 + 8); ctx.closePath();
+  ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(bx + bw - 22, y0 + h * .5, 3.2, h * .22, .15, 0, 6.3); ctx.fill();          // reflet
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; star(bx + bw * .55, y0 + h * .62, 4.2); ctx.fillStyle = '#ffe9a8'; star(bx + bw * .78, y0 + h * .78, 2.8);   // étoiles
+  // potion + bulles au-dessus du chaudron
+  const pg = ctx.createLinearGradient(bx, 0, bx + bw, 0); pg.addColorStop(0, '#6fe3d6'); pg.addColorStop(.55, '#a8c8ff'); pg.addColorStop(1, '#ff9fd0');
+  ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(bx + bw / 2, y0 + 8, bw / 2 - 2, 6, 0, 0, 6.3); ctx.fill();
+  for (let i = 0; i < 4; i++) { const bt = (t * .45 + i * .27) % 1, bxx = bx + 18 + i * ((bw - 36) / 3) + Math.sin(t * 2 + i * 2) * 3;
+    ctx.fillStyle = 'rgba(255,255,255,' + (.8 * (1 - bt)).toFixed(2) + ')'; disc(bxx, y0 + 6 - bt * 20, 2 + (i % 2) * 1.2); ctx.fill(); }
+  ctx.fillStyle = vgrad(0, y0 + 6, 0, y0 + 6 + rimH, SIL[0], SIL[1], SIL[2]); rrect(bx - 2, y0 + 5, bw + 4, rimH, 6); ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = INK; ctx.stroke();
+  for (const fx of [bx + 14, bx + bw - 22]) { ctx.fillStyle = SIL[2]; rrect(fx, y0 + h - 3, 8, 5, 2); ctx.fill(); ctx.stroke(); }     // petits pieds
   // ouverture d'entrée : brille en jaune puis orange quand un robot livre
   const glow = Math.max(0, Math.min(1, furnaceGlow));
-  ctx.fillStyle = '#0a0b0e'; rrect(x0 + 8, y0 + 10, 11, h - 20, 4); ctx.fill();
+  ctx.fillStyle = '#2a1a4a'; rrect(x0 + 8, y0 + 10, 11, h - 20, 4); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = SIL[1]; ctx.stroke();
   if (glow > 0) {
     const sg = ctx.createLinearGradient(0, y0 + 10, 0, y0 + h - 10); sg.addColorStop(0, '#fff3a0'); sg.addColorStop(.5, '#ffb52e'); sg.addColorStop(1, '#ff6a1a');
     ctx.globalAlpha = glow; ctx.fillStyle = sg; rrect(x0 + 9.5, y0 + 12, 8, h - 24, 3); ctx.fill();
@@ -510,8 +534,7 @@ function drawFurnace(t) {
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     ctx.fillStyle = 'rgba(255,230,140,' + (glow * .22).toFixed(2) + ')'; rrect(x0 + 6, y0 + 2, w - 6, h - 2, 6); ctx.fill();
   }
-  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x0 + 30, y0 + 6, w - 52, 3);
-}
+  }
 
 /* ---------- Particules et textes flottants ---------- */
 const parts = [], floats = [];
