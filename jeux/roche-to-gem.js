@@ -15,7 +15,7 @@
     G: {
       wallL: 16, wallR: 344, ceil: 170, shelfY: 300, ledgeX: 150, floorY: 650,
       pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
-      pistonY: 280, pistonH: 36, headW: 14, xRet: 312, xExt: 225, rodX: 322,    // course courte : la tête s'arrête à 45 % de l'étagère, les roches suivantes poussent celles de devant
+      pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 225, rodX: 322,    // course courte : la tête s'arrête à 45 % de l'étagère, les roches suivantes poussent celles de devant
       crushY: 430, rollerR: 30, sawX: [48, 118], nipX: 83,   // deux scies côte à côte ; nipX : milieu, là où elles se rejoignent
       furnaceX: 232, furnaceTop: 580, entryX: 222
     },
@@ -150,7 +150,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
     /* La tête est un corps statique déplacé à la main (comme la tige) : un corps dynamique repoussé par les roches rebondissait, clignotait
        et les envoyait voler. Statique, elle pousse les roches par la correction de pénétration : doucement, sans choc. */
-    const head = Bodies.rectangle(G.xRet, G.pistonY, G.headW, G.pistonH, {
+    /* Pour la physique, la tête est plus haute que son dessin (74 px au lieu de 36) : une roche poussée ne peut plus monter sur le bout
+       et passer par-dessus (bug vu sur la 2.2.0). Le dessin, lui, garde la tête d'origine. */
+    const plateY = () => G.pistonY + G.pistonH / 2 - 2 - G.plateH / 2;
+    const head = Bodies.rectangle(G.xRet, plateY(), G.headW, G.plateH, {
       isStatic: true, friction: .3, restitution: 0,
       collisionFilter: { category: CAT.PISTON, mask: CAT.ROCK }
     });
@@ -375,7 +378,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       const nx = pistonX(sim.cyc, sim.mv);
       // au retour la tête passe à travers les roches tombées derrière elle (sinon elle les écraserait contre le mur)
       head.collisionFilter.mask = sim.cyc >= sim.mv + HOLD ? 0 : CAT.ROCK;
-      Body.setPosition(head, { x: nx, y: G.pistonY });
+      Body.setPosition(head, { x: nx, y: plateY() });
       fitRod(); sim.headX = nx;
       // rouleaux (rotation visuelle)
       const om = Math.min(10, 1.4 + .5 * state.lv.crush);                            // vitesse visuelle : monte avec le Broyeur
@@ -467,7 +470,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.queue.length = 0;
       sim.cool = 0; sim.hold = false; sim.cyc = 2 * pistonMove(1, state.tech) + HOLD; sim.mv = pistonMove(1, state.tech); sim.period = pistonPeriod(1, state.tech);
       const nl = levelOf(state.stage);
-      if (nl !== curLevel) { applyLevel(nl); Body.setPosition(head, { x: G.xRet, y: G.pistonY }); fitRod(); sim.events.push({ k: 'layout', id: nl.id }); }
+      if (nl !== curLevel) { applyLevel(nl); Body.setPosition(head, { x: G.xRet, y: plateY() }); fitRod(); sim.events.push({ k: 'layout', id: nl.id }); }
       refreshRobots();
       sim.events.push({ k: 'level', stage: state.stage });
       return true;
