@@ -98,3 +98,19 @@ Tests ajoutés : réserve (capacité, recharge, pause), toucher et doigt mainten
 `#cv{filter:saturate(1.25) brightness(1.08)}` en CSS sur le canvas : unifie les couleurs des packs mélangés (minerais Vol15, béton nacl1234,
 dessins vectoriels) et donne un rendu plus vif. Choisi en CSS plutôt qu'en `ctx.filter` : une seule fois pour toute l'image, sans coût à chaque
 tracé, et pris en charge partout. Ne touche pas aux boutons ni aux textes, qui sont du HTML.
+
+## Univers féerique, phase 1 (1.4.0)
+Le décor passe en « cozy kawaii féerique » ; mécaniques, physique, scies métal et minerais Vol15 inchangés.
+- **Décor** (`buildBg`) : pavés pêche (`#F4B8A8`) tirés d'un `lcg(7)` fixe, puits dégradé crème `#FFF8F0` → lavande `#F3E8FF`,
+  cristaux pâles en fond, bordure de mousse menthe `#A8E6CF` le long de `cavityPoly()`, fleurs et champignons à visage dessinés en vectoriel.
+- **Poussière de fée** : particules dorées (`drawDust`, appelée dans `frame()`).
+- **Fiole de réserve** : la jauge du tuyau devient une fiole (liquide qui monte avec le stock, bulles, dorée quand pleine) + pastille « n / cap ».
+- **Interface** : police Nunito 800/900 embarquée (`jeux/lib/fonts/`, licence OFL dans `NUNITO-OFL.txt`), bordures blanches épaisses,
+  boutons de la barre roses, barre d'étape menthe, pastille d'argent dorée, boutons d'amélioration avec médaillon d'icône.
+- **Icônes** : `jeux/img/roche-to-gem/icones.webp` (288×192, 6 cellules de 96 px), générée par `tools/build-roche-to-gem-icones.py`
+  à partir du pack « Ultimate Game Inventory Items Free Demo » (Sownddddd, licence lue : usage perso/commercial et modification permis,
+  originaux non redistribuables). Fichier → source : pièce du royaume féerique (monnaie), pioche en bois (Minerai), tuyaux de cuivre (Piston),
+  pierre de gravité (Broyeur), drone assistant (Robots), fiole de lune (réserve). Pack généré par IA puis retouché, d'après sa page.
+- Pas de Flux ni d'image générée : tout le reste est du vectoriel. Moss & Magic écarté (« final production use is excluded »).
+- **À faire (phases 2 et 3, si validé)** : tuyau doré/rose avec lierre, piston coussin étoilé, fonderie en chaudron féerique ;
+  slimes à la place des robots (à confirmer, les robots à chenilles venaient d'être demandés).
