@@ -85,7 +85,7 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 // Double tap : certains navigateurs (Brave, option « forcer le zoom ») zooment malgré le viewport.
 // Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste (les tapes du jeu passent par pointerdown).
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,input,select,textarea,a,label,#inv,#toast'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
@@ -943,9 +943,16 @@ function shake(){if(finished)return;let any=false;for(const P of pics){if(P.ice)
 function moveBelt(now){const{r,d}=belt,ropeB=new Set(ropes.flat());const on=blocks.filter(b=>b.st==='live'&&!b.ice&&b.ax!=='v'&&!ropeB.has(b)&&b.cells.some(c=>c[0]===r));
   on.sort((a,z)=>d*(Math.max(...z.cells.map(c=>c[1]))-Math.max(...a.cells.map(c=>c[1]))));for(const b of on)if(canShift([b],0,d)){shift([b],0,d);b.armed=true}}
 // Tuyau : le bloc suivant entre par le bord et glisse jusqu'à la première place libre de la rangée.
-function releasePipe(now){const b=pipe.q[0];if(!b)return false;const h=Math.max(...b.shape.map(a=>a[0]))+1,w=Math.max(...b.shape.map(a=>a[1]))+1,fl=pipe.c===0;
-  for(let r0=pipe.r-h+1;r0>=0;r0--)for(let k=0;k<=Cc-w;k++){const c0=fl?k:Cc-w-k,cells=b.shape.map(([a,c])=>[r0+a,c0+c]);if(cells.every(([y,x])=>floor[y*Cc+x]&&!occ[y*Cc+x])){
-    b.cells=cells;b.st='live';b.armed=true;setTimeout(pipeHud,0);b.ox=fl?-(c0+w)*CS:(Cc-c0)*CS;b.slow=now+900;pipe.q.shift();reocc();return true}}return false}
+function releasePipe(now){const b=pipe.q[0];if(!b)return false;const h=Math.max(...b.shape.map(a=>a[0]))+1,w=Math.max(...b.shape.map(a=>a[1]))+1,fl=pipe.c===0,r0=pipe.r-h+1,c0=fl?0:Cc-w,mc=fl?0:Cc-1,RR=floor.length/Cc;
+  // Le bloc n'arrive que si la case devant la sortie est libre, que toute sa forme tient à l'entrée et qu'il peut ensuite s'en dégager (sinon il boucherait le tuyau).
+  if(r0<0||pipe.r>=RR||!floor[pipe.r*Cc+mc]||occ[pipe.r*Cc+mc])return false;
+  const ok=(r,c)=>b.shape.every(([a,d])=>{const y=r+a,x=c+d;return y>=0&&y<RR&&x>=0&&x<Cc&&floor[y*Cc+x]&&!occ[y*Cc+x]});
+  if(!ok(r0,c0))return false;
+  const seen=new Set([r0*64+c0]),q=[[r0,c0]];let out=false;
+  while(q.length&&!out){const[r,c]=q.shift();if(!b.shape.some(([a,d])=>r+a===pipe.r&&c+d===mc)){out=true;break}
+    for(const[dr,dc]of[[0,1],[0,-1],[1,0],[-1,0]]){const nr=r+dr,nc=c+dc,k=nr*64+nc;if(!seen.has(k)&&ok(nr,nc)){seen.add(k);q.push([nr,nc])}}}
+  if(!out)return false;
+  b.cells=b.shape.map(([a,d])=>[r0+a,c0+d]);b.st='live';b.armed=true;setTimeout(pipeHud,0);b.ox=fl?-(c0+w)*CS:(Cc-c0)*CS;b.slow=now+900;pipe.q.shift();reocc();return true}
 function reach(b){for(const z of zones(b)){const g=z.pic.g,GW=z.pic.GW;for(let y=z.y0;y<z.y1;y++)for(let x=z.x0;x<z.x1;x++){const v=g[y*GW+x];if(v&&(b.glu||v-1===b.c))return true}}return false}
 function sweep(c,b,count){const cell=b.cells[0];for(const P of pics){const g=P.g,gs=P.gs;for(let k=0;k<g.length;k++)if(g[k]-1===c){const xx=k%P.GW,yy=k/P.GW|0;
   parts.push({b,c,s:gs[k],x0:M+P.c*CS+(xx+.5)*CS/S,y0:M+P.r*CS+(yy+.5)*CS/S,cell,t:0,d:350+Math.random()*350});g[k]=0;cnt[c]--;total--;if(count)b.got++}}}
