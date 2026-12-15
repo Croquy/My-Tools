@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.6.0';
+const VERSION = '2.0.0';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -33,11 +33,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .stroke{text-shadow:0 2px 0 #5a2d52,2px 0 0 #5a2d52,-2px 0 0 #5a2d52,0 -2px 0 #5a2d52,1.5px 1.5px 0 #5a2d52,-1.5px 1.5px 0 #5a2d52,1.5px -1.5px 0 #5a2d52,-1.5px -1.5px 0 #5a2d52}
 /* icônes du pack (planche 3 x 2, cases de 96 px) : --c colonne, --r ligne, --s taille */
 .sp{display:inline-block;flex:none;--s:20px;width:var(--s);height:var(--s);background:url(img/roche-to-gem/icones.webp?v=1) no-repeat;background-size:calc(var(--s)*3) calc(var(--s)*2);background-position:calc(var(--s)*var(--c)*-1) calc(var(--s)*var(--r)*-1)}
+.sap{display:inline-block;flex:none;--s:22px;width:var(--s);height:var(--s);background:url(img/roche-to-gem/planche.webp?v=2.0.0) no-repeat;background-size:calc(var(--s)*5.714) calc(var(--s)*3.143);background-position:calc(var(--s)*-2.2857) calc(var(--s)*-2);filter:drop-shadow(0 0 3px rgba(120,190,255,.95));animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{filter:drop-shadow(0 0 7px rgba(170,225,255,1)) brightness(1.25)}}
+.hud .gems{position:absolute;right:8px;top:46px;min-width:60px;height:28px;padding:0 9px 0 5px;border-radius:14px;background:linear-gradient(#f2f8ff,#cfe3ff);border:3px solid #fff;box-shadow:0 3px 0 rgba(40,80,150,.4);display:flex;align-items:center;justify-content:flex-end;gap:4px;font-weight:900;font-size:15px;color:#27508f}
 .hud button.sq{position:absolute;left:8px;width:34px;height:34px;border-radius:12px;background:linear-gradient(#ffc2cf,#ff8aa3 52%,#ff6f90);border:3px solid #fff;box-shadow:0 3px 0 rgba(90,45,82,.5);display:flex;align-items:center;justify-content:center;color:#fff}
 .hud button.sq:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(90,45,82,.5)}
 .hud button.sq svg{width:19px;height:19px;display:block}
 .hud .title{position:absolute;left:60px;right:60px;top:6px;text-align:center;font-size:28px;font-weight:900;letter-spacing:.3px;color:#fff}
-.hud .bar{position:absolute;left:62px;right:62px;top:46px;height:24px;border-radius:12px;background:rgba(255,255,255,.55);border:3px solid #fff;box-shadow:0 3px 0 rgba(90,45,82,.4);overflow:hidden}
+.hud .bar{position:absolute;left:62px;right:72px;top:46px;height:24px;border-radius:12px;background:rgba(255,255,255,.55);border:3px solid #fff;box-shadow:0 3px 0 rgba(90,45,82,.4);overflow:hidden}
 .hud .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#a8f7d3,#46d69c 55%,#2bb987);border-radius:10px}
 .hud .bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}
 .hud .money{position:absolute;right:8px;top:8px;min-width:84px;height:34px;padding:0 10px 0 6px;border-radius:17px;background:linear-gradient(#fffaf0,#ffe9b8);border:3px solid #fff;box-shadow:0 3px 0 rgba(150,95,20,.45);display:flex;align-items:center;justify-content:flex-end;gap:5px;font-weight:900;font-size:17px;color:#7a4a12}
@@ -69,6 +72,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .card p{margin:6px 0;color:#8a6a8a;font-size:13px}
 .card button{display:block;width:100%;margin-top:10px;padding:11px;border-radius:14px;font-weight:900;color:#fff;background:linear-gradient(#cdbdf5,#9a86d8);border:3px solid #fff;box-shadow:0 3px 0 rgba(90,45,82,.4)}
 .card button.danger{background:linear-gradient(#ffc2cf,#ff7f9a)}.card button.danger.sure{background:linear-gradient(#ff8f8f,#e04a5a)}
+.card.wide{width:300px;max-height:640px;overflow:auto}
+.tech{display:flex;align-items:center;gap:8px;text-align:left;margin-top:8px;padding:7px 9px;border-radius:14px;background:#fff;border:2px solid #f0e3f5}
+.tech b{display:block;font-size:13px;color:#5a2d52}.tech small{display:block;font-size:11px;color:#8a6a8a;line-height:1.25}
+.tech div{flex:1}
+.tech button{width:auto!important;margin:0!important;padding:6px 9px!important;font-size:13px;display:flex;align-items:center;gap:3px}
+.tech button:disabled{filter:grayscale(.7);opacity:.6}
+.tech.got{background:#e7fbf1;border-color:#a8e6cf}.tech.got span{font-weight:900;color:#1c8f66;font-size:12px}
+.gain{display:flex;align-items:center;justify-content:center;gap:6px;font-size:22px;font-weight:900;color:#27508f;margin:8px 0}.gain .sap{--s:34px}
 .card button.main{background:linear-gradient(#a8f7d3,#2bb987)}
 </style>
 </head>
@@ -79,9 +90,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <div class="hud">
     <button class="sq" id="bRefresh" style="top:8px" aria-label="Recharger le jeu"><i data-ic="arrow-clockwise"></i></button>
     <button class="sq" id="bSet" style="top:46px" aria-label="Réglages"><i data-ic="gear-six"></i></button>
-    <div class="title stroke" id="title">Étape 1</div>
+    <button class="sq" id="bTech" style="top:84px" aria-label="Technologies"><i data-ic="star"></i></button>
+    <div class="title stroke" id="title">Niveau 1</div>
     <div class="bar"><i id="barFill"></i><b class="stroke" id="barTxt">0/25</b></div>
     <div class="money"><i class="sp" style="--c:0;--r:0;--s:24px"></i><span id="money">0</span></div>
+    <div class="gems"><i class="sap"></i><span id="gems">0</span></div>
   </div>
   <button class="upg" data-k="ore" style="left:150px;top:130px"><span class="ico"><i class="sp" style="--c:2;--r:0"></i></span><span class="nm">Minerai</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">20</span></span><span class="lv">1</span></button>
   <button class="upg" data-k="piston" style="left:270px;top:308px"><span class="ico"><i class="sp" style="--c:0;--r:1"></i></span><span class="nm">Piston</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="lv">1</span></button>
@@ -90,6 +103,23 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <div class="info" id="info"></div>
   <div class="ver" id="ver"></div>
   <div class="banner stroke" id="banner"></div>
+  <div class="modal" id="mDone">
+    <div class="card">
+      <h2 id="dTitle">Niveau terminé !</h2>
+      <p>Tu as gagné assez d'argent. Les saphirs servent à acheter des technologies qui restent à chaque niveau.</p>
+      <div class="gain"><i class="sap"></i><span id="dGain">+2</span></div>
+      <button id="dTech">Technologies</button>
+      <button class="main" id="dNext">Niveau suivant</button>
+    </div>
+  </div>
+  <div class="modal" id="mTech">
+    <div class="card wide">
+      <h2>Technologies</h2>
+      <p>Permanentes : elles restent à chaque nouveau niveau. Tu as <b id="tGems">0</b> <i class="sap" style="--s:16px;vertical-align:-3px"></i></p>
+      <div id="tList"></div>
+      <button class="main" id="tClose">Retour</button>
+    </div>
+  </div>
   <div class="modal" id="modal">
     <div class="card">
       <h2>Roche to Gem</h2>
@@ -104,7 +134,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=1.6.0"></script>
+<script src="roche-to-gem.js?v=2.0.0"></script>
 <script>
 (function () {
 'use strict';
@@ -121,7 +151,7 @@ window.save = save;                       // pwa.js l'appelle avant un rechargem
 setInterval(save, 5000);
 
 /* ---------- Atlas d'images (une seule planche : minerais + textures) ---------- */
-const ATLAS = { src: 'img/roche-to-gem/planche.webp?v=1.0.0', cell: 112, tile: 128, tileY: 224 };
+const ATLAS = { src: 'img/roche-to-gem/planche.webp?v=2.0.0', cell: 112, tile: 128, tileY: 224 };
 const atlas = new Image();
 let atlasOk = false;
 atlas.onload = function () {
@@ -302,7 +332,7 @@ function drawPipe(t) {
   ctx.fillStyle = vgrad(x - 29, 0, x + 29, 0, SIL[2], SIL[0], SIL[2]); rrect(x - 29, 94, 58, 9, 4); ctx.fill(); ctx.stroke();   // collier d'argent en haut
   ivy(x - w / 2, 108, 1); ivy(x + w / 2, 138, -1);   // lierre et petites fleurs
   // pastille : palier de roche distribué
-  const top = RTG.oreTier(S.lv.ore);
+  const top = RTG.oreTier(S.stage);
   ctx.fillStyle = '#35255a'; ctx.beginPath(); ctx.arc(x, 128, 17, 0, 6.3); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = SIL[1]; ctx.stroke();
   rockSprite(top, x, 128, 27, 0);
   ctx.restore();
@@ -559,7 +589,9 @@ function onEvent(e) {
     if (!tapped) { tapped = true; try { localStorage.setItem('rocheToGemTapped', '1'); } catch (er) {} }
     for (let i = 0; i < 6; i++) parts.push({ x: G.pipeX + (Math.random() - .5) * 30, y: G.spawnY + 4, vx: (Math.random() - .5) * 70, vy: 10 + Math.random() * 30, life: .4, t: 0, col: 'rgba(255,255,255,.7)', s: 2 + Math.random() * 2, dust: true });
   } else if (e.k === 'empty' || e.k === 'full') pipeWobble = 1;
-  else if (e.k === 'stage') showBanner('Étape ' + e.stage, 'Les gemmes valent plus');
+  else if (e.k === 'levelDone') { save(); setTimeout(showDone, 700); for (let i = 0; i < 14; i++) sparkle(30 + Math.random() * 300, 300 + Math.random() * 300, i % 2 ? '#bfe3ff' : '#ffffff'); }
+  else if (e.k === 'level') { showBanner('Niveau ' + e.stage, 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n); save(); }
+  else if (e.k === 'tech') save();
   else if (e.k === 'buy') { const b = document.querySelector('.upg[data-k="' + e.kind + '"]'); if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } save(); }
 }
 function sparks(dt) {
@@ -607,27 +639,43 @@ function showBanner(t, sub) { const b = els.banner; b.innerHTML = t + '<small>' 
 let last = {};
 function setText(el, key, v) { if (last[key] !== v) { last[key] = v; el.textContent = v; } }
 function updateUi() {
-  setText(els.title, 'title', 'Étape ' + S.stage);
+  setText(els.title, 'title', 'Niveau ' + S.stage);
   const goal = RTG.stageGoal(S.stage);
   setText(els.txt, 'bar', RTG.fmt(S.progress) + '/' + RTG.fmt(goal));
   const w = Math.min(100, S.progress / goal * 100).toFixed(1) + '%'; if (last.w !== w) { last.w = w; els.fill.style.width = w; }
   setText(els.money, 'money', RTG.fmt(S.money));
+  setText($('gems'), 'gems', String(S.gems));
   for (const k in buttons) {
     const b = buttons[k], mx = RTG.maxed(k, S.lv[k]);
-    setText(b.p, 'p' + k, mx ? 'MAX' : RTG.fmt(RTG.cost(k, S.lv[k])));
+    setText(b.p, 'p' + k, mx ? 'MAX' : RTG.fmt(RTG.cost(k, S.lv[k], S.stage)));
     setText(b.lv, 'l' + k, S.lv[k]);
     const st = mx ? 'max' : game.canBuy(k) ? 'ok' : 'no';
     if (last['s' + k] !== st) { last['s' + k] = st; b.el.className = 'upg ' + st; }
   }
-  const nextTier = RTG.oreTier(S.lv.ore) < 9 ? 'Suivante : ' + TIERS[RTG.oreTier(S.lv.ore) + 1].n + ', niv. ' + (2 * (RTG.oreTier(S.lv.ore) + 1) + 1) : 'Toutes les roches débloquées';
+  const top = RTG.oreTier(S.stage);
+  const nextTier = top < 9 ? 'Niveau suivant : ' + TIERS[top + 1].n : 'Dernier minerai atteint';
   const per = RTG.pipeReload(S.lv.ore).toFixed(1).replace('.', ',') + ' s';
-  const html = '<div class="row"><span>Roche</span><b>' + TIERS[RTG.oreTier(S.lv.ore)].n + '</b></div>'
+  const html = '<div class="row"><span>Roche</span><b>' + TIERS[top].n + '</b></div>'
     + '<div class="row"><span>Recharge</span><b>' + per + '</b></div>'
-    + '<div class="row"><span>Gemmes / roche</span><b>' + RTG.shardsPer(S.lv.crush) + '</b></div>'
+    + '<div class="row"><span>Gemmes / roche</span><b>' + RTG.shardsPer(S.lv.ore) + '</b></div>'
     + '<div class="row"><span>Robots</span><b>' + RTG.robotCount(S.lv.robot) + ' × ' + RTG.robotCap(S.lv.robot) + '</b></div>'
     + '<div style="color:#8a94a5;font-size:11px;margin-top:2px">' + nextTier + '</div>';
   if (last.info !== html) { last.info = html; els.info.innerHTML = html; }
 }
+
+/* Fin de niveau et technologies */
+function showDone() { $('dTitle').textContent = 'Niveau ' + S.stage + ' terminé !'; $('dGain').textContent = '+' + RTG.gemsFor(S.stage); $('mDone').classList.add('on'); }
+function drawTech() {
+  $('tGems').textContent = S.gems;
+  $('tList').innerHTML = RTG.TECH.map(t => S.tech[t.id]
+    ? '<div class="tech got"><div><b>' + t.n + '</b><small>' + t.d + '</small></div><span>Acquise</span></div>'
+    : '<div class="tech"><div><b>' + t.n + '</b><small>' + t.d + '</small></div><button data-t="' + t.id + '"' + (game.canBuyTech(t.id) ? '' : ' disabled') + '>' + t.cost + ' <i class="sap" style="--s:16px"></i></button></div>').join('');
+}
+$('tList').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b && game.buyTech(b.dataset.t)) { drawTech(); save(); } });
+$('bTech').addEventListener('click', () => { drawTech(); $('mTech').classList.add('on'); });
+$('dTech').addEventListener('click', () => { $('mDone').classList.remove('on'); drawTech(); $('mTech').classList.add('on'); });
+$('tClose').addEventListener('click', () => { $('mTech').classList.remove('on'); if (S.done) showDone(); });
+$('dNext').addEventListener('click', () => { $('mDone').classList.remove('on'); game.nextLevel(); save(); });
 
 /* Toucher = lâcher une roche ; garder le doigt = une toutes les 0,25 s. Son synthétisé (pas de fichier), coupable dans les réglages. */
 let ac = null, noiseBuf = null, soundOn = true;
@@ -647,7 +695,7 @@ function sfxDrop() {                                // « clonk » mécanique : 
   n.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = 1900; f.Q.value = 1.4; ng.gain.setValueAtTime(.22, t); ng.gain.exponentialRampToValueAtTime(.001, t + .08);
   n.connect(f); f.connect(ng); ng.connect(ac.destination); n.start(t); n.stop(t + .1);
 }
-function pressStart(e) { if (e.target.closest('.upg,.sq,.modal')) return; unlockAudio(); game.press(); }
+function pressStart(e) { if (e.target.closest('.upg,.sq,.modal,.gems')) return; unlockAudio(); game.press(); }
 function pressEnd() { game.unpress(); }
 stage.addEventListener('pointerdown', pressStart);
 ['pointerup', 'pointercancel', 'blur'].forEach(ev => addEventListener(ev, pressEnd));
@@ -686,6 +734,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 fit();
+if (S.done) showDone();
 requestAnimationFrame(frame);
 window.__rtg = { game, parts };    // pour les tests automatiques
 })();
