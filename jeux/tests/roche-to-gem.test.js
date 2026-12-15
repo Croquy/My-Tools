@@ -298,3 +298,26 @@ test('piston : une roche poussée ne passe jamais par-dessus le bout de la tête
   }
   assert.equal(over, 0);
 });
+
+test('aucune roche ne disparaît : lâchées = broyées + encore sur la carte', () => {
+  for (const seed of [1, 3, 6]) {
+    const g = R.createGame({ rng: rng(seed) }); g.state.stock = 5; g.press();
+    for (let i = 0; i < 120 * 60; i++) { g.step(1 / 60); g.state.stock = Math.max(g.state.stock, 2); g.state.done = false; }
+    assert.equal(g.spawned - g.crushedRocks - g.rocks.length, 0, 'graine ' + seed);
+  }
+});
+
+test('portique x2 : la roche jumelle apparaît à côté de l\'originale, sans chevauchement', () => {
+  const g = R.createGame({ rng: rng(2) }); g.state.stock = 5; g.ring = 30; g.press();
+  let pairs = 0;
+  for (let i = 0; i < 40 * 60 && pairs < 3; i++) {
+    g.step(1 / 60); g.state.stock = Math.max(g.state.stock, 2);
+    const twins = g.rocks.filter(k => k.dup && g.rocks.some(o => o !== k && o.dup && Math.abs(o.body.position.y - k.body.position.y) < 1));
+    if (twins.length >= 2) {
+      const [a, b] = twins, d = Math.hypot(a.body.position.x - b.body.position.x, a.body.position.y - b.body.position.y);
+      assert.ok(d >= a.r + b.r - 1, 'écart ' + d.toFixed(1) + ' pour ' + (a.r + b.r).toFixed(1));
+      pairs++; i += 20;
+    }
+  }
+  assert.ok(pairs >= 1, 'aucune paire vue');
+});
