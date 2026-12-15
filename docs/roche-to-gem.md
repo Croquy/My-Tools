@@ -16,13 +16,17 @@ ordinateur de Brave). Tout est en physique Matter.js sauf les robots (déplaceme
 1. **Tuyau** (haut droite) : laisse tomber une roche par cycle de piston, si l'étagère n'est pas pleine (3 roches) ni le puits (4).
    La pastille montre la roche la plus haute débloquée, la jauge cyan l'avancement du cycle.
 2. **Piston** : sort pour pousser la roche au bord de l'étagère, elle tombe dans le puits.
-3. **Broyeur** : 5 rouleaux sur lesquels les roches se posent (diamètre trop grand pour passer) ; elles s'usent puis se brisent
-   en **gemmes** (éclats de 5,6 de diamètre, qui passent entre les rouleaux).
+3. **Broyeur** : deux grandes scies circulaires côte à côte (rayon 30, écart de 10). Celle de gauche tourne dans le sens horaire, celle de droite
+   dans l'autre : le haut des deux avance vers le milieu. Les roches (rayon >= 14) se posent dans le creux, une légère force les tire vers le
+   milieu quand elles touchent une lame (elles ne restent pas sur le côté), elles s'usent puis se brisent en **gemmes** (éclats de 5,6 de
+   diamètre) qui sortent par le bas. Au contact des dents : les lames tremblent et projettent des étincelles orange et jaune. La vitesse de
+   rotation visuelle monte avec le niveau du Broyeur (3 + 0,4 par niveau, plafonnée à 10 rad/s). L'usure par seconde ne dépend pas du contact
+   physique mais de la zone au-dessus des scies.
 4. **Robots** : roulent au sol, ramassent l'éclat le plus proche (et ceux d'à côté, selon la capacité), le portent à la **fonderie** (bas droite).
 5. Chaque livraison : argent + barre d'étape. Barre pleine : étape suivante (objectif ×1,55, gemmes +10 % de valeur par étape).
 Plus de 60 éclats au sol : les deux plus proches fusionnent en un seul, de valeur cumulée.
 
-## Les 4 améliorations (boutons posés sur les machines, niveau dans la pastille blanche)
+## Les 4 améliorations (petits boutons bombés posés sur les machines, niveau dans la pastille blanche)
 | Bouton | Effet | Prix (niv. n → n+1) |
 |---|---|---|
 | Minerai | valeur des gemmes ×1,05 par niveau ; une nouvelle roche tous les 2 niveaux : Fer, Cuivre, Étain, Argent, Or, Mithril, Rubis, Améthyste, Opale, Diamant (valeurs 1, 2, 3, 5, 8, 14, 24, 41, 70, 120) | 20 × 1,9^(n-1) |
@@ -44,7 +48,7 @@ Réglé à la simulation sans interface (`node` + `createGame`), pas au jugé : 
   toujours. Corrigé : le cycle a un **repos fixe de 0,6 s** piston rentré, seul le déplacement accélère. Garde-fou en plus :
   une roche derrière la tête est retirée.
 - Le piston est un corps Matter dynamique piloté en position et en vitesse à chaque pas (filtre de collision : il ne touche que les roches).
-- Éclats coincés en équilibre sur un rouleau : petite poussée au bout de 0,6 s d'immobilité.
+- Éclats coincés en équilibre sur une scie : petite poussée au bout de 0,6 s d'immobilité.
 - Pas de `shadowBlur` (lent sur téléphone) : ombres dessinées en ellipses.
 
 ## Images et licences
@@ -65,3 +69,9 @@ ordinateur de Brave (980 × 2040, écran 384 × 800), petit écran 360 × 560, f
 - Achat par 10 / max, bouton maintenu pour répéter.
 - Décor : les sprites du pack nacl1234 (tuyaux, caisses, engrenages) sur les briques sombres ; plusieurs ambiances (égouts, usine).
 - Autres machines : trieur par couleur, bonus de gemme rare, commandes.
+
+## Habillage (1.1.0)
+Retour de l'utilisateur sur la 1.0.0 : décor gris et terne, gros boutons plats, broyeur illisible (cylindres sans sens de rotation), support du
+piston plat. Refait : mur de briques orange et béton clair éclairé par le haut, petits boutons brillants posés sur chaque machine (nom en petit,
+prix), deux scies à dents inclinées avec trou d'aération et moyeu bleu / jaune, support du piston en acier bombé avec rivets.
+Le dessin de chaque machine est dans `jeux/roche-to-gem.html` (`saw`, `drawPiston`, `drawPipe`, `buildBg`).
