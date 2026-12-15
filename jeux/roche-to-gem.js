@@ -4,14 +4,14 @@
 (function (root) {
   'use strict';
   const Matter = (typeof module !== 'undefined' && module.exports) ? require('./lib/matter/matter.min.js') : root.Matter;
-  const { Engine, Bodies, Body, Composite } = Matter;
+  const { Engine, Bodies, Body, Composite, Vertices } = Matter;
 
   const W = 360, H = 720;
   /* Géométrie du puits (voir docs/roche-to-gem.md pour le schéma). */
   const G = {
     wallL: 16, wallR: 344, ceil: 170, shelfY: 300, ledgeX: 150, floorY: 650,
     pipeX: 250, pipeW: 48, spawnY: 178,
-    pistonY: 280, pistonH: 36, headW: 14, xRet: 312, xExt: 160,
+    pistonY: 280, pistonH: 36, headW: 14, xRet: 312, xExt: 160, rodX: 322,
     crushY: 430, rollerR: 30, sawX: [48, 118], nipX: 83,   // deux scies côte à côte ; nipX : milieu, là où elles se rejoignent
     furnaceX: 232, furnaceTop: 580, entryX: 222
   };
@@ -40,22 +40,22 @@
   /* Cycle du piston : sortie (mv), pause sortie, retour (mv), repos fixe REST (la roche tombe pendant ce temps, piston rentré).
    L'amélioration ne raccourcit que le déplacement : à tout niveau, la roche a le temps de tomber devant la tête. */
 const REST = .6, HOLD = .05;
-const pistonMove = L => Math.max(.35, 1.6 * Math.pow(.86, L - 1));       // niveau 1 : 1,6 s pour sortir, niveau 11 : 0,35 s
+const pistonMove = L => Math.max(.35, 2.8 * Math.pow(.83, L - 1));       // niveau 1 : 2,8 s pour sortir (cycle de 6,3 s), niveau 11 : 0,43 s
 const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes pour un aller-retour du piston
   /* Réserve du tuyau : les roches s'accumulent toutes seules, le joueur les lâche au toucher (une toutes les DROP_GAP s en maintenant).
      L'amélioration Minerai agrandit la réserve (+1 tous les 2 niveaux) et accélère le rechargement. */
   const DROP_GAP = .25;
   const pipeCap = L => 5 + Math.floor((L - 1) / 2);
-  const pipeReload = L => Math.max(.7, 2.5 * Math.pow(.93, L - 1));  // secondes pour une roche prête
+  const pipeReload = L => Math.max(.7, 5 * Math.pow(.92, L - 1));  // secondes pour une roche prête : 5 s au départ
   const oreTier = L => Math.min(9, Math.floor((L - 1) / 2));
   const ECO = { ore: 1.05, stage: .1 };
   const oreMult = L => Math.pow(ECO.ore, L - 1);
   const stageMult = n => 1 + ECO.stage * (n - 1);
   const crushDps = C => 1 + .35 * (C - 1);
-  const rockHp = t => 2.2 + .7 * t;
+  const rockHp = t => 4 + .8 * t;
   const shardsPer = C => Math.min(8, 3 + Math.floor((C - 1) / 4));
   const robotCount = R => Math.min(6, 2 + Math.floor((R - 1) / 3));
-  const robotSpeed = R => 70 * Math.pow(1.06, R - 1);
+  const robotSpeed = R => 40 * Math.pow(1.07, R - 1);
   const robotCap = R => Math.min(5, 1 + Math.floor((R - 1) / 4));
   const GOAL = { base: 60, g: 1.5 };
   const stageGoal = n => Math.round(GOAL.base * Math.pow(GOAL.g, n - 1) / 5) * 5;
@@ -122,6 +122,17 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
       collisionFilter: { category: CAT.PISTON, mask: CAT.ROCK }
     });
     Composite.add(world, head);
+    /* Tige : de la tête au support du mur. Elle est pleine : une roche qui tombe dessus y reste posée (elle ne la traverse plus),
+       puis tombe devant la tête quand celle-ci rentre. Sa longueur suit la tête à chaque pas. */
+    const rodTop = G.pistonY - G.pistonH / 2;
+    const rod = Bodies.rectangle(G.xRet + 14, G.pistonY, 14, G.pistonH, { isStatic: true, friction: .8, restitution: .05, collisionFilter: { category: CAT.STATIC, mask: CAT.ROCK } });
+    Composite.add(world, rod);
+    function fitRod() {
+      const rx0 = Math.min(head.position.x + G.headW / 2, G.rodX - 3);
+      Body.setVertices(rod, Vertices.fromPath([rx0, rodTop, G.rodX, rodTop, G.rodX, rodTop + G.pistonH, rx0, rodTop + G.pistonH].join(' ')));
+      Body.setPosition(rod, { x: (rx0 + G.rodX) / 2, y: G.pistonY });
+    }
+    fitRod();
 
     const sim = {
       state, engine, W, H, G, TIERS, rollers, head, rocks: [], shards: [], robots: [], events: [], bites: [],
@@ -286,8 +297,9 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
       Body.setVelocity(head, { x: nx - head.position.x, y: 0 });                // vitesse Matter = px par pas
       Body.setPosition(head, { x: nx, y: G.pistonY });
       Body.setAngle(head, 0);
+      fitRod();
       // rouleaux (rotation visuelle)
-      const om = Math.min(10, 3 + .4 * state.lv.crush);                            // vitesse visuelle : monte avec le Broyeur
+      const om = Math.min(10, 1.4 + .5 * state.lv.crush);                            // vitesse visuelle : monte avec le Broyeur
       rollers.forEach((r, i) => { r.ang += om * dt * (i % 2 ? -1 : 1); });
       // aspiration : une roche qui touche une scie est tirée doucement vers le milieu, pour ne pas rester posée sur le côté
       sim.bites.length = 0;

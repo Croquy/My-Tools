@@ -80,7 +80,7 @@ test('à tous les niveaux de piston, rien ne se coince : les roches sont broyée
     const g = R.createGame({ rng: rng(11 + L) });
     g.state.lv.piston = L; g.state.lv.crush = 4; g.state.lv.robot = 8;
     run(g, 150, false);
-    assert.ok(g.spawned > Math.min(100 / R.pistonPeriod(L), 35), 'piston ' + L + ' : ' + g.spawned + ' roches');
+    assert.ok(g.spawned > Math.min(100 / R.pistonPeriod(L), 25), 'piston ' + L + ' : ' + g.spawned + ' roches');
     assert.ok(g.spawned - g.crushedRocks <= 8, 'piston ' + L + ' : ' + (g.spawned - g.crushedRocks) + ' roches en attente');
     assert.ok(g.rocks.length <= 7, 'trop de roches dans le puits');
   }
@@ -97,16 +97,16 @@ test('partie complète d\'un robot qui achète tout : pas de blocage, éclats li
 
 test('réserve du tuyau : capacité +1 tous les 2 niveaux, rechargement plus rapide', () => {
   assert.strictEqual(R.pipeCap(1), 5); assert.strictEqual(R.pipeCap(2), 5); assert.strictEqual(R.pipeCap(3), 6); assert.strictEqual(R.pipeCap(9), 9);
-  assert.strictEqual(R.pipeReload(1), 2.5);
+  assert.strictEqual(R.pipeReload(1), 5);
   for (let L = 2; L < 30; L++) assert.ok(R.pipeReload(L) <= R.pipeReload(L - 1) && R.pipeReload(L) >= .7);
 });
 
-test('la réserve se remplit seule (une roche / 2,5 s), puis la production s\'arrête quand elle est pleine', () => {
+test('la réserve se remplit seule (une roche / 5 s), puis la production s\'arrête quand elle est pleine', () => {
   const g = R.createGame({ rng: rng(2) });
   assert.strictEqual(g.state.stock, 2);
-  for (let t = 0; t < 2.5 * 60; t++) g.step(1 / 60);
+  for (let t = 0; t < 5 * 60; t++) g.step(1 / 60);
   assert.ok(Math.abs(g.state.stock - 3) < .05, 'stock ' + g.state.stock);
-  for (let t = 0; t < 60 * 60; t++) g.step(1 / 60);
+  for (let t = 0; t < 120 * 60; t++) g.step(1 / 60);
   assert.strictEqual(g.state.stock, 5);
   assert.strictEqual(g.spawned, 0, 'rien ne tombe tout seul');
 });
@@ -136,4 +136,15 @@ test('la sauvegarde sans réserve (ancienne version) reçoit la réserve de dép
   const s = R.sanitize({ money: 10, stage: 2, lv: { ore: 3 } });
   assert.strictEqual(s.stock, 2);
   assert.ok(R.sanitize({ stock: 99, lv: { ore: 1 } }).stock <= R.pipeCap(1));
+});
+
+test('la tige du piston est pleine : une roche qui tombe dessus y reste posée, puis tombe devant la tête', () => {
+  const g = R.createGame({ rng: rng(3) }); g.state.stock = 5;
+  while (g.head.position.x > 230) g.step(1 / 60);             // piston sorti, la tige passe sous le tuyau
+  g.press(); g.unpress();
+  for (let i = 0; i < 120; i++) g.step(1 / 60);
+  const r = g.rocks[0];
+  assert.ok(r.body.position.y < R.G.shelfY - R.G.pistonH - 5, 'la roche est restée sur la tige, pas passée au travers : y = ' + r.body.position.y);
+  for (let i = 0; i < 12 * 60; i++) g.step(1 / 60);            // la tête rentre : la roche tombe sur l'étagère, devant elle
+  assert.ok(g.rocks.every(k => k.body.position.x < g.head.position.x + 1) || g.rocks.length === 0);
 });

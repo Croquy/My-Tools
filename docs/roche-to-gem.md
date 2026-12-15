@@ -13,7 +13,7 @@ Sauvegarde : `localStorage['rocheToGemSave']` = `{ v, money, stage, progress, lv
 ## Le jeu
 Un écran portrait 360 × 720 « unités » mis à l'échelle (`transform: scale`, hauteur recalée sur `innerHeight / zoom` pour le mode
 ordinateur de Brave). Tout est en physique Matter.js sauf les robots (déplacement simple au sol).
-1. **Tuyau** (haut droite) : une **réserve** de roches se remplit toute seule (5 au départ, une roche prête toutes les 2,5 s, en pause quand
+1. **Tuyau** (haut droite) : une **réserve** de roches se remplit toute seule (5 au départ, une roche prête toutes les 5 s, en pause quand
    elle est pleine). Le joueur **touche l'écran** (hors boutons) pour en lâcher une, et garde le doigt appuyé pour en lâcher une toutes les 0,25 s.
    Rien ne tombe tout seul. Une roche ne tombe que si l'étagère (3 roches) et le puits (4) ont de la place ; sinon le stock n'est pas consommé.
    La jauge à côté du tuyau a un segment par roche, avec un compteur « 3 / 5 ». Le tuyau recule en se comprimant à chaque lâcher, un son
@@ -24,7 +24,7 @@ ordinateur de Brave). Tout est en physique Matter.js sauf les robots (déplaceme
    dans l'autre : le haut des deux avance vers le milieu. Les roches (rayon >= 14) se posent dans le creux, une légère force les tire vers le
    milieu quand elles touchent une lame (elles ne restent pas sur le côté), elles s'usent puis se brisent en **gemmes** (éclats de 5,6 de
    diamètre) qui sortent par le bas. Au contact des dents : les lames tremblent et projettent des étincelles orange et jaune. La vitesse de
-   rotation visuelle monte avec le niveau du Broyeur (3 + 0,4 par niveau, plafonnée à 10 rad/s). L'usure par seconde ne dépend pas du contact
+   rotation visuelle monte avec le niveau du Broyeur (1,4 + 0,5 par niveau, plafonnée à 10 rad/s). L'usure par seconde ne dépend pas du contact
    physique mais de la zone au-dessus des scies.
 4. **Robots** : roulent au sol, ramassent l'éclat le plus proche (et ceux d'à côté, selon la capacité), le portent à la **fonderie** (bas droite).
 5. Chaque livraison : argent + barre d'étape. Barre pleine : étape suivante (objectif 60 à l'étape 1 puis ×1,5, gemmes +10 % de valeur par étape).
@@ -33,8 +33,8 @@ Plus de 60 éclats au sol : les deux plus proches fusionnent en un seul, de vale
 ## Les 4 améliorations (petits boutons bombés posés sur les machines, niveau dans la pastille blanche)
 | Bouton | Effet | Prix (niv. n → n+1) |
 |---|---|---|
-| Minerai | **réserve du tuyau +1 tous les 2 niveaux, rechargement ×0,93 par niveau (2,5 s → 0,7 s mini)** ; valeur des gemmes ×1,05 par niveau ; une nouvelle roche tous les 2 niveaux : Fer, Cuivre, Étain, Argent, Or, Mithril, Rubis, Améthyste, Opale, Diamant (valeurs 1, 2, 3, 5, 8, 14, 24, 41, 70, 120) | 20 × 1,9^(n-1) |
-| Piston | déplacement plus rapide (1,6 s → 0,35 s, ×0,86 par niveau), jusqu'au niveau 11 ; le repos de 0,6 s reste fixe. Niveau 1 : aller-retour de 3,85 s | 15 × 1,7^(n-1) |
+| Minerai | **réserve du tuyau +1 tous les 2 niveaux, rechargement ×0,92 par niveau (5 s → 0,7 s mini)** ; valeur des gemmes ×1,05 par niveau ; une nouvelle roche tous les 2 niveaux : Fer, Cuivre, Étain, Argent, Or, Mithril, Rubis, Améthyste, Opale, Diamant (valeurs 1, 2, 3, 5, 8, 14, 24, 41, 70, 120) | 20 × 1,9^(n-1) |
+| Piston | déplacement plus rapide (2,8 s → 0,35 s, ×0,83 par niveau), jusqu'au niveau 11 ; le repos de 0,6 s reste fixe. Niveau 1 : aller-retour de 6,25 s | 15 × 1,7^(n-1) |
 | Broyeur | usure par seconde 1 + 0,35 (n-1) ; gemmes par roche 3 + 1 tous les 4 niveaux (max 8) | 18 × 1,7^(n-1) |
 | Robots | 2 robots au départ, +1 tous les 3 niveaux (max 6) ; vitesse ×1,06 par niveau ; capacité 1 + 1 tous les 4 niveaux (max 5) | 25 × 1,9^(n-1) |
 Les formules sont dans `roche-to-gem.js` (`BASE`, `GROW`, `GOAL`, `ECO`, `TIERS`).
@@ -123,3 +123,14 @@ Machines passées en **violet et argent** (pas d'or, demandé par l'utilisateur)
   précis qu'un `filter` sur tout le canvas (qui change aussi le décor). Le filtre reste à `saturate(1.08)`.
 - **Robots** (gardés) : têtes pêche / menthe / ciel, chenilles violettes, joues roses, antenne et aimant roses.
 - **Pas fait** : slimes à la place des robots (l'utilisateur a choisi de garder les robots).
+
+## Départ très lent, tige pleine, porte féerique (1.6.0)
+- **Départ très lent** (demande : « en début de jeu, très très lent ») : piston 2,8 s pour sortir (×0,83/niveau), réserve 5 s par roche (×0,92),
+  PV des roches `4 + 0,8 × palier`, robots 40 px/s (×1,07/niveau), rotation des scies 1,4 + 0,5/niveau. Mesuré au robot d'équilibrage (joueur qui
+  garde le doigt appuyé, achète toujours le moins cher) : premier achat vers 50 s, étape 2 à 2 min 45, étape 5 à 10 min 30, étape 9 à 20 min.
+  Un vrai joueur sera plus lent. Les formules sont dans `jeux/roche-to-gem.js` (`pistonMove`, `pipeReload`, `rockHp`, `robotSpeed`).
+- **Tige du piston pleine** : avant, seule la tête avait un corps physique ; la tige (dessinée de la tête au mur) était traversée par les roches
+  qui tombaient du tuyau. Maintenant un corps statique `rod` suit la tête (`fitRod`, `Body.setVertices` à chaque pas) : la roche reste posée sur
+  la tige, puis tombe devant la tête quand elle rentre. Test : « la tige du piston est pleine ».
+- **Fonderie = porte féerique** (le chaudron n'avait pas de sens : les robots entrent par le côté) : maison de pierre violette, corniche d'argent,
+  arche à gauche éclairée turquoise/rose avec des bulles, cadre d'argent, étoile en clé de voûte. La lueur jaune/orange de livraison remplit l'arche.
