@@ -93,3 +93,8 @@ Changements de physique : le piston tourne en boucle sans plus rien lâcher ; au
 Particules : à chaque roche broyée, étoiles qui scintillent (halo) et bulles brillantes aux couleurs du cristal, plus quelques éclats qui
 brillent sur les gemmes qui tombent. Décor : mur de briques saumon dessinées une à une, béton bleuté, d'après les captures du jeu d'origine.
 Tests ajoutés : réserve (capacité, recharge, pause), toucher et doigt maintenu, étagère pleine, vieille sauvegarde.
+
+## Filtre global (1.3.1)
+`#cv{filter:saturate(1.25) brightness(1.08)}` en CSS sur le canvas : unifie les couleurs des packs mélangés (minerais Vol15, béton nacl1234,
+dessins vectoriels) et donne un rendu plus vif. Choisi en CSS plutôt qu'en `ctx.filter` : une seule fois pour toute l'image, sans coût à chaque
+tracé, et pris en charge partout. Ne touche pas aux boutons ni aux textes, qui sont du HTML.
