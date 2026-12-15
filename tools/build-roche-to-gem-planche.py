@@ -7,7 +7,7 @@ Les packs sont dans le dépôt privé croquy/assets-packs (catalogue : CATALOGUE
 
 Usage :  python3 -I tools/build-roche-to-gem-planche.py <dossier assets-packs cloné> [sortie.webp]
 Besoin de Pillow. Disposition (à garder identique dans jeux/roche-to-gem.js, constante ATLAS) :
-  minerais 112 x 112, 5 par ligne, 2 lignes (palier 0 à 9 dans l'ordre), puis y = 224 : sol béton (x 0) et briques sombres (x 128), 128 x 128.
+  minerais 112 x 112, 5 par ligne, 2 lignes (palier 0 à 9 dans l'ordre), puis y = 224 : sol béton (x 0) et briques sombres (x 128), 128 x 128, saphir (x 256) et tourmaline (x 384), 112 x 112.
 """
 import json, os, sys, zipfile, io
 from PIL import Image
@@ -28,6 +28,12 @@ with zipfile.ZipFile(os.path.join(PACKS, 'Vol15_Raw_Ores_Rough_Gemstones.zip')) 
         s = (CELL - 4) / max(im.size)
         im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
         sheet.paste(im, ((i % 5) * CELL + (CELL - im.width) // 2, (i // 5) * CELL + (CELL - im.height) // 2), im)
+    # pierres réservées aux effets spéciaux : saphir (x 256, gemmes des technologies) et tourmaline (x 384, pas encore utilisée)
+    for k, name in enumerate(['11_rough_sapphire_crystal', '19_tourmaline_rod']):
+        im = Image.open(io.BytesIO(z.read('Vol15_Raw_Ores_Rough_Gemstones/%s.png' % name))).convert('RGBA')
+        im = im.crop(im.getbbox()); s = (CELL - 4) / max(im.size)
+        im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
+        sheet.paste(im, (256 + k * CELL + (CELL - im.width) // 2, CELL * 2 + (CELL - im.height) // 2), im)
 
 D = os.path.join(PACKS, 'industrial-underground-2d-mega-props-pack')
 atlas = Image.open(os.path.join(D, 'topdown_modern_industrial_mega_clean_tilesheet_packed.webp')).convert('RGBA')

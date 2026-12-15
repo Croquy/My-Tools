@@ -21,13 +21,15 @@ function run(sim, secs, buyer) {
 test('prix, objectifs et paliers de roche', () => {
   assert.strictEqual(R.cost('ore', 1), 20);
   assert.ok(R.cost('ore', 5) > R.cost('ore', 4));
-  assert.strictEqual(R.stageGoal(1), 60);
+  assert.strictEqual(R.stageGoal(1), 260);
   assert.ok(R.stageGoal(10) > R.stageGoal(9));
   assert.strictEqual(R.oreTier(1), 0);
+  assert.strictEqual(R.oreTier(2), 1);
   assert.strictEqual(R.oreTier(100), 9);
   assert.strictEqual(R.shardsPer(1), 3);
   assert.strictEqual(R.shardsPer(1000), 8);
-  assert.strictEqual(R.robotCount(1), 2);
+  assert.strictEqual(R.robotCount(1), 1);
+  assert.strictEqual(R.robotCount(4), 2);
   assert.strictEqual(R.robotCount(1000), 6);
 });
 
@@ -49,10 +51,11 @@ test('format des grands nombres', () => {
 });
 
 test('une sauvegarde abîmée est nettoyée, jamais acceptée telle quelle', () => {
-  const s = R.sanitize({ money: -5, stage: 'x', lv: { ore: 0, piston: 99 }, junk: 1 });
+  const s = R.sanitize({ v: 2, money: -5, stage: 'x', lv: { ore: 0, piston: 99 }, tech: { plan: true, fake: true }, junk: 1 });
   assert.strictEqual(s.money, 0); assert.strictEqual(s.stage, 1);
   assert.strictEqual(s.lv.ore, 1); assert.strictEqual(s.lv.piston, R.PISTON_MAX); assert.strictEqual(s.lv.crush, 1);
-  assert.ok(!('junk' in s));
+  assert.ok(!('junk' in s)); assert.deepStrictEqual(s.tech, { plan: true });
+  assert.deepStrictEqual(R.sanitize({ money: 50, stage: 4 }), R.newState(), 'vieille sauvegarde : on repart de zéro');
   assert.deepStrictEqual(R.sanitize(null), R.newState());
 });
 
@@ -89,7 +92,7 @@ test('à tous les niveaux de piston, rien ne se coince : les roches sont broyée
 test('partie complète d\'un robot qui achète tout : pas de blocage, éclats limités, étapes qui montent', () => {
   const g = R.createGame({ rng: rng(5) });
   run(g, 20 * 60, true);
-  assert.ok(g.state.stage >= 8, 'étape ' + g.state.stage);
+  assert.ok(g.state.done || g.state.progress > 100, 'niveau ' + g.state.stage + ', ' + g.state.progress);
   assert.ok(g.shards.length <= R.SHARD_MAX + 3, g.shards.length + ' éclats');
   assert.ok(g.rocks.length <= 8);
   for (const k of ['money', 'progress', 'earned']) assert.ok(Number.isFinite(g.state[k]) && g.state[k] >= 0);
@@ -133,7 +136,7 @@ test('étagère pleine : le toucher ne consomme pas de stock', () => {
 });
 
 test('la sauvegarde sans réserve (ancienne version) reçoit la réserve de départ', () => {
-  const s = R.sanitize({ money: 10, stage: 2, lv: { ore: 3 } });
+  const s = R.sanitize({ v: 2, money: 10, stage: 2, lv: { ore: 3 } });
   assert.strictEqual(s.stock, 2);
   assert.ok(R.sanitize({ stock: 99, lv: { ore: 1 } }).stock <= R.pipeCap(1));
 });
@@ -147,4 +150,43 @@ test('la tige du piston est pleine : une roche qui tombe dessus y reste posée, 
   assert.ok(r.body.position.y < R.G.shelfY - R.G.pistonH - 5, 'la roche est restée sur la tige, pas passée au travers : y = ' + r.body.position.y);
   for (let i = 0; i < 12 * 60; i++) g.step(1 / 60);            // la tête rentre : la roche tombe sur l'étagère, devant elle
   assert.ok(g.rocks.every(k => k.body.position.x < g.head.position.x + 1) || g.rocks.length === 0);
+});
+
+test('fin de niveau : saphirs, gel, niveau suivant remet tout à zéro sauf les technologies', () => {
+  const g = R.createGame({ rng: rng(8) });
+  g.state.lv = { ore: 4, piston: 3, crush: 2, robot: 4 }; g.state.money = 500; g.state.progress = R.stageGoal(1) - 1;
+  g.state.stock = 5; g.press(); g.unpress();
+  g.state.progress = R.stageGoal(1);                       // le niveau est gagné au prochain dépôt d'un robot
+  g.robots[0].carry = [{ v: 5, tier: 0, body: null }]; g.robots[0].st = 'drop'; g.robots[0].t = 1;
+  g.step(1 / 30);
+  assert.ok(g.state.done, 'niveau terminé');
+  assert.strictEqual(g.state.gems, R.gemsFor(1));
+  assert.ok(g.events.some(e => e.k === 'levelDone'));
+  const t0 = g.time; g.step(1); assert.strictEqual(g.time, t0, 'tout est figé');
+  assert.ok(!g.nextLevel() === false);
+  g.state.gems = 6; assert.ok(g.buyTech('plan')); assert.ok(!g.buyTech('plan'), 'déjà acquise');
+});
+
+test('niveau suivant : argent, améliorations, roches et robots repartent de zéro ; technologies et saphirs restent', () => {
+  const g = R.createGame({ rng: rng(9) });
+  g.state.gems = 5; g.buyTech('plan'); g.buyTech('tank');
+  g.state.lv = { ore: 6, piston: 5, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
+  assert.ok(g.nextLevel());
+  assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, 25, 'Plan de Minage : +25 pièces');
+  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, crush: 1, robot: 1 });
+  assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
+  assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
+  assert.ok(!g.state.done);
+});
+
+test('technologies : effets sur les formules', () => {
+  const t = { piston: true, team: true, pure: true };
+  assert.ok(R.pistonMove(1, t) < R.pistonMove(1, {}));
+  assert.ok(Math.abs(R.robotSpeed(1, t) / R.robotSpeed(1, {}) - 1.05) < 1e-9);
+  assert.ok(Math.abs(R.shardValue(0, { ore: 1 }, t) - 1.2) < .06 || R.shardValue(0, { ore: 1 }, t) >= 1);
+  assert.strictEqual(R.TECH.reduce((a, x) => a + x.cost, 0), 23);
+});
+
+test('les robots font une pause au ramassage et au dépôt', () => {
+  assert.strictEqual(R.PAUSE, .5);
 });

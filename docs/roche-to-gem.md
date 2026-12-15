@@ -134,3 +134,25 @@ Machines passées en **violet et argent** (pas d'or, demandé par l'utilisateur)
   la tige, puis tombe devant la tête quand elle rentre. Test : « la tige du piston est pleine ».
 - **Fonderie = porte féerique** (le chaudron n'avait pas de sens : les robots entrent par le côté) : maison de pierre violette, corniche d'argent,
   arche à gauche éclairée turquoise/rose avec des bulles, cadre d'argent, étoile en clé de voûte. La lueur jaune/orange de livraison remplit l'arche.
+
+## Niveaux, saphirs, technologies (2.0.0, refonte)
+Un **niveau** = une partie complète. À la fin, tout repart de zéro ; seuls les **saphirs** et les **technologies** restent. Plus de sauvegarde
+compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitize` rejette tout ce qui n'est pas `v: 2`.
+- **Objectif** : argent gagné, `stageGoal(n) = 260 × levelMult(n)` (niveau 1 : 260). `levelMult` = valeur moyenne d'une roche du niveau ;
+  les **prix** (`cost(kind, lvl, stage)`) suivent le même facteur, sinon l'économie explose dès le niveau 4 (mesuré : sans ça, le robot
+  d'équilibrage finit le niveau 8 en 2 minutes). Réglé pour que le robot d'équilibrage (doigt tenu, achète le moins cher) finisse en
+  10-11 minutes, aux niveaux 1, 2, 3, 5 et 8 ; un vrai joueur sera plus lent (cible : 10 à 15 min). Remarque : la réserve du tuyau limite le débit
+  (5 roches max), donc toucher 4 s toutes les 20 s donne presque le même rythme qu'un doigt tenu.
+- **Minerais** : le niveau n débloque le palier n−1 (les précédents tombent aussi, 55 % du plus précieux). 10 paliers pour l'instant.
+- **Améliorations** (coût ×1,16 par niveau, bases 20/15/18/25) : Minerai = valeur +20 % du départ par niveau, +1 gemme par roche tous les 4 niveaux,
+  réserve +1 tous les 2 niveaux, recharge ×0,96 ; Piston, Broyeur, Robots = +5 % de vitesse par niveau. **Un seul robot au départ**, un de plus
+  tous les 3 niveaux (jusqu'à 6). Pause de 0,5 s au ramassage et au dépôt.
+- **Saphirs** : `gemsFor(n) = 2 + n % 2` à la fin de chaque niveau. Image : saphir de Vol15 dans la planche (x 256, y 224) avec un halo CSS
+  (`.sap`). La tourmaline (x 384) est dans la planche mais pas encore utilisée : réservée à un effet spécial.
+- **Technologies** (23 saphirs en tout) : Plan de Minage 2 (+25 pièces au départ de chaque niveau), Réservoir Étendu 3 (+1 place), Équipe Agile 3
+  (robots +5 %), Piston Renforcé 4 (+5 %), Lames Enchantées 5 (+10 % de chance d'une gemme de plus au broyage), Alchimie Pure 6 (+15 % de valeur).
+- **Fin de niveau** : le jeu se fige (`state.done`), fenêtre « Niveau N terminé » avec les saphirs gagnés, boutons Technologies et Niveau suivant.
+  Fermer la page à ce moment rouvre la fenêtre au retour. Le bouton étoile (haut gauche) ouvre les technologies à tout moment.
+- **Pas fait (étapes suivantes)** : moteur modulable + circuit du niveau 1 (course courte du piston à 45 %, tapis roulant, toboggan), portails
+  intermittents (entrée et sortie fixes, durée et fréquence améliorables), montgolfières (pièces, 3 roches, portique ×2 de 15 s), variante de roche
+  « brillante » (halo + étincelles, rare, valeur ×3).
