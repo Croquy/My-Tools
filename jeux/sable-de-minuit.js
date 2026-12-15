@@ -156,8 +156,21 @@
   function upLevelNeed(u) { return u.k === 'w' && u.a != null ? UP_LV : 1; }
   function upReady(s, u) { return s.depth >= u.dep && s.workers[u.who] > 0 && (u.a == null || s.workers[u.a] >= upLevelNeed(u)) && (u.b == null || s.workers[u.b] >= SYN_LV); }
   function synMult(s, i) { var b = i + 1; return b < s.workers.length && hasUp(s, 's_' + b) ? 1 + SYN_PER * s.workers[b] : 1; }
-  function canUp(s, id) { var u = upOf(id); return !!u && !hasUp(s, id) && upVisible(s, u) && upReady(s, u) && s.coins >= u.c - 1e-9; }
-  function buyUp(s, id) { if (!canUp(s, id)) return false; s.coins -= upOf(id).c; s.up.push(id); return true; }
+  // Prix d'une amélioration (version 2.36) : UP_SECS secondes de ton revenu au moment où elle se débloque, jamais moins que
+  // son prix de base u.c, puis figé jusqu'à la tempête (s.upP). Vécu : avec des prix fixes, une fois les Éclats et les étoiles
+  // accumulés, elles coûtaient moins d'une seconde de revenu (370 M pour 593 M/s) : aucune décision, aucun plaisir.
+  var UP_SECS = { t: 45, p: 60, f: 60, wa: 90, d: 90, w: 120, syn: 180 };
+  function upPrice(s, u) {
+    if (!s.upP) s.upP = {};
+    if (s.upP[u.id] != null) return s.upP[u.id];
+    var inc = incomeRate(s) / (boostMult(s, 'w') * tapMult(s));       // sans les bonus passagers (étoile filante, tapes)
+    var c = Math.max(u.c, +(inc * (UP_SECS[u.k] || 60)).toPrecision(2));
+    if (upReady(s, u) && upVisible(s, u)) s.upP[u.id] = c;            // débloquée : le prix ne bouge plus
+    return c;
+  }
+  function upFreeze(s) { if (!s.upP) s.upP = {}; for (var i = 0; i < UPGRADES.length; i++) { var u = UPGRADES[i]; if (s.upP[u.id] == null && !hasUp(s, u.id) && upReady(s, u) && upVisible(s, u)) upPrice(s, u); } }
+  function canUp(s, id) { var u = upOf(id); return !!u && !hasUp(s, id) && upVisible(s, u) && upReady(s, u) && s.coins >= upPrice(s, u) - 1e-9; }
+  function buyUp(s, id) { if (!canUp(s, id)) return false; s.coins -= upPrice(s, upOf(id)); s.up.push(id); return true; }
   // Produit des bonus d'un type (et d'une strate pour k = 'w').
   function upMult(s, k, a) { var m = 1; for (var i = 0; i < s.up.length; i++) { var u = upOf(s.up[i]); if (u && u.k === k && (k !== 'w' || u.a === a)) m *= u.m; } return m; }
   function stallMult(s) { return Math.pow(1.1, stallLevel(s) - 1); }
@@ -198,7 +211,7 @@
   function storm(s) {
     var g = stormGain(s); if (!g) return 0;
     s.lastStorm = { g: g, depth: s.depth, secs: Math.max(0, (s.last - (s.runStart || s.last)) / 1000) };
-    s.eclats += g; s.eclatsTotal += g; s.storms++; s.up = [];
+    s.eclats += g; s.eclatsTotal += g; s.storms++; s.up = []; s.upP = {};
     var keep = has(s, 'memoire') ? s.workers.map(function (w) { return Math.floor(w * 0.1); }) : null;
     var slots = has(s, 'etal') ? s.slots.length : 1;
     s.coins = 0; s.inv = STRATA.map(function () { return 0; }); s.workers = keep || STRATA.map(function () { return 0; });
@@ -341,7 +354,7 @@
       funnel: 0, fv: 2, seller: false, rep: 0, offline: 0, off2: 1,
       shapes: ['classique'], slots: [newSlot('classique')],
       sold: 0, taps: 0, best: 0, won: false, story: -1, met: [], quest: 0, questOk: false,
-      up: [], lastStorm: null, boost: null, stars: 0, order: null, offer: null, orderCd: 60, ordersDone: 0, ordersFailed: 0, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
+      up: [], upP: {}, lastStorm: null, boost: null, stars: 0, order: null, offer: null, orderCd: 60, ordersDone: 0, ordersFailed: 0, eclats: 0, eclatsTotal: 0, perks: [], lv: {}, runEarned: 0, storms: 0, autoBuy: true, lastBackup: 0, runStart: now == null ? Date.now() : now, stormSeen: false,
       last: now == null ? Date.now() : now, born: now == null ? Date.now() : now
     };
   }
@@ -511,6 +524,7 @@
   function tick(s, dt) {
     var sales = [];
     drillStep(s, dt);
+    if ((s.upChk = (s.upChk || 0) + dt) >= 1) { s.upChk = 0; upFreeze(s); }   // fige le prix des améliorations dès leur déblocage
     if (s.boost) { s.boost.t -= dt; if (s.boost.t <= 0) s.boost = null; }
     if (s.tapHeat > 0) s.tapHeat = Math.max(0, s.tapHeat - dt);
     autoHire(s); applyBest(s);
@@ -619,7 +633,7 @@
 
   var API = { funnelNeed: funnelNeed, FUNNEL_PERK: FUNNEL_PERK, funnelEnough: funnelEnough, funnelFlow: funnelFlow, grainValue: grainValue, digRate: digRate, orderReserve: orderReserve, flowMode: flowMode, flowBonus: flowBonus,
     BOOSTS: BOOSTS, BOOST_SECS: BOOST_SECS, boostMult: boostMult, catchStar: catchStar, newOrder: newOrder, orderStep: orderStep, acceptOrder: acceptOrder, declineOrder: declineOrder, craftPour: craftPour, sendOrder: sendOrder, orderBand: orderBand, orderValue: orderValue, incomeRate: incomeRate, ORDER_FLOOR: ORDER_FLOOR, orderSecs: orderSecs, OFFER_SECS: OFFER_SECS, ORDER_MULT: ORDER_MULT, REP_LOSS: REP_LOSS,
-    UPGRADES: UPGRADES, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
+    UPGRADES: UPGRADES, upPrice: upPrice, UP_SECS: UP_SECS, UP_TIERS: UP_TIERS, hasUp: hasUp, upOf: upOf, stallLevel: stallLevel, upVisible: upVisible, upReady: upReady, canUp: canUp, buyUp: buyUp, upMult: upMult, stallMult: stallMult,
     PERKS: PERKS, STARS: STARS, lv: lv, starCost: starCost, buyStar: buyStar, STORM_MIN: STORM_MIN, FIB: FIB, has: has, perkOf: perkOf, maxDepth: maxDepth, drillTime: drillTime, drillSpeed: drillSpeed, perkPrice: perkPrice, stormGain: stormGain, SYN_LV: SYN_LV, synMult: synMult, QUESTS: QUESTS, questState: questState, questReward: questReward, claimQuest: claimQuest, stormBase: stormBase, UP_LV: UP_LV, upLevelNeed: upLevelNeed, canPerk: canPerk, buyPerk: buyPerk, storm: storm,
     DRILL: DRILL, tapDrill: tapDrill, STRATA: STRATA, SHAPES: SHAPES, TOOLS: TOOLS, TAO_HAND: TAO_HAND, toolTier: toolTier, handPower: handPower, handCost: handCost, taoLocked: taoLocked, HAND_X2: HAND_X2, RUN: RUN, MAX_SLOTS: MAX_SLOTS, OFFLINE_H: OFFLINE_H, SELLER_COST: SELLER_COST, MILESTONES: MILESTONES,
     unlockCost: unlockCost, eclatBonus: eclatBonus, tapMult: tapMult, TAP_BONUS: TAP_BONUS, workerCost: workerCost, workerMult: workerMult, funnelRate: funnelRate, funnelCost: funnelCost,

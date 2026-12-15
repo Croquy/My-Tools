@@ -239,3 +239,12 @@ test('synergies : l\'ouvrier du dessous aide celui du dessus (+1 % par niveau), 
   assert.ok(Math.abs(M.production(s, 0) / before - 1.5) < 1e-9, 'Tao creuse ×1,5 avec Lili niveau 50');
   assert.strictEqual(M.stallLevel(s), 1, 'les synergies ne comptent pas dans le niveau de l\'étal');
 });
+
+test('améliorations : prix = secondes de revenu au déblocage, figé jusqu\'à la tempête', () => {
+  const s = M.newState(0); s.depth = 2; s.workers[0] = 60; s.workers[1] = 60; s.funnel = 40; s.storms = 1;
+  const u = M.upOf('u_siffle'), inc = M.incomeRate(s);
+  M.tick(s, 1);                                                   // le tick fige le prix des améliorations débloquées
+  const p = s.upP.u_siffle; assert.ok(p >= u.c && Math.abs(p - inc * M.UP_SECS.w) / p < 0.2);
+  s.workers[0] = 200; M.tick(s, 1); assert.strictEqual(M.upPrice(s, u), p);   // le revenu monte, le prix ne bouge plus
+  const t = M.newState(0); assert.strictEqual(M.upPrice(t, M.upOf('u_gants')), 60);  // début de partie : prix de base
+});
