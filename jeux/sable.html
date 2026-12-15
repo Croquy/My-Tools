@@ -85,7 +85,7 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 // Double tap : certains navigateurs (Brave, option « forcer le zoom ») zooment malgré le viewport.
 // Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste (les tapes du jeu passent par pointerdown).
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,input,select,textarea,a,label,#inv,#toast'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
@@ -439,6 +439,41 @@ const SEASON={12:["Cadeau","Sapin","Boule de Noël","Bonhomme de neige","Chausse
 function seasonalPic(d){const m=d.getMonth()+1,day=d.getDate();if(m===12&&day>=20&&(day===24||day===25||day===31||day%3===0))return DR_BY['Père Noël'];if(m===10&&day===31)return DR_BY['Citrouille'];
   const L=SEASON[m].map(n=>DR_BY[n]).filter(Boolean),i=(day-1)%L.length;return variant(L[i],Math.floor((day-1)/L.length)+Math.max(0,d.getFullYear()-(m===12?2026:2027))*2)}
 const DR_BY=Object.fromEntries([...DRAW,...SEAS].map(d=>[d.n,d]));
+// Dessins qui arrivent plus tard : bonbons (dès le niveau 151) puis espace (dès le 201), un niveau à dessin sur trois.
+const HS=(x,y,m)=>((((x>>2)*73+(y>>2)*151+(x>>2)*(y>>2)*7)%m)+m)%m;
+const CANDY=[
+ DR('Sucette',['#ffe9f4','#ff5fa8','#fff7fb','#7ad7f0','#c9a7ff'],(X,Y)=>{const dy=Y+.09,r=Math.hypot(X,dy);
+   if(r<.27){if(r>.245)return 4;const t=Math.atan2(dy,X)/(2*Math.PI)*3+r*10;return 1+(((Math.floor(t)%3)+3)%3)}
+   if(Math.abs(X)<.014&&Y>.17&&Y<.46)return 4;return 0}),
+ DR('Bonbon',['#d9f7ff','#ff7ab8','#fff7fb','#ffd166','#b39cff'],(X,Y)=>{
+   if(EL(X,Y,0,0,.2,.13))return(Math.floor((X+Y)*18)&1)?1:2;if(EL(X,Y,0,0,.225,.155))return 3;
+   if(X<-.2&&X>-.4&&Math.abs(Y)<(-.2-X)*.62)return 4;if(X>.2&&X<.4&&Math.abs(Y)<(X-.2)*.62)return 4;return 0}),
+ DR('Donut',['#fff0d9','#e9a56a','#ff8fc7','#fff7fb','#7ad7f0'],(X,Y,x,y)=>{const r=Math.hypot(X,Y);if(r>.3||r<.09)return 0;
+   if(r<.215+Math.sin(Math.atan2(Y,X)*7)*.018){const h=HS(x,y,29);return h===0?3:h===1?4:2}return 1}),
+ DR('Sucette cœur',['#fff0f6','#ff6f9f','#ffd1e3','#ffffff','#c9a7ff'],(X,Y)=>{const a=X/.27,b=-(Y+.1)/.27;
+   if((a*a+b*b-1)**3-a*a*b**3<=0)return(Math.floor((X+Y)*16)&1)?1:2;if(Math.abs(X)<.014&&Y>.18&&Y<.46)return 4;return 0}),
+ DR('Barbe à papa',['#fff3e8','#ff9ccb','#ffffff','#9fe3ff','#e8c9a0'],(X,Y)=>{
+   for(const[cx,cy,r]of[[-.14,-.12,.15],[.12,-.14,.15],[0,-.2,.14],[-.2,.0,.13],[.2,.0,.13],[0,-.03,.17]])if(CI(X,Y,cx,cy,r))return CI(X,Y,cx-.05,cy-.05,r*.4)?2:X>.04?3:1;
+   if(TR(X,Y,[-.05,.1],[.05,.1],[0,.46]))return 4;return 0}),
+ DR('Bocal de bonbons',['#fff3f8','#ff7ab8','#7ad7f0','#ffd166','#b39cff'],(X,Y)=>{
+   if(Y>-.34&&Y<-.24&&Math.abs(X)<.17)return 4;if(Y>=-.24&&Y<.32&&Math.abs(X)<.26-(Y>.24?(Y-.24)*2:0)){const cx=Math.floor(X/.075),cy=Math.floor(Y/.075);return 1+((cx*3+cy*5)%4+4)%4}return 0})];
+const SPACE=[
+ DR('Planète à anneau',['#6f5bd6','#ffb3d9','#7ee8e0','#fff2a8','#b88cf0'],(X,Y,x,y)=>{const c=Math.cos(-.35),s=Math.sin(-.35),u=X*c-Y*s,v=X*s+Y*c,pl=Math.hypot(X,Y)<.2,rg=(u/.42)**2+(v/.1)**2;
+   if(rg<=1&&rg>=.42&&(v>0||!pl))return 2;if(pl)return(Math.floor((Y+.2)*14)&1)?4:1;return HS(x,y,53)===0?3:0}),
+ DR('Lune et étoiles',['#6f5bd6','#fff2a8','#ffffff','#ff9ccb','#8fd3ff'],(X,Y,x,y)=>{
+   if(CI(X,Y,-.06,0,.24)&&!CI(X,Y,.05,-.05,.2))return 1;const st=(cx,cy,r)=>{const dx=Math.abs(X-cx),dy=Math.abs(Y-cy);return dx+dy<r&&(dx<r*.28||dy<r*.28)};
+   if(st(.3,-.22,.1)||st(.36,.12,.07))return 2;if(st(.24,.26,.06))return 3;if(st(-.38,-.28,.06))return 4;return HS(x,y,61)===0?2:0}),
+ DR('Étoile filante',['#6f5bd6','#fff2a8','#ff9ccb','#8fd3ff','#ffffff'],(X,Y,x,y)=>{const dx=X-.2,dy=Y+.08,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+   if(r<.05+.09*(.5+.5*Math.cos(5*(a+Math.PI/2))))return 1;const t=-(dx*.89-dy*.45),p=Math.abs(dx*.45+dy*.89),w=.075*(1-t/.7);
+   if(t>.06&&t<.7&&p<w)return p<w*.35?4:p<w*.7?3:2;return HS(x,y,59)===0?4:0}),
+ DR('Galaxie',['#5a49c9','#ff9ccb','#8fd3ff','#fff2a8','#ffffff'],(X,Y,x,y)=>{const r=Math.hypot(X,Y);if(r<.07)return 3;
+   if(r<.42){const f=((((Math.atan2(Y,X)+Math.log(r+.02)*2.4)/Math.PI)%1)+1)%1;if(f<.18)return 1;if(f>.5&&f<.68)return 2;if(r<.13)return 3}return HS(x,y,47)===0?4:0}),
+ DR('Deux planètes',['#6f5bd6','#7ee8e0','#ff9ccb','#fff2a8','#b9a2f5'],(X,Y,x,y)=>{
+   if(CI(X,Y,-.14,-.06,.22))return CI(X,Y,-.2,-.12,.05)||CI(X,Y,-.05,.02,.035)||CI(X,Y,-.22,.05,.04)?4:1;
+   if(CI(X,Y,.26,.17,.1))return Math.floor(Y*30)&1?3:2;return HS(x,y,53)===0?3:0}),
+ DR('Soucoupe',['#6f5bd6','#b8f2e6','#d9d2f7','#ffd166','#ff9ccb'],(X,Y,x,y)=>{
+   if(Y<.02&&EL(X,Y,0,0,.16,.2))return 1;for(let k=-2;k<=2;k++)if(CI(X,Y,k*.12,.04,.022))return 3;if(EL(X,Y,0,.03,.34,.1))return 2;
+   if(Y>.12&&Y<.44&&Math.abs(X)<(Y-.1)*.5)return 4;return HS(x,y,53)===0?3:0})];
 const DPOOL=(()=>{const a=[...DRAW,...SEAS.filter(d=>d.n!=='Père Noël')],R=rng(4242);for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
 function rot(sh){return sh.map(([r,c])=>[c,-r])}
 function norm(sh){const mr=Math.min(...sh.map(a=>a[0])),mc=Math.min(...sh.map(a=>a[1]));return sh.map(([r,c])=>[r-mr,c-mc]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])}
@@ -636,7 +671,7 @@ function genTry(li,att){RELAX=att>=60?att>=120?2:1:0;const R=rng(li*7919+101+att
   const pat=n=>{const keys=Object.keys(PATS),nm=keys[ri(keys.length)],f=PATS[nm](R,n),perm=shufP(n);return[nm,(x,y,W,H)=>perm[f(x,y,W,H)]]};
   let pal,name,pfs;
   const dn=Math.floor(Math.max(0,k)/2),aj=Math.floor(k/2);if(DOVR){const d=DOVR;pal=d.p;name=d.n;pfs=[d.f]}
-  else if(isDraw&&k>=0){const bs=BOSS(li)?1:0,d=variant(DPOOL[(dn+bs*37)%DPOOL.length],Math.floor(dn/DPOOL.length)+bs);pal=d.p;name=d.n;pfs=[d.f]}
+  else if(isDraw&&k>=0){const bs=BOSS(li)?1:0,ti=Math.floor(dn/3),th=!bs&&li>=150&&dn%3===1,sp=li>=200&&ti%2===1,tl=sp?SPACE:CANDY,ix=li>=200?Math.floor(ti/2):ti,d=th?variant(tl[ix%tl.length],Math.floor(ix/tl.length)):variant(DPOOL[(dn+bs*37)%DPOOL.length],Math.floor(dn/DPOOL.length)+bs);pal=d.p;name=d.n;pfs=[d.f]}
   else if(aj%2===0&&(rects.sort((a,b)=>b.w*b.h-a.w*a.h),rects[0].w>=4&&rects[0].h>=4)){const kind=Math.floor(aj/2)%3,d=ornament(R,kind,hue);if(kind===1&&rects.length===1&&R()<.5){const w=4,h=Math.min(Rw-4,6);rects.splice(0,1,{r:0,c:ri(C-w+1),w,h})}pal=d.p;name=d.n;const ns=[name];pfs=rects.map((q,i)=>{if(!i)return d.f;const[nm,f]=pat(Math.min(5,pal.length));ns.push(nm);return f});name=[...new Set(ns)].join(' et ')}
   else{if(rects.length===1&&k>=2&&R()<.5){const w=3+ri(2),h=Math.min(Rw-4,6+ri(2));rects.splice(0,1,{r:0,c:ri(C-w+1),w,h})}const nCol=k<10?3+ri(2):4+ri(3);pal=genPal(R,nCol,{hue});const ns=[];pfs=rects.map(()=>{const[nm,f]=pat(nCol);ns.push(nm);return f});name=[...new Set(ns)].join(' et ')}
 
