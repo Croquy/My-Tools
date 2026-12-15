@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -136,7 +136,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.1.0"></script>
+<script src="roche-to-gem.js?v=2.2.0"></script>
 <script>
 (function () {
 'use strict';
@@ -212,8 +212,12 @@ function crystalBg(c, x, y, s, col) {                // cristal pâle et translu
   });
   c.restore();
 }
-function cavityPoly() { return [[16,170],[344,170],[344,300],[150,300],[150,580],[344,580],[344,650],[16,650]]; }
-function inCavity(x, y) { return x > 18 && x < 342 && ((y > 172 && y < 298) || (y >= 298 && y < 578 && x < 148) || (y >= 578 && y < 648)); }
+function cavityPoly() { return game.level.cavity; }                      // forme du puits : donnée du niveau
+function inCavity(x, y) {                                                // point dans le puits (polygone), un peu en retrait des bords
+  const P = cavityPoly(); let inside = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) inside = !inside;
+  return inside && x > 18 && x < 342;
+}
 function buildBg() {
   if (!cv.width) return;
   bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
@@ -371,7 +375,7 @@ function drawPipe(t) {
 }
 function star(x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.5708 + i * .6283, rr = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
 function drawPiston() {
-  const hx = game.head.position.x, y0 = G.pistonY - G.pistonH / 2, H = G.pistonH, ink = INK;
+  const hx = game.headX === undefined ? game.head.position.x : game.headX, y0 = G.pistonY - G.pistonH / 2, H = G.pistonH, ink = INK;
   // ombre portée du bras sur le fond
   ctx.fillStyle = 'rgba(90,45,82,.25)'; ctx.fillRect(hx + 4, y0 + H - 2, G.wallR - hx - 4, 7);
   // tige : cylindre horizontal bleu, dégradé vertical + reflet + joints
@@ -652,6 +656,7 @@ function onEvent(e) {
   else if (e.k === 'levelDone') { save(); setTimeout(showDone, 700); for (let i = 0; i < 14; i++) sparkle(30 + Math.random() * 300, 300 + Math.random() * 300, i % 2 ? '#bfe3ff' : '#ffffff'); }
   else if (e.k === 'level') { showBanner('Niveau ' + e.stage, 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n); save(); }
   else if (e.k === 'tech') save();
+  else if (e.k === 'layout') buildBg();                                  // nouveau circuit : on refait le décor
   else if (e.k === 'ring') { for (let i = 0; i < 8; i++) sparkle(e.x + (Math.random() - .5) * 50, e.y, i % 2 ? '#ffe08a' : '#ffb3dc'); }
   else if (e.k === 'bonus') { for (let i = 0; i < 16; i++) sparkle(60 + Math.random() * 240, 220 + Math.random() * 80, i % 3 ? '#ffe9a8' : '#ffffff'); save(); }
   else if (e.k === 'buy') { const b = document.querySelector('.upg[data-k="' + e.kind + '"]'); if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } save(); }
