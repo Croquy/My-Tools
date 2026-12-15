@@ -40,7 +40,7 @@
   /* Cycle du piston : sortie (mv), pause sortie, retour (mv), repos fixe REST (la roche tombe pendant ce temps, piston rentré).
    L'amélioration ne raccourcit que le déplacement : à tout niveau, la roche a le temps de tomber devant la tête. */
 const REST = .6, HOLD = .05;
-const pistonMove = L => Math.max(.35, 1.15 * Math.pow(.88, L - 1));
+const pistonMove = L => Math.max(.35, 3 * Math.pow(.81, L - 1));       // niveau 1 : 3 s pour sortir (départ lent), niveau 11 : 0,35 s
 const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes par roche
   const oreTier = L => Math.min(9, Math.floor((L - 1) / 2));
   const ECO = { ore: 1.05, stage: .1 };
@@ -52,7 +52,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
   const robotCount = R => Math.min(6, 2 + Math.floor((R - 1) / 3));
   const robotSpeed = R => 70 * Math.pow(1.06, R - 1);
   const robotCap = R => Math.min(5, 1 + Math.floor((R - 1) / 4));
-  const GOAL = { base: 25, g: 1.55 };
+  const GOAL = { base: 60, g: 1.5 };
   const stageGoal = n => Math.round(GOAL.base * Math.pow(GOAL.g, n - 1) / 5) * 5;
   const shardValue = (tier, lv, stage) => Math.max(1, Math.round(TIERS[tier].v * oreMult(lv.ore) * stageMult(stage) * 10) / 10);
 
@@ -226,7 +226,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
             r.carry = []; r.st = 'idle'; r.t = 0;
             gain = Math.round(gain * 10) / 10;
             state.money += gain; state.earned += gain; state.progress += gain; sim.delivered += gain;
-            sim.events.push({ k: 'float', x: G.entryX + 2, y: G.floorY - 34, text: '+' + fmt(gain), gain });
+            sim.events.push({ k: 'float', x: G.entryX + 2, y: G.floorY - 34, text: '+$' + fmt(gain), gain });
             sim.events.push({ k: 'furnace' });
             while (state.progress >= stageGoal(state.stage)) {
               state.progress -= stageGoal(state.stage); state.stage++;

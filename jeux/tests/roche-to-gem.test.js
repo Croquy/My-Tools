@@ -20,7 +20,7 @@ function run(sim, secs, buyer) {
 test('prix, objectifs et paliers de roche', () => {
   assert.strictEqual(R.cost('ore', 1), 20);
   assert.ok(R.cost('ore', 5) > R.cost('ore', 4));
-  assert.strictEqual(R.stageGoal(1), 25);
+  assert.strictEqual(R.stageGoal(1), 60);
   assert.ok(R.stageGoal(10) > R.stageGoal(9));
   assert.strictEqual(R.oreTier(1), 0);
   assert.strictEqual(R.oreTier(100), 9);
@@ -67,7 +67,7 @@ test('achat : débite, monte d\'un niveau, refuse sans argent', () => {
 test('la chaîne complète tourne : roches, broyage, éclats, robots, argent', () => {
   const g = R.createGame({ rng: rng(7) });
   run(g, 90, false);
-  assert.ok(g.spawned >= 15 && g.crushedRocks >= 10, 'des roches tombent et se broient');
+  assert.ok(g.spawned >= 10 && g.crushedRocks >= 7, 'des roches tombent et se broient : ' + g.spawned + ' / ' + g.crushedRocks);
   assert.ok(g.state.money > 5, 'les robots livrent des éclats');
   assert.ok(g.state.progress > 0);
   assert.ok(Number.isFinite(g.head.position.x));
@@ -79,7 +79,7 @@ test('à tous les niveaux de piston, rien ne se coince : les roches sont broyée
     const g = R.createGame({ rng: rng(11 + L) });
     g.state.lv.piston = L; g.state.lv.crush = 4; g.state.lv.robot = 8;
     run(g, 150, false);
-    assert.ok(g.spawned > 30, 'piston ' + L + ' : ' + g.spawned + ' roches');
+    assert.ok(g.spawned > 120 / R.pistonPeriod(L), 'piston ' + L + ' : ' + g.spawned + ' roches');
     assert.ok(g.spawned - g.crushedRocks <= 8, 'piston ' + L + ' : ' + (g.spawned - g.crushedRocks) + ' roches en attente');
     assert.ok(g.rocks.length <= 7, 'trop de roches dans le puits');
   }
