@@ -170,3 +170,17 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
   Une roche d'un palier supérieur vaut plus mais a aussi plus de PV (`4 + 0,8 × palier`) : elle rapporte plus et se broie plus lentement.
   Les brillantes font monter le revenu d'environ 16 % : objectif du niveau 1 passé de 260 à 300 pour garder 10-11 minutes au robot d'équilibrage.
 - Pas fait : la variante « taillée » (gemme à facettes dessinée) pour les minerais qui sont des gemmes.
+
+## Moteur modulable, course courte, piston corrigé (2.2.0)
+- **Niveaux en données** : `LEVELS` dans `jeux/roche-to-gem.js` ; un niveau = `{ id, name, G, cavity, rects(G) }` (géométrie lue par le moteur et le
+  dessin, forme du puits pour le décor, murs). `G` est un objet partagé où l'on recopie la géométrie du niveau courant (`applyLevel`) ; changer
+  de niveau retire l'ancienne géométrie, rebâtit murs et scies, replace le piston et lance l'événement `layout` (le dessin refait le décor).
+  Le tableau boucle (`levelOf`). **Le niveau 1 garde sa forme d'origine** ; les niveaux 2 (tapis roulant), 3 (toboggan)… s'ajoutent à
+  `LEVELS` (idées : `docs/roche-to-gem-niveaux.md`). Pas encore modulaires côté dessin : le tuyau, le piston, la fonderie et les scies sont
+  dessinés à leurs positions de `G` mais leur style est écrit pour ce circuit. Test : « niveaux en données ».
+- **Course courte du piston** : la tête s'arrête à 45 % de l'étagère (`xRet` 312 → `xExt` 225). La première roche tombée s'arrête au milieu,
+  les suivantes la poussent petit à petit jusqu'au bord : il en faut environ 3. Étagère portée de 3 à 5 roches (sinon blocage).
+- **Bug du piston qui clignote et projette les roches** (signalé sur la 2.1.0) : la tête était un corps dynamique repoussé par les roches ;
+  elle rebondissait, clignotait et les envoyait voler (mesuré : jusqu'à 40 px par pas, contre 1,9 maintenant). Elle est maintenant un
+  corps statique déplacé à la main, comme la tige : elle pousse par correction de pénétration, sans choc. Le dessin lit `headX`.
+  Tests : « la tête pousse sans projeter les roches », « course courte », « la tige du piston est pleine ».

@@ -128,11 +128,11 @@ test('toucher lâche une roche ; garder le doigt en lâche une toutes les 0,25 s
 
 test('étagère pleine : le toucher ne consomme pas de stock', () => {
   const g = R.createGame({ rng: rng(6) }); g.state.stock = 5; g.state.lv.piston = 1;
-  g.press(); for (let t = 0; t < 3 * 60; t++) { g.step(1 / 60); g.events.length = 0; }
+  g.press(); for (let t = 0; t < 40 * 60; t++) { g.step(1 / 60); g.events.length = 0; g.state.stock = 5; g.state.lv.crush = 1; if (g.rocks.filter(r => r.body.position.x > R.G.ledgeX).length >= 5) break; }
   g.unpress(); g.state.stock = 5;
   const before = g.state.stock, rocks = g.rocks.filter(r => r.body.position.x > R.G.ledgeX).length;
   g.cool = 0;
-  if (rocks >= 3) { g.press(); assert.ok(Math.abs(g.state.stock - before) < 1e-9); assert.ok(g.events.some(e => e.k === 'full')); }
+  if (rocks >= 5) { g.press(); assert.ok(Math.abs(g.state.stock - before) < 1e-9); assert.ok(g.events.some(e => e.k === 'full')); } else assert.fail('l\'étagère ne s\'est pas remplie : ' + rocks);
 });
 
 test('la sauvegarde sans réserve (ancienne version) reçoit la réserve de départ', () => {
@@ -141,15 +141,22 @@ test('la sauvegarde sans réserve (ancienne version) reçoit la réserve de dép
   assert.ok(R.sanitize({ stock: 99, lv: { ore: 1 } }).stock <= R.pipeCap(1));
 });
 
-test('la tige du piston est pleine : une roche qui tombe dessus y reste posée, puis tombe devant la tête', () => {
+test('la tige du piston est pleine : une roche ne passe jamais à travers, elle tombe devant la tête', () => {
   const g = R.createGame({ rng: rng(3) }); g.state.stock = 5;
-  while (g.head.position.x > 230) g.step(1 / 60);             // piston sorti, la tige passe sous le tuyau
+  while (g.head.position.x > 232) g.step(1 / 60);             // piston sorti : la tige passe sous le tuyau
   g.press(); g.unpress();
-  for (let i = 0; i < 120; i++) g.step(1 / 60);
-  const r = g.rocks[0];
-  assert.ok(r.body.position.y < R.G.shelfY - R.G.pistonH - 5, 'la roche est restée sur la tige, pas passée au travers : y = ' + r.body.position.y);
-  for (let i = 0; i < 12 * 60; i++) g.step(1 / 60);            // la tête rentre : la roche tombe sur l'étagère, devant elle
-  assert.ok(g.rocks.every(k => k.body.position.x < g.head.position.x + 1) || g.rocks.length === 0);
+  const top = R.G.pistonY - R.G.pistonH / 2; let onRod = 0;
+  for (let i = 0; i < 6 * 60; i++) {
+    g.step(1 / 60);
+    for (const k of g.rocks) {
+      const p = k.body.position;
+      if (p.x > g.head.position.x + 12 && p.x < R.G.rodX - 4) {   // au-dessus de la tige : jamais à sa hauteur
+        assert.ok(p.y < top, 'la roche est passée à travers la tige : y = ' + p.y); onRod++;
+      }
+    }
+  }
+  assert.ok(onRod > 10, 'la roche a bien été posée sur la tige un moment (' + onRod + ')');
+  assert.ok(g.rocks.every(k => k.body.position.x < g.head.position.x + 1) || g.rocks.length === 0, 'puis elle tombe devant la tête');
 });
 
 test('fin de niveau : saphirs, gel, niveau suivant remet tout à zéro sauf les technologies', () => {
@@ -235,4 +242,43 @@ test('roche brillante : 3 fois plus de valeur, mêmes PV', () => {
   assert.strictEqual(R.SHINY_MULT, 3); assert.ok(R.SHINY_P > 0 && R.SHINY_P < .2);
   const g = R.createGame({ rng: rng(2) });
   const rk = g.rocks[0]; assert.strictEqual(rk, undefined);
+});
+
+test('course courte : la tête s\'arrête à 45 % de l\'étagère ; les roches suivantes poussent celles de devant, la première tombe dans le puits', () => {
+  const G = R.G, shelf = 344 - G.ledgeX;
+  assert.ok(Math.abs((G.xRet - G.xExt) / shelf - .45) < .01, 'course : ' + (G.xRet - G.xExt) / shelf);
+  const g = R.createGame({ rng: rng(6) }); g.state.stock = 5; g.state.lv.crush = 1;
+  let minX = 1e9, fell = 0;
+  g.press();
+  for (let t = 0; t < 90 * 60; t++) {
+    g.step(1 / 60); minX = Math.min(minX, g.head.position.x); g.state.stock = Math.max(g.state.stock, 3);
+    for (const k of g.rocks) if (k.body.position.x < G.ledgeX - 5 && k.body.position.y > G.shelfY + 5) fell++;
+  }
+  assert.ok(minX >= G.xExt - 1, 'la tête ne dépasse pas sa course : ' + minX);
+  assert.ok(fell > 0 || g.crushedRocks > 0, 'des roches arrivent au broyeur par poussée en chaîne');
+  assert.ok(g.crushedRocks >= 3, 'broyées : ' + g.crushedRocks);
+});
+
+test('niveaux en données : changer de niveau recharge la géométrie, les murs et les scies', () => {
+  const alt = { id: 'test', name: 'Test', G: Object.assign({}, R.LEVELS[0].G, { crushY: 450, sawX: [60, 130], nipX: 95 }), cavity: R.LEVELS[0].cavity, rects: R.LEVELS[0].rects };
+  R.LEVELS.push(alt);
+  try {
+    const g = R.createGame({ rng: rng(4) }); g.state.stage = 1; g.state.done = true;
+    assert.strictEqual(g.level.id, 'puits-fleuri');
+    assert.ok(g.nextLevel());                                    // niveau 2 = deuxième entrée du tableau
+    assert.strictEqual(g.level.id, 'test'); assert.strictEqual(R.G.crushY, 450); assert.strictEqual(g.rollers[0].x, 60);
+    g.state.done = true; g.nextLevel();                          // retour au premier (le tableau boucle)
+    assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430);
+    for (let i = 0; i < 300; i++) g.step(1 / 60);
+  } finally { R.LEVELS.pop(); Object.assign(R.G, R.LEVELS[0].G); }
+});
+
+test('la tête pousse sans projeter les roches : vitesse horizontale des roches de l\'étagère reste douce', () => {
+  const g = R.createGame({ rng: rng(7) }); g.state.stock = 5; g.press();
+  let maxV = 0;
+  for (let i = 0; i < 90 * 60; i++) {
+    g.step(1 / 60); g.state.stock = Math.max(g.state.stock, 2);
+    for (const k of g.rocks) { const p = k.body.position; if (p.x > R.G.ledgeX && p.y > R.G.shelfY - 32 && p.y < R.G.shelfY + 2) maxV = Math.max(maxV, Math.abs(k.body.velocity.x)); }
+  }
+  assert.ok(maxV < 3, 'roche projetée : ' + maxV.toFixed(1) + ' px/pas (avant la correction : 40)');
 });
