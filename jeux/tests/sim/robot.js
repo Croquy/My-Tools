@@ -29,7 +29,7 @@ function i0locked(s){return M.taoLocked(s)}
 function cands(s){const o=[];for(let i=0;i<s.depth;i++)o.push(['worker',i,M.workerCost(i,s.workers[i])]);
  if(s.depth<M.maxDepth(s)&&!s.drill)o.push(['unlock',0,M.unlockCost(s.depth)]);o.push(['hand',0,M.handCost(s.hand)]);if(i0locked(s))o.splice(0,1);
  o.push(['funnel',0,M.funnelCost(s.funnel)]);if(!s.seller)o.push(['seller',0,M.SELLER_COST]);if(s.slots.length<6)o.push(['slot',0,M.slotCost(s.slots.length)]);
- M.UPGRADES.forEach(u=>{if(!M.hasUp(s,u.id)&&M.upVisible(s,u)&&s.depth>=u.dep)o.push(['up',u.id,u.c])});M.SHAPES.forEach(sh=>{if(s.shapes.indexOf(sh.id)<0&&sh.bands<=s.depth)o.push(['shape',sh.id,sh.cost])});return o}
+ M.UPGRADES.forEach(u=>{if(!M.hasUp(s,u.id)&&M.upVisible(s,u)&&s.depth>=u.dep)o.push(['up',u.id,M.upPrice(s,u)])});M.SHAPES.forEach(sh=>{if(s.shapes.indexOf(sh.id)<0&&sh.bands<=s.depth)o.push(['shape',sh.id,sh.cost])});return o}
 const ACTIVE=+process.argv[2]||1200, HORIZON=+process.argv[3]||36;
 let s=M.newState(0),t=0,log=[],ms={};const mark=k=>{if(!(k in ms)){ms[k]=t;log.push(`${(t/3600).toFixed(2)}h ${k}`)}};
 let target=null,pend=0,runT=0,reachT=0;const PRIO=['foret1','forage2','depart','prix1','entonnoir','foret2','creuse2','forage4','etal','memoire','foret3','auto','forage8','prix2','profond','foret4','eclat'];

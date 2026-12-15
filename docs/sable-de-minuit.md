@@ -121,3 +121,9 @@ et on les vend aux rêveurs. C'est le sable du Marchand de sable ; une histoire 
 - Débit `10 × 1,3^(niv−1)` (avant ×4 par niveau), prix `60 × 1,36^(niv−1)`, niveau max 120. « Suffit » dès qu'il verse ×1,1 ce que creusent les ouvriers.
 - Le bouton (et l'icône dans le ciel) achète d'un coup les niveaux qu'il faut pour rattraper le creusage (`buy.funnelUp`, `funnelNeed`), en partie si les pièces manquent.
 - Vieilles sauvegardes (`fv` absent) : niveau converti à débit égal (niv. 7 → 33). La constellation Entonnoir de voyage donne le niveau 12 (= ancien 3).
+
+## Prix des améliorations (version 2.36)
+- `upPrice(s,u)` = max(prix de base `u.c`, revenu × `UP_SECS[u.k]` secondes), figé dans `s.upP` dès que l'amélioration est débloquée (le tick le fait chaque seconde), remis à zéro à la tempête.
+- `UP_SECS` : pelle 45 s, prix et entonnoir 60 s, tous les ouvriers et forage 90 s, un ouvrier 120 s, synergie 180 s. Le revenu compté exclut l'étoile filante et les tapes.
+- Vécu : avec les prix fixes, après quelques tempêtes, une amélioration coûtait moins d'une seconde de revenu (370 M pour 593 M/s).
+- Robot (10 h) : achats entre 15 s et 3 min de revenu selon le type, tempêtes au même rythme (1 h 15, 3 h 05, 8 h 10).
