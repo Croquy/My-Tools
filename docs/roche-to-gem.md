@@ -136,6 +136,7 @@ Machines passées en **violet et argent** (pas d'or, demandé par l'utilisateur)
   arche à gauche éclairée turquoise/rose avec des bulles, cadre d'argent, étoile en clé de voûte. La lueur jaune/orange de livraison remplit l'arche.
 
 ## Niveaux, saphirs, technologies (2.0.0, refonte)
+(Idées de circuits et de mécaniques pour les niveaux suivants : `docs/roche-to-gem-niveaux.md`.)
 Un **niveau** = une partie complète. À la fin, tout repart de zéro ; seuls les **saphirs** et les **technologies** restent. Plus de sauvegarde
 compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitize` rejette tout ce qui n'est pas `v: 2`.
 - **Objectif** : argent gagné, `stageGoal(n) = 260 × levelMult(n)` (niveau 1 : 260). `levelMult` = valeur moyenne d'une roche du niveau ;
@@ -156,3 +157,16 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
 - **Pas fait (étapes suivantes)** : moteur modulable + circuit du niveau 1 (course courte du piston à 45 %, tapis roulant, toboggan), portails
   intermittents (entrée et sortie fixes, durée et fréquence améliorables), montgolfières (pièces, 3 roches, portique ×2 de 15 s), variante de roche
   « brillante » (halo + étincelles, rare, valeur ×3).
+
+## Visiteurs, bonus, roche brillante (2.1.0)
+- **Visiteurs** (au lieu de la montgolfière du texte d'origine) : une **fée** qui traverse le puits en volant, ou un **champignon** qui saute
+  en bas de l'écran, toutes les 45 à 60 s (premier après 25-40 s), 9 s à l'écran. Le toucher (un bouton `#visitor` invisible suit le
+  dessin, donc ça marche aussi en mode « site pour ordinateur ») déclenche un bonus au hasard :
+  1. **Pièces** : 12 gemmes vendues (`12 × shardValue` du plus beau minerai du niveau), compte dans l'objectif ;
+  2. **3 grosses roches** qui tombent tout de suite, sans réserve, 1 ou 2 d'un palier de plus que le niveau ;
+  3. **Portique x2** 15 s sous le tuyau : une roche qui le traverse se dédouble (une seule fois).
+  Dans 1 cas sur 5, +1 saphir en plus. Un visiteur non touché repart sans rien. Logique dans `tickVisit`/`claimVisit` (moteur).
+- **Roche brillante** : 8 % des roches, halo doré et étincelles, valeur ×3 pour les mêmes PV (donc elle rapporte plus pour le même effort).
+  Une roche d'un palier supérieur vaut plus mais a aussi plus de PV (`4 + 0,8 × palier`) : elle rapporte plus et se broie plus lentement.
+  Les brillantes font monter le revenu d'environ 16 % : objectif du niveau 1 passé de 260 à 300 pour garder 10-11 minutes au robot d'équilibrage.
+- Pas fait : la variante « taillée » (gemme à facettes dessinée) pour les minerais qui sont des gemmes.

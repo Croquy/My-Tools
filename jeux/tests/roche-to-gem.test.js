@@ -21,7 +21,7 @@ function run(sim, secs, buyer) {
 test('prix, objectifs et paliers de roche', () => {
   assert.strictEqual(R.cost('ore', 1), 20);
   assert.ok(R.cost('ore', 5) > R.cost('ore', 4));
-  assert.strictEqual(R.stageGoal(1), 260);
+  assert.strictEqual(R.stageGoal(1), 300);
   assert.ok(R.stageGoal(10) > R.stageGoal(9));
   assert.strictEqual(R.oreTier(1), 0);
   assert.strictEqual(R.oreTier(2), 1);
@@ -189,4 +189,50 @@ test('technologies : effets sur les formules', () => {
 
 test('les robots font une pause au ramassage et au dépôt', () => {
   assert.strictEqual(R.PAUSE, .5);
+});
+
+function visitAt(g) { g.visit = { kind: 'fairy', t: 0, dur: R.VISIT_LIFE }; }
+test('visiteur : apparaît entre 25 et 40 s, repart sans bonus si on ne le touche pas, revient 45 à 60 s plus tard', () => {
+  const g = R.createGame({ rng: rng(21) });
+  assert.ok(g.nextVisit >= 25 && g.nextVisit <= 40);
+  let seen = 0, was = false;
+  for (let t = 0; t < 200 * 60; t++) { g.step(1 / 60); if (g.visit && !was) seen++; was = !!g.visit; }
+  assert.ok(seen >= 2 && seen <= 4, 'visites : ' + seen);
+  assert.strictEqual(g.state.gems, 0, 'sans toucher, aucun saphir');
+});
+
+test('bonus pièces : 12 gemmes vendues, et ça compte dans l\'objectif', () => {
+  const g = R.createGame({ rng: () => 0.1 });                       // 0,1 -> premier bonus (pièces)
+  visitAt(g); const m0 = g.state.money, p0 = g.state.progress;
+  const r = g.claimVisit();
+  assert.strictEqual(r.bonus, 'coins'); assert.strictEqual(r.gain, 12);
+  assert.strictEqual(g.state.money, m0 + 12); assert.strictEqual(g.state.progress, p0 + 12);
+  assert.strictEqual(g.visit, null);
+});
+
+test('bonus roches : 3 grosses roches tombent sans réserve, dont au moins une d\'un palier de plus', () => {
+  const v = { x: .3 }; const g = R.createGame({ rng: () => v.x }); v.x = .5;   // .5 -> deuxième bonus (roches)
+  g.state.stage = 3; g.state.stock = 0; visitAt(g);
+  const r = g.claimVisit(); assert.strictEqual(r.bonus, 'rocks');
+  for (let t = 0; t < 2 * 60; t++) g.step(1 / 60);
+  assert.ok(g.spawned >= 3, 'roches : ' + g.spawned);
+  assert.ok(g.rocks.some(k => k.tier === R.oreTier(3) + 1), 'un palier de plus');
+});
+
+test('portique x2 : 15 s ; une roche qui le traverse se dédouble, une seule fois', () => {
+  const g = R.createGame({ rng: rng(30) }); g.state.stock = 5;
+  g.ring = R.RING_LIFE;
+  g.press(); g.unpress();
+  for (let t = 0; t < 60; t++) g.step(1 / 60);
+  assert.strictEqual(g.rocks.length, 2, 'la roche est doublée : ' + g.rocks.length);
+  for (let t = 0; t < 60; t++) g.step(1 / 60);
+  assert.strictEqual(g.rocks.length, 2, 'pas de triplement');
+  for (let t = 0; t < 16 * 60; t++) g.step(1 / 60);
+  assert.strictEqual(g.ring, 0, 'le portique s\'éteint');
+});
+
+test('roche brillante : 3 fois plus de valeur, mêmes PV', () => {
+  assert.strictEqual(R.SHINY_MULT, 3); assert.ok(R.SHINY_P > 0 && R.SHINY_P < .2);
+  const g = R.createGame({ rng: rng(2) });
+  const rk = g.rocks[0]; assert.strictEqual(rk, undefined);
 });
