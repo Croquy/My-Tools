@@ -12,7 +12,7 @@
     wallL: 16, wallR: 344, ceil: 170, shelfY: 300, ledgeX: 150, floorY: 650,
     pipeX: 250, pipeW: 48, spawnY: 178,
     pistonY: 280, pistonH: 36, headW: 14, xRet: 312, xExt: 160,
-    crushY: 430, rollerR: 9.8, rollers: 5,
+    crushY: 430, rollerR: 30, sawX: [48, 118], nipX: 83,   // deux scies côte à côte ; nipX : milieu, là où elles se rejoignent
     furnaceX: 232, furnaceTop: 580, entryX: 222
   };
   const SHARD_R = 2.8, SHARD_MAX = 60, ROCK_MAX_SHELF = 3, ROCK_MAX_SHAFT = 4;
@@ -100,15 +100,15 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
       rect(G.furnaceX, G.furnaceTop, 400, 780),                      // fonderie
       rect(-40, G.floorY, 400, 780)                                  // sol
     ];
-    /* Rouleaux du broyeur : les roches (rayon >= 14) restent dessus, les éclats (diamètre 5,6) passent entre eux. */
+    /* Broyeur : deux grandes scies circulaires côte à côte (rayon 30, écart de 10 entre elles). Les roches (rayon >= 14) restent
+       dans le creux au-dessus ; les éclats (diamètre 5,6) passent dans l'écart. Celle de gauche tourne dans le sens horaire,
+       celle de droite dans l'autre : le haut des deux avance vers le milieu et happe la roche. */
     const rollers = [];
-    const rollW = G.ledgeX - G.wallL;
-    for (let i = 0; i < G.rollers; i++) {
-      const x = G.wallL + rollW * (i + .5) / G.rollers;
+    G.sawX.forEach((x, i) => {
       const b = Bodies.circle(x, G.crushY, G.rollerR, solid);
-      rollers.push({ x, body: b, ang: i * .7 });
+      rollers.push({ x, body: b, ang: i * .5 });
       statics.push(b);
-    }
+    });
     Composite.add(world, statics);
 
     const head = Bodies.rectangle(G.xRet, G.pistonY, G.headW, G.pistonH, {
@@ -118,7 +118,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
     Composite.add(world, head);
 
     const sim = {
-      state, engine, W, H, G, TIERS, rollers, head, rocks: [], shards: [], robots: [], events: [],
+      state, engine, W, H, G, TIERS, rollers, head, rocks: [], shards: [], robots: [], events: [], bites: [],
       mv: pistonMove(state.lv.piston), period: pistonPeriod(state.lv.piston), cyc: 2 * pistonMove(state.lv.piston) + HOLD, phase: 0, spawnedThis: false, spawned: 0, delivered: 0, time: 0, acc: 0, crushedRocks: 0, shake: 0
     };
 
@@ -172,7 +172,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
       const n = shardsPer(state.lv.crush);
       const val = shardValue(rock.tier, state.lv, state.stage);
       for (let k = 0; k < n; k++) {
-        const s = addShard(p.x + (rng() - .5) * 14, G.crushY + 14 + rng() * 4, rock.tier, val);
+        const s = addShard(G.nipX + (rng() - .5) * 14, G.crushY + G.rollerR + 5 + rng() * 4, rock.tier, val);
         Body.setVelocity(s.body, { x: (rng() - .5) * 2.4, y: .5 + rng() * 1.2 });
       }
       Composite.remove(world, rock.body);
@@ -264,8 +264,24 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
       Body.setPosition(head, { x: nx, y: G.pistonY });
       Body.setAngle(head, 0);
       // rouleaux (rotation visuelle)
-      const om = 2.2 + .12 * state.lv.crush;
+      const om = Math.min(10, 3 + .4 * state.lv.crush);                            // vitesse visuelle : monte avec le Broyeur
       rollers.forEach((r, i) => { r.ang += om * dt * (i % 2 ? -1 : 1); });
+      // aspiration : une roche qui touche une scie est tirée doucement vers le milieu, pour ne pas rester posée sur le côté
+      sim.bites.length = 0;
+      for (const rock of sim.rocks) {
+        const p = rock.body.position;
+        if (p.x >= G.ledgeX || p.y < G.crushY - G.rollerR - 60 || p.y > G.crushY + 4) continue;
+        let near = false;
+        G.sawX.forEach((sx, i) => {
+          const dx = p.x - sx, dy = p.y - G.crushY, d = Math.hypot(dx, dy);
+          if (d < G.rollerR + rock.r + 8) near = true;
+          if (d < G.rollerR + rock.r * .95 + 1.5 && d > 1) sim.bites.push({ i, x: sx + dx / d * G.rollerR, y: G.crushY + dy / d * G.rollerR, nx: dx / d, ny: dy / d });
+        });
+        if (near) {
+          const m = rock.body.mass, off = G.nipX - p.x;
+          Body.applyForce(rock.body, p, { x: Math.max(-1, Math.min(1, off / 8)) * m * .0007, y: m * .0003 });
+        }
+      }
 
       Engine.update(engine, dt * 1000);
 
@@ -287,7 +303,7 @@ const pistonPeriod = L => REST + HOLD + 2 * pistonMove(L);          // secondes 
         const p = s.body.position;
         if (p.y > H + 20 || p.x < -20 || p.x > W + 20) { removeShard(s); continue; }
         const sp = Math.hypot(s.body.velocity.x, s.body.velocity.y);
-        if (p.y > G.crushY - 14 && p.y < G.crushY + 12 && sp < .15) {
+        if (p.y > G.crushY - G.rollerR - 6 && p.y < G.crushY + G.rollerR + 2 && sp < .15) {
           s.still += dt;
           if (s.still > .6) { Body.applyForce(s.body, p, { x: (rng() - .5) * .00008, y: 0 }); s.still = 0; }
         } else s.still = 0;

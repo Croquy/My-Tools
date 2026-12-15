@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -37,21 +37,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .hud .bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
 .hud .money{position:absolute;right:8px;top:8px;min-width:78px;height:32px;padding:0 9px 0 6px;border-radius:10px;background:rgba(14,16,20,.85);border:2px solid #0b0d10;display:flex;align-items:center;justify-content:flex-end;gap:5px;font-weight:900;font-size:17px}
 .hud .money em{font-style:normal;color:var(--green);font-size:21px}
-/* boutons d'amélioration posés sur les machines */
-.upg{position:absolute;width:122px;height:54px;border-radius:13px;border:2px solid #0b0d10;background:linear-gradient(#6b7a93,#46536a);box-shadow:0 3px 0 #0b0d10,inset 0 2px 0 rgba(255,255,255,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .08s,filter .15s}
-.upg:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0d10,inset 0 2px 0 rgba(255,255,255,.28)}
-.upg .nm{font-size:14px;font-weight:900;letter-spacing:.2px}
-.upg .pr{display:flex;align-items:center;gap:4px;padding:2px 10px 2px 7px;border-radius:9px;background:rgba(10,12,16,.55);font-weight:900;font-size:16px}
-.upg .pr em{font-style:normal;color:var(--green);font-size:19px}
-.upg .lv{position:absolute;right:-8px;top:-9px;min-width:23px;height:23px;padding:0 4px;border-radius:12px;background:#fff;color:#0f9a9a;border:2px solid #0b0d10;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.upg.no{filter:saturate(.35) brightness(.82)}
-.upg.no .pr{color:#ff8f8f}
-.upg.ok{background:linear-gradient(#52c66d,#2f9248);animation:pulse 1.4s ease-in-out infinite}
-.upg.max{filter:saturate(.3) brightness(.9)}
+/* petits boutons d'amélioration, posés sur les machines : bombés, brillants, comme le reste du décor */
+.upg{position:absolute;width:70px;height:36px;border-radius:12px;border:2px solid #10131a;background:linear-gradient(#c9d6f2 0%,#8a9bc4 46%,#5d6e98 54%,#47587f 100%);box-shadow:0 3px 0 #10131a,0 6px 7px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;transition:transform .08s,filter .15s}
+.upg:active{transform:translateY(2px);box-shadow:0 1px 0 #10131a,0 2px 3px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(0,0,0,.2)}
+.upg .nm{font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 0 rgba(10,14,24,.75)}
+.upg .pr{display:flex;align-items:center;gap:2px;font-weight:900;font-size:15px;margin-top:1px;color:#fff;text-shadow:0 1.5px 0 #10131a,1px 0 0 #10131a,-1px 0 0 #10131a,0 -1px 0 #10131a}
+.upg .pr em{font-style:normal;color:#b9ffb0;font-size:13px}
+.upg .lv{position:absolute;right:-8px;top:-10px;min-width:20px;height:20px;padding:0 3px;border-radius:10px;background:linear-gradient(#fff,#d7ecf2);color:#0a7f86;border:2px solid #10131a;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 0 #10131a}
+.upg.no .pr{color:#ffd0d0}.upg.no .pr em{color:#ffd0d0}
+.upg.ok{background:linear-gradient(#d4ffc6 0%,#62f07e 46%,#24c455 54%,#14993b 100%);animation:pulse 1.4s ease-in-out infinite}
+.upg.max{filter:saturate(.3) brightness(.95)}
 .upg.pop{animation:pop .3s}
-@keyframes pulse{50%{box-shadow:0 3px 0 #0b0d10,inset 0 2px 0 rgba(255,255,255,.28),0 0 14px 2px rgba(110,255,150,.7)}}
-@keyframes pop{40%{transform:scale(1.12)}}
-.info{position:absolute;left:166px;top:468px;width:172px;padding:7px 9px;border-radius:10px;background:rgba(10,12,16,.62);border:1px solid rgba(255,255,255,.12);font-size:12px;line-height:1.5;color:#dfe5ee}
+@keyframes pulse{50%{box-shadow:0 3px 0 #10131a,0 6px 7px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(0,0,0,.2),0 0 14px 3px rgba(120,255,160,.85)}}
+@keyframes pop{40%{transform:scale(1.14)}}
+.info{position:absolute;left:166px;top:456px;width:172px;padding:7px 9px;border-radius:10px;background:rgba(10,12,16,.62);border:1px solid rgba(255,255,255,.12);font-size:12px;line-height:1.5;color:#dfe5ee}
 .info b{color:#fff}.info .row{display:flex;justify-content:space-between;gap:6px}
 .ver{position:absolute;right:8px;bottom:6px;font-size:10px;color:#7b8594}
 .banner{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:34px;font-weight:900;pointer-events:none;opacity:0;transform:scale(.8);color:var(--gold)}
@@ -79,10 +78,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
     <div class="bar"><i id="barFill"></i><b class="stroke" id="barTxt">0/25</b></div>
     <div class="money stroke"><em>$</em><span id="money">0</span></div>
   </div>
-  <button class="upg" data-k="ore"    style="left:16px;top:112px"><span class="nm stroke">Minerai</span><span class="pr"><em>$</em><span class="p">20</span></span><span class="lv">1</span></button>
-  <button class="upg" data-k="piston" style="left:202px;top:318px"><span class="nm stroke">Piston</span><span class="pr"><em>$</em><span class="p">15</span></span><span class="lv">1</span></button>
-  <button class="upg" data-k="crush"  style="left:168px;top:406px"><span class="nm stroke">Broyeur</span><span class="pr"><em>$</em><span class="p">18</span></span><span class="lv">1</span></button>
-  <button class="upg" data-k="robot"  style="left:258px;top:588px;width:82px"><span class="nm stroke">Robots</span><span class="pr"><em>$</em><span class="p">25</span></span><span class="lv">1</span></button>
+  <button class="upg" data-k="ore"    style="left:148px;top:130px"><span class="nm">Minerai</span><span class="pr"><em>$</em><span class="p">20</span></span><span class="lv">1</span></button>
+  <button class="upg" data-k="piston" style="left:272px;top:306px"><span class="nm">Piston</span><span class="pr"><em>$</em><span class="p">15</span></span><span class="lv">1</span></button>
+  <button class="upg" data-k="crush"  style="left:158px;top:412px"><span class="nm">Broyeur</span><span class="pr"><em>$</em><span class="p">18</span></span><span class="lv">1</span></button>
+  <button class="upg" data-k="robot"  style="left:264px;top:598px"><span class="nm">Robots</span><span class="pr"><em>$</em><span class="p">25</span></span><span class="lv">1</span></button>
   <div class="info" id="info"></div>
   <div class="ver" id="ver"></div>
   <div class="banner stroke" id="banner"></div>
@@ -99,7 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=1.0.0"></script>
+<script src="roche-to-gem.js?v=1.1.0"></script>
 <script>
 (function () {
 'use strict';
@@ -155,22 +154,31 @@ function buildBg() {
   bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
   const c = bg.getContext('2d');
   c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
-  c.fillStyle = '#20252d'; c.fillRect(0, 0, W, H);
-  if (tiles) {                                       // briques sombres à l'extérieur
+  // mur extérieur : briques chaudes et lumineuses
+  c.fillStyle = '#c4622b'; c.fillRect(0, 0, W, H);
+  if (tiles) {
     c.save(); c.scale(.5, .5); c.fillStyle = c.createPattern(tiles[1], 'repeat'); c.fillRect(0, 0, W / .5, H / .5); c.restore();
+    c.globalCompositeOperation = 'overlay'; c.fillStyle = 'rgba(230,120,50,.6)'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(205,100,36,.55)'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
   }
-  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(.5, 'rgba(0,0,0,.05)'); g.addColorStop(1, 'rgba(0,0,0,.45)');
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,200,120,.18)'); g.addColorStop(.6, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(60,20,0,.32)');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
-  // cavité : béton, avec un voile sombre vers le bas
+  // cavité : béton clair, légèrement bleuté
   c.save(); cavityPath(c); c.clip();
-  if (tiles) { c.save(); c.scale(.7, .7); c.fillStyle = c.createPattern(tiles[0], 'repeat'); c.fillRect(0, 0, W / .7, H / .7); c.restore(); }
-  else { c.fillStyle = '#8c9096'; c.fillRect(0, 0, W, H); }
-  const v = c.createLinearGradient(0, 170, 0, 650); v.addColorStop(0, 'rgba(20,24,30,.05)'); v.addColorStop(1, 'rgba(20,24,30,.42)');
+  if (tiles) {
+    c.save(); c.scale(.7, .7); c.fillStyle = c.createPattern(tiles[0], 'repeat'); c.fillRect(0, 0, W / .7, H / .7); c.restore();
+    c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(100,130,185,.4)'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
+  } else { c.fillStyle = '#b8c3d6'; c.fillRect(0, 0, W, H); }
+  const v = c.createLinearGradient(0, 170, 0, 650); v.addColorStop(0, 'rgba(255,255,255,.12)'); v.addColorStop(1, 'rgba(30,50,90,.22)');
   c.fillStyle = v; c.fillRect(0, 0, W, H);
+  const l = c.createRadialGradient(250, 130, 10, 250, 200, 220); l.addColorStop(0, 'rgba(255,240,190,.45)'); l.addColorStop(1, 'rgba(255,240,190,0)');
+  c.fillStyle = l; c.fillRect(0, 0, W, H);
   c.restore();
-  // bord intérieur : ombre puis fine lumière
-  cavityPath(c); c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineJoin = 'round'; c.stroke();
-  cavityPath(c); c.lineWidth = 2; c.strokeStyle = '#0b0d10'; c.stroke();
+  // bord intérieur : ombre puis trait sombre
+  cavityPath(c); c.lineWidth = 6; c.strokeStyle = 'rgba(60,20,0,.45)'; c.lineJoin = 'round'; c.stroke();
+  cavityPath(c); c.lineWidth = 2.2; c.strokeStyle = '#1a0f08'; c.stroke();
 }
 
 /* ---------- Petits outils de dessin ---------- */
@@ -214,16 +222,33 @@ function drawPipe(t) {
   const f = Math.max(0, Math.min(1, game.phase)); ctx.fillStyle = '#22d3ee'; rrect(x + 35, 99 + 70 * (1 - f), 7, 70 * f, 3); ctx.fill();
 }
 function drawPiston() {
-  const hx = game.head.position.x, y0 = G.pistonY - G.pistonH / 2;
-  ctx.fillStyle = vgrad(0, y0, 0, y0 + G.pistonH, '#1b57b0', '#58a4ff', '#164a98'); ctx.fillRect(hx + 4, y0 + 3, G.wallR - hx - 4, G.pistonH - 6);
-  ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 2; ctx.strokeRect(hx + 4, y0 + 3, G.wallR - hx - 4, G.pistonH - 6);
-  // tête jaune
-  ctx.fillStyle = vgrad(hx - 8, 0, hx + 8, 0, '#b8870a', '#ffd23a', '#a87806'); rrect(hx - 8, y0, 16, G.pistonH, 4); ctx.fill(); ctx.stroke();
-  // fond à chevrons jaunes et noirs
-  ctx.save(); rrect(322, y0 - 2, 22, G.pistonH + 4, 3); ctx.clip();
-  ctx.fillStyle = '#16181c'; ctx.fillRect(322, y0 - 2, 22, G.pistonH + 4); ctx.fillStyle = '#ffcb2e';
-  for (let k = -2; k < 6; k++) { ctx.beginPath(); ctx.moveTo(322, y0 + k * 10); ctx.lineTo(344, y0 + k * 10 + 12); ctx.lineTo(344, y0 + k * 10 + 20); ctx.lineTo(322, y0 + k * 10 + 8); ctx.fill(); }
-  ctx.restore(); rrect(322, y0 - 2, 22, G.pistonH + 4, 3); ctx.stroke();
+  const hx = game.head.position.x, y0 = G.pistonY - G.pistonH / 2, H = G.pistonH, ink = '#0b0d10';
+  // ombre portée du bras sur le fond
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(hx + 4, y0 + H - 2, G.wallR - hx - 4, 7);
+  // tige : cylindre horizontal bleu, dégradé vertical + reflet + joints
+  const rx = hx + 4, rw = 322 - rx;
+  ctx.fillStyle = vgrad(0, y0 + 3, 0, y0 + H - 3, '#7fbcff', '#2f78d8', '#123f86'); ctx.fillRect(rx, y0 + 3, rw, H - 6);
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(rx, y0 + 6, rw, 2.5);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 322 - 26; x > rx + 4; x -= 26) ctx.fillRect(x, y0 + 3, 2.2, H - 6);
+  ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.strokeRect(rx, y0 + 3, rw, H - 6);
+  // tête jaune : bloc bombé avec reflet et boulons
+  let g = ctx.createLinearGradient(hx - 8, 0, hx + 8, 0); g.addColorStop(0, '#a8780a'); g.addColorStop(.35, '#ffe27a'); g.addColorStop(1, '#b4830a');
+  ctx.fillStyle = g; rrect(hx - 8, y0, 16, H, 5); ctx.fill();
+  ctx.fillStyle = vgrad(0, y0, 0, y0 + H, 'rgba(255,255,255,.35)', 'rgba(255,255,255,0)', 'rgba(0,0,0,.35)'); rrect(hx - 8, y0, 16, H, 5); ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#5a4005'; for (const by of [y0 + 7, y0 + H - 7]) { disc(hx - 1, by, 1.7); ctx.fill(); }
+  // support fixé au mur : carter d'acier bombé, bande de sécurité sous reflet, rivets
+  const mx = 318, mw = 28, my = y0 - 6, mh = H + 12;
+  g = ctx.createLinearGradient(0, my, 0, my + mh); g.addColorStop(0, '#d5dbe6'); g.addColorStop(.35, '#8892a4'); g.addColorStop(1, '#313847');
+  ctx.fillStyle = g; rrect(mx, my, mw, mh, 6); ctx.fill(); ctx.lineWidth = 2.2; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.save(); rrect(mx + 4, y0 + 2, mw - 8, H - 4, 3); ctx.clip();
+  ctx.fillStyle = '#1b1d22'; ctx.fillRect(mx, y0, mw, H); ctx.fillStyle = '#ffc928';
+  for (let k = -2; k < 6; k++) { ctx.beginPath(); ctx.moveTo(mx, y0 + k * 9); ctx.lineTo(mx + mw, y0 + k * 9 + 11); ctx.lineTo(mx + mw, y0 + k * 9 + 18); ctx.lineTo(mx, y0 + k * 9 + 7); ctx.fill(); }
+  ctx.fillStyle = vgrad(0, y0 + 2, 0, y0 + H - 2, 'rgba(255,255,255,.45)', 'rgba(255,255,255,0)', 'rgba(0,0,0,.5)'); ctx.fillRect(mx, y0, mw, H);
+  ctx.restore(); ctx.lineWidth = 1.6; ctx.strokeStyle = ink; rrect(mx + 4, y0 + 2, mw - 8, H - 4, 3); ctx.stroke();
+  for (const [bx, by] of [[mx + 4, my + 4], [mx + mw - 4, my + 4], [mx + 4, my + mh - 4], [mx + mw - 4, my + mh - 4]]) {
+    const rg = ctx.createRadialGradient(bx - .6, by - .6, .3, bx, by, 2.3); rg.addColorStop(0, '#fff'); rg.addColorStop(1, '#7c8596'); ctx.fillStyle = rg; disc(bx, by, 2); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
+  }
 }
 function drawRocks(t) {
   for (const r of game.rocks) {
@@ -240,51 +265,65 @@ function drawRocks(t) {
     }
   }
 }
-function cyl(x0, w, y0, h, cols) {                // cylindre vertical : dégradé horizontal à 5 teintes
-  const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
-  g.addColorStop(0, cols[0]); g.addColorStop(.22, cols[1]); g.addColorStop(.4, cols[2]); g.addColorStop(.7, cols[3]); g.addColorStop(1, cols[4]);
-  ctx.fillStyle = g; rrect(x0, y0, w, h, 4); ctx.fill();
+/* Broyeur : deux grandes scies circulaires côte à côte. Celle de gauche tourne dans le sens horaire, celle de droite dans l'autre :
+   le haut des deux avance vers le milieu et happe la roche. Le sens se lit sur les dents (inclinées vers l'avant), les trous et le moyeu. */
+function disc(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); }
+const SAW_TEETH = 18, SAW_HUB = ['#3f8cf0', '#f6bb22'];
+function sawTooth(dir, rootR, tipR, step, a0) {          // dent « crochet » : flanc d'attaque raide, dos en rampe
+  const a1 = a0 + dir * step, at = a0 + dir * step * .86;
+  ctx.beginPath(); ctx.moveTo(Math.cos(a0) * (rootR - 1), Math.sin(a0) * (rootR - 1));
+  ctx.lineTo(Math.cos(at) * tipR, Math.sin(at) * tipR); ctx.lineTo(Math.cos(a1) * (rootR - 1), Math.sin(a1) * (rootR - 1)); ctx.closePath();
+  return at;
 }
-function spike(x, y, dir, len, wid) {             // pointe métallique ; dir -1 gauche, 1 droite
-  const g = ctx.createLinearGradient(x, y - wid, x, y + wid); g.addColorStop(0, '#f6f8fb'); g.addColorStop(.5, '#b5bcc8'); g.addColorStop(1, '#6f7886');
-  ctx.beginPath(); ctx.moveTo(x, y - wid); ctx.lineTo(x + dir * len, y); ctx.lineTo(x, y + wid); ctx.closePath();
-  ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#0b0d10'; ctx.stroke();
+function saw(x, y, ang, dir, hubCol, sh) {
+  const Rb = 27, Rt = 33.5, step = 6.2832 / SAW_TEETH, ink = '#0b0d10';
+  ctx.save(); ctx.translate(x + (Math.random() - .5) * 1.6 * sh, y + (Math.random() - .5) * 1.6 * sh);
+  // ombre portée et épaisseur de la lame
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; disc(3, 5, Rt); ctx.fill();
+  ctx.fillStyle = '#39414f'; disc(1.6, 2.4, Rb + 1.5); ctx.fill();
+  // dents : acier, contour sombre, arête d'attaque claire
+  ctx.save(); ctx.rotate(ang);
+  for (let k = 0; k < SAW_TEETH; k++) {
+    const a0 = k * step;
+    sawTooth(dir, Rb, Rt, step, a0);
+    const g = ctx.createRadialGradient(0, 0, Rb - 2, 0, 0, Rt); g.addColorStop(0, '#8d97a8'); g.addColorStop(1, '#e9eef6');
+    ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = ink; ctx.lineJoin = 'round'; ctx.stroke();
+    const at = a0 + dir * step * .86;                                 // bordure plus claire : le tranchant, côté attaque
+    ctx.beginPath(); ctx.moveTo(Math.cos(a0 + dir * step) * (Rb - .5), Math.sin(a0 + dir * step) * (Rb - .5)); ctx.lineTo(Math.cos(at) * Rt, Math.sin(at) * Rt);
+    ctx.lineWidth = 1; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+  }
+  ctx.restore();
+  // disque d'acier brossé : dégradé radial, anneaux fins et reflet fixe (la lumière ne tourne pas)
+  const f = ctx.createRadialGradient(-9, -11, 2, 0, 0, Rb); f.addColorStop(0, '#fbfcfe'); f.addColorStop(.3, '#c3cad6'); f.addColorStop(.72, '#818b9b'); f.addColorStop(1, '#4b5362');
+  ctx.fillStyle = f; disc(0, 0, Rb); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.lineWidth = .7;
+  for (let r = 9; r < Rb - 1; r += 2.2) { ctx.strokeStyle = (r * 7 | 0) % 2 ? 'rgba(255,255,255,.14)' : 'rgba(20,30,50,.14)'; disc(0, 0, r); ctx.stroke(); }
+  if (ctx.createConicGradient) {
+    const cg = ctx.createConicGradient(-.7, 0, 0); cg.addColorStop(0, 'rgba(255,255,255,.4)'); cg.addColorStop(.12, 'rgba(255,255,255,0)'); cg.addColorStop(.5, 'rgba(255,255,255,.28)'); cg.addColorStop(.62, 'rgba(255,255,255,0)'); cg.addColorStop(1, 'rgba(255,255,255,.4)');
+    ctx.fillStyle = cg; disc(0, 0, Rb - 1); ctx.fill();
+  }
+  // trous d'aération et moyeu : ils tournent avec la lame
+  ctx.save(); ctx.rotate(ang);
+  for (let k = 0; k < 6; k++) {
+    const a = k * 1.0472 + .3, hx = Math.cos(a) * 16.5, hy = Math.sin(a) * 16.5;
+    ctx.fillStyle = '#10141c'; disc(hx, hy, 4.2); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = ink; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(hx, hy, 4.2, .5, 2.6); ctx.stroke();
+  }
+  const hg = ctx.createRadialGradient(-3, -4, 1, 0, 0, 9.5); hg.addColorStop(0, shade(hubCol, .65)); hg.addColorStop(.5, hubCol); hg.addColorStop(1, shade(hubCol, -.5));
+  ctx.fillStyle = hg; disc(0, 0, 9.5); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+  for (let k = 0; k < 6; k++) { const a = k * 1.0472; ctx.fillStyle = '#e9edf3'; disc(Math.cos(a) * 6.2, Math.sin(a) * 6.2, 1.5); ctx.fill(); ctx.lineWidth = .8; ctx.stroke(); }
+  ctx.restore();
+  ctx.fillStyle = '#d7dce6'; disc(0, 0, 2.6); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.restore();
 }
-const BLUE = ['#0f3570', '#2a6fcc', '#9ccdff', '#2d78d8', '#0d2f66'], YELLOW = ['#7a5503', '#d9a00c', '#ffe58a', '#e3a90f', '#6c4a03'];
+let sawShake = 0;
+function drawCrusherBack() {                         // fente sombre derrière les lames (avant les roches : elles passent devant)
+  const x0 = G.wallL, x1 = G.ledgeX, y = G.crushY;
+  ctx.fillStyle = vgrad(0, y - 6, 0, y + 40, '#3a4354', '#1a1f2a', '#0c0f15'); ctx.fillRect(x0, y - 6, x1 - x0, 46);
+  ctx.fillStyle = vgrad(0, y + 38, 0, y + 64, 'rgba(0,0,0,.3)', 'rgba(0,0,0,.1)', 'rgba(0,0,0,0)'); ctx.fillRect(x0, y + 38, x1 - x0, 26);
+}
 function drawCrusher() {
-  const top = G.crushY - 10, h = 52, x0 = G.wallL, x1 = G.ledgeX;
-  // cadre d'acier derrière les cylindres, et rail du bas
-  ctx.fillStyle = vgrad(0, top, 0, top + h, '#2a313d', '#171c25', '#0e1218'); ctx.fillRect(x0, top + 2, x1 - x0, h - 2);
-  ctx.fillStyle = vgrad(0, top + h - 4, 0, top + h + 10, '#8791a3', '#4b5565', '#262c37'); ctx.fillRect(x0, top + h - 4, x1 - x0, 12);
-  ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 2; ctx.strokeRect(x0, top + h - 4, x1 - x0, 12);
-  ctx.fillStyle = '#c9d0db';
-  for (let bx = x0 + 8; bx < x1; bx += 24) { ctx.beginPath(); ctx.arc(bx, top + h + 2, 1.8, 0, 6.3); ctx.fill(); }
-  // ombre portée sous le broyeur
-  ctx.fillStyle = vgrad(0, top + h + 8, 0, top + h + 30, 'rgba(0,0,0,.35)', 'rgba(0,0,0,.12)', 'rgba(0,0,0,0)'); ctx.fillRect(x0, top + h + 8, x1 - x0, 22);
-  game.rollers.forEach((r, i) => {
-    const x = r.x, w = 21.4, cols = i % 2 === 0 ? BLUE : YELLOW, dir = i % 2 ? -1 : 1;
-    const bx = x - w / 2;
-    cyl(bx, w, top, h, cols);
-    ctx.save(); rrect(bx, top, w, h, 4); ctx.clip();
-    // bandes horizontales qui défilent : le cylindre tourne
-    const off = ((r.ang * dir * 9) % 13 + 13) % 13;
-    for (let yy = top - 13 + off; yy < top + h; yy += 13) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(bx, yy, w, 2.4); ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(bx, yy + 2.4, w, 1.2); }
-    ctx.restore();
-    ctx.lineWidth = 2.2; ctx.strokeStyle = '#0b0d10'; rrect(bx, top, w, h, 4); ctx.stroke();
-    // pointes sur les flancs, qui défilent aussi (gauche et droite décalées)
-    const so = ((r.ang * dir * 9) % 26 + 26) % 26;
-    for (let yy = top + 6 - 26 + so; yy < top + h - 2; yy += 26) {
-      if (yy > top + 3) spike(bx, yy, -1, 5.5, 4.2);
-      if (yy + 13 > top + 3 && yy + 13 < top + h - 3) spike(bx + w, yy + 13, 1, 5.5, 4.2);
-    }
-    // grosse pointe au sommet (la roche s'y pose) et pointe dessous
-    ctx.beginPath(); ctx.moveTo(x - 6.5, top + 1); ctx.lineTo(x, top - 8); ctx.lineTo(x + 6.5, top + 1); ctx.closePath();
-    const tg = ctx.createLinearGradient(x - 6, 0, x + 6, 0); tg.addColorStop(0, '#8d96a5'); tg.addColorStop(.4, '#fbfcfe'); tg.addColorStop(1, '#6f7886'); ctx.fillStyle = tg; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#0b0d10'; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - 5, top + h - 1); ctx.lineTo(x, top + h + 6); ctx.lineTo(x + 5, top + h - 1); ctx.closePath(); ctx.fillStyle = '#8d96a5'; ctx.fill(); ctx.stroke();
-    // boulon d'axe
-    ctx.fillStyle = '#cfd5de'; ctx.beginPath(); ctx.arc(x, top + h / 2, 3.6, 0, 6.3); ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.fillStyle = '#4a5260'; ctx.beginPath(); ctx.arc(x, top + h / 2, 1.4, 0, 6.3); ctx.fill();
-  });
+  game.rollers.forEach((r, i) => saw(r.x, G.crushY, r.ang, i % 2 ? -1 : 1, SAW_HUB[i % 2], sawShake));
 }
 function drawShards() {
   for (const s of game.shards) {
@@ -337,6 +376,16 @@ function onEvent(e) {
   } else if (e.k === 'furnace') furnaceGlow = 1;
   else if (e.k === 'stage') showBanner('Étape ' + e.stage, 'Les gemmes valent plus');
   else if (e.k === 'buy') { const b = document.querySelector('.upg[data-k="' + e.kind + '"]'); if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } save(); }
+}
+/* Contact roche / dents : les lames tremblent et projettent des étincelles dans le sens de rotation */
+function sparks(dt) {
+  const bites = game.bites;
+  sawShake = bites.length ? 1 : Math.max(0, sawShake - dt * 5);
+  if (parts.length > 260) return;
+  for (const b of bites) for (let k = 0; k < 2; k++) {
+    const tx = b.i ? b.ny : -b.ny, ty = b.i ? -b.nx : b.nx, v = 70 + Math.random() * 140, o = 30 + Math.random() * 60;
+    parts.push({ x: b.x, y: b.y, vx: tx * v + b.nx * o + (Math.random() - .5) * 30, vy: ty * v + b.ny * o - 30 - Math.random() * 50, life: .22 + Math.random() * .3, t: 0, col: ['#ffb020', '#ffe36a', '#ff7a1a', '#fff3b0'][k + (Math.random() * 3 | 0) & 3], s: .8 + Math.random() * 1.2 });
+  }
 }
 function drawFx(dt) {
   for (let i = parts.length - 1; i >= 0; i--) {
@@ -402,13 +451,14 @@ function frame(now) {
   const dt = Math.min(.25, (now - prev) / 1000); prev = now; time += dt;
   game.step(dt);
   for (const e of game.events.splice(0)) onEvent(e);
+  sparks(dt);
   furnaceGlow -= dt * 2.2;
   ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (game.shake > 0) ctx.translate((Math.random() - .5) * 2.2 * game.shake * 4, (Math.random() - .5) * 2.2 * game.shake * 4);
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawPipe(time); drawPiston(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
+  drawPipe(time); drawPiston(); drawCrusherBack(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
   ctx.restore();
   updateUi();
   requestAnimationFrame(frame);
