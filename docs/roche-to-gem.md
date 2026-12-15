@@ -107,7 +107,7 @@ Le décor passe en « cozy kawaii féerique » ; mécaniques, physique, scies m�
 - **Fiole de réserve** : la jauge du tuyau devient une fiole (liquide qui monte avec le stock, bulles, dorée quand pleine) + pastille « n / cap ».
 - **Interface** : police Nunito 800/900 embarquée (`jeux/lib/fonts/`, licence OFL dans `NUNITO-OFL.txt`), bordures blanches épaisses,
   boutons de la barre roses, barre d'étape menthe, pastille d'argent dorée, boutons d'amélioration avec médaillon d'icône.
-- **Icônes** : `jeux/img/roche-to-gem/icones.webp` (288×192, 6 cellules de 96 px), générée par `tools/build-roche-to-gem-icones.py`
+- **Icônes** : `jeux/img/roche-to-gem/icones.webp` (288×288, 7 cellules de 96 px sur une grille de 3 colonnes ; la 7e est le tapis roulant), générée par `tools/build-roche-to-gem-icones.py`
   à partir du pack « Ultimate Game Inventory Items Free Demo » (Sownddddd, licence lue : usage perso/commercial et modification permis,
   originaux non redistribuables). Fichier → source : pièce du royaume féerique (monnaie), pioche en bois (Minerai), tuyaux de cuivre (Piston),
   pierre de gravité (Broyeur), drone assistant (Robots), fiole de lune (réserve). Pack généré par IA puis retouché, d'après sa page.
@@ -205,4 +205,13 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
 - **Retraits demandés** : plus de secousse du tuyau (à vide ou étagère pleine), plus de secousse de tout l'écran quand une roche est broyée, plus d'ombre sous les roches. **Plus de limite de roches** : elles ont le droit de s'entasser, c'est le principe du jeu (avant : 5 sur l'étagère et 4 dans le puits, d'où du stock qui ne sortait pas). Seul un garde-fou de performance reste (60 roches en jeu, `ROCK_CAP`), avec un texte « Trop de roches ». Le robot d'équilibrage met toujours 11 min aux niveaux 1 et 2 (le stock du tuyau limite le débit, pas l'étagère).
 - **Niveau 2, boutons** : le Broyeur est sous les scies et le panneau d'infos sur le bloc du tapis 2.
 - Équilibrage : le robot met 11 min pour le niveau 2. Tests : le niveau 2 broie tout, rien n'arrive en bas sans être broyé, rien ne disparaît.
+
+## 2.4.0 : niveau 3, recharge plus rapide, boutons réduits
+- **Niveau 3 « Le poussoir et le tapis »** (inversion du niveau 2, à la demande) : en haut, sous le tuyau, le piston à course courte pousse les roches vers la gauche, où elles tombent du bord de l'étagère (x = 110). En dessous, un tapis les amène vers la droite, dans les scies. Robots et forge comme au niveau 2 (forge en bas à gauche).
+- **Moteur** : un niveau peut maintenant avoir un piston ET des tapis (`G.hasPiston`, `G.belts`) ; les données `mech`/`mover` ont disparu. Le bouton « Tapis » est un 5e type d'amélioration (`state.lv.belt`) ; les boutons sont placés par niveau (`G.btn`, `G.info`) et un bouton absent de `G.btn` est caché. `G.shelfL` est le bord gauche de l'étagère.
+- **Recharge du tuyau** : 3 s au niveau 1 (au lieu de 5), -4 % par niveau, minimum 0,5 s.
+- **Objectif du niveau 1** : 360 (au lieu de 300), pour que le robot d'équilibrage reste autour de 9-11 min par niveau malgré la recharge plus rapide.
+- Tests : 61 (le niveau 3 broie tout, rien n'arrive en bas sans être broyé, le piston parcourt bien 207-312).
+- **Boutons et panneau d'infos plus petits** (scale .78 pour les boutons, panneau plus étroit) et calés au bord de leur machine : Piston sous le piston à droite, Tapis au bout du tapis ou sur son bloc, Broyeur contre les scies, panneau d'infos en bas du bloc de brique, juste au-dessus de la forge (niveaux 2 et 3).
+- **Un bouton par tapis au niveau 2** : « Tapis 1 » (en haut, au bord droit de son bloc) et « Tapis 2 » (en bas, au bout gauche), chacun avec son niveau et son prix (`belt` et `belt2`, `k` dans chaque tapis de `G.belts`). Au niveau 3, un seul « Tapis ». Équilibrage du robot : niveau 1 en 9 min, niveau 2 en 11, niveau 3 en 11.
 

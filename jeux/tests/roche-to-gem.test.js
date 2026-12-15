@@ -21,7 +21,7 @@ function run(sim, secs, buyer) {
 test('prix, objectifs et paliers de roche', () => {
   assert.strictEqual(R.cost('ore', 1), 20);
   assert.ok(R.cost('ore', 5) > R.cost('ore', 4));
-  assert.strictEqual(R.stageGoal(1), 300);
+  assert.strictEqual(R.stageGoal(1), 360);
   assert.ok(R.stageGoal(10) > R.stageGoal(9));
   assert.strictEqual(R.oreTier(1), 0);
   assert.strictEqual(R.oreTier(2), 1);
@@ -100,14 +100,14 @@ test('partie complète d\'un robot qui achète tout : pas de blocage, éclats li
 
 test('réserve du tuyau : capacité +1 tous les 2 niveaux, rechargement plus rapide', () => {
   assert.strictEqual(R.pipeCap(1), 5); assert.strictEqual(R.pipeCap(2), 5); assert.strictEqual(R.pipeCap(3), 6); assert.strictEqual(R.pipeCap(9), 9);
-  assert.strictEqual(R.pipeReload(1), 5);
-  for (let L = 2; L < 30; L++) assert.ok(R.pipeReload(L) <= R.pipeReload(L - 1) && R.pipeReload(L) >= .7);
+  assert.strictEqual(R.pipeReload(1), 3);
+  for (let L = 2; L < 30; L++) assert.ok(R.pipeReload(L) <= R.pipeReload(L - 1) && R.pipeReload(L) >= .5);
 });
 
-test('la réserve se remplit seule (une roche / 5 s), puis la production s\'arrête quand elle est pleine', () => {
+test('la réserve se remplit seule (une roche / 3 s), puis la production s\'arrête quand elle est pleine', () => {
   const g = R.createGame({ rng: rng(2) });
   assert.strictEqual(g.state.stock, 2);
-  for (let t = 0; t < 5 * 60; t++) g.step(1 / 60);
+  for (let t = 0; t < 3 * 60; t++) g.step(1 / 60);
   assert.ok(Math.abs(g.state.stock - 3) < .05, 'stock ' + g.state.stock);
   for (let t = 0; t < 120 * 60; t++) g.step(1 / 60);
   assert.strictEqual(g.state.stock, 5);
@@ -176,10 +176,10 @@ test('fin de niveau : saphirs, gel, niveau suivant remet tout à zéro sauf les 
 test('niveau suivant : argent, améliorations, roches et robots repartent de zéro ; technologies et saphirs restent', () => {
   const g = R.createGame({ rng: rng(9) });
   g.state.gems = 5; g.buyTech('plan'); g.buyTech('tank');
-  g.state.lv = { ore: 6, piston: 5, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
+  g.state.lv = { ore: 6, piston: 5, belt: 3, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
   assert.ok(g.nextLevel());
   assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, 25, 'Plan de Minage : +25 pièces');
-  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, crush: 1, robot: 1 });
+  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, crush: 1, robot: 1 });
   assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
   assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
   assert.ok(!g.state.done);
@@ -258,12 +258,16 @@ test('course courte : la tête s\'arrête à 45 % de l\'étagère ; les roches s
   assert.ok(g.crushedRocks >= 3, 'broyées : ' + g.crushedRocks);
 });
 
-test('niveaux en données : changer de niveau recharge la géométrie, les murs, les scies et le mécanisme', () => {
+test('niveaux en données : changer de niveau recharge la géométrie, les murs, les scies et les mécanismes', () => {
   const g = R.createGame({ rng: rng(4) }); g.state.stage = 1; g.state.done = true;
-  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.mech, 'piston');
+  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.hasPiston, true); assert.strictEqual(R.G.belts, undefined);
   assert.ok(g.nextLevel());                                    // niveau 2 : les tapis
-  assert.strictEqual(g.level.id, 'tapis-lucioles'); assert.strictEqual(R.G.mech, 'belt');
+  assert.strictEqual(g.level.id, 'tapis-lucioles'); assert.strictEqual(R.G.hasPiston, false);
   assert.strictEqual(R.G.crushY, 500); assert.strictEqual(g.rollers[0].x, 244); assert.strictEqual(R.G.belts.length, 2);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 3 : piston en haut, tapis en bas
+  assert.strictEqual(g.level.id, 'poussoir-et-tapis'); assert.strictEqual(R.G.hasPiston, true); assert.strictEqual(R.G.belts.length, 1);
+  assert.strictEqual(R.G.xExt, 207);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder des tapis
   assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined);
@@ -332,4 +336,24 @@ test('portique x2 : la roche jumelle apparaît à côté de l\'originale, sans c
     }
   }
   assert.ok(pairs >= 1, 'aucune paire vue');
+});
+
+test('niveau 3 : piston à course courte en haut, tapis en bas, scies à droite ; rien n\'arrive en bas sans être broyé', () => {
+  const g = R.createGame({ rng: rng(11), state: { v: 2, stage: 3, stock: 5 } }); g.press();
+  assert.strictEqual(g.level.id, 'poussoir-et-tapis');
+  let unbroken = 0, maxHead = 0, minHead = 1e9;
+  for (let i = 0; i < 240 * 60; i++) {
+    g.step(1 / 60); g.state.stock = Math.max(g.state.stock, 2); g.state.done = false;
+    for (const k of g.rocks) if (k.body.position.y > R.G.crushY + R.G.rollerR + 25) unbroken++;
+    maxHead = Math.max(maxHead, g.headX); minHead = Math.min(minHead, g.headX);
+  }
+  assert.ok(Math.abs(minHead - 207) < 1 && Math.abs(maxHead - 312) < 1, 'course ' + minHead + ' – ' + maxHead);
+  assert.strictEqual(unbroken, 0);
+  assert.ok(g.crushedRocks >= 10, 'broyées : ' + g.crushedRocks); assert.ok(g.delivered > 0);
+  assert.strictEqual(g.spawned - g.crushedRocks - g.rocks.length, 0);
+});
+
+test('tapis : la vitesse suit le niveau de la machine Tapis (+5 % par niveau)', () => {
+  assert.ok(Math.abs(R.beltSpeed(1) - 36) < 1e-9); assert.ok(Math.abs(R.beltSpeed(2) / R.beltSpeed(1) - 1.05) < 1e-9);
+  assert.ok(R.beltSpeed(1, { piston: true }) > R.beltSpeed(1, {}));
 });
