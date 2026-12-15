@@ -10,11 +10,13 @@
   /* Géométrie du puits (voir docs/roche-to-gem.md pour le schéma). */
   const G = {
     wallL: 16, wallR: 344, ceil: 170, shelfY: 300, ledgeX: 150, floorY: 650,
-    pipeX: 250, pipeW: 48, spawnY: 178,
+    pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
     pistonY: 280, pistonH: 36, headW: 14, xRet: 312, xExt: 160, rodX: 322,
     crushY: 430, rollerR: 30, sawX: [48, 118], nipX: 83,   // deux scies côte à côte ; nipX : milieu, là où elles se rejoignent
     furnaceX: 232, furnaceTop: 580, entryX: 222
   };
+  const SHINY_P = .08, SHINY_MULT = 3;                 // roche brillante : rare, vaut 3 fois plus (mêmes PV : elle rapporte plus pour le même effort)
+  const VISIT_FIRST = 25, VISIT_GAP = [45, 60], VISIT_LIFE = 9, RING_LIFE = 15, COIN_GEMS = 12;   // visiteurs et bonus
   const PAUSE = .5;                                   // pause des robots au ramassage et au dépôt
   const SHARD_R = 2.8, SHARD_MAX = 60, ROCK_MAX_SHELF = 3, ROCK_MAX_SHAFT = 4;
 
@@ -72,7 +74,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const robotSpeed = (R, t) => 40 * Math.pow(1.05, R - 1) * (t && t.team ? 1.05 : 1);
   const robotCap = R => Math.min(5, 1 + Math.floor((R - 1) / 4));
   /* Objectif d'argent gagné par niveau, réglé au robot d'équilibrage pour 10 à 15 minutes de jeu actif (docs/roche-to-gem.md). */
-  const GOAL1 = 260;                                                  // objectif du niveau 1 : environ 11 minutes pour le robot d'équilibrage
+  const GOAL1 = 300;                                                  // objectif du niveau 1 : environ 11 minutes pour le robot d'équilibrage
   const stageGoal = n => Math.round(GOAL1 * levelMult(Math.min(n, 12)) * (n > 12 ? Math.pow(1.5, n - 12) : 1) / 10) * 10;
   const shardValue = (tier, lv, t) => Math.max(.5, Math.round(TIERS[tier].v * oreMult(lv.ore) * (t && t.pure ? 1.15 : 1) * 10) / 10);
 
@@ -166,25 +168,29 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     refreshRobots();
 
     /* --- apparition d'une roche au bout du tuyau --- */
-    function trySpawn() {
-      const onShelf = sim.rocks.filter(r => r.body.position.x > G.ledgeX).length;
-      const inShaft = sim.rocks.length - onShelf;
-      if (onShelf >= ROCK_MAX_SHELF || inShaft >= ROCK_MAX_SHAFT) return false;
-      const top = oreTier(state.stage);
-      const tier = (top === 0 || rng() < .55) ? top : Math.floor(rng() * top);
+    function makeRock(tier, x, y, shiny) {
       const r = 14 + tier * .9;
-      const body = Bodies.polygon(G.pipeX + (rng() - .5) * 14, G.spawnY, 7, r, {
+      const body = Bodies.polygon(x, y, 7, r, {
         friction: .7, frictionStatic: 1, restitution: .15, density: .002, frictionAir: .008,
         collisionFilter: { category: CAT.ROCK, mask: CAT.STATIC | CAT.ROCK | CAT.PISTON }
       });
       Body.setAngle(body, rng() * 6.28);
       Body.setAngularVelocity(body, (rng() - .5) * .1);
       Composite.add(world, body);
-      const hp = rockHp(tier);
-      sim.rocks.push({ body, tier, r, hp, hpMax: hp });
+      const hp = rockHp(tier), rk = { body, tier, r, hp, hpMax: hp, shiny: !!shiny, dup: false, py: y };
+      sim.rocks.push(rk);
       sim.spawned++;
+      return rk;
+    }
+    function pickTier() { const top = oreTier(state.stage); return (top === 0 || rng() < .55) ? top : Math.floor(rng() * top); }
+    function trySpawn() {
+      const onShelf = sim.rocks.filter(r => r.body.position.x > G.ledgeX).length;
+      const inShaft = sim.rocks.length - onShelf;
+      if (onShelf >= ROCK_MAX_SHELF || inShaft >= ROCK_MAX_SHAFT) return false;
+      makeRock(pickTier(), G.pipeX + (rng() - .5) * 14, G.spawnY, rng() < SHINY_P);
       return true;
     }
+
 
     /* Lâcher une roche : il faut du stock et de la place sur l'étagère. Renvoie vrai si elle est tombée. */
     function release() {
@@ -216,7 +222,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function crush(rock) {
       const p = rock.body.position;
       const n = shardsPer(state.lv.ore) + (state.tech.blades && rng() < .1 ? 1 : 0);
-      const val = shardValue(rock.tier, state.lv, state.tech);
+      const val = shardValue(rock.tier, state.lv, state.tech) * (rock.shiny ? SHINY_MULT : 1);
       for (let k = 0; k < n; k++) {
         const s = addShard(G.nipX + (rng() - .5) * 14, G.crushY + G.rollerR + 5 + rng() * 4, rock.tier, val);
         Body.setVelocity(s.body, { x: (rng() - .5) * 2.4, y: .5 + rng() * 1.2 });
@@ -225,7 +231,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       sim.rocks.splice(sim.rocks.indexOf(rock), 1);
       sim.crushedRocks++;
       sim.shake = .25;
-      sim.events.push({ k: 'crush', x: p.x, y: G.crushY, tier: rock.tier });
+      sim.events.push({ k: 'crush', x: p.x, y: G.crushY, tier: rock.tier, shiny: rock.shiny });
     }
 
     /* --- le piston : va-et-vient, plateau en position rentrée pour laisser tomber la roche --- */
@@ -234,6 +240,49 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       const e = .5 - .5 * Math.cos(Math.PI * s);
       return G.xRet + (G.xExt - G.xRet) * e;
     }
+
+    function addIncome(gain) {
+      state.money += gain; state.earned += gain; state.progress += gain; sim.delivered += gain;
+      if (!state.done && state.progress >= stageGoal(state.stage)) {
+        state.done = true; const g = gemsFor(state.stage); state.gems += g;
+        sim.events.push({ k: 'levelDone', stage: state.stage, gems: g });
+      }
+    }
+
+    /* --- visiteurs et bonus : une fée qui vole ou un champignon qui saute passe toutes les 45 à 60 s ; le toucher donne un bonus au hasard --- */
+    sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.queue = [];
+    function tickVisit(dt) {
+      sim.ring = Math.max(0, sim.ring - dt);
+      if (sim.visit) {
+        sim.visit.t += dt;
+        if (sim.visit.t >= sim.visit.dur) { sim.visit = null; sim.nextVisit = VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0]); }
+      } else if ((sim.nextVisit -= dt) <= 0) {
+        sim.visit = { kind: rng() < .5 ? 'fairy' : 'mush', t: 0, dur: VISIT_LIFE, id: sim.time };
+      }
+      for (const q of sim.queue) q.t -= dt;                              // roches du bonus : une toutes les 0,3 s, sans passer par la réserve
+      while (sim.queue.length && sim.queue[0].t <= 0) { const q = sim.queue.shift(); makeRock(q.tier, G.pipeX + (rng() - .5) * 16, G.spawnY, false); }
+    }
+    sim.claimVisit = function () {
+      if (!sim.visit || state.done) return null;
+      const kind = sim.visit.kind; sim.visit = null; sim.nextVisit = VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0]);
+      const pick = Math.floor(rng() * 3), top = oreTier(state.stage), res = { kind, bonus: ['coins', 'rocks', 'ring'][pick] };
+      if (pick === 0) {
+        const gain = Math.round(COIN_GEMS * shardValue(top, state.lv, state.tech) * 10) / 10;
+        addIncome(gain); res.gain = gain;
+        sim.events.push({ k: 'float', x: 180, y: 300, text: '+$' + fmt(gain), gain });
+      } else if (pick === 1) {
+        const up = Math.min(9, top + 1), n = rng() < .5 ? 1 : 2;      // 3 grosses roches : 1 ou 2 d'un palier de plus que le niveau
+        const tiers = [up, n === 2 ? up : top, top]; if (up === top) tiers.fill(top);
+        tiers.forEach((tr, i) => sim.queue.push({ t: i * .3, tier: tr }));
+        sim.events.push({ k: 'float', x: 180, y: 300, text: '3 grosses roches !', gain: 0 });
+      } else {
+        sim.ring = RING_LIFE;
+        sim.events.push({ k: 'float', x: 180, y: 300, text: 'x2 pendant ' + RING_LIFE + ' s', gain: 0 });
+      }
+      if (rng() < .2) { state.gems += 1; res.gem = true; sim.events.push({ k: 'float', x: 180, y: 262, text: '+1 saphir', gain: 0, blue: true }); }
+      sim.events.push({ k: 'bonus', bonus: res.bonus });
+      return res;
+    };
 
     /* --- les robots --- */
     const floorShards = () => sim.shards.filter(s => !s.claimed && s.body.position.y > G.floorY - 12 && s.body.position.x < G.furnaceX - 4);
@@ -273,13 +322,9 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
             for (const s of r.carry) gain += s.v;
             r.carry = []; r.st = 'idle'; r.t = 0;
             gain = Math.round(gain * 10) / 10;
-            state.money += gain; state.earned += gain; state.progress += gain; sim.delivered += gain;
+            addIncome(gain);
             sim.events.push({ k: 'float', x: G.entryX + 2, y: G.floorY - 34, text: '+$' + fmt(gain), gain });
             sim.events.push({ k: 'furnace' });
-            if (!state.done && state.progress >= stageGoal(state.stage)) {
-              state.done = true; const g = gemsFor(state.stage); state.gems += g;
-              sim.events.push({ k: 'levelDone', stage: state.stage, gems: g });
-            }
           }
         }
       }
@@ -303,6 +348,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function tick(dt) {
       if (state.done) return;                                            // niveau terminé : tout est figé jusqu'au niveau suivant
       sim.time += dt;
+      tickVisit(dt);
       // piston : les durées du cycle sont fixées au début de chaque cycle
       sim.cyc += dt;
       if (sim.cyc >= sim.period) { sim.cyc -= sim.period; sim.mv = pistonMove(state.lv.piston, state.tech); sim.period = pistonPeriod(state.lv.piston, state.tech); sim.spawnedThis = false; }
@@ -339,7 +385,18 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         }
       }
 
+      for (const rk of sim.rocks) rk.py = rk.body.position.y;
       Engine.update(engine, dt * 1000);
+      if (sim.ring > 0) {                                               // portique x2 : une roche qui le traverse se dédouble
+        for (const rk of sim.rocks.slice()) {
+          const p = rk.body.position;
+          if (!rk.dup && rk.py < G.ringY && p.y >= G.ringY && Math.abs(p.x - G.pipeX) < 36) {
+            rk.dup = true; const c = makeRock(rk.tier, p.x + (rng() < .5 ? -11 : 11), p.y, rk.shiny); c.dup = true;
+            Body.setVelocity(c.body, { x: (rng() - .5) * 1.5, y: rk.body.velocity.y });
+            sim.events.push({ k: 'ring', x: p.x, y: G.ringY });
+          }
+        }
+      }
 
       // roches : dégâts sur le broyeur, nettoyage des évadées
       const dps = crushDps(state.lv.crush);
@@ -395,6 +452,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       for (const r of sim.rocks) Composite.remove(world, r.body);
       for (const x of sim.shards) Composite.remove(world, x.body);
       sim.rocks.length = 0; sim.shards.length = 0; sim.robots.length = 0; sim.bites.length = 0;
+      sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.queue.length = 0;
       sim.cool = 0; sim.hold = false; sim.cyc = 2 * pistonMove(1, state.tech) + HOLD; sim.mv = pistonMove(1, state.tech); sim.period = pistonPeriod(1, state.tech);
       refreshRobots();
       sim.events.push({ k: 'level', stage: state.stage });
@@ -411,7 +469,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   const API = {
-    W, H, G, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
+    W, H, G, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
     cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, fmt, newState, sanitize, createGame
   };
