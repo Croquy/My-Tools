@@ -251,7 +251,7 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   assert.strictEqual(g.level.id, 'cheminee'); assert.ok(R.G.fan && R.G.trap && R.G.belts.length === 1 && !R.G.hasPiston);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 12 : le champignon (piston, champignon, trappe)
-  assert.strictEqual(g.level.id, 'champignon'); assert.ok(R.G.mush && R.G.trap && R.G.hasPiston);
+  assert.strictEqual(g.level.id, 'champignon'); assert.ok(R.G.mush && R.G.trap && !R.G.hasPiston && R.G.belts.length === 1);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 13 : le grand saut (piston, champignon, tapis)
   assert.strictEqual(g.level.id, 'grand-saut'); assert.ok(R.G.mush && R.G.belts.length === 1 && R.G.hasPiston && !R.G.trap);

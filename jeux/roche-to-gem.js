@@ -292,26 +292,26 @@
     polys: () => [[[250, 140], [344, 140], [344, 168]],             // plafond en biais au-dessus de la colonne des scies
       [[250, 290], [270, 276], [270, 460], [250, 460]]]               // mur mince, sommet en biais (abaissé de 40 px le 16/12)
   }, {
-    /* Niveau 12 : le champignon rebondissant (nouveau). Le piston pousse les roches dans le puits de gauche ; le champignon, au fond, les
+    /* Niveau 12 : le champignon rebondissant (nouveau). Le tapis (à la place du piston depuis le 16/12) emmène les roches dans le puits de gauche ; le champignon, au fond, les
        fait sauter en cloche par-dessus la marche, sous l'étagère, jusque dans la colonne de droite ; la trappe les retient, puis les scies.
        Forge en bas à gauche. */
     id: 'champignon', name: 'Le champignon',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 240, shelfL: 140, shelfR: 344, ledgeX: 230, floorY: 690, rockK: .85,
       pipeX: 290, pipeW: 48, spawnY: 148, ringY: 184,
-      pistonY: 220, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 222, rodX: 322,
       crushY: 600, rollerR: 26, sawX: [260, 314], nipX: 287,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
-      hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      belts: [{ x0: 180, x1: 344, y: 228, dir: -1, k: 'belt' }],     // sur l'étagère : vers la gauche, les roches tombent sur le coin en biais
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       mush: { x0: 16, x1: 140, y: 560, tx: 262, ty: 445, apex: 352 },   // chapeau fixe (surface à y 560) : il renvoie les roches en cloche, sous l'étagère, vers la colonne des scies
       trap: { x0: 230, x1: 344, y: 470, h: 10 },
-      btn: { ore: [0, 0], piston: [150, 256], mush: [36, 604], trap: [152, 446], crush: [152, 586], robot: [0, 0] }, info: [226, 250]
+      btn: { ore: [0, 0], belt: [150, 256], mush: [36, 604], trap: [152, 446], crush: [152, 586], robot: [0, 0] }, info: [226, 250]
     },
     cavity: [[16, 140], [344, 140], [344, 240], [140, 240], [140, 290], [180, 322], [344, 322], [344, 690], [110, 690], [110, 640], [230, 640], [230, 455], [140, 430], [140, 576], [16, 576]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
-      [180, g.shelfY, g.wallR, 322],                               // étagère du piston (son coin gauche est en biais, voir polys)
+      [180, g.shelfY, g.wallR, 322],                               // étagère du tapis (son coin gauche est en biais, voir polys)
       [g.wallL, 576, 140, 640],                                    // fond du puits du champignon
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
