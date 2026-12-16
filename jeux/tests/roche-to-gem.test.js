@@ -262,8 +262,14 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   g.state.done = true; g.nextLevel();                          // niveau 15 : les deux chemins (pilier pointu, tapis, croix, toboggan)
   assert.strictEqual(g.level.id, 'deux-chemins'); assert.ok(R.G.cross && R.G.belts.length === 1 && R.G.slopes.length === 1 && g.level.holes.length === 1);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 16 : le serpentin (2 tapis, 2 toboggans, trappe sous les scies)
+  assert.strictEqual(g.level.id, 'serpentin'); assert.ok(R.G.belts.length === 2 && R.G.slopes.length === 2 && R.G.trap);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 17 : le souffle (ventilateur couché, porte)
+  assert.strictEqual(g.level.id, 'souffle'); assert.ok(R.G.fan.side === 1 && R.G.trap.vertical);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; assert.strictEqual(g.nextLevel(), false, 'après le dernier niveau : pas de suite (d\'autres niveaux arrivent)');
-  assert.strictEqual(g.level.id, 'deux-chemins'); assert.strictEqual(g.state.stage, 15);
+  assert.strictEqual(g.state.stage, R.LEVELS.length);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
 });
 
@@ -302,7 +308,7 @@ test('rejouer un niveau : il repart de zéro, vise son objectif d\'origine et ne
   assert.ok(g.state.done, 'objectif atteint'); assert.ok(g.events.some(e => e.k === 'replayDone'));
   assert.ok(!g.events.some(e => e.k === 'levelDone')); assert.strictEqual(g.state.gems, 4, 'aucun saphir');
   assert.strictEqual(g.nextLevel(), false, 'pas de niveau suivant depuis un niveau rejoué');
-  assert.deepStrictEqual(R.sanitize({ v: 2, stage: 20 }).stage, 15);
+  assert.deepStrictEqual(R.sanitize({ v: 2, stage: 99 }).stage, R.LEVELS.length);
 });
 
 test('sauvegarde relue : la progression du niveau et l\'argent gagné restent (bug 2.13.0 : la progression repartait à zéro)', () => {
@@ -333,4 +339,13 @@ test('technologies à niveaux : plafond, Atelier Préparé au niveau suivant, sa
   g.state.done = true; assert.ok(g.nextLevel());
   assert.strictEqual(g.state.lv.crush, 4); assert.strictEqual(g.state.lv.robot, 4); assert.strictEqual(g.state.lv.ore, 1);
   assert.deepStrictEqual(R.sanitize({ v: 2, tech: { start: 9, pure: 2, x: 4 } }).tech, { start: 3, pure: 2 });
+});
+
+test('Piston Allongé : la tête va plus loin à chaque niveau, sans dépasser le bord de l\'étagère', () => {
+  const ends = [0, 1, 2, 3].map(L => {
+    const g = R.createGame({ rng: rng(3), state: { v: 2, stage: 1, tech: { reach: L } } });
+    let m = 1e9; for (let i = 0; i < 15 * 60; i++) { g.step(1 / 60); m = Math.min(m, g.headX); } return m;
+  });
+  assert.ok(ends[1] < ends[0] - 5 && ends[2] < ends[1] - 5, 'plus loin : ' + ends.map(Math.round));
+  assert.ok(ends[3] >= R.G.ledgeX + 19, 'reste sur l\'étagère : ' + Math.round(ends[3]));
 });
