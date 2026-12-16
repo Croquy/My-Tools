@@ -363,3 +363,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - 2.18.2 : robots moins chers (base 25 -> 15, hausse par niveau 16 % -> 14 %).
 - 2.19.0 : il fallait pouvoir acheter une ou deux technos par niveau. **5 roches-saphirs sûres** (à 1/6, 2/6… 5/6 de l'objectif) et fin de niveau `gemsFor(n) = 3 + floor(n/2)` (3, 4, 4, 5, 5…). Total : 8 au niveau 1, à peu près 13 au niveau 10.
 - Robots : 3 morceaux portés au départ (`robotCap = min(8, 3 + floor((R-1)/3))`). Ils visent les morceaux qui valent le plus (valeur / distance, un peu de hasard) et ramassent les plus chers dans un rayon de 50 px.
+- 2.19.1 : **piston refait**. La tête fait 36 px de haut comme son dessin : plus de mur invisible de 74 px. Tête et tige restent toujours solides, il n'y a plus de passage à travers au retour.
+  Une roche posée dessus avance avec lui à l'aller et retombe devant quand il rentre. La remise en place « derrière la tête » ne vise plus que les roches coincées à hauteur de tige.
+  Test physique remplacé : « une roche derrière la tête est toujours posée sur la tige, jamais dedans ». Broyage ×1,5 (`crushDps`).

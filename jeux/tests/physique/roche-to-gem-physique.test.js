@@ -96,20 +96,18 @@ test('la tête pousse sans projeter les roches : vitesse horizontale des roches 
   assert.ok(maxV < 3, 'roche projetée : ' + maxV.toFixed(1) + ' px/pas (avant la correction : 40)');
 });
 
-test('piston : une roche poussée ne passe jamais par-dessus le bout de la tête', () => {
+test('piston : une roche derrière la tête est toujours posée sur la tige, jamais dedans (tête et tige solides)', () => {
   const g = R.createGame({ rng: rng(3) }); g.state.stock = 5; g.press();
-  const side = new Map(); let over = 0;
+  const rodTop = R.G.pistonY - R.G.pistonH / 2; let inside = 0;
   for (let i = 0; i < 90 * 60; i++) {
     g.step(1 / 60); g.state.stock = Math.max(g.state.stock, 2);
     const hx = g.headX, hw = R.G.headW / 2;
     for (const k of g.rocks) {
       const p = k.body.position;
-      if (p.y > R.G.shelfY + 5 || p.x < R.G.ledgeX) { side.delete(k); continue; }
-      const s = p.x < hx - hw ? -1 : p.x > hx + hw ? 1 : 0, prev = side.get(k);
-      if (s !== 0) { if (prev === -1 && s === 1 && g.head.collisionFilter.mask !== 0 && p.y > 235) over++; side.set(k, s); }
+      if (p.x > hx + hw && p.y > rodTop + 2 && p.y < R.G.shelfY + 5) inside++;   // niveau 1 : le piston pousse vers la gauche
     }
   }
-  assert.equal(over, 0);
+  assert.equal(inside, 0);
 });
 
 test('aucune roche ne disparaît : lâchées = broyées + encore sur la carte', () => {
