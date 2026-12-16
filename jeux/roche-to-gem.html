@@ -117,6 +117,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <button class="upg" data-k="cross" style="left:22px;top:484px;display:none"><span class="nm">Croix</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="slope" style="left:22px;top:484px;display:none"><span class="nm">Toboggan</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="fan" style="left:92px;top:574px;display:none"><span class="nm">Ventilateur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
+  <button class="upg" data-k="trap" style="left:92px;top:574px;display:none"><span class="nm">Trappe</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="crush" style="left:170px;top:412px"><span class="nm">Broyeur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">18</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="robot" style="left:262px;top:598px"><span class="nm">Robots</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">25</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="visitor" id="visitor" aria-label="Bonus"></button>
@@ -525,6 +526,23 @@ function drawFan(t) {
   ctx.restore();
 }
 /* Croix tournante : deux barres violettes aux bouts d'argent, moyeu doré avec une étoile. */
+/* Trappe : deux battants violets qui glissent dans les murs (on ne voit que la partie dans le puits), étoile dorée au bout de chacun. */
+function drawTrap() {
+  if (!G.trap) return;
+  const k = G.trap, hw = (k.x1 - k.x0) / 2, off = (game.trapK || 0) * hw, y = k.y;
+  ctx.save(); ctx.beginPath(); ctx.rect(k.x0, y - 10, k.x1 - k.x0, k.h + 20); ctx.clip();
+  for (const sd of [-1, 1]) {
+    const x = sd < 0 ? k.x0 - off : k.x1 - hw + off;
+    ctx.fillStyle = vgrad(0, y, 0, y + k.h, '#d9c2fa', '#8d63d4', '#4d2f8c'); rrect(x, y, hw, k.h, 5); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x + 5, y + 2, hw - 10, 1.8);
+    const tx = sd < 0 ? x + hw - 6 : x + 6;                         // le bout qui rejoint l'autre battant
+    ctx.fillStyle = '#ffd66b'; star(tx, y + k.h / 2, 5.5); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = INK; ctx.stroke();
+  }
+  ctx.restore();
+  for (const x of [k.x0, k.x1]) {                                     // petites ferrures argentées dans les murs
+    ctx.fillStyle = SIL[1]; rrect(x - 4, y - 3, 8, k.h + 6, 3); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke();
+  }
+}
 function drawCross() {
   if (!G.cross) return;
   const k = G.cross, a = game.crossAng || 0;
@@ -985,7 +1003,7 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
+  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
   ctx.restore();
   updateUi();
   requestAnimationFrame(frame);

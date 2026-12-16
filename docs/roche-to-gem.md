@@ -277,3 +277,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.8.6 : niveau 8, bouton Croix au plafond
 - Le bouton Croix est au plafond, juste au-dessus de la croix (à côté de Minerai) ; Toboggan remonté sous le toboggan.
+
+## 2.9.0 : niveaux 9 et 10
+- **Niveau 9 « Le grand Z »** (`grand-z`) : piston sur l'étagère, colonne de gauche, tapis vers la droite sous l'étagère, colonne de droite avec la croix (toute la largeur, sens antihoraire), scies (rayon 24) en bas, forge en bas à gauche. Rien de nouveau.
+- **Niveau 10 « La trappe »** (`trappe`) : nouvelle machine `trap` (`G.trap = {x0, x1, y, h}`). Deux battants statiques glissent dans les murs : fermée `trapShut(L)` s (4 s au niveau 1, ÷1,05 par niveau, mini 1,2 s), ouverte `trapOpen(L)` s (0,9 s, ×1,04, maxi 2,5 s), mouvement 0,3 s ; elle attend qu'aucune roche ne soit dans le passage pour se refermer. `sim.trapK` = ouverture (0 à 1) pour le dessin. Puis toboggan vers les scies, forge en bas à gauche.
+- Le tableau des niveaux boucle maintenant après le 10.
