@@ -116,8 +116,8 @@
       furnaceX: 112, furnaceTop: 580, entryX: 122,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 16, y0: 470, x1: 214, y1: 505 }],
-      cross: { x: 63, y: 360, r: 45, w: .7, dir: 1 },               // dir 1 : sens horaire (le haut part vers la droite)
-      btn: { ore: [160, 136], piston: [276, 308], cross: [160, 306], slope: [22, 484], crush: [152, 540], robot: [14, 598] }, info: [20, 512]
+      cross: { x: 63, y: 360, r: 45, w: .7, dir: -1 },              // dir -1 : sens antihoraire
+      btn: { ore: [160, 136], piston: [276, 308], cross: [116, 306], slope: [22, 484], crush: [152, 540], robot: [14, 598] }, info: [20, 512]
     },
     cavity: [[16, 170], [344, 170], [344, 300], [110, 300], [110, 350], [344, 350], [344, 650], [112, 650], [112, 580], [214, 580], [214, 505], [16, 470]],
     rects: g => [
@@ -140,8 +140,8 @@
       hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
       belts: [{ x0: 16, x1: 250, y: 300, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 470, x1: 146, y1: 505 }],
-      cross: { x: 242, y: 398, r: 42, w: .7, dir: -1 },
-      btn: { ore: [142, 136], belt: [24, 316], cross: [150, 314], slope: [152, 510], crush: [149, 546], robot: [262, 598] }, info: [228, 514]
+      cross: { x: 297, y: 360, r: 45, w: .7, dir: 1 },
+      btn: { ore: [142, 136], belt: [24, 316], cross: [188, 314], slope: [152, 510], crush: [149, 546], robot: [262, 598] }, info: [228, 514]
     },
     cavity: [[344, 170], [16, 170], [16, 300], [250, 300], [250, 350], [16, 350], [16, 650], [248, 650], [248, 580], [146, 580], [146, 505], [344, 470]],
     rects: g => [
@@ -167,7 +167,7 @@
       hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
       belts: [{ x0: 16, x1: 250, y: 420, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 545, x1: 136, y1: 580 }],
-      cross: { x: 63, y: 305, r: 45, w: .7, dir: 1 },               // remplit toute la largeur du puits (94) : porte tournante, aucun coin mort
+      cross: { x: 63, y: 305, r: 45, w: .7, dir: -1 },               // remplit toute la largeur du puits (94) : porte tournante, aucun coin mort
       btn: { ore: [158, 108], piston: [284, 256], cross: [122, 258], belt: [24, 436], slope: [270, 568], crush: [150, 600], robot: [268, 596] }, info: [226, 289]
     },
     cavity: [[16, 140], [344, 140], [344, 250], [110, 250], [110, 350], [344, 350], [344, 545], [136, 580], [136, 640], [200, 640], [200, 690], [16, 690], [16, 470], [250, 470], [250, 420], [16, 420]],
