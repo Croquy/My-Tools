@@ -323,3 +323,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Piston : le tuyau lâche au-dessus de la tête ; une roche tombée sur la tige, derrière la tête, glissait jusqu'au mur et était
   remise devant d'un coup (on la voyait traverser le piston puis revenir). Elle glisse maintenant doucement vers l'avant
   et retombe devant la tête. En lâchant des roches sans arrêt sur le niveau 5 : 1 008 remises d'un coup avant, 15 après.
+
+## Tests (16/12/2026)
+- `jeux/tests/roche-to-gem.test.js` : tests rapides (moins d'une seconde), lancés à chaque publication.
+- `jeux/tests/physique/roche-to-gem-physique.test.js` : simulations des niveaux (environ une minute en tout). Pas lancés à la
+  publication : à la main quand on touche à la physique ou qu'on crée un niveau, en filtrant (`--test-name-pattern="niveau 8"`).
