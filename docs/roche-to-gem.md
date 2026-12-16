@@ -366,3 +366,4 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - 2.19.1 : **piston refait**. La tête fait 36 px de haut comme son dessin : plus de mur invisible de 74 px. Tête et tige restent toujours solides, il n'y a plus de passage à travers au retour.
   Une roche posée dessus avance avec lui à l'aller et retombe devant quand il rentre. La remise en place « derrière la tête » ne vise plus que les roches coincées à hauteur de tige.
   Test physique remplacé : « une roche derrière la tête est toujours posée sur la tige, jamais dedans ». Broyage ×1,5 (`crushDps`).
+- 2.19.2 : niveau 11, muret suspendu raccourci (fin à y 200 au lieu de 240) et mur mince abaissé de 40 px (sommet à y 290 / 276).
