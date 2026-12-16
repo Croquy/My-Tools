@@ -465,7 +465,7 @@
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
   const inShaft = x => G.shaftSide < 0 ? x < G.ledgeX : x > G.ledgeX;   // le puits des scies est à gauche (niveau 1) ou à droite (niveau 2)
-  const SAPH_P = 1 / 150, SAPH_SURE = 3;             // roche-saphir (+1 saphir une fois broyée) : une sûre à 25, 50 et 75 % de l'objectif, plus une roche sur 150 au hasard
+  const SAPH_P = 1 / 150, SAPH_SURE = 5;             // roche-saphir (+1 saphir une fois broyée) : 5 sûres, réparties sur l'objectif (1/6, 2/6… 5/6), plus une roche sur 150 au hasard
   const SHINY_P = .08, SHINY_MULT = 3;                 // roche brillante : rare, vaut 3 fois plus (mêmes PV : elle rapporte plus pour le même effort)
   const VISIT_FIRST = 25, VISIT_GAP = [45, 60], VISIT_LIFE = 9, RING_LIFE = 15, COIN_GEMS = 12;   // visiteurs et bonus
   /* Slime gourmand : bonus rare (toutes les 1 min 30 à 2 min). Il attend au fond ; touché, il avale jusqu'à SLIME_EAT morceaux au sol en
@@ -517,7 +517,7 @@
   const techLv = (t, id) => (t && +t[id]) || 0;                      // niveau d'une technologie (true des vieilles sauvegardes = 1)
   const techCost = (id, L) => { const x = TECH.find(y => y.id === id); return x ? x.cost * L : Infinity; };
   const TECH_IDS = TECH.map(x => x.id);
-  const gemsFor = n => 2 + (n % 2);                                // saphirs gagnés en finissant le niveau n : 3, 2, 3, 2…
+  const gemsFor = n => 3 + Math.floor(n / 2);                      // saphirs gagnés en finissant le niveau n : 3, 4, 4, 5, 5… (les technos coûtent de plus en plus)
   /* Cycle du piston : sortie (mv), pause sortie, retour (mv), repos fixe REST (la roche tombe pendant ce temps, piston rentré).
    L'amélioration ne raccourcit que le déplacement : à tout niveau, la roche a le temps de tomber devant la tête. */
 /* SLOW : toutes les machines (piston, tapis, toboggans, ventilateur, croix, trappe, champignon, monte-charge, scies) vont deux fois
@@ -557,7 +557,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const shardsPer = O => Math.min(8, 3 + Math.floor((O - 1) / 4));    // +1 gemme par roche tous les 4 niveaux de Minerai
   const robotCount = R => Math.min(6, 1 + Math.floor((R - 1) / 3));
   const robotSpeed = (R, t) => 40 * Math.pow(1.05, R - 1) * Math.pow(1.05, techLv(t, 'team'));
-  const robotCap = R => Math.min(5, 1 + Math.floor((R - 1) / 4));
+  const robotCap = R => Math.min(8, 3 + Math.floor((R - 1) / 3));   // morceaux portés par voyage : 3 au départ, +1 tous les 3 niveaux
   /* Objectif d'argent gagné par niveau, réglé au robot d'équilibrage pour 10 à 15 minutes de jeu actif (docs/roche-to-gem.md). */
   const GOAL1 = 500;                                                  // objectif du niveau 1 : environ 14 minutes pour le robot d'équilibrage (un vrai joueur est plus lent)
   /* goalK (dans G) : réglage d'un niveau trop rapide ou trop lent pour le robot d'équilibrage (le niveau 8 se finissait en 8 minutes). */
@@ -896,7 +896,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         r.t += dt;
         if (r.st === 'idle') {
           let best = null, bd = 1e9;
-          for (const s of floorShards()) { const d = Math.abs(s.body.position.x - r.x); if (d < bd) { bd = d; best = s; } }
+          // vise les morceaux qui valent le plus, sans trop s'éloigner (valeur / distance), avec un peu de hasard
+          for (const s of floorShards()) { const d = (Math.abs(s.body.position.x - r.x) + 60) / (s.v * (.8 + .4 * rng())); if (d < bd) { bd = d; best = s; } }
           if (best) { best.claimed = r; r.target = best; r.st = 'go'; }
           else {                                                      // sans éclat : retour au coin
             const home = G.homeX + G.homeStep * r.i, d = home - r.x;
@@ -908,8 +909,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
           const d = s.body.position.x - r.x;
           if (Math.abs(d) <= 4) {
             r.carry = [s]; removeShard(s);                            // ramasse l'éclat, puis ceux d'à côté (capacité)
-            const near = floorShards().filter(o => Math.abs(o.body.position.x - r.x) < 36)
-              .sort((a, b) => Math.abs(a.body.position.x - r.x) - Math.abs(b.body.position.x - r.x)).slice(0, cap - 1);
+            const near = floorShards().filter(o => Math.abs(o.body.position.x - r.x) < 50)
+              .sort((a, b) => b.v - a.v || Math.abs(a.body.position.x - r.x) - Math.abs(b.body.position.x - r.x)).slice(0, cap - 1);
             for (const o of near) { r.carry.push(o); removeShard(o); }
             r.target = null; r.st = 'load'; r.t = 0;                  // petite pause au ramassage
           } else { r.x += Math.sign(d) * Math.min(Math.abs(d), speed * dt); r.face = Math.sign(d); }
