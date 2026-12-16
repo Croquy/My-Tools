@@ -189,7 +189,7 @@ test('bonus pièces : 12 gemmes vendues, et ça compte dans l\'objectif', () => 
 });
 
 test('bonus roches : 3 grosses roches tombent sans réserve, dont au moins une d\'un palier de plus', () => {
-  const v = { x: .3 }; const g = R.createGame({ rng: () => v.x }); v.x = .5;   // .5 -> deuxième bonus (roches)
+  const v = { x: .3 }; const g = R.createGame({ rng: () => v.x }); v.x = .3;   // .3 -> deuxième bonus sur 4 (roches)
   g.state.stage = 3; g.state.stock = 0; visitAt(g);
   const r = g.claimVisit(); assert.strictEqual(r.bonus, 'rocks');
   for (let t = 0; t < 2 * 60; t++) g.step(1 / 60);
@@ -391,4 +391,19 @@ test('portail : fermé puis ouvert ; ouvert, une roche posée dans A ressort en 
     if (Math.hypot(rk.body.position.x - k.bx, rk.body.position.y - k.by) < 12) moved = true;
   }
   assert.ok(moved, 'passée de A à B'); assert.ok(g.portalUses >= 1);
+});
+
+test('bonus « machines x2 » : 15 s de machines deux fois plus rapides, puis retour à la normale', () => {
+  let got = null;
+  for (let seed = 1; seed < 80 && !got; seed++) {
+    const g = R.createGame({ rng: rng(seed) }); g.step(1 / 60);
+    g.nextVisit = 0; g.step(1 / 60);
+    const res = g.claimVisit(); if (res && res.bonus === 'turbo') got = g;
+  }
+  assert.ok(got, 'le tirage peut donner le bonus');
+  const b1 = 18 * 1;                                           // vitesse normale du tapis au niveau 1
+  got.step(1 / 60); assert.ok(Math.abs(R.beltSpeed(1, {}) - 2 * b1) < 1e-9, 'tapis x2 pendant le bonus');
+  for (let i = 0; i < 16 * 60; i++) got.step(1 / 60);
+  assert.ok(Math.abs(R.beltSpeed(1, {}) - b1) < 1e-9, 'puis retour à la normale');
+  assert.strictEqual(got.turbo, 0);
 });

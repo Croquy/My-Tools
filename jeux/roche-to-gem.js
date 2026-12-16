@@ -520,7 +520,7 @@
   const inShaft = x => G.shaftSide < 0 ? x < G.ledgeX : x > G.ledgeX;   // le puits des scies est à gauche (niveau 1) ou à droite (niveau 2)
   const SAPH_P = 1 / 150, SAPH_SURE = 5;             // roche-saphir (+1 saphir une fois broyée) : 5 sûres, réparties sur l'objectif (1/6, 2/6… 5/6), plus une roche sur 150 au hasard
   const SHINY_P = .08, SHINY_MULT = 3;                 // roche brillante : rare, vaut 3 fois plus (mêmes PV : elle rapporte plus pour le même effort)
-  const VISIT_FIRST = 25, VISIT_GAP = [45, 60], VISIT_LIFE = 9, RING_LIFE = 15, COIN_GEMS = 12;   // visiteurs et bonus
+  const VISIT_FIRST = 25, VISIT_GAP = [45, 60], VISIT_LIFE = 9, RING_LIFE = 15, TURBO_LIFE = 15, COIN_GEMS = 12;   // visiteurs et bonus
   /* Slime gourmand : bonus rare (toutes les 1 min 30 à 2 min). Il attend au fond ; touché, il avale jusqu'à SLIME_EAT morceaux au sol en
      allant vers la forge, grossit, plonge dedans et les vend d'un coup. Le slime irisé (rare) les vend deux fois plus cher. */
   const SLIME_FIRST = [60, 90], SLIME_GAP = [90, 120], SLIME_WAIT = 12, SLIME_EAT = 15, SLIME_SPEED = 40, SLIME_IRIS_P = .15, SLIME_IRIS_MULT = 2;
@@ -577,8 +577,9 @@
    moins vite que leur réglage d'origine (demande du 16/12/2026). Les robots et le tuyau gardent leur vitesse, les objectifs ne changent pas
    (les niveaux durent donc plus longtemps). Le toboggan n'est pas ralenti (voir slopeSpeed). */
 const SLOW = 2;
+let TURBO = 1;                   // bonus « machines x2 » (fée ou champignon) : 2 pendant TURBO_LIFE s, sinon 1. Mis à jour à chaque pas.
 const REST = .6, HOLD = .05;
-const pistonMove = (L, t) => SLOW * Math.max(.35, 2.8 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));   // niveau 1 : 5,6 s pour sortir (cycle de 11,9 s)
+const pistonMove = (L, t) => SLOW * Math.max(.35, 2.8 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;   // niveau 1 : 5,6 s pour sortir (cycle de 11,9 s)
 const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes pour un aller-retour du piston
   /* Réserve du tuyau : les roches s'accumulent toutes seules, le joueur les lâche au toucher (une toutes les DROP_GAP s en maintenant).
      L'amélioration Minerai agrandit la réserve (+1 tous les 2 niveaux) et accélère le rechargement. */
@@ -588,15 +589,15 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const oreTier = stage => Math.min(9, stage - 1);                   // minerai le plus précieux du niveau (les précédents tombent aussi)
   const oreMult = L => 1 + .2 * (L - 1);
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
-  const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));
+  const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
   const SLOPE_BASE = 62;                                             // px/s au niveau 1 du toboggan : il aide la roche à glisser, +5 % par niveau
   const FAN_BASE = 30;                                                  // px/s : levitation douce, les roches flottent
   /* Portail : fermé portalShut s, puis ouvert portalOpen s. L'amélioration l'ouvre plus longtemps et plus souvent. */
   const portalOpen = (L, t) => Math.min(3, Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')));
-  const portalShut = (L, t) => SLOW * Math.max(.4, 1 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));
-  const fanSpeed = (L, t) => FAN_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));
+  const portalShut = (L, t) => SLOW * Math.max(.4, 1 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
+  const fanSpeed = (L, t) => FAN_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
   /* Trappe : fermée trapShut s, ouverte trapOpen s ; l'amélioration raccourcit l'attente et allonge l'ouverture. */
-  const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));
+  const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
   const trapOpen = L => SLOW * Math.min(2.5, .9 * Math.pow(1.04, L - 1));
   const TRAP_MOVE = .3;
   /* Champignon rebondissant : fixe ; une fois rechargé (mushCharge s), il fait sauter les roches posées sur lui, en cloche, vers un point
@@ -604,11 +605,11 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   /* Piston vertical (monte-charge) : attend en bas LIFT_WAIT s (les roches tombent dessus), monte en liftMove s, reste en haut LIFT_HOLD s
      (penché vers la sortie, petite poussée), redescend. L'amélioration le rend plus rapide. */
   const LIFT_WAIT = 1.2, LIFT_HOLD = .8;
-  const liftMove = (L, t) => SLOW * Math.max(.45, 2.4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));
-  const mushCharge = (L, t) => SLOW * Math.max(.35, 2 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));                                                // secondes pour que les battants s'ouvrent ou se ferment
+  const liftMove = (L, t) => SLOW * Math.max(.45, 2.4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
+  const mushCharge = (L, t) => SLOW * Math.max(.35, 2 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;                                         // secondes pour que les battants s'ouvrent ou se ferment
   const slopeSpeed = (L, t) => SLOPE_BASE *   // pas ralenti par SLOW : à moitié, il glissait moins vite que la gravité seule et l'amélioration ne servait plus à rien
-     Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));
-  const crushDps = C => 1.5 * Math.pow(1.05, C - 1) / SLOW;        // ×1,5 (demande du 16/12 : le broyage était trop lent)
+     Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
+  const crushDps = C => 1.5 * Math.pow(1.05, C - 1) / SLOW * TURBO;       // ×1,5 (demande du 16/12 : le broyage était trop lent)
   const rockHp = t => 4 + .8 * t;
   const shardsPer = O => Math.min(8, 3 + Math.floor((O - 1) / 4));    // +1 gemme par roche tous les 4 niveaux de Minerai
   const robotCount = R => Math.min(6, 1 + Math.floor((R - 1) / 3));
@@ -652,7 +653,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
   function createGame(opts) {
     opts = opts || {};
-    const rng = opts.rng || Math.random;
+    const rng = opts.rng || Math.random; TURBO = 1;
     const state = opts.state ? sanitize(opts.state) : newState();
     const engine = Engine.create({ enableSleeping: false });
     engine.gravity.y = 1; 
@@ -869,9 +870,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     }
 
     /* --- visiteurs et bonus : une fée qui vole ou un champignon qui saute passe toutes les 45 à 60 s ; le toucher donne un bonus au hasard --- */
-    sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.queue = [];
+    sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.turbo = 0; sim.queue = [];
     function tickVisit(dt) {
       sim.ring = Math.max(0, sim.ring - dt);
+      sim.turbo = Math.max(0, (sim.turbo || 0) - dt); TURBO = sim.turbo > 0 ? 2 : 1;
       if (sim.visit) {
         sim.visit.t += dt;
         if (sim.visit.t >= sim.visit.dur) { sim.visit = null; sim.nextVisit = (VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0])) / (1 + .1 * techLv(state.tech, 'visits')); }
@@ -927,7 +929,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     sim.claimVisit = function () {
       if (!sim.visit || state.done) return null;
       const kind = sim.visit.kind; sim.visit = null; sim.nextVisit = (VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0])) / (1 + .1 * techLv(state.tech, 'visits'));
-      const pick = Math.floor(rng() * 3), top = oreTier(state.stage), res = { kind, bonus: ['coins', 'rocks', 'ring'][pick] };
+      const pick = Math.floor(rng() * 4), top = oreTier(state.stage), res = { kind, bonus: ['coins', 'rocks', 'ring', 'turbo'][pick] };
       if (pick === 0) {
         const gain = Math.round(COIN_GEMS * shardValue(top, state.lv, state.tech) * 10) / 10;
         addIncome(gain); res.gain = gain;
@@ -937,6 +939,9 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         const tiers = [up, n === 2 ? up : top, top]; if (up === top) tiers.fill(top);
         tiers.forEach((tr, i) => sim.queue.push({ t: i * .3, tier: tr }));
         sim.events.push({ k: 'float', x: 180, y: 300, text: '3 grosses roches !', gain: 0 });
+      } else if (pick === 3) {
+        sim.turbo = TURBO_LIFE;
+        sim.events.push({ k: 'float', x: 180, y: 300, text: 'Machines x2 pendant ' + TURBO_LIFE + ' s', gain: 0 });
       } else {
         sim.ring = RING_LIFE;
         sim.events.push({ k: 'float', x: 180, y: 300, text: 'x2 pendant ' + RING_LIFE + ' s', gain: 0 });
@@ -1032,7 +1037,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         fitRod(); sim.headV = sim.headX === undefined || sim.headX < -200 ? 0 : nx - sim.headX; sim.headX = nx;
       }
       if (crossBody) {                                                  // croix : tourne en continu, entraîne les roches qui reposent sur un bras
-        const k = G.cross, w = k.w / SLOW * Math.pow(1.05, state.lv.cross - 1) * Math.pow(1.05, techLv(state.tech, 'piston')) * k.dir;
+        const k = G.cross, w = k.w / SLOW * Math.pow(1.05, state.lv.cross - 1) * Math.pow(1.05, techLv(state.tech, 'piston')) * k.dir * TURBO;
         crossAng += w * dt; Body.setAngle(crossBody, crossAng); sim.crossAng = crossAng;
         for (const rock of sim.rocks) {
           const q = rock.body.position, dx = q.x - k.x, dy = q.y - k.y, d = Math.hypot(dx, dy);
@@ -1265,7 +1270,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       for (const r of sim.rocks) Composite.remove(world, r.body);
       for (const x of sim.shards) Composite.remove(world, x.body);
       sim.rocks.length = 0; sim.shards.length = 0; sim.robots.length = 0; sim.bites.length = 0;
-      sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.queue.length = 0;
+      sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.turbo = 0; TURBO = 1; sim.queue.length = 0;
       sim.slime = null; sim.nextSlime = SLIME_FIRST[0] + rng() * (SLIME_FIRST[1] - SLIME_FIRST[0]);
       sim.cool = 0; sim.hold = false; sim.cyc = 2 * pistonMove(1, state.tech) + HOLD; sim.mv = pistonMove(1, state.tech); sim.period = pistonPeriod(1, state.tech);
       const nl = levelOf(state.stage);
@@ -1299,7 +1304,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   const API = {
-    W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SAPH_SURE, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
+    W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, TURBO_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SAPH_SURE, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
     beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, portalOpen, portalShut, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, techLv, techCost, fmt, newState, sanitize, createGame
   };
