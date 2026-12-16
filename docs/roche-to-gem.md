@@ -328,3 +328,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - `jeux/tests/roche-to-gem.test.js` : tests rapides (moins d'une seconde), lancés à chaque publication.
 - `jeux/tests/physique/roche-to-gem-physique.test.js` : simulations des niveaux (environ une minute en tout). Pas lancés à la
   publication : à la main quand on touche à la physique ou qu'on crée un niveau, en filtrant (`--test-name-pattern="niveau 8"`).
+
+## 2.14.1 : recharge du tuyau
+- Une roche prête toutes les 5 s au niveau 1 du Minerai (au lieu de 3 s) ; -4 % par niveau, plancher 0,5 s.
