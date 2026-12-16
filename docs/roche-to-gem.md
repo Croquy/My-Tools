@@ -271,3 +271,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.8.4 : niveau 8, broyeur à mi-hauteur
 - Scies descendues de y 380 à 500 (mi-hauteur du couloir), bouton Broyeur à côté ; bouton Croix remonté juste sous le départ du toboggan, au plus près de la croix ; Toboggan dessous.
+
+## 2.8.5 : toboggans arrondis
+- Les toboggans ont des bouts arrondis ; chaque bout recule juste assez pour que l'arrondi touche le mur sans le dépasser (plus de découpe droite).
