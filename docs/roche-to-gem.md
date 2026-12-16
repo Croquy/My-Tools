@@ -353,3 +353,4 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - **Niveau 17 `souffle`** : piston en haut. Ventilateur **horizontal** dans le couloir (`fan.side = 1`, souffle vers la gauche, compense 60 % de la gravité). Une **porte verticale** (`trap.vertical`) le coupe de temps en temps. Objectif `goalK .15` (environ 42 000, à peu près 24 min).
 - Techno **Piston Allongé** (`reach`, coût 4 × niveau, 3 niveaux max) : la course du piston grandit de 22 % par niveau. Elle s'arrête toujours à 20 px du bord de l'étagère (`pistonExt()`).
 - Roches posées sur le piston : elles restent dessus, avancent avec lui à l'aller et retombent devant la tête au retour (plus de glissade automatique).
+- 2.17.1 : la fée, le champignon et le slime sont dessinés sur un canevas à part (`#fx`, z-index 7) : ils passent devant les boutons et le panneau.

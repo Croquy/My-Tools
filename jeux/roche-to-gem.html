@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.17.0';
+const VERSION = '2.17.1';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -29,7 +29,8 @@ body{height:100vh;display:flex;align-items:center;justify-content:center} /* rec
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 .wrap{position:relative;flex:none}
 .stage{position:absolute;left:0;top:0;width:360px;height:720px;transform-origin:0 0;touch-action:none}
-#cv{position:absolute;left:0;top:0;width:360px;height:720px;display:block;filter:saturate(1.08)}
+#cv,#fx{position:absolute;left:0;top:0;width:360px;height:720px;display:block;filter:saturate(1.08)}
+#fx{z-index:7;pointer-events:none}   /* visiteurs (fée, champignon, slime) : devant les boutons et le panneau */
 .stroke{text-shadow:0 2px 0 #5a2d52,2px 0 0 #5a2d52,-2px 0 0 #5a2d52,0 -2px 0 #5a2d52,1.5px 1.5px 0 #5a2d52,-1.5px 1.5px 0 #5a2d52,1.5px -1.5px 0 #5a2d52,-1.5px -1.5px 0 #5a2d52}
 /* icônes du pack (planche 3 x 2, cases de 96 px) : --c colonne, --r ligne, --s taille */
 .sp{display:inline-block;flex:none;--s:20px;width:var(--s);height:var(--s);background:url(img/roche-to-gem/icones.webp?v=3) no-repeat;background-size:calc(var(--s)*3) calc(var(--s)*3);background-position:calc(var(--s)*var(--c)*-1) calc(var(--s)*var(--r)*-1)}
@@ -126,6 +127,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <button class="visitor" id="visitor" aria-label="Bonus"></button>
   <button class="visitor" id="slimeBtn" aria-label="Slime gourmand"></button>
   <div class="info" id="info"></div>
+  <canvas id="fx"></canvas>
   <div class="ver" id="ver"></div>
   <div class="banner stroke" id="banner"></div>
   <div class="modal" id="mDone">
@@ -190,7 +192,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.17.0"></script>
+<script src="roche-to-gem.js?v=2.17.1"></script>
 <script>
 (function () {
 'use strict';
@@ -242,7 +244,8 @@ const feeImg = new Image(); let feeOk = false; feeImg.onload = () => { feeOk = t
 
 /* ---------- Mise à l'échelle ---------- */
 const wrap = document.getElementById('wrap'), stage = document.getElementById('stage'), cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
+let ctx = cv.getContext('2d');
+const fx = document.getElementById('fx'), mainCtx = ctx, fxCtx = fx.getContext('2d');
 let sc = 1, bg = null;
 function fit() {
   const z = parseFloat(document.body.style.zoom) || 1;
@@ -252,7 +255,7 @@ function fit() {
   wrap.style.width = W * sc + 'px'; wrap.style.height = H * sc + 'px';
   stage.style.transform = 'scale(' + sc + ')';
   const pr = Math.min(3, (devicePixelRatio || 1) * z);
-  cv.width = Math.round(W * sc * pr); cv.height = Math.round(H * sc * pr);
+  cv.width = fx.width = Math.round(W * sc * pr); cv.height = fx.height = Math.round(H * sc * pr);
   buildBg();
 }
 addEventListener('resize', fit);
@@ -1151,8 +1154,10 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawSlime(time); drawVisitor(time); drawFx(dt);
+  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
   ctx.restore();
+  ctx = fxCtx; ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.clearRect(0, 0, W, H);   // visiteurs devant tout
+  drawSlime(time); drawVisitor(time); ctx = mainCtx;
   updateUi();
   requestAnimationFrame(frame);
 }
