@@ -35,3 +35,21 @@ marcher le niveau 1.
 - **Niveau 3** (à construire) : on garde le circuit du niveau 2, mais en inversant les deux mécanismes : **en haut, le piston à course courte** posé sur l'étagère sous le tuyau (qui pousse les roches vers la gauche, comme au niveau 1), puis **en bas, le tapis** qui amène les roches vers les scies, à droite. Il faudra que le moteur accepte un piston et des tapis dans le même niveau (aujourd'hui `mech` est l'un ou l'autre).
 - **Niveau 5** : la croix tournante. Remarque de l'utilisateur : elle tourne **en continu**, et son sens est celui qui **remonte** les roches : les bras les soulèvent et leur font faire tout le tour. Elle **ralentit** les roches, elle ne les accélère pas. C'est donc la croix qui entraîne les roches, pas l'inverse (les roches ne la font pas tourner).
 
+## Plan des 10 niveaux (proposition, 15/12/2026)
+Règle : une mécanique nouvelle tous les deux niveaux au plus ; entre les deux, on reprend les mêmes machines avec une autre disposition (piston ou tapis, souvent en miroir). Une pente (toboggan) est de la géométrie du niveau, pas une mécanique : elle peut apparaître dans n'importe quel circuit.
+
+| Niveau | Mécanique | Disposition |
+|---|---|---|
+| 1 | Piston | fait |
+| 2 | Tapis | fait (un bouton par tapis) |
+| 3 | Piston + tapis | fait |
+| 4 | rien de nouveau | miroir du 3, pente à la place du tapis |
+| 5 | **Croix tournante** (continue, remonte les roches et les ralentit) | avec un piston |
+| 6 | Croix | avec un tapis, en miroir, avec des pentes |
+| 7 | **Portails** (cercles de fées, ouverts ~1 s puis fermés ~1 s, de A vers B ; si on rate, on prend le chemin long) | avec un tapis |
+| 8 | Portails | avec un piston, en miroir |
+| 9 | **Champignon rebondissant** (piston qui remonte les roches depuis le bas) | avec un piston ou un tapis |
+| 10 | Finale | mélange de ce qui précède (4 à 6 éléments) |
+
+Réduction des éléments **progressive, niveau par niveau** (décidé le 16/12/2026) : les niveaux 1 à 4 gardent la taille actuelle, puis roches et scies rétrécissent au fur et à mesure que les circuits se remplissent (environ -10 % aux niveaux 5-6, -18 % aux niveaux 7-8, -25 % aux niveaux 9-10), avec une échelle par niveau dans les données du niveau. Bulles (bumpers) et trappe à bascule : mises de côté, à reprendre après le niveau 10.
+
