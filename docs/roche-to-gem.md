@@ -165,7 +165,7 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
   1. **Pièces** : 12 gemmes vendues (`12 × shardValue` du plus beau minerai du niveau), compte dans l'objectif ;
   2. **3 grosses roches** qui tombent tout de suite, sans réserve, 1 ou 2 d'un palier de plus que le niveau ;
   3. **Portique x2** 15 s sous le tuyau : une roche qui le traverse se dédouble (une seule fois).
-  Dans 1 cas sur 5, +1 saphir en plus. Un visiteur non touché repart sans rien. Logique dans `tickVisit`/`claimVisit` (moteur).
+  (Plus de saphir donné par les visiteurs depuis 2.18.0 : remplacé par la roche-saphir.) Un visiteur non touché repart sans rien. Logique dans `tickVisit`/`claimVisit` (moteur).
 - **Roche brillante** : 8 % des roches, halo doré et étincelles, valeur ×3 pour les mêmes PV (donc elle rapporte plus pour le même effort).
   Une roche d'un palier supérieur vaut plus mais a aussi plus de PV (`4 + 0,8 × palier`) : elle rapporte plus et se broie plus lentement.
   Les brillantes font monter le revenu d'environ 16 % : objectif du niveau 1 passé de 260 à 300 pour garder 10-11 minutes au robot d'équilibrage.
@@ -354,3 +354,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Techno **Piston Allongé** (`reach`, coût 4 × niveau, 3 niveaux max) : la course du piston grandit de 22 % par niveau. Elle s'arrête toujours à 20 px du bord de l'étagère (`pistonExt()`).
 - Roches posées sur le piston : elles restent dessus, avancent avec lui à l'aller et retombent devant la tête au retour (plus de glissade automatique).
 - 2.17.1 : la fée, le champignon et le slime sont dessinés sur un canevas à part (`#fx`, z-index 7) : ils passent devant les boutons et le panneau.
+
+## 2.18.0 : roche-saphir, slime plus fréquent
+- **Roche-saphir** (`SAPH_P = 1/150` des roches lâchées par le tuyau) : dessinée avec le saphir de la planche (x 256, y 224) et un halo bleu.
+  Une fois broyée, elle donne ses morceaux normaux et **+1 saphir**. Rien en mode test ni en rejouant un niveau. Elle remplace le saphir des visiteurs (fée, champignon), supprimé.
+- Slime gourmand plus fréquent (il mange peu) : premier passage entre 1 min et 1 min 30, puis toutes les 1 min 30 à 2 min.
