@@ -54,7 +54,11 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
 - **Sons et vibrations toujours réglables** : tout jeu qui fait du bruit ou vibre (`navigator.vibrate`) a un interrupteur son et un interrupteur
   vibration dans ses réglages (mémorisés en `localStorage`). L'utilisateur joue sans son ni vibration. Aujourd'hui seul Roche to Gem a un son (réglage présent).
 - Pas de zoom au double tap (viewport `maximum-scale=1, user-scalable=no` + `touch-action: manipulation`
-  + garde-fou en JS dans les jeux, car Brave peut forcer le zoom).
+  + garde-fou en JS dans les jeux, car Brave peut forcer le zoom : `Jeu.antiZoom()`).
+- **Briques communes des jeux : `jeux/jeu-mobile.js`** (copie du snippet `snippets/jeu-mobile.js` de `Ref_coding` : le corriger là-bas
+  d'abord, puis recopier). `Jeu.antiZoom(sauf)`, `Jeu.hauteurUtile()` / `largeurUtile()` (zoom compris), `Jeu.reglage(clé, défaut)`
+  et `Jeu.reglagesSonVibration(préfixe)` (réglages mémorisés), `Jeu.vibre(motif)` (respecte le réglage), `Jeu.alea(graine)`.
+  Tout nouveau jeu le charge (`<script src="jeu-mobile.js"></script>` avant son code) au lieu de recopier ces bouts.
 
 ## Organisation du dépôt
 - Racine : le socle commun (`index.html`, `style.css`, `gate.js`, `pwa.js`, `icons.js`, `sw.js`, `manifest.webmanifest`,
