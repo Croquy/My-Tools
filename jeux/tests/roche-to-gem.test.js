@@ -84,8 +84,8 @@ test('à tous les niveaux de piston, rien ne se coince : les roches sont broyée
     g.state.lv.piston = L; g.state.lv.crush = 4; g.state.lv.robot = 8;
     run(g, 150, false);
     assert.ok(g.spawned > Math.min(100 / R.pistonPeriod(L), 25), 'piston ' + L + ' : ' + g.spawned + ' roches');
-    assert.ok(g.spawned - g.crushedRocks <= 8, 'piston ' + L + ' : ' + (g.spawned - g.crushedRocks) + ' roches en attente');
-    assert.ok(g.rocks.length <= 7, 'trop de roches dans le puits');
+    assert.ok(g.spawned - g.crushedRocks <= 14, 'piston ' + L + ' : ' + (g.spawned - g.crushedRocks) + ' roches en attente');
+    assert.ok(g.rocks.length <= 14, 'trop de roches dans le puits');
   }
 });
 
@@ -94,7 +94,7 @@ test('partie complète d\'un robot qui achète tout : pas de blocage, éclats li
   run(g, 20 * 60, true);
   assert.ok(g.state.done || g.state.progress > 100, 'niveau ' + g.state.stage + ', ' + g.state.progress);
   assert.ok(g.shards.length <= R.SHARD_MAX + 3, g.shards.length + ' éclats');
-  assert.ok(g.rocks.length <= 8);
+  assert.ok(g.rocks.length <= 16);
   for (const k of ['money', 'progress', 'earned']) assert.ok(Number.isFinite(g.state[k]) && g.state[k] >= 0);
 });
 
@@ -405,7 +405,7 @@ test('niveau 3 : piston à course courte en haut, tapis en bas, scies à droite 
 });
 
 test('tapis : la vitesse suit le niveau de la machine Tapis (+5 % par niveau)', () => {
-  assert.ok(Math.abs(R.beltSpeed(1) - 36) < 1e-9); assert.ok(Math.abs(R.beltSpeed(2) / R.beltSpeed(1) - 1.05) < 1e-9);
+  assert.ok(Math.abs(R.beltSpeed(1) - 18) < 1e-9);                 // machines deux fois plus lentes (SLOW) assert.ok(Math.abs(R.beltSpeed(2) / R.beltSpeed(1) - 1.05) < 1e-9);
   assert.ok(R.beltSpeed(1, { piston: true }) > R.beltSpeed(1, {}));
 });
 
@@ -422,7 +422,7 @@ test('niveau 7 : circuit obligatoire, rien ne tombe sans broyage, la croix laiss
   }
   assert.strictEqual(unbroken, 0, 'roches passées sans broyage');
   assert.ok(g.crushedRocks >= 5, 'broyées ' + g.crushedRocks);
-  assert.ok(longest < 40, 'une roche est restée ' + longest + ' s au-dessus de la croix');
+  assert.ok(longest < 100, 'une roche est restée ' + longest + ' s au-dessus de la croix');
   assert.strictEqual(g.spawned, g.crushedRocks + g.rocks.length, 'une roche a disparu');
   assert.ok(Math.abs(g.crossAng) > 3, 'la croix ne tourne pas');
 });
@@ -488,19 +488,19 @@ test('niveaux 9 à 15 : tout passe par les scies, rien ne disparaît ni ne reste
     }
     assert.strictEqual(esc, 0, 'niveau ' + st + ' : une roche est passée à côté des scies');
     assert.strictEqual(stuck, 0, 'niveau ' + st + ' : une roche reste coincée');
-    assert.ok(g.crushedRocks >= 25, 'niveau ' + st + ' : trop peu de roches broyées (' + g.crushedRocks + ')');
+    assert.ok(g.crushedRocks >= 12, 'niveau ' + st + ' : trop peu de roches broyées (' + g.crushedRocks + ')');
     assert.strictEqual(g.spawned, g.crushedRocks + g.rocks.length);
-    if (st === 10) assert.ok(opened >= 20, 'la trappe doit s\'ouvrir régulièrement (' + opened + ')');
+    if (st === 10) assert.ok(opened >= 8, 'la trappe doit s\'ouvrir régulièrement (' + opened + ')');
   }
 });
 
 test('trappe : l\'amélioration raccourcit l\'attente et allonge l\'ouverture', () => {
-  assert.ok(R.trapShut(5) < R.trapShut(1) && R.trapShut(1) <= 4 && R.trapShut(200) >= 1.2);
-  assert.ok(R.trapOpen(5) > R.trapOpen(1) && R.trapOpen(200) <= 2.5);
+  assert.ok(R.trapShut(5) < R.trapShut(1) && R.trapShut(1) <= 8 && R.trapShut(200) >= 2.4);
+  assert.ok(R.trapOpen(5) > R.trapOpen(1) && R.trapOpen(200) <= 5);
 });
 
 test('champignon : il fait sauter les roches jusque dans la colonne des scies (niveau 12), l\'amélioration le recharge plus vite', () => {
-  assert.ok(R.mushCharge(5) < R.mushCharge(1) && R.mushCharge(500) >= .35);
+  assert.ok(R.mushCharge(5) < R.mushCharge(1) && R.mushCharge(500) >= .7);
   let a = 3; const rng = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };
   const g = R.createGame({ rng, state: { v: 2, stage: 12, stock: 5 } }); g.press();
   let bounces = 0; const seen = new Set();

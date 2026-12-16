@@ -315,3 +315,11 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Bug de la 2.13.0 : à la relecture de la sauvegarde (retour de veille, rechargement), la progression du niveau repartait à zéro
   (la ligne qui la relit s'était retrouvée en commentaire). Corrigé, avec un test.
 - Libellés : plus de « gemme » ni de « fiole » (on parle de morceaux et de la réserve du tuyau) dans les technologies et l'aide.
+
+## 2.14.0 : machines deux fois plus lentes, piston
+- `SLOW = 2` : piston, tapis, ventilateur, croix, trappe, champignon, monte-charge et scies vont deux fois moins vite. Les robots et
+  le tuyau gardent leur vitesse ; les objectifs ne changent pas (voulu : les niveaux durent plus longtemps). Le toboggan n'est pas
+  ralenti : à moitié, il glissait moins vite que la gravité seule et son amélioration ne servait plus à rien.
+- Piston : le tuyau lâche au-dessus de la tête ; une roche tombée sur la tige, derrière la tête, glissait jusqu'au mur et était
+  remise devant d'un coup (on la voyait traverser le piston puis revenir). Elle glisse maintenant doucement vers l'avant
+  et retombe devant la tête. En lâchant des roches sans arrêt sur le niveau 5 : 1 008 remises d'un coup avant, 15 après.
