@@ -465,7 +465,7 @@
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
   const inShaft = x => G.shaftSide < 0 ? x < G.ledgeX : x > G.ledgeX;   // le puits des scies est à gauche (niveau 1) ou à droite (niveau 2)
-  const SAPH_P = 1 / 150;                            // roche-saphir : une roche sur 150 environ, +1 saphir une fois broyée (seule source en cours de niveau)
+  const SAPH_P = 1 / 150, SAPH_SURE = 3;             // roche-saphir (+1 saphir une fois broyée) : une sûre à 25, 50 et 75 % de l'objectif, plus une roche sur 150 au hasard
   const SHINY_P = .08, SHINY_MULT = 3;                 // roche brillante : rare, vaut 3 fois plus (mêmes PV : elle rapporte plus pour le même effort)
   const VISIT_FIRST = 25, VISIT_GAP = [45, 60], VISIT_LIFE = 9, RING_LIFE = 15, COIN_GEMS = 12;   // visiteurs et bonus
   /* Slime gourmand : bonus rare (toutes les 1 min 30 à 2 min). Il attend au fond ; touché, il avale jusqu'à SLIME_EAT morceaux au sol en
@@ -573,7 +573,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   function newState() {
-    return { v: 2, money: 0, stage: 1, progress: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
+    return { v: 2, money: 0, stage: 1, progress: 0, sapRocks: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
   }
   function sanitize(d) {
     const s = newState();
@@ -581,7 +581,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     const num = (x, def) => (typeof x === 'number' && isFinite(x) && x >= 0) ? x : def;
     s.money = num(d.money, 0); s.stage = Math.max(1, Math.floor(num(d.stage, 1)));
     if (s.stage > LEVELS.length) { s.stage = LEVELS.length; d.done = true; }   // le tableau ne boucle plus : au-delà du dernier niveau, on s'y arrête
-    s.progress = num(d.progress, 0); s.earned = num(d.earned, 0);
+    s.progress = num(d.progress, 0); s.earned = num(d.earned, 0); s.sapRocks = Math.max(0, Math.min(SAPH_SURE, Math.floor(num(d.sapRocks, 0))));
     s.gems = Math.floor(num(d.gems, 0)); s.done = d.done === true;
     for (const k of Object.keys(s.lv)) s.lv[k] = Math.max(1, Math.floor(num(d.lv && d.lv[k], 1)));
     s.lv.piston = Math.min(s.lv.piston, PISTON_MAX);
@@ -734,7 +734,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function trySpawn() {
       if (sim.rocks.length >= ROCK_CAP) return false;
       const rk = makeRock(pickTier(), G.pipeX + (rng() - .5) * 14, G.spawnY, rng() < SHINY_P);
-      if (!sim.test && !sim.replay && rng() < SAPH_P) { rk.sap = true; rk.shiny = false; }
+      const due = Math.min(SAPH_SURE, Math.floor(state.progress / stageGoal(state.stage) * (SAPH_SURE + 1)));
+      if (!sim.test && !sim.replay && (state.sapRocks < due || rng() < SAPH_P)) { if (state.sapRocks < due) state.sapRocks++; rk.sap = true; rk.shiny = false; }
       return true;
     }
 
@@ -1183,7 +1184,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     };
     /* Niveau suivant : tout repart de zéro (argent, améliorations, roches, robots), sauf saphirs et technologies. */
     function enterStage() {
-      state.done = false; state.progress = 0; state.earned = 0;
+      state.done = false; state.progress = 0; state.earned = 0; state.sapRocks = 0;
       state.money = 25 * techLv(state.tech, 'plan');
       state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, crush: 1, robot: 1 }; state.stock = 2;
       const st0 = techLv(state.tech, 'start'); state.lv.crush += st0; state.lv.robot += st0;   // Atelier Préparé
@@ -1224,7 +1225,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   const API = {
-    W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
+    W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SAPH_SURE, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
     beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, techLv, techCost, fmt, newState, sanitize, createGame
   };
