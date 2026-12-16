@@ -179,7 +179,7 @@ test('niveau suivant : argent, améliorations, roches et robots repartent de zé
   g.state.lv = { ore: 6, piston: 5, belt: 3, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
   assert.ok(g.nextLevel());
   assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, 25, 'Plan de Minage : +25 pièces');
-  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, crush: 1, robot: 1 });
+  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, crush: 1, robot: 1 });
   assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
   assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
   assert.ok(!g.state.done);
@@ -299,8 +299,11 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   g.state.done = true; g.nextLevel();                          // niveau 13 : le grand saut (piston, champignon, tapis)
   assert.strictEqual(g.level.id, 'grand-saut'); assert.ok(R.G.mush && R.G.belts.length === 1 && R.G.hasPiston && !R.G.trap);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 14 : le monte-charge (toboggan, piston vertical, îlot)
+  assert.strictEqual(g.level.id, 'monte-charge'); assert.ok(R.G.lift && R.G.slopes.length === 1 && !R.G.hasPiston && g.level.holes.length === 1);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder
-  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.cross, undefined); assert.strictEqual(R.G.trap, undefined); assert.strictEqual(R.G.mush, undefined);
+  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.cross, undefined); assert.strictEqual(R.G.trap, undefined); assert.strictEqual(R.G.mush, undefined); assert.strictEqual(R.G.lift, undefined);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
 });
 
@@ -466,8 +469,8 @@ test('niveau 8 : le ventilateur fait monter les roches, la croix les renvoie, ri
   assert.strictEqual(g.spawned, g.crushedRocks + g.rocks.length);                   // rien ne disparaît
 });
 
-test('niveaux 9 à 13 : tout passe par les scies, rien ne disparaît ni ne reste coincé ; la trappe s\'ouvre et se referme', () => {
-  for (const st of [9, 10, 11, 12, 13]) {
+test('niveaux 9 à 14 : tout passe par les scies, rien ne disparaît ni ne reste coincé ; la trappe s\'ouvre et se referme', () => {
+  for (const st of [9, 10, 11, 12, 13, 14]) {
     let a = 7; const rng = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };
     const g = R.createGame({ rng, state: { v: 2, stage: st, stock: 5 } }); g.press();
     let esc = 0, opened = 0, last = 0; const still = new Map(); let stuck = 0;
@@ -505,4 +508,18 @@ test('champignon : il fait sauter les roches jusque dans la colonne des scies (n
   }
   assert.ok(bounces >= 10, 'le champignon fait sauter régulièrement (' + bounces + ')');
   assert.ok(seen.size >= 10, 'des roches arrivent dans la colonne des scies (' + seen.size + ')');
+});
+
+test('piston vertical (niveau 14) : il remonte les roches jusqu\'à la marche, l\'amélioration le rend plus rapide', () => {
+  assert.ok(R.liftMove(5) < R.liftMove(1) && R.liftMove(500) >= .45);
+  let a = 5; const rng = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };
+  const g = R.createGame({ rng, state: { v: 2, stage: 14, stock: 5 } }); g.press();
+  let top = 1e9; const seen = new Set();
+  for (let i = 0; i < 90 * 60; i++) {
+    g.step(1 / 60); g.state.done = false; g.events.length = 0;
+    top = Math.min(top, g.liftY);
+    for (const k of g.rocks) if (k.body.position.x > 205 && k.body.position.y > 470) seen.add(k.body.id);
+  }
+  assert.ok(top <= R.G.lift.yTop + 1, 'le plateau monte jusqu\'en haut');
+  assert.ok(seen.size >= 10, 'des roches passent la marche (' + seen.size + ')');
 });
