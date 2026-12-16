@@ -221,7 +221,7 @@
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 202, y: 420, dir: 1, k: 'belt' }],
-      cross: { x: 274, y: 482, r: 68, w: .7, dir: -1 },              // grande croix (2 roches entre deux bras), couvre la colonne (142)
+      cross: { x: 274, y: 440, r: 68, w: .7, dir: -1 },              // grande croix (2 roches entre deux bras), couvre la colonne (142) ; remontée le 16/12 pour dégager les scies
       btn: { ore: [158, 108], piston: [200, 262], belt: [24, 440], cross: [126, 440], crush: [126, 590], robot: [24, 592] }, info: [24, 488]
     },
     cavity: [[16, 140], [344, 140], [344, 244], [120, 244], [120, 330], [344, 330], [344, 690], [110, 690], [110, 640], [240, 640], [240, 580], [202, 555], [202, 420], [16, 420]],
