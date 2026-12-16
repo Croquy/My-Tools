@@ -462,6 +462,57 @@
     ],
     polys: () => [[[16, 520], [150, 520], [120, 640], [16, 640]],      // bord gauche de l'entonnoir
       [[344, 466], [210, 536], [220, 640], [344, 640]]]                // toboggan, bord droit de l'entonnoir
+  }, {
+    /* Niveau 18 : le portail (nouveau). Le tapis du haut emmène les roches vers la gauche et passe dans le portail A. Ouvert, A les envoie
+       en B, juste au-dessus des scies ; fermé, la roche continue : chute à gauche, toboggan vers la droite, puis les scies. Forge à gauche. */
+    id: 'portail', name: 'Le portail',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 250, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 300, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 560, rollerR: 22, sawX: [275, 319], nipX: 297,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      belts: [{ x0: 60, x1: 344, y: 250, dir: -1, k: 'belt' }],
+      portal: { ax: 180, ay: 228, bx: 297, by: 330, r: 18 },
+      slopes: [{ x0: 16, y0: 370, x1: 250, y1: 430 }],
+      btn: { ore: [0, 0], portal: [198, 168], belt: [150, 290], slope: [24, 420], crush: [168, 552], robot: [0, 0] }, info: [24, 474]
+    },
+    cavity: [[16, 140], [344, 140], [344, 262], [60, 262], [60, 282], [344, 282], [344, 690], [110, 690], [110, 640], [16, 640], [16, 600],
+      [250, 600], [250, 430], [16, 370]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [60, 262, 344, 282],                                         // étagère du tapis (dessus à y 250), accrochée au mur de droite
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[16, 370], [250, 430], [250, 600], [16, 600]]]     // bloc sous le toboggan, bord gauche du puits des scies
+  }, {
+    /* Niveau 19 : le portail et le ventilateur (rien de nouveau). Un ventilateur couché souffle les roches de l'étagère vers la droite, dans
+       le portail A. Ouvert, A les envoie en B, au-dessus des scies (en bas à gauche) ; fermé, elles tombent au bout de l'étagère sur un
+       tapis qui les ramène aux scies. Forge à droite. */
+    id: 'portail-souffle', name: 'Le portail soufflé',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 100, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 100, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 560, rollerR: 20, sawX: [38, 78], nipX: 58,
+      furnaceX: 250, furnaceTop: 640, entryX: 240,
+      hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
+      fan: { x0: 16, x1: 250, y0: 240, y1: 298, side: 1 },
+      portal: { ax: 205, ay: 278, bx: 58, by: 390, r: 18 },
+      belts: [{ x0: 100, x1: 344, y: 430, dir: -1, k: 'belt' }],
+      btn: { ore: [0, 0], fan: [110, 346], portal: [166, 196], belt: [180, 470], crush: [110, 544], robot: [0, 0] }, info: [190, 516]
+    },
+    cavity: [[16, 140], [344, 140], [344, 442], [100, 442], [100, 600], [344, 600], [344, 640], [250, 640], [250, 690], [16, 690], [16, 340],
+      [250, 340], [250, 300], [16, 300]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.wallL, 300, 250, 340],                                    // étagère soufflée
+      [100, 442, 400, 600],                                        // bloc du tapis (dessus à y 430)
+      [g.furnaceX, g.furnaceTop, 400, 780],                        // forge
+      [-40, g.floorY, 400, 780]
+    ]
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
@@ -493,8 +544,8 @@
   /* ---------- Économie (formules pures, testées) ---------- */
   /* Un niveau = une partie complète : tout repart de zéro à chaque niveau, seules les technologies (payées en saphirs) restent.
      Les courbes viennent de la demande : coût ×1,16 par niveau d'amélioration, +5 % de vitesse, +20 % de valeur. */
-  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, fan: 15, cross: 15, trap: 15, mush: 15, lift: 15, crush: 18, robot: 15 };
-  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, lift: 1.16, crush: 1.16, robot: 1.14 };
+  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, fan: 15, cross: 15, trap: 15, mush: 15, lift: 15, portal: 15, crush: 18, robot: 15 };
+  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, lift: 1.16, portal: 1.16, crush: 1.16, robot: 1.14 };
   const PISTON_MAX = 30;                                           // au-delà, le déplacement n'accélère plus
   /* Chaque niveau a des roches plus précieuses : prix et objectif suivent la valeur moyenne d'une roche du niveau, sinon on achèterait tout en 2 minutes. */
   const levelMult = n => { const top = Math.min(9, n - 1); if (top === 0) return 1; let sum = 0; for (let i = 0; i < top; i++) sum += TIERS[i].v; return .55 * TIERS[top].v + .45 * sum / top; };
@@ -539,6 +590,9 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));
   const SLOPE_BASE = 62;                                             // px/s au niveau 1 du toboggan : il aide la roche à glisser, +5 % par niveau
   const FAN_BASE = 30;                                                  // px/s : levitation douce, les roches flottent
+  /* Portail : fermé portalShut s, puis ouvert portalOpen s. L'amélioration l'ouvre plus longtemps et plus souvent. */
+  const portalOpen = (L, t) => Math.min(3, Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')));
+  const portalShut = (L, t) => SLOW * Math.max(.4, 1 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));
   const fanSpeed = (L, t) => FAN_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));
   /* Trappe : fermée trapShut s, ouverte trapOpen s ; l'amélioration raccourcit l'attente et allonge l'ouverture. */
   const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));
@@ -574,7 +628,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   function newState() {
-    return { v: 2, money: 0, stage: 1, progress: 0, sapRocks: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
+    return { v: 2, money: 0, stage: 1, progress: 0, sapRocks: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
   }
   function sanitize(d) {
     const s = newState();
@@ -649,7 +703,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         Body.setAngle(liftB, k.dir * .1);
         sim.liftY = k.yBot; statics.push(liftB);
       }
-      mushB = null; mushT = 0; sim.mushK = 0; sim.mushSquash = 0;
+      mushB = null; mushT = 0; sim.mushK = 0; sim.mushSquash = 0; sim.portalT = 0; sim.portalOn = false; sim.portalGlow = 0;
       if (G.mush) {                                                    // champignon : chapeau statique au fond du puits
         const k = G.mush;
         mushB = Bodies.rectangle((k.x0 + k.x1) / 2, k.y + 7, k.x1 - k.x0 - 4, 14, solid);
@@ -1086,6 +1140,22 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
           Body.setAngularVelocity(rock.body, rock.body.angularVelocity + ((dx > 0 ? 1 : -1) * (vpar + dv) / rock.r - rock.body.angularVelocity) * .2);
         }
       }
+      /* Portail : ouvert, une roche qui touche A ressort en B (si B est libre), sans vitesse. Une lueur prévient avant l'ouverture. */
+      if (G.portal) {
+        const k = G.portal, op = portalOpen(state.lv.portal, state.tech), sh = portalShut(state.lv.portal, state.tech);
+        sim.portalT = (sim.portalT || 0) + dt;
+        if (sim.portalT >= op + sh) sim.portalT -= op + sh;
+        sim.portalOn = sim.portalT >= sh; sim.portalGlow = sim.portalOn ? 1 : Math.max(0, 1 - (sh - sim.portalT) / .6);
+        if (sim.portalOn) for (const rock of sim.rocks) {
+          const p = rock.body.position;
+          if (Math.hypot(p.x - k.ax, p.y - k.ay) > k.r) continue;
+          if (sim.rocks.some(o => o !== rock && Math.hypot(o.body.position.x - k.bx, o.body.position.y - k.by) < k.r + o.r)) break;   // B occupé : on attend
+          Body.setPosition(rock.body, { x: k.bx, y: k.by }); Body.setVelocity(rock.body, { x: 0, y: .5 }); Body.setAngularVelocity(rock.body, 0);
+          sim.portalUses = (sim.portalUses || 0) + 1;
+          sim.events.push({ k: 'portal', ax: k.ax, ay: k.ay, bx: k.bx, by: k.by });
+          break;                                                         // une roche par pas : B a le temps de se libérer
+        }
+      }
       /* Ventilateur : dans la colonne d'air, une roche monte doucement ; tout en haut le courant la pousse de côté vers le toboggan. */
       if (G.fan) {
         const f = G.fan, GR = engine.gravity.y * engine.gravity.scale * (1000 / 60) * (1000 / 60);   // gravité par pas : il faut la compenser pour que la roche monte
@@ -1189,7 +1259,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function enterStage() {
       state.done = false; state.progress = 0; state.earned = 0; state.sapRocks = 0;
       state.money = 25 * techLv(state.tech, 'plan');
-      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, crush: 1, robot: 1 }; state.stock = 2;
+      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 }; state.stock = 2;
       const st0 = techLv(state.tech, 'start'); state.lv.crush += st0; state.lv.robot += st0;   // Atelier Préparé
       for (const r of sim.rocks) Composite.remove(world, r.body);
       for (const x of sim.shards) Composite.remove(world, x.body);
@@ -1229,7 +1299,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SAPH_SURE, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
-    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
+    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, portalOpen, portalShut, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, techLv, techCost, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;

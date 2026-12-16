@@ -149,7 +149,7 @@ test('niveau suivant : argent, améliorations, roches et robots repartent de zé
   g.state.lv = { ore: 6, piston: 5, belt: 3, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
   assert.ok(g.nextLevel());
   assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, 25, 'Plan de Minage : +25 pièces');
-  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, crush: 1, robot: 1 });
+  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 });
   assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
   assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
   assert.ok(!g.state.done);
@@ -267,6 +267,10 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 17 : le souffle (ventilateur couché, porte)
   assert.strictEqual(g.level.id, 'souffle'); assert.ok(R.G.fan.side === 1 && R.G.trap.vertical);
+  g.state.done = true; g.nextLevel();                          // niveau 18 : le portail (nouveau)
+  assert.strictEqual(g.level.id, 'portail'); assert.ok(R.G.portal && R.G.belts.length === 1);
+  g.state.done = true; g.nextLevel();                          // niveau 19 : portail et ventilateur couché
+  assert.strictEqual(g.level.id, 'portail-souffle'); assert.ok(R.G.portal && R.G.fan.side === 1);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; assert.strictEqual(g.nextLevel(), false, 'après le dernier niveau : pas de suite (d\'autres niveaux arrivent)');
   assert.strictEqual(g.state.stage, R.LEVELS.length);
@@ -372,4 +376,19 @@ test('roches-saphirs sûres : une à 25, 50 et 75 % de l\'objectif, gardées à 
   for (let k = 0; k < 7; k++) { g.press(); for (let i = 0; i < 30; i++) g.step(1 / 60); g.unpress(); for (let i = 0; i < 30; i++) g.step(1 / 60); }
   assert.strictEqual(g.state.sapRocks, R.SAPH_SURE, 'jamais plus que SAPH_SURE');
   assert.strictEqual(R.sanitize({ v: 2, sapRocks: 2 }).sapRocks, 2);
+});
+
+test('portail : fermé puis ouvert ; ouvert, une roche posée dans A ressort en B', () => {
+  const g = R.createGame({ rng: rng(4) }); g.state.stage = 17; g.state.done = true; g.nextLevel(); g.state.done = false;
+  assert.strictEqual(g.level.id, 'portail');
+  assert.ok(R.portalShut(1, {}) > R.portalShut(10, {}) && R.portalOpen(10, {}) > R.portalOpen(1, {}), 'l\'amélioration l\'ouvre plus souvent et plus longtemps');
+  g.state.stock = 5; g.press(); for (let i = 0; i < 30 && !g.rocks.length; i++) g.step(1 / 60); g.unpress();
+  const M = require('../lib/matter/matter.min.js'), k = R.G.portal, rk = g.rocks[0];
+  let moved = false;
+  for (let i = 0; i < 60 * 8 && !moved; i++) {
+    M.Body.setPosition(rk.body, { x: k.ax, y: k.ay }); M.Body.setVelocity(rk.body, { x: 0, y: 0 });
+    g.step(1 / 60);
+    if (Math.hypot(rk.body.position.x - k.bx, rk.body.position.y - k.by) < 12) moved = true;
+  }
+  assert.ok(moved, 'passée de A à B'); assert.ok(g.portalUses >= 1);
 });

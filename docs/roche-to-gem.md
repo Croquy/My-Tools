@@ -368,3 +368,11 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
   Test physique remplacé : « une roche derrière la tête est toujours posée sur la tige, jamais dedans ». Broyage ×1,5 (`crushDps`).
 - 2.19.2 : niveau 11, muret suspendu raccourci (fin à y 200 au lieu de 240) et mur mince abaissé de 40 px (sommet à y 290 / 276).
 - 2.19.3 : niveau 12, marche abaissée de 50 px (sommet à y 430 / 455) et coin gauche de l'étagère coupé en biais. En simulation : 38 roches broyées sur 52 au lieu de 27.
+
+## 2.20.0 : le portail, niveaux 18 et 19
+- **Portail** (nouvelle machine, `G.portal = { ax, ay, bx, by, r }`, amélioration `portal`) : il est fermé pendant `portalShut` s (2 s au niveau 1), puis ouvert pendant `portalOpen` s (1 s au niveau 1, 3 s au plus).
+  L'amélioration et la techno Mécanique Huilée l'ouvrent plus souvent et plus longtemps. Ouvert, une roche qui touche A (à moins de `r`) ressort en B, sans vitesse, si B est libre (une roche par pas).
+  Fermé, la roche suit son chemin normal. Une lueur monte 0,6 s avant l'ouverture (`game.portalGlow`). Dessin : `drawPortal` (anneaux violets, tourbillon quand c'est ouvert, étincelles au passage).
+- **Niveau 18 `portail`** : tuyau à droite, tapis du haut vers la gauche avec A posé dessus, B au-dessus des scies (en bas à droite). Fermé : bout du tapis, toboggan vers la droite, scies. Forge à gauche.
+- **Niveau 19 `portail-souffle`** : ventilateur couché sur l'étagère, qui souffle vers A. B au-dessus des scies (en bas à gauche). Fermé : chute au bout de l'étagère, tapis vers la gauche. Forge à droite.
+- Objectifs (`goalK .15`) : environ 64 000 et 95 000, atteints en 15 et 17 min par le robot de test. Stabilité : aucune roche échappée ni coincée.
