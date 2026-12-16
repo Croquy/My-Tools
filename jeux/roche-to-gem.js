@@ -288,9 +288,9 @@
     polys: () => [[[250, 140], [344, 140], [344, 168]],             // plafond en biais au-dessus de la colonne des scies
       [[250, 250], [270, 236], [270, 460], [250, 460]]]               // mur mince, sommet en biais
   }, {
-    /* Niveau 12 : le champignon (nouveau). Le piston pousse les roches dans le puits de gauche ; le champignon (un plateau qui monte et
-       descend, penché vers la sortie) les remonte jusqu'à une marche en biais ; elles roulent dans la colonne de droite, la trappe les
-       retient, puis les scies. Forge en bas à gauche. */
+    /* Niveau 12 : le champignon rebondissant (nouveau). Le piston pousse les roches dans le puits de gauche ; le champignon, au fond, les
+       fait sauter en cloche par-dessus la marche, sous l'étagère, jusque dans la colonne de droite ; la trappe les retient, puis les scies.
+       Forge en bas à gauche. */
     id: 'champignon', name: 'Le champignon',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 240, shelfL: 140, shelfR: 344, ledgeX: 230, floorY: 690, rockK: .85,
@@ -299,23 +299,23 @@
       crushY: 600, rollerR: 26, sawX: [260, 314], nipX: 287,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
-      mush: { x0: 16, x1: 140, yBot: 596, yTop: 370, dir: 1 },      // surface du chapeau : en bas 596, en haut 370 (au-dessus de la marche, 380)
+      mush: { x0: 16, x1: 140, y: 560, tx: 262, ty: 430, apex: 352 },   // chapeau fixe (surface à y 560) : il renvoie les roches en cloche, sous l'étagère, vers la colonne des scies
       trap: { x0: 230, x1: 344, y: 470, h: 10 },
       btn: { ore: [0, 0], piston: [150, 256], mush: [36, 604], trap: [152, 446], crush: [152, 586], robot: [0, 0] }, info: [226, 250]
     },
-    cavity: [[16, 140], [344, 140], [344, 240], [140, 240], [140, 322], [344, 322], [344, 690], [110, 690], [110, 640], [230, 640], [230, 410], [140, 380], [140, 600], [16, 600]],
+    cavity: [[16, 140], [344, 140], [344, 240], [140, 240], [140, 322], [344, 322], [344, 690], [110, 690], [110, 640], [230, 640], [230, 410], [140, 380], [140, 576], [16, 576]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.shelfL, g.shelfY, g.wallR, 322],                          // étagère du piston
-      [g.wallL, 600, 140, 640],                                    // fond du puits du champignon
+      [g.wallL, 576, 140, 640],                                    // fond du puits du champignon
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[140, 380], [230, 410], [230, 640], [140, 640]]]   // la marche en biais, entre le puits et la colonne des scies
   }, {
     /* Niveau 13 : le grand saut (piston, champignon, tapis). Le piston, collé au mur de gauche, pousse les roches sur un plateau suspendu ;
-       elles tombent dans le puits du champignon (à droite), qui les remonte jusqu'au tapis ; le tapis les emmène à gauche et les lâche
+       elles tombent dans le puits du champignon (à droite), qui les fait sauter jusque sur le tapis ; le tapis les emmène à gauche et les lâche
        dans la colonne des scies. Forge en bas à droite. */
     id: 'grand-saut', name: 'Le grand saut',
     G: {
@@ -325,17 +325,17 @@
       crushY: 600, rollerR: 20, sawX: [38, 78], nipX: 58,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
-      mush: { x0: 220, x1: 344, yBot: 556, yTop: 350, dir: -1 },     // surface du chapeau : en haut 350, juste au-dessus du tapis (360)
+      mush: { x0: 220, x1: 344, y: 520, tx: 150, ty: 340, apex: 322 },  // chapeau fixe : il renvoie les roches en cloche sur le tapis, sous le plateau
       belts: [{ x0: 100, x1: 220, y: 360, dir: -1, k: 'belt' }],
       btn: { ore: [0, 0], piston: [110, 260], mush: [250, 584], belt: [116, 380], crush: [116, 586], robot: [0, 0] }, info: [106, 430]
     },
-    cavity: [[16, 140], [344, 140], [344, 560], [220, 560], [220, 360], [100, 360], [100, 640], [250, 640], [250, 690], [16, 690], [16, 300], [220, 300], [260, 250], [16, 250]],
+    cavity: [[16, 140], [344, 140], [344, 536], [220, 536], [220, 360], [100, 360], [100, 640], [250, 640], [250, 690], [16, 690], [16, 300], [220, 300], [260, 250], [16, 250]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.wallL, g.shelfY, 220, 300],                               // plateau suspendu du piston
       [100, 372, 220, 640],                                        // bloc du tapis (dessus à y 360)
-      [220, 560, 400, 640],                                        // fond du puits du champignon
+      [220, 536, 400, 640],                                        // fond du puits du champignon
       [g.furnaceX, g.furnaceTop, 400, 780],
       [-40, g.floorY, 400, 780]
     ],
@@ -406,9 +406,9 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const trapShut = (L, t) => Math.max(1.2, 4 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));
   const trapOpen = L => Math.min(2.5, .9 * Math.pow(1.04, L - 1));
   const TRAP_MOVE = .3;
-  /* Champignon : attend en bas MUSH_WAIT s (les roches tombent dessus), monte en mushMove s, reste en haut MUSH_HOLD s, redescend. */
-  const MUSH_WAIT = 1.2, MUSH_HOLD = .8;
-  const mushMove = (L, t) => Math.max(.45, 2.4 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));                                                // secondes pour que les battants s'ouvrent ou se ferment
+  /* Champignon rebondissant : fixe ; une fois rechargé (mushCharge s), il fait sauter les roches posées sur lui, en cloche, vers un point
+     visé (tx, ty) en passant par le sommet apex. L'amélioration raccourcit la recharge : entre deux sauts, les roches s'entassent dessus. */
+  const mushCharge = (L, t) => Math.max(.35, 2 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));                                                // secondes pour que les battants s'ouvrent ou se ferment
   const slopeSpeed = (L, t) => SLOPE_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
   const crushDps = C => Math.pow(1.05, C - 1);
   const rockHp = t => 4 + .8 * t;
@@ -466,7 +466,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     let statics = [], curLevel = null;
     let crossBody = null, crossAng = 0;
     let trapL = null, trapR = null, trapT = 0, trapPhase = 0;
-    let mushB = null, mushT = 0, mushPhase = 0;                         // champignon : 0 attente en bas, 1 montée, 2 en haut, 3 descente          // trappe : phase 0 fermée, 1 ouverte ; sim.trapK = ouverture (0 à 1)
+    let mushB = null, mushT = 0;                                        // champignon : temps depuis le dernier saut          // trappe : phase 0 fermée, 1 ouverte ; sim.trapK = ouverture (0 à 1)
     function applyLevel(level) {                                      // charge la géométrie d'un niveau : murs, scies ; l'ancienne est retirée
       for (const b of statics) Composite.remove(world, b);
       for (const k of Object.keys(G)) delete G[k];                // la géométrie d'un niveau ne doit rien garder du précédent
@@ -490,12 +490,11 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         trapR = Bodies.rectangle(k.x1 - hw / 2, k.y + k.h / 2, hw, k.h, solid);
         statics.push(trapL, trapR);
       }
-      mushB = null; mushT = 0; mushPhase = 0;
-      if (G.mush) {                                                    // champignon : plateau statique penché vers la sortie, déplacé à la main
-        const k = G.mush, w = k.x1 - k.x0 - 4;
-        mushB = Bodies.rectangle((k.x0 + k.x1) / 2, k.yBot + 7, w, 14, solid);
-        Body.setAngle(mushB, k.dir * .1);
-        sim.mushY = k.yBot; statics.push(mushB);
+      mushB = null; mushT = 0; sim.mushK = 0; sim.mushSquash = 0;
+      if (G.mush) {                                                    // champignon : chapeau statique au fond du puits
+        const k = G.mush;
+        mushB = Bodies.rectangle((k.x0 + k.x1) / 2, k.y + 7, k.x1 - k.x0 - 4, 14, solid);
+        statics.push(mushB);
       }
       rollers.length = 0;
       G.sawX.forEach((x, i) => { const b = Bodies.circle(x, G.crushY, G.rollerR, solid); rollers.push({ x, body: b, ang: i * .5 }); statics.push(b); });
@@ -545,6 +544,20 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     refreshRobots();
 
     /* --- apparition d'une roche au bout du tuyau --- */
+    /* Vitesse (px par pas) pour qu'une roche partie de p passe par le sommet k.apex et retombe sur (k.tx, k.ty), en tenant compte de la
+       gravité et du freinage de l'air du moteur (v <- v * (1 - 0,008) + g à chaque pas). */
+    function jump(p, k) {
+      const g = engine.gravity.y * engine.gravity.scale * (1000 / 60) * (1000 / 60), d = 1 - .008;
+      let lo = -40, hi = 0;
+      for (let it = 0; it < 30; it++) {                                  // vitesse verticale qui monte juste jusqu'à apex
+        const vy = (lo + hi) / 2; let y = p.y, v = vy;
+        while (v < 0) { y += v; v = v * d + g; }
+        if (y > k.apex) hi = vy; else lo = vy;
+      }
+      let y = p.y, v = lo, n = 0, S = 0, f = 1;
+      while ((v < 0 || y < k.ty) && n < 600) { y += v; v = v * d + g; S += f; f *= d; n++; }
+      return { x: (k.tx - p.x) / Math.max(1, S), y: lo };
+    }
     function makeRock(tier, x, y, shiny) {
       const r = (14 + tier * .9) * 1.1 * (G.rockK || 1);   // un peu plus grosses qu'avant : le dessin est maintenant calé sur la forme, il paraissait trop petit sinon
       const body = Bodies.polygon(x, y, 7, r, {
@@ -776,21 +789,15 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         Body.setPosition(trapR, { x: k.x1 - hw / 2 + off, y: k.y + k.h / 2 });
       }
       if (mushB) {
-        const k = G.mush, mv = mushMove(state.lv.mush, state.tech), span = k.yBot - k.yTop, y0 = sim.mushY;
-        mushT += dt;
-        if (mushPhase === 0 && mushT >= MUSH_WAIT) { mushPhase = 1; mushT = 0; }
-        else if (mushPhase === 1 && mushT >= mv) { mushPhase = 2; mushT = 0; }
-        else if (mushPhase === 2 && mushT >= MUSH_HOLD) { mushPhase = 3; mushT = 0; }
-        else if (mushPhase === 3 && mushT >= mv * .8) { mushPhase = 0; mushT = 0; }
-        const f = mushPhase === 0 ? 0 : mushPhase === 2 ? 1 : mushPhase === 1 ? Math.min(1, mushT / mv) : 1 - Math.min(1, mushT / (mv * .8));
-        const e = f * f * (3 - 2 * f), y = k.yBot - span * e, vy = (y - y0);   // départ et arrivée en douceur
-        sim.mushY = y; Body.setPosition(mushB, { x: (k.x0 + k.x1) / 2, y: y + 7 });
-        // les roches posées sur le chapeau montent avec lui (sinon le plateau les traverserait) ; en haut, une petite poussée vers la sortie
-        for (const rock of sim.rocks) {
-          const q = rock.body.position, v = rock.body.velocity;
-          if (q.x < k.x0 || q.x > k.x1 || q.y > y + 4 || q.y < y - rock.r * 2 - 40) continue;
-          if (vy < 0 && q.y + rock.r > y - 8 && v.y > vy) Body.setVelocity(rock.body, { x: v.x, y: vy });
-          if (mushPhase === 2) Body.setVelocity(rock.body, { x: v.x + (k.dir * 1.6 - v.x) * .12, y: rock.body.velocity.y });
+        const k = G.mush, ch = mushCharge(state.lv.mush, state.tech);
+        mushT += dt; sim.mushK = Math.min(1, mushT / ch); sim.mushSquash = Math.max(0, sim.mushSquash - dt * 4);
+        if (mushT >= ch) {
+          const inPit = r => { const q = r.body.position; return q.x > k.x0 && q.x < k.x1 && q.y < k.y && q.y > k.apex; };
+          const on = sim.rocks.some(r => inPit(r) && r.body.position.y + r.r > k.y - 8) ? sim.rocks.filter(inPit) : [];   // tout le tas saute d'un coup
+          if (on.length) {
+            for (const r of on) { const v = jump(r.body.position, k); Body.setVelocity(r.body, { x: v.x * (.97 + rng() * .06), y: v.y }); Body.setAngularVelocity(r.body, (rng() - .5) * .2); }
+            mushT = 0; sim.mushSquash = 1; sim.events.push({ k: 'bounce', x: (k.x0 + k.x1) / 2, y: k.y });
+          }
         }
       }
       // rouleaux (rotation visuelle)
@@ -959,7 +966,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
-    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, mushMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
+    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, mushCharge, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;

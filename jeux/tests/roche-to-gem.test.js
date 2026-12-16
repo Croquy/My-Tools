@@ -493,16 +493,16 @@ test('trappe : l\'amélioration raccourcit l\'attente et allonge l\'ouverture', 
   assert.ok(R.trapOpen(5) > R.trapOpen(1) && R.trapOpen(200) <= 2.5);
 });
 
-test('champignon : il remonte les roches (niveau 12) et l\'amélioration le rend plus rapide', () => {
-  assert.ok(R.mushMove(5) < R.mushMove(1) && R.mushMove(500) >= .45);
+test('champignon : il fait sauter les roches jusque dans la colonne des scies (niveau 12), l\'amélioration le recharge plus vite', () => {
+  assert.ok(R.mushCharge(5) < R.mushCharge(1) && R.mushCharge(500) >= .35);
   let a = 3; const rng = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };
   const g = R.createGame({ rng, state: { v: 2, stage: 12, stock: 5 } }); g.press();
-  let top = 1e9, crossed = 0; const seen = new Set();
+  let bounces = 0; const seen = new Set();
   for (let i = 0; i < 90 * 60; i++) {
-    g.step(1 / 60); g.state.done = false; g.events.length = 0;
-    top = Math.min(top, g.mushY);
-    for (const k of g.rocks) if (k.body.position.x > 232 && k.body.position.y > 400 && !seen.has(k.body.id)) { seen.add(k.body.id); crossed++; }
+    g.step(1 / 60); g.state.done = false;
+    bounces += g.events.filter(e => e.k === 'bounce').length; g.events.length = 0;
+    for (const k of g.rocks) if (k.body.position.x > 232 && k.body.position.y > 400) seen.add(k.body.id);
   }
-  assert.ok(top <= R.G.mush.yTop + 1, 'le chapeau monte jusqu\'en haut');
-  assert.ok(crossed >= 10, 'des roches passent la marche grâce au champignon (' + crossed + ')');
+  assert.ok(bounces >= 10, 'le champignon fait sauter régulièrement (' + bounces + ')');
+  assert.ok(seen.size >= 10, 'des roches arrivent dans la colonne des scies (' + seen.size + ')');
 });
