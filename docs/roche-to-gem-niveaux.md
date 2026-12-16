@@ -56,7 +56,7 @@ Réduction des éléments **progressive, niveau par niveau** (décidé le 16/12/
 ## Ce qui a vraiment été fait (16/12/2026)
 Le plan ci-dessus a bougé en route : 7 = le circuit (piston, croix, tapis, pente), 8 = **ventilateur** (nouveau), 9 = « le grand Z »
 (piston, tapis, croix : rien de nouveau), 10 = **trappe** (nouveau : deux battants qui s'ouvrent et se ferment tout seuls ; améliorée,
-elle s'ouvre plus souvent et plus longtemps ; elle ne se referme jamais sur une roche). Portails et champignon : pas encore faits.
+elle s'ouvre plus souvent et plus longtemps ; elle ne se referme jamais sur une roche). 11 = la cheminée (tapis, ventilateur, trappe), 12 = **champignon rebondissant** (nouveau : il fait sauter le tas en cloche vers un point visé), 13 = le grand saut (piston, champignon, tapis). À venir : 14 sans nouveauté (piston incliné proposé), **portails au 15**.
 
 ## Pour les niveaux suivants (demande du 16/12/2026)
 Les niveaux 1 à 10 se ressemblent trop (murs droits, étagère + colonne + scies). Pour la suite, **varier vraiment les formes** :
