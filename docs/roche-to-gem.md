@@ -384,3 +384,7 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - 2.21.0 : nouveau bonus de la fée et du champignon, **Machines x2** pendant 15 s (`TURBO`, 1 tirage sur 4). Piston, tapis, toboggan, ventilateur, croix, trappe, monte-charge, champignon, portail (attente) et broyeur vont deux fois plus vite. Robots et tuyau ne changent pas. En simulation avec le turbo permanent : aucune roche échappée.
 - 2.21.1 : niveau 10, trappe « à coups » (`trap.pulse` : 0,3 s d'ouverture toutes les 1,2 s, battants deux fois plus rapides ; l'amélioration rapproche et allonge les coups). Coins en biseau au-dessus de la trappe, panneau d'infos remonté au milieu du bloc.
 - 2.21.2 : niveau 10, coin du grand bloc sous la trappe coupé en biais ; bouton Trappe déplacé. Test physique : seuil du niveau 13 abaissé à 8 roches broyées en 150 s (pas un recul : 23/52 contre 18/52 avant le piston refait).
+
+## 2.21.3 : trappe moins souvent ouverte, roches moins dures
+- Trappe en impulsions (niveau 10) : fermée environ 3 s (mini 1,2 s avec les améliorations) pour 0,3 s ouverte.
+- `rockHp = 4 + .25 × palier` (avant `4 + .8 ×`) : le diamant passe de 11,2 à 6,25 PV, le broyeur ne s'essouffle plus aux derniers niveaux.
