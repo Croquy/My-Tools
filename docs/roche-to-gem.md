@@ -404,3 +404,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 ## 2.22.3 : niveau 12, trappe déplacée
 - La trappe passe en haut du puits de gauche (x 16 à 140, y 285), sous le bout de l'étagère : elle retient les roches au-dessus du champignon.
   Simulation : 0 échappée, 41/52 broyées.
+
+## 2.22.4 : niveau 12, tapis sur toute l'étagère
+- Le tapis va de x 140 à 344 (avant 180) : plus de bout plat où les roches restaient posées. Simulation : 0 échappée, 45/52 broyées.
