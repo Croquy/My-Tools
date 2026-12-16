@@ -275,18 +275,18 @@
       trap: { x0: 270, x1: 344, y: 470, h: 10 },
       btn: { ore: [0, 0], belt: [24, 318], fan: [100, 440], trap: [194, 474], crush: [194, 566], robot: [0, 0] }, info: [24, 490]
     },
-    cavity: [[16, 140], [166, 140], [166, 240], [180, 240], [180, 140], [250, 140], [344, 168], [344, 690], [110, 690], [110, 640], [270, 640], [270, 236], [250, 250], [250, 460], [180, 460], [180, 300], [16, 300]],
+    cavity: [[16, 140], [166, 140], [166, 200], [180, 200], [180, 140], [250, 140], [344, 168], [344, 690], [110, 690], [110, 640], [270, 640], [270, 276], [250, 290], [250, 460], [180, 460], [180, 300], [16, 300]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.wallL, 312, 180, 640],                                    // bloc du tapis (dessus à y 300)
       [180, 460, 270, 640],                                        // pied du ventilateur
-      [166, 100, 180, 240],                                        // muret suspendu : les roches qui montent ne retombent pas sur le tapis
+      [166, 100, 180, 200],                                        // muret suspendu (raccourci le 16/12) : les roches qui montent ne retombent pas sur le tapis
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[250, 140], [344, 140], [344, 168]],             // plafond en biais au-dessus de la colonne des scies
-      [[250, 250], [270, 236], [270, 460], [250, 460]]]               // mur mince, sommet en biais
+      [[250, 290], [270, 276], [270, 460], [250, 460]]]               // mur mince, sommet en biais (abaissé de 40 px le 16/12)
   }, {
     /* Niveau 12 : le champignon rebondissant (nouveau). Le piston pousse les roches dans le puits de gauche ; le champignon, au fond, les
        fait sauter en cloche par-dessus la marche, sous l'étagère, jusque dans la colonne de droite ; la trappe les retient, puis les scies.
