@@ -224,3 +224,13 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
 - **Équilibrage** (robot qui achète le moins cher) : niveau 4 en 11 min, niveau 5 en 11, niveau 6 en 12. Le tableau `LEVELS` a maintenant 6 niveaux, puis revient au niveau 1.
 - **Tests** : 62 (les niveaux 4 à 6 broient tout, rien ne disparaît, rien n'arrive en bas sans être broyé, la croix tourne).
 - **Niveaux plus longs** (à la demande) : objectif du niveau 1 passé de 360 à 500, les suivants suivent la valeur des roches. Robot d'équilibrage : 11, 13, 12, 12, 13 et 15 min pour les niveaux 1 à 6 (un vrai joueur est plus lent).
+
+## 2.6.0 : niveau 7, en-tête condensé, menu test
+- **Niveau 7 « Le circuit »** (`id: 'circuit'`, plafond 140, sol 690, roches à 90 % via `G.rockK`) : piston sur un bloc, puis une **croix-porte** qui remplit toute la largeur d'un puits étroit (aucun coin mort : une roche doit passer par elle), un tapis vers la droite, une pente jusqu'aux scies, puis robots et une forge longue (le couloir du bas est vide). Test de non-blocage : aucune roche ne reste plus de 40 s au-dessus de la croix (`jeux/tests`).
+- **Règle de conception retenue** : une croix qui sert à faire monter ou passer des roches doit couvrir **toute** la largeur de son puits, sinon les roches s'entassent dans le coin hors de portée (défaut vu dans le jeu modèle).
+- **En-tête condensé** (tous les niveaux) : ↻, titre et réglages en rangée 1 ; avancée en rangée 2 ; pièces, saphirs et technologies en rangée 3, du côté opposé au tuyau (`G.pipeX < 180` → à droite). Le plafond peut donc monter pour les niveaux suivants.
+- **Tuyau** : plus de fiole. Un rond posé sur le tuyau se remplit avec la réserve (doré quand il est plein, compteur dedans) ; le bouton Minerai est posé sur le tuyau. Le tuyau se dessine pour un plafond à 170 et suit `G.ceil`.
+- Le bouton Robots est centré sur le corps de la forge (hors porte). Plus d'ombre derrière les scies ni de fente sombre sous elles.
+- **Menu test (bugs)** : réglages, « Menu test (bugs) ». Saute à n'importe quel niveau, argent illimité, réserve toujours pleine ; ni objectif, ni saphirs, rien n'est sauvegardé (`game.test`, `sim.gotoStage`) ; fond rouge pétant et titre « TEST » ; « Quitter » recharge la vraie sauvegarde.
+- Les niveaux 2 à 6 gardent leur plafond à 170 (bande de briques vide sous l'en-tête) ; à recaler si on veut les agrandir.
+
