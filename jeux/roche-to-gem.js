@@ -193,7 +193,7 @@
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 94, y: 562, dir: 1, k: 'belt' }],
       slopes: [{ x0: 172, y0: 244, x1: 260, y1: 322 }],
-      cross: { x: 133, y: 215, r: 39, w: .7, dir: 1 },                // remplit toute la largeur de la colonne (78) : aucun coin mort
+      cross: { x: 147, y: 193, r: 51, w: .7, dir: 1 },                // plus grande, remontée et décalée à droite (16/12) : elle frôle le pilier, le plafond et le coin du toboggan
       fan: { x0: 94, x1: 172, y0: 238, y1: 562 },                      // la colonne d'air : les roches y montent doucement
       btn: { ore: [158, 108], belt: [20, 574], fan: [96, 574], cross: [100, 98], slope: [186, 330], crush: [188, 482], robot: [268, 596] }, info: [26, 612]
     },
