@@ -449,8 +449,12 @@
   const gemsFor = n => 2 + (n % 2);                                // saphirs gagnés en finissant le niveau n : 3, 2, 3, 2…
   /* Cycle du piston : sortie (mv), pause sortie, retour (mv), repos fixe REST (la roche tombe pendant ce temps, piston rentré).
    L'amélioration ne raccourcit que le déplacement : à tout niveau, la roche a le temps de tomber devant la tête. */
+/* SLOW : toutes les machines (piston, tapis, toboggans, ventilateur, croix, trappe, champignon, monte-charge, scies) vont deux fois
+   moins vite que leur réglage d'origine (demande du 16/12/2026). Les robots et le tuyau gardent leur vitesse, les objectifs ne changent pas
+   (les niveaux durent donc plus longtemps). Le toboggan n'est pas ralenti (voir slopeSpeed). */
+const SLOW = 2;
 const REST = .6, HOLD = .05;
-const pistonMove = (L, t) => Math.max(.35, 2.8 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));   // niveau 1 : 2,8 s pour sortir (cycle de 6,3 s)
+const pistonMove = (L, t) => SLOW * Math.max(.35, 2.8 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));   // niveau 1 : 5,6 s pour sortir (cycle de 11,9 s)
 const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes pour un aller-retour du piston
   /* Réserve du tuyau : les roches s'accumulent toutes seules, le joueur les lâche au toucher (une toutes les DROP_GAP s en maintenant).
      L'amélioration Minerai agrandit la réserve (+1 tous les 2 niveaux) et accélère le rechargement. */
@@ -460,23 +464,24 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const oreTier = stage => Math.min(9, stage - 1);                   // minerai le plus précieux du niveau (les précédents tombent aussi)
   const oreMult = L => 1 + .2 * (L - 1);
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
-  const beltSpeed = (L, t) => BELT_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
+  const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
   const SLOPE_BASE = 62;                                             // px/s au niveau 1 du toboggan : il aide la roche à glisser, +5 % par niveau
   const FAN_BASE = 30;                                                  // px/s : levitation douce, les roches flottent
-  const fanSpeed = (L, t) => FAN_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
+  const fanSpeed = (L, t) => FAN_BASE / SLOW * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
   /* Trappe : fermée trapShut s, ouverte trapOpen s ; l'amélioration raccourcit l'attente et allonge l'ouverture. */
-  const trapShut = (L, t) => Math.max(1.2, 4 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));
-  const trapOpen = L => Math.min(2.5, .9 * Math.pow(1.04, L - 1));
+  const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));
+  const trapOpen = L => SLOW * Math.min(2.5, .9 * Math.pow(1.04, L - 1));
   const TRAP_MOVE = .3;
   /* Champignon rebondissant : fixe ; une fois rechargé (mushCharge s), il fait sauter les roches posées sur lui, en cloche, vers un point
      visé (tx, ty) en passant par le sommet apex. L'amélioration raccourcit la recharge : entre deux sauts, les roches s'entassent dessus. */
   /* Piston vertical (monte-charge) : attend en bas LIFT_WAIT s (les roches tombent dessus), monte en liftMove s, reste en haut LIFT_HOLD s
      (penché vers la sortie, petite poussée), redescend. L'amélioration le rend plus rapide. */
   const LIFT_WAIT = 1.2, LIFT_HOLD = .8;
-  const liftMove = (L, t) => Math.max(.45, 2.4 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));
-  const mushCharge = (L, t) => Math.max(.35, 2 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));                                                // secondes pour que les battants s'ouvrent ou se ferment
-  const slopeSpeed = (L, t) => SLOPE_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
-  const crushDps = C => Math.pow(1.05, C - 1);
+  const liftMove = (L, t) => SLOW * Math.max(.45, 2.4 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));
+  const mushCharge = (L, t) => SLOW * Math.max(.35, 2 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));                                                // secondes pour que les battants s'ouvrent ou se ferment
+  const slopeSpeed = (L, t) => SLOPE_BASE *   // pas ralenti par SLOW : à moitié, il glissait moins vite que la gravité seule et l'amélioration ne servait plus à rien
+     Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
+  const crushDps = C => Math.pow(1.05, C - 1) / SLOW;
   const rockHp = t => 4 + .8 * t;
   const shardsPer = O => Math.min(8, 3 + Math.floor((O - 1) / 4));    // +1 gemme par roche tous les 4 niveaux de Minerai
   const robotCount = R => Math.min(6, 1 + Math.floor((R - 1) / 3));
@@ -841,7 +846,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         fitRod(); sim.headX = nx;
       }
       if (crossBody) {                                                  // croix : tourne en continu, entraîne les roches qui reposent sur un bras
-        const k = G.cross, w = k.w * Math.pow(1.05, state.lv.cross - 1) * (state.tech && state.tech.piston ? 1.05 : 1) * k.dir;
+        const k = G.cross, w = k.w / SLOW * Math.pow(1.05, state.lv.cross - 1) * (state.tech && state.tech.piston ? 1.05 : 1) * k.dir;
         crossAng += w * dt; Body.setAngle(crossBody, crossAng); sim.crossAng = crossAng;
         for (const rock of sim.rocks) {
           const q = rock.body.position, dx = q.x - k.x, dy = q.y - k.y, d = Math.hypot(dx, dy);
@@ -982,6 +987,16 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
            comme le jeu repose sur des roches qui s'entrechoquent, il en tombait encore moins. */
         const lostRock = p.x < -20 || p.x > W + 20 || p.y > H + 20 || p.y < 100;
         const behindHead = G.hasPiston && (G.pdir > 0 ? p.x < G.xRet - 12 : p.x > G.xRet + 12) && p.y > G.shelfY - 130 && p.y < G.shelfY + 5;
+        /* Roche posée sur la tige ou le support, derrière la tête (le tuyau lâche au-dessus du piston) : elle glisse doucement vers l'avant.
+           La tête, traversable au retour, la laisse retomber devant. Avant, elle restait coincée contre le mur puis était remise devant
+           d'un coup : on la voyait traverser le piston et revenir. */
+        if (G.hasPiston && !lostRock && sim.headX !== undefined) {
+          const f = G.pdir > 0 ? 1 : -1, rodTop = G.pistonY - G.pistonH / 2;
+          const behind = f < 0 ? p.x > sim.headX - G.headW / 2 : p.x < sim.headX + G.headW / 2;
+          const v = rock.body.velocity;
+          if (behind && p.y < rodTop + 4 && p.y > rodTop - 80 && Math.abs(v.y) < 1) {   // posée (pas en train de tomber du tuyau)
+            if (v.x * f < 1.1) Body.setVelocity(rock.body, { x: f * 1.1, y: v.y }); continue; }
+        }
         if (lostRock || behindHead) {
           const hx = sim.headX === undefined ? G.xRet : sim.headX;
           sim.relocated = (sim.relocated || 0) + 1; if (behindHead) sim.relocBehind = (sim.relocBehind || 0) + 1;
