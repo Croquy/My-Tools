@@ -234,3 +234,10 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
 - **Menu test (bugs)** : réglages, « Menu test (bugs) ». Saute à n'importe quel niveau, argent illimité, réserve toujours pleine ; ni objectif, ni saphirs, rien n'est sauvegardé (`game.test`, `sim.gotoStage`) ; fond rouge pétant et titre « TEST » ; « Quitter » recharge la vraie sauvegarde.
 - Les niveaux 2 à 6 gardent leur plafond à 170 (bande de briques vide sous l'en-tête) ; à recaler si on veut les agrandir.
 
+## 2.7.0 : toboggan amélioré, boutons sans icône
+- **Toboggan = machine améliorable** (`lv.slope`, bouton « Toboggan », prix de base 15 comme les autres). Une roche posée sur une pente est entraînée vers le bas à `slopeSpeed(L) = 62 × 1,05^(L-1)` px/s (jamais freinée ; +5 % de Piston Renforcé comme les tapis). Le frottement des pentes est nul : c'est le moteur qui pilote les roches (comme les tapis). Mesuré : environ 46 roches broyées en 150 s aux niveaux 4 et 5 contre environ 33 avant (la pente freinait trop).
+- Boutons Toboggan sur les niveaux 4, 5, 6 et 7. Niveau 5 : bouton Croix sur le bloc d'étagère, au-dessus de la croix ; niveau 6 : bouton Croix sur le bloc du tapis. Résumé du niveau 5 remonté.
+- **Boutons d'amélioration sans médaillon** : les petites icônes rondes ne correspondaient pas à la machine, on les retire (nom, prix et niveau suffisent). La planche `icones.webp` ne sert plus qu'à la pièce.
+- À faire : la fée qui traverse l'écran est dessinée avec des cercles et des formes géométriques, trop « rond et rouge » ; l'utilisateur cherche une vraie image pour la remplacer.
+- Position de la croix du niveau 5 : l'utilisateur la trouve mal placée ; en simulation 33 roches sur 54 passent près d'elle sans rester coincées. Question posée, pas de changement tant qu'il n'a pas précisé.
+

@@ -93,7 +93,7 @@
       furnaceX: 248, furnaceTop: 580, entryX: 238,
       hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
       slopes: [{ x0: 344, y0: 412, x1: 148, y1: 455 }],
-      btn: { ore: [142, 136], piston: [24, 308], crush: [156, 478], robot: [262, 598] }, info: [156, 520]
+      btn: { ore: [142, 136], piston: [24, 308], slope: [262, 448], crush: [156, 478], robot: [262, 598] }, info: [156, 520]
     },
     cavity: [[344, 170], [16, 170], [16, 300], [250, 300], [250, 350], [16, 350], [16, 650], [248, 650], [248, 580], [148, 580], [148, 455], [344, 412]],
     rects: g => [
@@ -117,7 +117,7 @@
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 16, y0: 470, x1: 214, y1: 505 }],
       cross: { x: 118, y: 398, r: 42, w: .7, dir: 1 },              // dir 1 : sens horaire (le haut part vers la droite)
-      btn: { ore: [160, 136], piston: [276, 308], cross: [22, 484], crush: [152, 540], robot: [14, 598] }, info: [20, 524]
+      btn: { ore: [160, 136], piston: [276, 308], cross: [160, 306], slope: [22, 484], crush: [152, 540], robot: [14, 598] }, info: [20, 512]
     },
     cavity: [[16, 170], [344, 170], [344, 300], [110, 300], [110, 350], [344, 350], [344, 650], [112, 650], [112, 580], [214, 580], [214, 505], [16, 470]],
     rects: g => [
@@ -141,7 +141,7 @@
       belts: [{ x0: 16, x1: 250, y: 300, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 470, x1: 146, y1: 505 }],
       cross: { x: 242, y: 398, r: 42, w: .7, dir: -1 },
-      btn: { ore: [142, 136], belt: [24, 316], cross: [279, 484], crush: [149, 540], robot: [262, 598] }, info: [228, 514]
+      btn: { ore: [142, 136], belt: [24, 316], cross: [150, 314], slope: [152, 510], crush: [149, 546], robot: [262, 598] }, info: [228, 514]
     },
     cavity: [[344, 170], [16, 170], [16, 300], [250, 300], [250, 350], [16, 350], [16, 650], [248, 650], [248, 580], [146, 580], [146, 505], [344, 470]],
     rects: g => [
@@ -168,7 +168,7 @@
       belts: [{ x0: 16, x1: 250, y: 420, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 545, x1: 136, y1: 580 }],
       cross: { x: 63, y: 305, r: 45, w: .7, dir: 1 },               // remplit toute la largeur du puits (94) : porte tournante, aucun coin mort
-      btn: { ore: [158, 108], piston: [284, 256], cross: [122, 258], belt: [24, 436], crush: [150, 600], robot: [268, 596] }, info: [226, 289]
+      btn: { ore: [158, 108], piston: [284, 256], cross: [122, 258], belt: [24, 436], slope: [270, 568], crush: [150, 600], robot: [268, 596] }, info: [226, 289]
     },
     cavity: [[16, 140], [344, 140], [344, 250], [110, 250], [110, 350], [344, 350], [344, 545], [136, 580], [136, 640], [200, 640], [200, 690], [16, 690], [16, 470], [250, 470], [250, 420], [16, 420]],
     rects: g => [
@@ -207,8 +207,8 @@
   /* ---------- Économie (formules pures, testées) ---------- */
   /* Un niveau = une partie complète : tout repart de zéro à chaque niveau, seules les technologies (payées en saphirs) restent.
      Les courbes viennent de la demande : coût ×1,16 par niveau d'amélioration, +5 % de vitesse, +20 % de valeur. */
-  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, cross: 15, crush: 18, robot: 25 };
-  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, cross: 1.16, crush: 1.16, robot: 1.16 };
+  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, cross: 15, crush: 18, robot: 25 };
+  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, cross: 1.16, crush: 1.16, robot: 1.16 };
   const PISTON_MAX = 30;                                           // au-delà, le déplacement n'accélère plus
   /* Chaque niveau a des roches plus précieuses : prix et objectif suivent la valeur moyenne d'une roche du niveau, sinon on achèterait tout en 2 minutes. */
   const levelMult = n => { const top = Math.min(9, n - 1); if (top === 0) return 1; let sum = 0; for (let i = 0; i < top; i++) sum += TIERS[i].v; return .55 * TIERS[top].v + .45 * sum / top; };
@@ -239,6 +239,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const oreMult = L => 1 + .2 * (L - 1);
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
   const beltSpeed = (L, t) => BELT_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
+  const SLOPE_BASE = 62;                                             // px/s au niveau 1 du toboggan : il aide la roche à glisser, +5 % par niveau
+  const slopeSpeed = (L, t) => SLOPE_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
   const crushDps = C => Math.pow(1.05, C - 1);
   const rockHp = t => 4 + .8 * t;
   const shardsPer = O => Math.min(8, 3 + Math.floor((O - 1) / 4));    // +1 gemme par roche tous les 4 niveaux de Minerai
@@ -259,7 +261,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   function newState() {
-    return { v: 2, money: 0, stage: 1, progress: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, cross: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
+    return { v: 2, money: 0, stage: 1, progress: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, cross: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
   }
   function sanitize(d) {
     const s = newState();
@@ -300,7 +302,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       statics = level.rects(G).map(r => Bodies.rectangle((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, r[2] - r[0], r[3] - r[1], solid));
       for (const pts of (level.polys ? level.polys(G) : [])) {        // blocs à dessus incliné (pentes)
         const vs = pts.map(q => ({ x: q[0], y: q[1] })), c = Vertices.centre(vs);
-        statics.push(Bodies.fromVertices(c.x, c.y, [vs], { isStatic: true, friction: .05, frictionStatic: .08, restitution: .04, collisionFilter: { category: CAT.STATIC, mask: CAT.ROCK | CAT.SHARD } }));
+        statics.push(Bodies.fromVertices(c.x, c.y, [vs], { isStatic: true, friction: 0, frictionStatic: 0, restitution: .04, collisionFilter: { category: CAT.STATIC, mask: CAT.ROCK | CAT.SHARD } }));
       }
       crossBody = null;
       if (G.cross) {                                                   // croix tournante : deux barres, corps statique que le moteur fait tourner
@@ -602,6 +604,21 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
           Body.setAngularVelocity(rock.body, rock.body.angularVelocity + (target / rock.r - rock.body.angularVelocity) * .2);
         }
       }
+      /* Toboggans : une roche posée sur la pente est entraînée vers le bas (au moins à la vitesse de la machine, jamais freinée). */
+      for (const sl of (G.slopes || [])) {
+        const L = Math.hypot(sl.x1 - sl.x0, sl.y1 - sl.y0), dx = (sl.x1 - sl.x0) / L, dy = (sl.y1 - sl.y0) / L;
+        let nx = dy, ny = -dx; if (ny > 0) { nx = -nx; ny = -ny; }      // normale vers le haut
+        const target = slopeSpeed(state.lv[sl.k || 'slope'], state.tech) / 60;
+        for (const rock of sim.rocks) {
+          const p = rock.body.position, rx = p.x - sl.x0, ry = p.y - sl.y0, along = rx * dx + ry * dy, h = rx * nx + ry * ny;
+          if (along < -rock.r * .3 || along > L + rock.r * .3 || h < rock.r * .75 || h > rock.r * 1.15 + 3) continue;
+          const v = rock.body.velocity, vpar = v.x * dx + v.y * dy;
+          if (vpar >= target) continue;
+          const dv = (target - vpar) * .25;
+          Body.setVelocity(rock.body, { x: v.x + dx * dv, y: v.y + dy * dv });
+          Body.setAngularVelocity(rock.body, rock.body.angularVelocity + ((dx > 0 ? 1 : -1) * (vpar + dv) / rock.r - rock.body.angularVelocity) * .2);
+        }
+      }
       for (const rk of sim.rocks) rk.py = rk.body.position.y;
       Engine.update(engine, dt * 1000);
       if (sim.ring > 0) {                                               // portique x2 : une roche qui le traverse se dédouble
@@ -678,7 +695,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function enterStage() {
       state.done = false; state.progress = 0; state.earned = 0;
       state.money = state.tech.plan ? 25 : 0;
-      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, cross: 1, crush: 1, robot: 1 }; state.stock = 2;
+      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, cross: 1, crush: 1, robot: 1 }; state.stock = 2;
       for (const r of sim.rocks) Composite.remove(world, r.body);
       for (const x of sim.shards) Composite.remove(world, x.body);
       sim.rocks.length = 0; sim.shards.length = 0; sim.robots.length = 0; sim.bites.length = 0;
@@ -711,7 +728,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
-    beltSpeed, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
+    beltSpeed, slopeSpeed, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;

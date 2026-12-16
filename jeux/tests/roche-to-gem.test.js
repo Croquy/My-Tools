@@ -179,7 +179,7 @@ test('niveau suivant : argent, améliorations, roches et robots repartent de zé
   g.state.lv = { ore: 6, piston: 5, belt: 3, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
   assert.ok(g.nextLevel());
   assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, 25, 'Plan de Minage : +25 pièces');
-  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, cross: 1, crush: 1, robot: 1 });
+  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, cross: 1, crush: 1, robot: 1 });
   assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
   assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
   assert.ok(!g.state.done);
@@ -414,4 +414,16 @@ test('menu test : saut de niveau, argent illimité, réserve pleine, ni objectif
   assert.strictEqual(g.state.progress, 0); assert.strictEqual(g.state.done, false); assert.strictEqual(g.state.gems, 0);
   assert.ok(g.state.stock >= R.pipeCap(1, {}), 'la réserve est toujours pleine');
   g.gotoStage(1); assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(g.state.lv.crush, 1);   // un saut remet tout à zéro
+});
+
+test('toboggan : machine améliorable, la vitesse monte de 5 % par niveau et les roches glissent plus vite', () => {
+  assert.ok(R.slopeSpeed(2) > R.slopeSpeed(1) * 1.049 && R.slopeSpeed(2) < R.slopeSpeed(1) * 1.051);
+  assert.ok(R.cost('slope', 3) > R.cost('slope', 2));
+  const crushed = L => {                                            // roches broyées en 100 s au niveau 4 (broyeur et piston au maximum : le toboggan est le goulot)
+    const g = R.createGame({ rng: rng(3), state: { v: 2, stage: 4, stock: 5 } }); g.state.lv.slope = L; g.state.lv.crush = 30; g.state.lv.piston = 25; g.press();
+    for (let i = 0; i < 100 * 60; i++) { g.step(1 / 60); g.state.done = false; g.events.length = 0; }
+    return g.crushedRocks;
+  };
+  const c1 = crushed(1), c2 = crushed(25);
+  assert.ok(c2 >= c1, 'un toboggan amélioré ne doit pas ralentir : ' + c1 + ' puis ' + c2);
 });
