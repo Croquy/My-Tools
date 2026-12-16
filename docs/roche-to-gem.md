@@ -400,3 +400,7 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.22.2 : niveau 12, tapis à la place du piston
 - L'étagère du haut porte un tapis vers la gauche (x 180 à 344, y 228) au lieu du piston. Simulation : 0 échappée, 40/52 broyées (38 avant).
+
+## 2.22.3 : niveau 12, trappe déplacée
+- La trappe passe en haut du puits de gauche (x 16 à 140, y 285), sous le bout de l'étagère : elle retient les roches au-dessus du champignon.
+  Simulation : 0 échappée, 41/52 broyées.
