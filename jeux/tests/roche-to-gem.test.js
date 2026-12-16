@@ -179,7 +179,7 @@ test('niveau suivant : argent, améliorations, roches et robots repartent de zé
   g.state.lv = { ore: 6, piston: 5, belt: 3, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
   assert.ok(g.nextLevel());
   assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, 25, 'Plan de Minage : +25 pièces');
-  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, crush: 1, robot: 1 });
+  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, crush: 1, robot: 1 });
   assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
   assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
   assert.ok(!g.state.done);
@@ -290,8 +290,17 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   g.state.done = true; g.nextLevel();                          // niveau 10 : la trappe (piston, trappe, toboggan, scies)
   assert.strictEqual(g.level.id, 'trappe'); assert.ok(R.G.hasPiston && R.G.trap && R.G.slopes.length === 1 && !R.G.cross && !R.G.belts);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 11 : la cheminée (tapis, ventilateur, trappe)
+  assert.strictEqual(g.level.id, 'cheminee'); assert.ok(R.G.fan && R.G.trap && R.G.belts.length === 1 && !R.G.hasPiston);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 12 : le champignon (piston, champignon, trappe)
+  assert.strictEqual(g.level.id, 'champignon'); assert.ok(R.G.mush && R.G.trap && R.G.hasPiston);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 13 : le grand saut (piston, champignon, tapis)
+  assert.strictEqual(g.level.id, 'grand-saut'); assert.ok(R.G.mush && R.G.belts.length === 1 && R.G.hasPiston && !R.G.trap);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder
-  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.cross, undefined); assert.strictEqual(R.G.trap, undefined);
+  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.cross, undefined); assert.strictEqual(R.G.trap, undefined); assert.strictEqual(R.G.mush, undefined);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
 });
 
@@ -457,8 +466,8 @@ test('niveau 8 : le ventilateur fait monter les roches, la croix les renvoie, ri
   assert.strictEqual(g.spawned, g.crushedRocks + g.rocks.length);                   // rien ne disparaît
 });
 
-test('niveaux 9 et 10 : tout passe par les scies, rien ne disparaît ni ne reste coincé ; la trappe s\'ouvre et se referme', () => {
-  for (const st of [9, 10]) {
+test('niveaux 9 à 13 : tout passe par les scies, rien ne disparaît ni ne reste coincé ; la trappe s\'ouvre et se referme', () => {
+  for (const st of [9, 10, 11, 12, 13]) {
     let a = 7; const rng = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };
     const g = R.createGame({ rng, state: { v: 2, stage: st, stock: 5 } }); g.press();
     let esc = 0, opened = 0, last = 0; const still = new Map(); let stuck = 0;
@@ -482,4 +491,18 @@ test('niveaux 9 et 10 : tout passe par les scies, rien ne disparaît ni ne reste
 test('trappe : l\'amélioration raccourcit l\'attente et allonge l\'ouverture', () => {
   assert.ok(R.trapShut(5) < R.trapShut(1) && R.trapShut(1) <= 4 && R.trapShut(200) >= 1.2);
   assert.ok(R.trapOpen(5) > R.trapOpen(1) && R.trapOpen(200) <= 2.5);
+});
+
+test('champignon : il remonte les roches (niveau 12) et l\'amélioration le rend plus rapide', () => {
+  assert.ok(R.mushMove(5) < R.mushMove(1) && R.mushMove(500) >= .45);
+  let a = 3; const rng = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };
+  const g = R.createGame({ rng, state: { v: 2, stage: 12, stock: 5 } }); g.press();
+  let top = 1e9, crossed = 0; const seen = new Set();
+  for (let i = 0; i < 90 * 60; i++) {
+    g.step(1 / 60); g.state.done = false; g.events.length = 0;
+    top = Math.min(top, g.mushY);
+    for (const k of g.rocks) if (k.body.position.x > 232 && k.body.position.y > 400 && !seen.has(k.body.id)) { seen.add(k.body.id); crossed++; }
+  }
+  assert.ok(top <= R.G.mush.yTop + 1, 'le chapeau monte jusqu\'en haut');
+  assert.ok(crossed >= 10, 'des roches passent la marche grâce au champignon (' + crossed + ')');
 });

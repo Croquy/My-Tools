@@ -52,6 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .upg:active{translate:0 2px;box-shadow:0 1px 0 rgba(90,45,82,.55),0 2px 3px rgba(90,45,82,.25),inset 0 -2px 0 rgba(60,30,90,.18)}
 .upg .nm{font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 2px 2px rgba(60,20,70,.5)}
 .upg[data-k=slope] .nm{font-size:9px;letter-spacing:-.2px}
+.upg[data-k=mush] .nm{font-size:8.2px;letter-spacing:-.3px}
 .upg[data-k=fan] .nm{font-size:8.2px;letter-spacing:-.3px}
 .upg .pr{display:flex;align-items:center;gap:2px;font-weight:900;font-size:15px;margin-top:1px;color:#fff;text-shadow:0 2px 2px rgba(60,20,70,.55)}
 .upg .pr{position:relative;justify-content:center}
@@ -118,6 +119,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <button class="upg" data-k="slope" style="left:22px;top:484px;display:none"><span class="nm">Toboggan</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="fan" style="left:92px;top:574px;display:none"><span class="nm">Ventilateur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="trap" style="left:92px;top:574px;display:none"><span class="nm">Trappe</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
+  <button class="upg" data-k="mush" style="left:92px;top:574px;display:none"><span class="nm">Champignon</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="crush" style="left:170px;top:412px"><span class="nm">Broyeur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">18</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="robot" style="left:262px;top:598px"><span class="nm">Robots</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">25</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="visitor" id="visitor" aria-label="Bonus"></button>
@@ -542,6 +544,20 @@ function drawTrap() {
   for (const x of [k.x0, k.x1]) {                                     // petites ferrures argentées dans les murs
     ctx.fillStyle = SIL[1]; rrect(x - 4, y - 3, 8, k.h + 6, 3); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke();
   }
+}
+/* Champignon : pied crème qui sort du fond du puits, chapeau rose à pois blancs, penché vers la sortie comme le plateau. */
+function drawMush() {
+  if (!G.mush) return;
+  const k = G.mush, y = game.mushY === undefined ? k.yBot : game.mushY, cx = (k.x0 + k.x1) / 2, w = k.x1 - k.x0 - 4, ink = INK;
+  const bot = k.yBot + 30;                                            // le pied descend jusqu'au fond du puits
+  ctx.fillStyle = vgrad(cx - 16, 0, cx + 16, 0, '#e9dcc8', '#fff8ee', '#d9c7ae'); rrect(cx - 15, y + 6, 30, bot - y, 8); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.save(); ctx.translate(cx, y + 7); ctx.rotate(k.dir * .1);
+  ctx.beginPath(); ctx.moveTo(-w / 2, 7); ctx.lineTo(-w / 2, -2); ctx.quadraticCurveTo(-w / 2, -9, -w / 2 + 8, -9); ctx.lineTo(w / 2 - 8, -9); ctx.quadraticCurveTo(w / 2, -9, w / 2, -2); ctx.lineTo(w / 2, 7); ctx.closePath();
+  ctx.fillStyle = vgrad(0, -9, 0, 7, '#ffb3c6', '#f06d8c', '#c24868'); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = ink; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  for (let i = 0; i < 5; i++) { const x = -w / 2 + 12 + i * (w - 24) / 4; ctx.beginPath(); ctx.ellipse(x, i % 2 ? 1 : -2, i % 2 ? 3.6 : 4.6, i % 2 ? 2.4 : 3, 0, 0, 6.3); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(-w / 2 + 6, -7, w - 12, 1.8);
+  ctx.restore();
 }
 function drawCross() {
   if (!G.cross) return;
@@ -1003,7 +1019,7 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
+  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawMush(); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
   ctx.restore();
   updateUi();
   requestAnimationFrame(frame);
