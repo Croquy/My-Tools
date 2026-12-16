@@ -420,3 +420,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 ## 2.22.7 : niveau 13, tapis à la place du piston
 - Le plateau du haut porte un tapis vers la droite (x 16 à 250, y 238, « Tapis 1 ») ; le tapis du bas devient « Tapis 2 ».
   Simulation : 50 sauts sur 50 passent, 47/52 broyées, 0 échappée.
+
+## 2.22.8 : objectifs encore doublés
+- `GOAL1 = 2000` (500 au départ, puis 1000) : tous les objectifs de niveau doublent encore.

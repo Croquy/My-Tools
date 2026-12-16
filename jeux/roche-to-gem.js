@@ -653,7 +653,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const robotSpeed = (R, t) => 40 * Math.pow(1.05, R - 1) * Math.pow(1.05, techLv(t, 'team'));
   const robotCap = R => Math.min(8, 3 + Math.floor((R - 1) / 3));   // morceaux portés par voyage : 3 au départ, +1 tous les 3 niveaux
   /* Objectif d'argent gagné par niveau, réglé au robot d'équilibrage pour 10 à 15 minutes de jeu actif (docs/roche-to-gem.md). */
-  const GOAL1 = 1000;                                                 // objectif du niveau 1 (doublé le 16/12 : les niveaux finissaient trop vite)
+  const GOAL1 = 2000;                                                 // objectif du niveau 1 (500, doublé deux fois le 16/12 : les niveaux finissaient trop vite)
   /* goalK (dans G) : réglage d'un niveau trop rapide ou trop lent pour le robot d'équilibrage (le niveau 8 se finissait en 8 minutes). */
   const stageGoal = n => Math.round(GOAL1 * levelMult(Math.min(n, 12)) * (n > 12 ? Math.pow(1.5, n - 12) : 1) * (levelOf(n).G.goalK || 1) / 10) * 10;
   const shardValue = (tier, lv, t) => Math.max(.5, Math.round(TIERS[tier].v * oreMult(lv.ore) * (1 + .15 * techLv(t, 'pure')) * 10) / 10);
