@@ -362,3 +362,14 @@ test('roche-saphir : +1 saphir une fois broyée, et les visiteurs n\'en donnent 
   let gems = 0; for (let k = 0; k < 30; k++) { const h = R.createGame({ rng: rng(100 + k) }); h.nextVisit = 0; h.step(1 / 60); h.claimVisit && h.claimVisit(); gems += h.state.gems; }
   assert.strictEqual(gems, 0);
 });
+
+test('roches-saphirs sûres : une à 25, 50 et 75 % de l\'objectif, gardées à la sauvegarde', () => {
+  const g = R.createGame({ rng: rng(9) }); g.state.stock = 5;
+  g.state.progress = R.stageGoal(1) * .3;
+  g.press(); for (let i = 0; i < 60 && !g.rocks.length; i++) g.step(1 / 60); g.unpress();
+  assert.ok(g.rocks.some(r => r.sap), 'roche-saphir à 30 %'); assert.strictEqual(g.state.sapRocks, 1);
+  g.state.progress = R.stageGoal(1) * .99; g.state.stock = 5;
+  for (let k = 0; k < 4; k++) { g.press(); for (let i = 0; i < 30; i++) g.step(1 / 60); g.unpress(); for (let i = 0; i < 30; i++) g.step(1 / 60); }
+  assert.strictEqual(g.state.sapRocks, R.SAPH_SURE, 'jamais plus de 3 sûres');
+  assert.strictEqual(R.sanitize({ v: 2, sapRocks: 2 }).sapRocks, 2);
+});
