@@ -179,7 +179,7 @@ test('niveau suivant : argent, améliorations, roches et robots repartent de zé
   g.state.lv = { ore: 6, piston: 5, belt: 3, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
   assert.ok(g.nextLevel());
   assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, 25, 'Plan de Minage : +25 pièces');
-  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, cross: 1, crush: 1, robot: 1 });
+  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, crush: 1, robot: 1 });
   assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
   assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
   assert.ok(!g.state.done);
@@ -280,6 +280,9 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 7 : le circuit (piston, croix-porte, tapis, pente, scies)
   assert.strictEqual(g.level.id, 'circuit'); assert.strictEqual(R.G.floorY, 690); assert.ok(R.G.cross && R.G.belts.length === 1 && R.G.hasPiston);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 8 : le courant d'air (tapis, ventilateur, croix, toboggan, scies)
+  assert.strictEqual(g.level.id, 'courant-d-air'); assert.ok(R.G.fan && R.G.cross && R.G.belts.length === 1 && R.G.slopes.length === 1 && !R.G.hasPiston);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder
   assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.cross, undefined);
@@ -426,4 +429,24 @@ test('toboggan : machine améliorable, la vitesse monte de 5 % par niveau et les
   };
   const c1 = crushed(1), c2 = crushed(25);
   assert.ok(c2 >= c1, 'un toboggan amélioré ne doit pas ralentir : ' + c1 + ' puis ' + c2);
+});
+
+test('niveau 8 : le ventilateur fait monter les roches, la croix les renvoie, rien ne tombe sans broyage ni ne reste coincé en haut', () => {
+  assert.ok(R.fanSpeed(2) > R.fanSpeed(1) * 1.049 && R.fanSpeed(2) < R.fanSpeed(1) * 1.051);
+  const g = R.createGame({ rng: rng(88), state: { v: 2, stage: 8, stock: 5 } }); g.press();
+  let unbroken = 0, topMax = 0, maxY = 9999;
+  const since = new Map();
+  for (let i = 0; i < 150 * 60; i++) {
+    g.step(1 / 60); g.state.done = false; g.events.length = 0;
+    for (const k of g.rocks) {
+      const p = k.body.position;
+      if (p.x > 262 && p.y > R.G.crushY + 25 && p.y < 640) unbroken++;                          // sous les scies : seules des éclats doivent passer
+      if (p.x > 92 && p.x < 172 && p.y < 250) { const t = (since.get(k.body.id) || i); since.set(k.body.id, t); topMax = Math.max(topMax, (i - t) / 60); } else since.delete(k.body.id);
+      maxY = Math.min(maxY, p.y);
+    }
+  }
+  assert.strictEqual(unbroken, 0);
+  assert.ok(g.crushedRocks >= 15, 'broyées : ' + g.crushedRocks);
+  assert.ok(topMax < 40, 'une roche est restée ' + topMax.toFixed(0) + ' s sous la croix');
+  assert.strictEqual(g.spawned, g.crushedRocks + g.rocks.length);                   // rien ne disparaît
 });

@@ -180,6 +180,34 @@
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[136, 580], [344, 545], [344, 640], [136, 640]]]   // bloc C : la pente vers les scies
+  }, {
+    /* Niveau 8 : le courant d'air. Les roches tombent dans le puits de gauche, un tapis les amène au pied du ventilateur (le courant les
+       fait monter doucement), la croix, qui remplit toute la largeur de la colonne, les renvoie à droite sur un toboggan jusqu'aux scies.
+       Roches, scies et boutons sont plus petits (rockK .82). */
+    id: 'courant-d-air', name: "Le courant d'air",
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 172, shelfR: 344, ledgeX: 262, floorY: 690, rockK: .82,
+      pipeX: 40, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 380, rollerR: 20, sawX: [282, 322], nipX: 302,     // les scies restent dans le couloir, sans toucher les murs
+      furnaceX: 260, furnaceW: 112, furnaceTop: 640, entryX: 270,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      belts: [{ x0: 16, x1: 94, y: 562, dir: 1, k: 'belt' }],
+      slopes: [{ x0: 172, y0: 244, x1: 260, y1: 322 }],
+      cross: { x: 133, y: 215, r: 39, w: .7, dir: 1 },                // remplit toute la largeur de la colonne (78) : aucun coin mort
+      fan: { x0: 94, x1: 172, y0: 238, y1: 562 },                      // la colonne d'air : les roches y montent doucement
+      btn: { ore: [158, 108], belt: [20, 574], fan: [96, 574], cross: [186, 376], slope: [184, 330], crush: [188, 424], robot: [268, 596] }, info: [26, 612]
+    },
+    cavity: [[16, 140], [64, 140], [64, 500], [94, 500], [94, 140], [344, 140], [344, 690], [260, 690], [260, 322], [172, 244], [172, 562], [16, 562]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [64, g.ceil, 94, 500],                                       // le mur mince entre le puits et la colonne d'air
+      [94, 562, 260, 780],                                         // sol de la colonne, bloc sous le toboggan et forge
+      [g.wallL, 574, 94, 780],                                     // bloc qui porte le tapis (dessus à y 562)
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[172, 244], [260, 322], [260, 562], [172, 562]]]   // bloc du toboggan
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
@@ -207,8 +235,8 @@
   /* ---------- Économie (formules pures, testées) ---------- */
   /* Un niveau = une partie complète : tout repart de zéro à chaque niveau, seules les technologies (payées en saphirs) restent.
      Les courbes viennent de la demande : coût ×1,16 par niveau d'amélioration, +5 % de vitesse, +20 % de valeur. */
-  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, cross: 15, crush: 18, robot: 25 };
-  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, cross: 1.16, crush: 1.16, robot: 1.16 };
+  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, fan: 15, cross: 15, crush: 18, robot: 25 };
+  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, crush: 1.16, robot: 1.16 };
   const PISTON_MAX = 30;                                           // au-delà, le déplacement n'accélère plus
   /* Chaque niveau a des roches plus précieuses : prix et objectif suivent la valeur moyenne d'une roche du niveau, sinon on achèterait tout en 2 minutes. */
   const levelMult = n => { const top = Math.min(9, n - 1); if (top === 0) return 1; let sum = 0; for (let i = 0; i < top; i++) sum += TIERS[i].v; return .55 * TIERS[top].v + .45 * sum / top; };
@@ -240,6 +268,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
   const beltSpeed = (L, t) => BELT_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
   const SLOPE_BASE = 62;                                             // px/s au niveau 1 du toboggan : il aide la roche à glisser, +5 % par niveau
+  const FAN_BASE = 30;                                                  // px/s : levitation douce, les roches flottent
+  const fanSpeed = (L, t) => FAN_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
   const slopeSpeed = (L, t) => SLOPE_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
   const crushDps = C => Math.pow(1.05, C - 1);
   const rockHp = t => 4 + .8 * t;
@@ -261,7 +291,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   function newState() {
-    return { v: 2, money: 0, stage: 1, progress: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, cross: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
+    return { v: 2, money: 0, stage: 1, progress: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
   }
   function sanitize(d) {
     const s = newState();
@@ -368,7 +398,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       Body.setAngle(body, rng() * 6.28);
       Body.setAngularVelocity(body, (rng() - .5) * .1);
       Composite.add(world, body);
-      const hp = rockHp(tier), rk = { body, tier, r, hp, hpMax: hp, shiny: !!shiny, dup: false, py: y };
+      const hp = rockHp(tier), v = Math.floor((((Math.sin(sim.spawned * 12.9898 + tier * 78.233) * 43758.5453) % 1) + 1) % 1 * 4), rk = { body, tier, r, hp, hpMax: hp, shiny: !!shiny, dup: false, py: y, v };
       sim.rocks.push(rk);
       sim.spawned++;
       return rk;
@@ -619,6 +649,18 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
           Body.setAngularVelocity(rock.body, rock.body.angularVelocity + ((dx > 0 ? 1 : -1) * (vpar + dv) / rock.r - rock.body.angularVelocity) * .2);
         }
       }
+      /* Ventilateur : dans la colonne d'air, une roche monte doucement ; tout en haut le courant la pousse de côté vers le toboggan. */
+      if (G.fan) {
+        const f = G.fan, GR = engine.gravity.y * engine.gravity.scale * (1000 / 60) * (1000 / 60);   // gravité par pas : il faut la compenser pour que la roche monte
+        const up = -fanSpeed(state.lv.fan, state.tech) / 60, T = up - 2 * GR;
+        for (const rock of sim.rocks) {
+          const p = rock.body.position, v = rock.body.velocity;
+          if (p.x < f.x0 || p.x > f.x1 || p.y < f.y0 - rock.r || p.y > f.y1) continue;
+          let vx = v.x * .93;
+          if (p.y < f.y0 + 55) vx += (.8 - vx) * .08;                    // sommet de la colonne : dérive vers la droite
+          Body.setVelocity(rock.body, { x: vx, y: p.y < f.y0 ? v.y : v.y + (T - v.y) * .5 });
+        }
+      }
       for (const rk of sim.rocks) rk.py = rk.body.position.y;
       Engine.update(engine, dt * 1000);
       if (sim.ring > 0) {                                               // portique x2 : une roche qui le traverse se dédouble
@@ -695,7 +737,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function enterStage() {
       state.done = false; state.progress = 0; state.earned = 0;
       state.money = state.tech.plan ? 25 : 0;
-      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, cross: 1, crush: 1, robot: 1 }; state.stock = 2;
+      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, crush: 1, robot: 1 }; state.stock = 2;
       for (const r of sim.rocks) Composite.remove(world, r.body);
       for (const x of sim.shards) Composite.remove(world, x.body);
       sim.rocks.length = 0; sim.shards.length = 0; sim.robots.length = 0; sim.bites.length = 0;
@@ -728,7 +770,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
-    beltSpeed, slopeSpeed, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
+    beltSpeed, slopeSpeed, fanSpeed, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;

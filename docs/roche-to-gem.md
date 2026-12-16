@@ -247,3 +247,13 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 ## 2.7.2 : croix et boutons
 - Niveaux 5, 6, 7 : sens des croix inversés (elles freinent les roches). Niveau 6 : la croix est entre le bout du muret et le mur (x 297, y 360). Boutons Croix des niveaux 5 et 6 collés au bout du muret.
 - Boutons d'amélioration : le prix est centré sous le nom, la pièce est à gauche du chiffre.
+
+## 2.8.0 : niveau 8 (ventilateur), variantes de minerai, nouvelle fée
+- Niveau 8 « Le courant d'air » (`courant-d-air`) : puits de gauche, tapis vers le pied de la colonne, **ventilateur** (nouvelle machine `fan`,
+  +5 %/niveau, base 30 px/s : la vitesse visée compense la gravité du moteur, sinon les roches retombent), croix qui couvre toute la colonne
+  (sens horaire), toboggan coupé au ras des murs, scies un peu plus bas et plus petites (r 20), forge courte (`furnaceW`). Roches à 82 %.
+- `G.furnaceW` (facultatif) : longueur de la forge ; sinon elle va jusqu'au mur.
+- Décor : la mousse est dessinée seulement sur les murs (clip evenodd) et jamais sous un toboggan ; les toboggans sont coupés net aux deux bouts.
+- Minerais : 4 variantes par palier (`img/roche-to-gem/variantes.webp`, 4 colonnes x 10 lignes, 112 px), une par roche (champ `v`, tiré
+  d'un hachage du numéro de roche, pas du générateur aléatoire). Fée du bonus : `img/roche-to-gem/fee.webp`. Les deux viennent des planches
+  générées par l'utilisateur (`croquy/assets-packs`, dossier `croquy-generes/`), reconstruites par `tools/build-roche-to-gem-variantes.py`.

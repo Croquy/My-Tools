@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.7.2';
+const VERSION = '2.8.0';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -52,6 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .upg:active{translate:0 2px;box-shadow:0 1px 0 rgba(90,45,82,.55),0 2px 3px rgba(90,45,82,.25),inset 0 -2px 0 rgba(60,30,90,.18)}
 .upg .nm{font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 2px 2px rgba(60,20,70,.5)}
 .upg[data-k=slope] .nm{font-size:9px;letter-spacing:-.2px}
+.upg[data-k=fan] .nm{font-size:8.2px;letter-spacing:-.3px}
 .upg .pr{display:flex;align-items:center;gap:2px;font-weight:900;font-size:15px;margin-top:1px;color:#fff;text-shadow:0 2px 2px rgba(60,20,70,.55)}
 .upg .pr{position:relative;justify-content:center}
 .upg .pr .sp{--s:15px;position:absolute;right:100%;margin-right:2px;top:50%;translate:0 -50%}
@@ -115,6 +116,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <button class="upg" data-k="belt2" style="left:22px;top:448px;display:none"><span class="nm">Tapis</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="cross" style="left:22px;top:484px;display:none"><span class="nm">Croix</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="slope" style="left:22px;top:484px;display:none"><span class="nm">Toboggan</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
+  <button class="upg" data-k="fan" style="left:92px;top:574px;display:none"><span class="nm">Ventilateur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="crush" style="left:170px;top:412px"><span class="nm">Broyeur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">18</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="robot" style="left:262px;top:598px"><span class="nm">Robots</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">25</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="visitor" id="visitor" aria-label="Bonus"></button>
@@ -163,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.7.2"></script>
+<script src="roche-to-gem.js?v=2.8.0"></script>
 <script>
 (function () {
 'use strict';
@@ -188,6 +190,10 @@ atlas.onload = function () {
   buildBg();
 };
 atlas.src = ATLAS.src;
+/* Quatre variantes par minerai (une au hasard par roche) et la fée du bonus : images faites pour le jeu, tirées de croquy/assets-packs/croquy-generes. */
+const VAR = { src: 'img/roche-to-gem/variantes.webp?v=2', cell: 112 };
+const varImg = new Image(); let varOk = false; varImg.onload = () => { varOk = true; }; varImg.src = VAR.src;
+const feeImg = new Image(); let feeOk = false; feeImg.onload = () => { feeOk = true; }; feeImg.src = 'img/roche-to-gem/fee.webp?v=1';
 
 /* ---------- Mise à l'échelle ---------- */
 const wrap = document.getElementById('wrap'), stage = document.getElementById('stage'), cv = document.getElementById('cv');
@@ -280,8 +286,10 @@ function buildBg() {
   const P = cavityPoly(); const path = () => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
   // bordure de mousse menthe : petites bosses du côté mur, le long de tout le contour
   const mr = lcg(21);
+  c.save(); c.beginPath(); c.rect(-50, -50, W + 100, H + 100); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.clip('evenodd');   // la mousse reste sur le mur : rien ne dépasse dans le puits (bout des murs minces)
   for (let i = 0; i < P.length; i++) {
     const p0 = P[i], p1 = P[(i + 1) % P.length], dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy), nx = dy / len, ny = -dx / len;
+    if ((G.slopes || []).some(q => (q.x0 === p0[0] && q.y0 === p0[1] && q.x1 === p1[0] && q.y1 === p1[1]) || (q.x1 === p0[0] && q.y1 === p0[1] && q.x0 === p1[0] && q.y0 === p1[1]))) continue;   // sous un toboggan : pas de mousse
     for (let d = 0; d < len; d += 5.5) {
       const ox = p0[0] + dx / len * d, oy = p0[1] + dy / len * d, r = 3.2 + mr() * 2.8, off = r * .85 + mr() * 1.2;   // centre assez loin du bord pour que la bosse reste hors du puits
       
@@ -294,6 +302,7 @@ function buildBg() {
       c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.arc(ox + nx * off - 1, oy + ny * off - 1.3, r * .4, 0, 6.3); c.fill();
     }
   }
+  c.restore();
   // fleurs et champignons posés sur la mousse : bord haut (à gauche du tuyau) et sol
   const PETAL = ['#ffb7d5', '#ffffff', '#ffe08a', '#d9c6ff', '#ffb3a1'];
   [[30, 166, 'f', 0], [52, 167, 'm', 13], [76, 166, 'f', 1], [100, 167, 'm', 10], [124, 166, 'f', 2], [330, 166, 'f', 3]].map(d => [d[0], d[1] + G.ceil - 170, d[2], d[3]]).forEach(d => d[2] === 'f' ? flower(c, d[0], d[1], 5.2, PETAL[d[3]], '#ffcf5a') : mushroom(c, d[0], d[1], d[3], d[0] > 80 ? '#ffb3a1' : '#ff9db8'));
@@ -341,9 +350,10 @@ function gem(x, y, s, col) {                   // éclat de gemme à facettes
 /* Taille du dessin de chaque roche par rapport à sa forme de collision : mesurée sur la planche (rayon visible à 95 %), pour que l'image
    ne dépasse plus du corps physique (avant : 40 % de plus, d'où des roches qui « rentraient dans le décor »). */
 const ROCK_K = [1.12, .98, .92, .9, .89, 1, .99, .95, .88, .85];
-function rockSprite(tier, x, y, size, ang) {
+function rockSprite(tier, x, y, size, ang, v) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  if (atlasOk) ctx.drawImage(atlas, (tier % 5) * ATLAS.cell, Math.floor(tier / 5) * ATLAS.cell, ATLAS.cell, ATLAS.cell, -size / 2, -size / 2, size, size);
+  if (varOk && v !== undefined) ctx.drawImage(varImg, v * VAR.cell, tier * VAR.cell, VAR.cell, VAR.cell, -size / 2, -size / 2, size, size);
+  else if (atlasOk) ctx.drawImage(atlas, (tier % 5) * ATLAS.cell, Math.floor(tier / 5) * ATLAS.cell, ATLAS.cell, ATLAS.cell, -size / 2, -size / 2, size, size);
   else { ctx.fillStyle = TIERS[tier].gem; ctx.beginPath(); ctx.arc(0, 0, size * .4, 0, 6.3); ctx.fill(); }
   ctx.restore();
 }
@@ -437,13 +447,48 @@ function drawSlopes() {
   if (!G.slopes) return;
   for (const q of G.slopes) {
     const dx = q.x1 - q.x0, dy = q.y1 - q.y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, sg = ny > 0 ? 1 : -1;   // normale vers l'intérieur du bloc
-    ctx.save(); ctx.lineCap = 'round';
+    ctx.save(); ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.rect(Math.min(q.x0, q.x1), 0, Math.abs(dx), H); ctx.clip();               // coupé net au ras des murs, aux deux bouts
     const ox = nx * sg * 5, oy = ny * sg * 5;
     ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(q.x0 + ox, q.y0 + oy); ctx.lineTo(q.x1 + ox, q.y1 + oy); ctx.stroke();
     ctx.strokeStyle = VIO[1]; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(q.x0 + ox, q.y0 + oy); ctx.lineTo(q.x1 + ox, q.y1 + oy); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x0 + ox * .35, q.y0 + oy * .35); ctx.lineTo(q.x1 + ox * .35, q.y1 + oy * .35); ctx.stroke();
     ctx.restore();
   }
+}
+/* Ventilateur : grille turquoise au pied de la colonne, rubans d'air qui montent à la vitesse réelle, petites étoiles dans le courant. */
+function drawFan(t) {
+  if (!G.fan) return;
+  const f = G.fan, w = f.x1 - f.x0, sp = RTG.fanSpeed(S.lv.fan, S.tech), hy = f.y1 - 20;
+  ctx.save();
+  // le courant : voile turquoise très doux, plus dense près de la bouche
+  const col = ctx.createLinearGradient(0, f.y0, 0, hy); col.addColorStop(0, 'rgba(170,240,230,0)'); col.addColorStop(1, 'rgba(170,240,230,.32)');
+  ctx.fillStyle = col; ctx.fillRect(f.x0 + 6, f.y0, w - 12, hy - f.y0);
+  // bulles d'air et petites étoiles qui montent à la vitesse du courant
+  for (let i = 0; i < 9; i++) {
+    const ph = ((t * sp / (hy - f.y0)) + i * .111) % 1, y = hy - ph * (hy - f.y0), x = f.x0 + w * (.18 + .64 * ((i * .37) % 1)) + Math.sin(t * 2 + i) * 4;
+    const a = Math.sin(ph * Math.PI) * .8;
+    ctx.globalAlpha = a;
+    if (i % 3) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; disc(x, y, 2 + (i % 2) * 1.2); ctx.stroke(); }
+    else { ctx.fillStyle = '#fff6c8'; star(x, y, 3); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  // la bouche : coffre d'argent arrondi, façade violette, quatre fentes où l'on voit tourner les pales
+  const bx = f.x0 + 5, bw = w - 10, by = hy, bh = 20;
+  ctx.fillStyle = vgrad(0, by, 0, by + bh, '#a98be6', '#7a55c4', '#53348f'); rrect(bx, by, bw, bh, 7); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = vgrad(0, by - 3, 0, by + 4, SIL[0], SIL[1], SIL[2]); rrect(bx - 2, by - 3, bw + 4, 7, 3.5); ctx.fill(); ctx.lineWidth = 1.6; ctx.stroke();   // grille du dessus
+  const n = 4, sw = (bw - 16) / n;
+  for (let i = 0; i < n; i++) {
+    const sx = bx + 8 + i * sw + 2, sy = by + 7, ww = sw - 4, hh = 9;
+    ctx.save(); rrect(sx, sy, ww, hh, 3); ctx.clip();
+    ctx.fillStyle = '#2a1a4a'; ctx.fillRect(sx, sy, ww, hh);
+    const off = (t * (4 + sp / 8) * ww + i * 7) % (ww * 2);                                                       // pale qui passe derrière la fente
+    ctx.fillStyle = 'rgba(200,250,240,.85)'; ctx.fillRect(sx - ww + off, sy, ww * .55, hh);
+    ctx.restore();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = INK; rrect(sx, sy, ww, hh, 3); ctx.stroke();
+  }
+  ctx.fillStyle = '#fff3a8'; star(bx + bw / 2, by + bh - 1, 3.2); ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
 }
 /* Croix tournante : deux barres violettes aux bouts d'argent, moyeu doré avec une étoile. */
 function drawCross() {
@@ -495,7 +540,7 @@ function drawRocks(t) {
     const p = r.body.position, dmg = 1 - r.hp / r.hpMax;
     let jx = 0, jy = 0;
     if (dmg > 0 && p.y > G.crushY - 62) { jx = Math.sin(t * 90 + r.body.id) * dmg * 1.6; jy = Math.cos(t * 77) * dmg * 1.2; }
-    rockSprite(r.tier, p.x + jx, p.y + jy, r.r * 2 * ROCK_K[r.tier], r.body.angle);
+    rockSprite(r.tier, p.x + jx, p.y + jy, r.r * 2 * ROCK_K[r.tier], r.body.angle, r.v);
     if (r.shiny) {                                                          // brillante : halo et étincelles, vaut 3 fois plus
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const hg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, r.r * 1.9);
       hg.addColorStop(0, 'rgba(255,245,200,.6)'); hg.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = hg; ctx.fillRect(p.x - r.r * 2, p.y - r.r * 2, r.r * 4, r.r * 4); ctx.restore();
@@ -630,7 +675,7 @@ function drawRobots(t) {
   }
 }
 function drawFurnace(t) {
-  const fL = G.fdir > 0 ? G.furnaceX : G.wallL, fR = G.fdir > 0 ? G.wallR : G.furnaceX;
+  const fL = G.fdir > 0 ? G.furnaceX : (G.furnaceW ? G.furnaceX - G.furnaceW : G.wallL), fR = G.fdir > 0 ? (G.furnaceW ? G.furnaceX + G.furnaceW : G.wallR) : G.furnaceX;   // furnaceW : forge plus courte
   const x0 = fL, y0 = G.furnaceTop, w = fR - x0, h = G.floorY - y0;
   ctx.save(); if (G.fdir < 0) { ctx.translate(fL + fR, 0); ctx.scale(-1, 1); }       // niveau 2 : la forme est la même, en miroir
   // porte féerique : petite maison de pierre violette, corniche d'argent, arche éclairée où les robots entrent par la gauche
@@ -682,15 +727,8 @@ function drawVisitor(t) {
   ctx.fillStyle = hg; ctx.fillRect(-40, -40, 80, 80); ctx.globalCompositeOperation = 'source-over';
   ctx.lineJoin = 'round'; ctx.lineWidth = 1.8; ctx.strokeStyle = INK;
   if (v.kind === 'fairy') {
-    const fl = Math.sin(t * 30) * .5 + .5;                                       // battement d'ailes
-    ctx.fillStyle = 'rgba(190,235,255,.85)';
-    for (const sx of [-1, 1]) { ctx.save(); ctx.scale(sx, 1); ctx.rotate(-.5 - fl * .35); ctx.beginPath(); ctx.ellipse(8, -4, 11 - fl * 3, 5.5, 0, 0, 6.3); ctx.fill(); ctx.stroke(); ctx.restore(); }
-    ctx.fillStyle = '#9fe6c8'; ctx.beginPath(); ctx.moveTo(-5.5, 2); ctx.lineTo(5.5, 2); ctx.lineTo(8, 14); ctx.lineTo(-8, 14); ctx.closePath(); ctx.fill(); ctx.stroke();   // robe
-    ctx.fillStyle = '#ffe0cf'; disc(0, -5, 8); ctx.fill(); ctx.stroke();                                          // tête
-    ctx.fillStyle = '#ffd36b'; ctx.beginPath(); ctx.arc(0, -8, 8.6, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();   // cheveux dorés
-    ctx.fillStyle = INK; disc(-3, -4.5, 1.2); ctx.fill(); disc(3, -4.5, 1.2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,120,160,.6)'; disc(-5, -2.2, 1.7); ctx.fill(); disc(5, -2.2, 1.7); ctx.fill();
-    ctx.fillStyle = '#fff3a8'; star(0, -17, 4); ctx.lineWidth = 1.2; ctx.stroke();                                    // petite étoile
+    const fl = Math.sin(t * 14) * .5 + .5, bob = Math.sin(t * 5) * .06;          // battement : l'image se pince un peu, comme des ailes qui battent
+    if (feeOk) { ctx.rotate(bob); ctx.scale(.94 + fl * .1, 1); const h = 58, w = h * feeImg.width / feeImg.height; ctx.drawImage(feeImg, -w / 2, -h * .56, w, h); }
     if (Math.random() < .5) sparkle(q.x - 6, q.y + 8, '#ffe9a8', { vx: -30 - Math.random() * 30, vy: 10 + Math.random() * 30, life: .5 });
   } else {
     const sq = q.hop < .05 ? 1 + (.05 - q.hop) * 5 : 1, st = 1 / sq;                                               // s'écrase au sol, s'étire en l'air
@@ -799,7 +837,7 @@ function placeLayout() {
   const r3 = $('row3'); r3.style.left = G.pipeX < 180 ? 'auto' : '8px'; r3.style.right = G.pipeX < 180 ? '8px' : 'auto';   // pièces, saphirs et technologies passent du côté opposé au tuyau
   if (buttons.ore) { buttons.ore.el.style.left = (G.pipeX - 29.5) + 'px'; buttons.ore.el.style.top = (G.ceil - 33) + 'px'; }      // le bouton Minerai est posé sur le tuyau
   if (buttons.robot) {                                                                  // le bouton Robots est centré sur le corps de la forge (hors de la porte)
-    const fL = G.fdir > 0 ? G.furnaceX : G.wallL, fR = G.fdir > 0 ? G.wallR : G.furnaceX;
+    const fL = G.fdir > 0 ? G.furnaceX : (G.furnaceW ? G.furnaceX - G.furnaceW : G.wallL), fR = G.fdir > 0 ? (G.furnaceW ? G.furnaceX + G.furnaceW : G.wallR) : G.furnaceX;   // furnaceW : forge plus courte
     const bL = G.fdir > 0 ? fL + 32 : fL, bR = G.fdir > 0 ? fR : fR - 32;
     buttons.robot.el.style.left = ((bL + bR) / 2 - 29.5) + 'px'; buttons.robot.el.style.top = ((G.furnaceTop + 9 + G.floorY) / 2 - 15) + 'px';
   }
@@ -914,7 +952,7 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawPiston(); drawBelts(time); drawCross(); drawCrusherBack(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
+  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawCrusherBack(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
   ctx.restore();
   updateUi();
   requestAnimationFrame(frame);
