@@ -278,6 +278,9 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   g.state.done = true; g.nextLevel();                          // niveau 6 : croix + tapis en miroir
   assert.strictEqual(g.level.id, 'croix-et-tapis'); assert.strictEqual(R.G.hasPiston, false); assert.strictEqual(R.G.cross.dir, -1); assert.strictEqual(R.G.belts.length, 1);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 7 : le circuit (piston, croix-porte, tapis, pente, scies)
+  assert.strictEqual(g.level.id, 'circuit'); assert.strictEqual(R.G.floorY, 690); assert.ok(R.G.cross && R.G.belts.length === 1 && R.G.hasPiston);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder
   assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.cross, undefined);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
@@ -380,4 +383,35 @@ test('niveau 3 : piston à course courte en haut, tapis en bas, scies à droite 
 test('tapis : la vitesse suit le niveau de la machine Tapis (+5 % par niveau)', () => {
   assert.ok(Math.abs(R.beltSpeed(1) - 36) < 1e-9); assert.ok(Math.abs(R.beltSpeed(2) / R.beltSpeed(1) - 1.05) < 1e-9);
   assert.ok(R.beltSpeed(1, { piston: true }) > R.beltSpeed(1, {}));
+});
+
+test('niveau 7 : circuit obligatoire, rien ne tombe sans broyage, la croix laisse passer, aucune roche ne reste bloquée au-dessus', () => {
+  const g = R.createGame({ rng: rng(77), state: { v: 2, stage: 7, stock: 5 } }); g.press();
+  let unbroken = 0; const since = new Map(); let longest = 0;
+  for (let i = 0; i < 150 * 60; i++) {
+    g.step(1 / 60); g.state.done = false; g.events.length = 0;
+    for (const k of g.rocks) { const y = k.body.position.y; if (y > R.G.crushY + R.G.rollerR + 8 && y < R.G.floorY - 6) unbroken++; }
+    if (i % 60 === 0) for (const k of g.rocks) {                      // une roche qui reste plus de 40 s dans le puits de la croix est coincée
+      const p = k.body.position, inCol = p.x < 136 && p.y > 150 && p.y < 330;
+      if (!inCol) since.delete(k.body.id); else if (!since.has(k.body.id)) since.set(k.body.id, i); else longest = Math.max(longest, (i - since.get(k.body.id)) / 60);
+    }
+  }
+  assert.strictEqual(unbroken, 0, 'roches passées sans broyage');
+  assert.ok(g.crushedRocks >= 5, 'broyées ' + g.crushedRocks);
+  assert.ok(longest < 40, 'une roche est restée ' + longest + ' s au-dessus de la croix');
+  assert.strictEqual(g.spawned, g.crushedRocks + g.rocks.length, 'une roche a disparu');
+  assert.ok(Math.abs(g.crossAng) > 3, 'la croix ne tourne pas');
+});
+
+test('menu test : saut de niveau, argent illimité, réserve pleine, ni objectif ni saphirs', () => {
+  const g = R.createGame({ rng: rng(5) });
+  g.gotoStage(5);
+  assert.strictEqual(g.state.stage, 5); assert.strictEqual(g.level.id, 'croix-et-piston'); assert.ok(g.test);
+  assert.ok(g.state.money >= 1e8);
+  for (let i = 0; i < 20; i++) g.buy('crush');
+  assert.strictEqual(g.state.lv.crush, 21); assert.ok(g.state.money > 1e8, 'argent illimité');
+  g.press(); for (let i = 0; i < 60 * 30; i++) g.step(1 / 60);
+  assert.strictEqual(g.state.progress, 0); assert.strictEqual(g.state.done, false); assert.strictEqual(g.state.gems, 0);
+  assert.ok(g.state.stock >= R.pipeCap(1, {}), 'la réserve est toujours pleine');
+  g.gotoStage(1); assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(g.state.lv.crush, 1);   // un saut remet tout à zéro
 });

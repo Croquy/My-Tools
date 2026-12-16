@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.5.0';
+const VERSION = '2.6.0';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -35,15 +35,18 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .sp{display:inline-block;flex:none;--s:20px;width:var(--s);height:var(--s);background:url(img/roche-to-gem/icones.webp?v=3) no-repeat;background-size:calc(var(--s)*3) calc(var(--s)*3);background-position:calc(var(--s)*var(--c)*-1) calc(var(--s)*var(--r)*-1)}
 .sap{display:inline-block;flex:none;--s:22px;width:var(--s);height:var(--s);background:url(img/roche-to-gem/planche.webp?v=2.0.0) no-repeat;background-size:calc(var(--s)*5.714) calc(var(--s)*3.143);background-position:calc(var(--s)*-2.2857) calc(var(--s)*-2);filter:drop-shadow(0 0 3px rgba(120,190,255,.95));animation:tw 2.6s ease-in-out infinite}
 @keyframes tw{50%{filter:drop-shadow(0 0 7px rgba(170,225,255,1)) brightness(1.25)}}
-.hud .gems{position:absolute;right:8px;top:46px;min-width:60px;height:28px;padding:0 9px 0 5px;border-radius:14px;background:linear-gradient(#f2f8ff,#cfe3ff);border:3px solid #fff;box-shadow:0 3px 0 rgba(40,80,150,.4);display:flex;align-items:center;justify-content:flex-end;gap:4px;font-weight:900;font-size:15px;color:#27508f}
-.hud button.sq{position:absolute;left:8px;width:34px;height:34px;border-radius:12px;background:linear-gradient(#ffc2cf,#ff8aa3 52%,#ff6f90);border:3px solid #fff;box-shadow:0 3px 0 rgba(90,45,82,.5);display:flex;align-items:center;justify-content:center;color:#fff}
+/* en-tête condensé : rangée 1 = recharger, niveau, réglages ; rangée 2 = avancée ; rangée 3 = pièces, saphirs, technologies */
+.hud .row3{position:absolute;left:8px;top:68px;display:flex;align-items:center;gap:7px}
+.hud .gems{min-width:60px;height:28px;padding:0 9px 0 5px;border-radius:14px;background:linear-gradient(#f2f8ff,#cfe3ff);border:3px solid #fff;box-shadow:0 3px 0 rgba(40,80,150,.4);display:flex;align-items:center;justify-content:flex-end;gap:4px;font-weight:900;font-size:14px;color:#27508f}
+.hud button.sq{position:absolute;top:4px;width:32px;height:32px;border-radius:11px;background:linear-gradient(#ffc2cf,#ff8aa3 52%,#ff6f90);border:3px solid #fff;box-shadow:0 3px 0 rgba(90,45,82,.5);display:flex;align-items:center;justify-content:center;color:#fff}
+.hud button.sq.l{left:8px}.hud button.sq.r{right:8px}.hud .row3 button.sq{position:static;width:30px;height:28px;border-radius:10px;background:linear-gradient(#cdbdf5,#9a86d8)}
 .hud button.sq:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(90,45,82,.5)}
 .hud button.sq svg{width:19px;height:19px;display:block}
-.hud .title{position:absolute;left:60px;right:60px;top:6px;text-align:center;font-size:28px;font-weight:900;letter-spacing:.3px;color:#fff}
-.hud .bar{position:absolute;left:62px;right:72px;top:46px;height:24px;border-radius:12px;background:rgba(255,255,255,.55);border:3px solid #fff;box-shadow:0 3px 0 rgba(90,45,82,.4);overflow:hidden}
+.hud .title{position:absolute;left:48px;right:48px;top:3px;text-align:center;font-size:25px;font-weight:900;letter-spacing:.3px;color:#fff}
+.hud .bar{position:absolute;left:8px;right:8px;top:40px;height:22px;border-radius:11px;background:rgba(255,255,255,.55);border:3px solid #fff;box-shadow:0 3px 0 rgba(90,45,82,.4);overflow:hidden}
 .hud .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#a8f7d3,#46d69c 55%,#2bb987);border-radius:10px}
 .hud .bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff}
-.hud .money{position:absolute;right:8px;top:8px;min-width:84px;height:34px;padding:0 10px 0 6px;border-radius:17px;background:linear-gradient(#fffaf0,#ffe9b8);border:3px solid #fff;box-shadow:0 3px 0 rgba(150,95,20,.45);display:flex;align-items:center;justify-content:flex-end;gap:5px;font-weight:900;font-size:17px;color:#7a4a12}
+.hud .money{min-width:92px;height:28px;padding:0 10px 0 5px;border-radius:14px;background:linear-gradient(#fffaf0,#ffe9b8);border:3px solid #fff;box-shadow:0 3px 0 rgba(150,95,20,.45);display:flex;align-items:center;justify-content:flex-end;gap:5px;font-weight:900;font-size:15px;color:#7a4a12}
 /* petits boutons d'amélioration, posés sur les machines : bombés, bordure blanche, pastel vif */
 .upg{position:absolute;width:76px;height:38px;border-radius:15px;border:3px solid #fff;background:linear-gradient(#e6dcfb 0%,#bfaef0 48%,#a08ce0 52%,#8c78cf 100%);box-shadow:0 3px 0 rgba(90,45,82,.55),0 7px 8px rgba(90,45,82,.22),inset 0 -2px 0 rgba(60,30,90,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:6px;gap:0;line-height:1;transition:translate .08s,filter .15s;scale:.78;transform-origin:0 0}
 .upg:active{translate:0 2px;box-shadow:0 1px 0 rgba(90,45,82,.55),0 2px 3px rgba(90,45,82,.25),inset 0 -2px 0 rgba(60,30,90,.18)}
@@ -87,6 +90,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .tech button:disabled{filter:grayscale(.7);opacity:.6}
 .tech.got{background:#e7fbf1;border-color:#a8e6cf}.tech.got span{font-weight:900;color:#1c8f66;font-size:12px}
 .gain{display:flex;align-items:center;justify-content:center;gap:6px;font-size:22px;font-weight:900;color:#27508f;margin:8px 0}.gain .sap{--s:34px}
+.lvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.card .lvgrid button{margin-top:0;padding:9px 0;font-size:13px}.card .lvgrid button.cur{background:linear-gradient(#ffeeb0,#ffc94d);color:#7a4a12}
+.testbar{display:none;position:absolute;left:6px;bottom:3px;padding:1px 9px;border-radius:7px;text-align:center;font-weight:900;font-size:9px;letter-spacing:.4px;color:#fff;background:repeating-linear-gradient(-45deg,#e0102a 0 8px,#d9a800 8px 16px);text-shadow:0 1px 2px #000;z-index:30;pointer-events:none}body.test .testbar{display:block}
 .card button.main{background:linear-gradient(#a8f7d3,#2bb987)}
 </style>
 </head>
@@ -95,13 +100,15 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
  <div class="stage" id="stage">
   <canvas id="cv"></canvas>
   <div class="hud">
-    <button class="sq" id="bRefresh" style="top:8px" aria-label="Recharger le jeu"><i data-ic="arrow-clockwise"></i></button>
-    <button class="sq" id="bSet" style="top:46px" aria-label="Réglages"><i data-ic="gear-six"></i></button>
-    <button class="sq" id="bTech" style="top:84px" aria-label="Technologies"><i data-ic="star"></i></button>
+    <button class="sq l" id="bRefresh" aria-label="Recharger le jeu"><i data-ic="arrow-clockwise"></i></button>
+    <button class="sq r" id="bSet" aria-label="Réglages"><i data-ic="gear-six"></i></button>
     <div class="title stroke" id="title">Niveau 1</div>
     <div class="bar"><i id="barFill"></i><b class="stroke" id="barTxt">0/25</b></div>
-    <div class="money"><i class="sp" style="--c:0;--r:0;--s:24px"></i><span id="money">0</span></div>
-    <div class="gems"><i class="sap"></i><span id="gems">0</span></div>
+    <div class="row3" id="row3">
+      <div class="money"><i class="sp" style="--c:0;--r:0;--s:22px"></i><span id="money">0</span></div>
+      <div class="gems"><i class="sap" style="--s:20px"></i><span id="gems">0</span></div>
+      <button class="sq" id="bTech" aria-label="Technologies"><i data-ic="star"></i></button>
+    </div>
   </div>
   <button class="upg" data-k="ore" style="left:160px;top:136px"><span class="ico"><i class="sp" style="--c:2;--r:0"></i></span><span class="nm">Minerai</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">20</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="piston" style="left:270px;top:308px"><span class="ico"><i class="sp" style="--c:0;--r:1"></i></span><span class="nm">Piston</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
@@ -131,12 +138,23 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <button class="main" id="tClose">Retour</button>
     </div>
   </div>
+  <div class="modal" id="mTest">
+    <div class="card">
+      <h2>Menu test</h2>
+      <p>Saute à un niveau avec de l'argent illimité et la réserve toujours pleine, pour traquer les roches coincées. Rien n'est sauvegardé : en sortant, ta vraie partie revient.</p>
+      <div class="lvgrid" id="tLvls"></div>
+      <button class="danger" id="tQuit">Quitter le mode test</button>
+      <button class="main" id="tBack">Retour</button>
+    </div>
+  </div>
+  <div class="testbar" id="testbar">MODE TEST : rien n'est sauvegardé</div>
   <div class="modal" id="modal">
     <div class="card">
       <h2>Roche to Gem</h2>
       <p id="mVer"></p>
       <p>Les roches tombent, le piston les pousse, le broyeur les transforme en gemmes, les robots les portent à la fonderie.</p>
       <button id="mSound">Son : activé</button>
+      <button id="mTestOpen">Menu test (bugs)</button>
       <button class="main" id="mClose">Retour au jeu</button>
       <button class="danger" id="mReset">Tout effacer et recommencer</button>
     </div>
@@ -145,7 +163,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.5.0"></script>
+<script src="roche-to-gem.js?v=2.6.0"></script>
 <script>
 (function () {
 'use strict';
@@ -157,7 +175,7 @@ let resetting = false;
 function loadState() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 const game = RTG.createGame({ state: loadState() });
 const S = game.state;
-function save() { if (resetting) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { if (resetting || game.test) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 window.save = save;                       // pwa.js l'appelle avant un rechargement
 setInterval(save, 5000);
 
@@ -194,6 +212,7 @@ addEventListener('DOMContentLoaded', () => requestAnimationFrame(fit));
    Tout est dessiné une fois par taille d'écran (le fond ne bouge pas) ; la poussière de fée, elle, est animée (drawDust). */
 function lcg(seed) { let v = seed >>> 0; return () => (v = (Math.imul(v, 1664525) + 1013904223) >>> 0) / 4294967296; }
 const PLUM = '#5a2d52';
+let TEST = false;                                  // mode test (menu des bugs) : fond rouge, rien n'est sauvegardé
 function flower(c, x, y, r, petal, centre) {
   c.strokeStyle = '#7fcfae'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - r * 1.1); c.stroke();
   const fy = y - r * 1.5;
@@ -251,11 +270,11 @@ function buildBg() {
   c.fillStyle = lg; c.fillRect(0, 0, W, H);
   // puits : dégradé crème chaud vers lavande très pâle
   c.save(); c.beginPath(); cavityPoly().forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.clip();
-  const cg = c.createLinearGradient(0, 170, 0, 650); cg.addColorStop(0, '#FFF8F0'); cg.addColorStop(1, '#F3E8FF');
+  const cg = c.createLinearGradient(0, G.ceil, 0, G.floorY); cg.addColorStop(0, TEST ? '#ff3b30' : '#FFF8F0'); cg.addColorStop(1, TEST ? '#ff0a0a' : '#F3E8FF');   // mode test : rouge pétant, pour ne jamais le prendre pour le vrai jeu
   c.fillStyle = cg; c.fillRect(0, 0, W, H);
-  const gl = c.createRadialGradient(250, 150, 5, 250, 220, 230); gl.addColorStop(0, 'rgba(255,236,170,.5)'); gl.addColorStop(1, 'rgba(255,236,170,0)');
+  const gl = c.createRadialGradient(G.pipeX, G.ceil - 20, 5, G.pipeX, G.ceil + 50, 230); gl.addColorStop(0, 'rgba(255,236,170,.5)'); gl.addColorStop(1, 'rgba(255,236,170,0)');
   c.fillStyle = gl; c.fillRect(0, 0, W, H);
-  crystalBg(c, 46, 292, 20, '#cdb8ff'); crystalBg(c, 308, 236, 16, '#ffc2dd'); crystalBg(c, 122, 548, 18, '#a8e6cf'); crystalBg(c, 38, 628, 15, '#ffd9a8'); crystalBg(c, 70, 410, 12, '#d9c6ff');
+  [[46, 292, 20, '#cdb8ff'], [308, 236, 16, '#ffc2dd'], [122, 548, 18, '#a8e6cf'], [38, 628, 15, '#ffd9a8'], [70, 410, 12, '#d9c6ff']].concat(G.crys || []).forEach(q => crystalBg(c, q[0], q[1], q[2], q[3]));
   c.restore();
   // ombre intérieure douce, trait de contour plum
   const P = cavityPoly(); const path = () => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
@@ -277,22 +296,22 @@ function buildBg() {
   }
   // fleurs et champignons posés sur la mousse : bord haut (à gauche du tuyau) et sol
   const PETAL = ['#ffb7d5', '#ffffff', '#ffe08a', '#d9c6ff', '#ffb3a1'];
-  [[30, 166, 'f', 0], [52, 167, 'm', 13], [76, 166, 'f', 1], [100, 167, 'm', 10], [124, 166, 'f', 2], [330, 166, 'f', 3]].forEach(d => d[2] === 'f' ? flower(c, d[0], d[1], 5.2, PETAL[d[3]], '#ffcf5a') : mushroom(c, d[0], d[1], d[3], d[0] > 80 ? '#ffb3a1' : '#ff9db8'));
-  [[28, 653, 'm', 12], [66, 652, 'f', 4], [96, 654, 'm', 9], [214, 652, 'f', 0], [196, 654, 'm', 10], [330, 653, 'f', 3], [20, 168, 'f', 4]].forEach(d => d[2] === 'f' ? flower(c, d[0], d[1], 4.6, PETAL[d[3]], '#ffcf5a') : mushroom(c, d[0], d[1], d[3], d[3] > 9.5 ? '#c9b3ff' : '#ff9db8'));
+  [[30, 166, 'f', 0], [52, 167, 'm', 13], [76, 166, 'f', 1], [100, 167, 'm', 10], [124, 166, 'f', 2], [330, 166, 'f', 3]].map(d => [d[0], d[1] + G.ceil - 170, d[2], d[3]]).forEach(d => d[2] === 'f' ? flower(c, d[0], d[1], 5.2, PETAL[d[3]], '#ffcf5a') : mushroom(c, d[0], d[1], d[3], d[0] > 80 ? '#ffb3a1' : '#ff9db8'));
+  [[28, 653, 'm', 12], [66, 652, 'f', 4], [96, 654, 'm', 9], [214, 652, 'f', 0], [196, 654, 'm', 10], [330, 653, 'f', 3], [20, 168, 'f', 4]].map(d => [d[0], d[1] + (d[1] > 400 ? G.floorY - 650 : G.ceil - 170), d[2], d[3]]).filter(d => G.floorY === 650 || inCavity(d[0], d[1] - 6)).forEach(d => d[2] === 'f' ? flower(c, d[0], d[1], 4.6, PETAL[d[3]], '#ffcf5a') : mushroom(c, d[0], d[1], d[3], d[3] > 9.5 ? '#c9b3ff' : '#ff9db8'));
 }
 
 /* Poussière de fée : petits points dorés qui flottent doucement dans le puits (cheap : une pastille de halo pré-dessinée) */
 const dust = [];
 const dustSprite = (() => { const k = document.createElement('canvas'); k.width = k.height = 24; const g = k.getContext('2d'), r = g.createRadialGradient(12, 12, 0, 12, 12, 12); r.addColorStop(0, 'rgba(255,247,200,1)'); r.addColorStop(.35, 'rgba(255,214,100,.7)'); r.addColorStop(1, 'rgba(255,214,100,0)'); g.fillStyle = r; g.fillRect(0, 0, 24, 24); return k; })();
 function dustSpawn(d, anywhere) {
-  for (let tries = 0; tries < 20; tries++) { const x = 20 + Math.random() * 320, y = anywhere ? 175 + Math.random() * 470 : 640 + Math.random() * 6; if (inCavity(x, y)) { d.x = x; d.y = y; break; } }
+  for (let tries = 0; tries < 20; tries++) { const x = 20 + Math.random() * 320, y = anywhere ? G.ceil + 5 + Math.random() * (G.floorY - G.ceil - 180) : G.floorY - 10 + Math.random() * 6; if (inCavity(x, y)) { d.x = x; d.y = y; break; } }
   d.vx = (Math.random() - .5) * 6; d.vy = -(3 + Math.random() * 7); d.s = .35 + Math.random() * .6; d.ph = Math.random() * 6.3; d.sp = 1.2 + Math.random() * 2;
 }
 for (let i = 0; i < 30; i++) { const d = {}; dustSpawn(d, true); dust.push(d); }
 function drawDust(t, dt) {
   for (const d of dust) {
     d.x += (d.vx + Math.sin(t * .7 + d.ph) * 5) * dt; d.y += d.vy * dt;
-    if (d.y < 174 || !inCavity(d.x, d.y)) { dustSpawn(d, false); continue; }
+    if (d.y < G.ceil + 4 || !inCavity(d.x, d.y)) { dustSpawn(d, false); continue; }
     const tw = .45 + .55 * Math.sin(t * d.sp + d.ph), sz = 7 + 9 * d.s * (.6 + .4 * tw);
     ctx.globalAlpha = .5 + .5 * tw; ctx.drawImage(dustSprite, d.x - sz * .7, d.y - sz * .7, sz * 1.4, sz * 1.4);
   }
@@ -339,6 +358,7 @@ function ivy(x, y, d) {                          // lierre qui grimpe le long d'
   flower(ctx, x + d * 4, y + 12, 3.6, '#ffd1e6', '#ffd66b');
 }
 function drawPipe(t) {
+  ctx.save(); ctx.translate(0, G.ceil - 170);                   // le tuyau est dessiné pour un plafond à 170 ; il suit le plafond du niveau
   const x = G.pipeX, w = G.pipeW, cap = RTG.pipeCap(S.lv.ore), stock = Math.max(0, S.stock || 0), n = Math.floor(stock + 1e-6), full = n >= cap;
   // recul / compression à chaque roche lâchée (ancré en haut), petit tremblement si on touche sans stock
   ctx.save(); ctx.translate(x + Math.sin(pipeWobble * 38) * pipeWobble * 2.4, 96); ctx.scale(1 + .06 * pipeKick, 1 - .11 * pipeKick); ctx.translate(-x, -96);
@@ -349,33 +369,26 @@ function drawPipe(t) {
   ctx.fillStyle = vgrad(x - 30, 0, x + 30, 0, SIL[2], SIL[0], SIL[2]); rrect(x - 31, 166, 62, 16, 5); ctx.fill(); ctx.stroke();
   ctx.fillStyle = vgrad(x - 29, 0, x + 29, 0, SIL[2], SIL[0], SIL[2]); rrect(x - 29, 94, 58, 9, 4); ctx.fill(); ctx.stroke();   // collier d'argent en haut
   ivy(x - w / 2, 108, 1); ivy(x + w / 2, 138, -1);   // lierre et petites fleurs
-  // pastille : palier de roche distribué
-  const top = RTG.oreTier(S.stage);
-  ctx.fillStyle = '#35255a'; ctx.beginPath(); ctx.arc(x, 128, 17, 0, 6.3); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = SIL[1]; ctx.stroke();
-  rockSprite(top, x, 128, 27, 0);
+  // jauge de réserve : un rond posé sur le tuyau, qui se remplit avec les roches prêtes à tomber ; doré quand il est plein
+  const top = RTG.oreTier(S.stage), gy = 119, gr = 17, f = Math.max(0, Math.min(1, stock / cap));
+  ctx.fillStyle = '#35255a'; disc(x, gy, gr); ctx.fill();
+  ctx.save(); disc(x, gy, gr - 1); ctx.clip();
+  const ly = gy + gr - f * 2 * gr;
+  if (f > 0) {
+    const lg = ctx.createLinearGradient(0, ly, 0, gy + gr); if (full) { lg.addColorStop(0, '#ffe9a0'); lg.addColorStop(1, '#ffb3d9'); } else { lg.addColorStop(0, '#b8e6ff'); lg.addColorStop(1, '#9a86f0'); }
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(x - gr, ly + Math.sin(t * 3) * 1.2);
+    for (let q = -gr; q <= gr; q += 5) ctx.lineTo(x + q, ly + Math.sin(t * 3 + q * .3) * 1.4);
+    ctx.lineTo(x + gr, gy + gr + 2); ctx.lineTo(x - gr, gy + gr + 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.75)';                                  // bulles qui montent
+    for (let i = 0; i < 3; i++) { const bt = (t * .5 + i * .33) % 1, by = gy + gr - 3 - bt * Math.max(0, gy + gr - 3 - ly); if (f > .08) { ctx.beginPath(); ctx.arc(x - 6 + i * 6 + Math.sin(t * 2 + i) * 1.5, by, 1.3 + i * .35, 0, 6.3); ctx.fill(); } }
+  }
   ctx.restore();
-  // jauge de réserve : une fiole magique qui se remplit de lumière de lune ; dorée et brillante quand elle est pleine
-  const vx = 308, f = Math.max(0, Math.min(1, stock / cap)), vt = 98, bodyY = 140, R = 17, bot = bodyY + R;
-  const nj = bodyY - Math.sqrt(R * R - 25), flask = () => { ctx.beginPath(); ctx.moveTo(vx - 5, vt + 8); ctx.lineTo(vx - 5, nj); ctx.arc(vx, bodyY, R, Math.atan2(nj - bodyY, -5), Math.atan2(nj - bodyY, 5), true); ctx.lineTo(vx + 5, vt + 8); ctx.closePath(); };
-  ctx.save(); ctx.shadowColor = 'rgba(90,45,82,.25)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3; flask(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fill(); ctx.restore();
-  ctx.save(); flask(); ctx.clip();
-  const ly = bot - 2 - f * (bot - 2 - (vt + 12));
-  const lg = ctx.createLinearGradient(0, ly, 0, bot); if (full) { lg.addColorStop(0, '#ffe9a0'); lg.addColorStop(1, '#ffb3d9'); } else { lg.addColorStop(0, '#b8e6ff'); lg.addColorStop(1, '#9a86f0'); }
-  ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(vx - 30, ly + Math.sin(t * 3) * 1.2);
-  for (let x = -30; x <= 30; x += 6) ctx.lineTo(vx + x, ly + Math.sin(t * 3 + x * .3) * 1.4);
-  ctx.lineTo(vx + 30, bot + 4); ctx.lineTo(vx - 30, bot + 4); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.75)';                                   // bulles qui montent
-  for (let i = 0; i < 3; i++) { const bt = (t * .5 + i * .33) % 1, by = bot - 3 - bt * Math.max(0, bot - 3 - ly); if (f > .05) { ctx.beginPath(); ctx.arc(vx - 6 + i * 6 + Math.sin(t * 2 + i) * 1.5, by, 1.5 + i * .4, 0, 6.3); ctx.fill(); } }
+  ctx.lineWidth = 3; ctx.strokeStyle = full ? '#ffd66b' : SIL[1]; disc(x, gy, gr); ctx.stroke();
+  rockSprite(top, x, gy - 3, 19, 0);
+  ctx.font = '900 10px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.strokeStyle = PLUM; ctx.fillStyle = '#fff';
+  ctx.strokeText(n + '/' + cap, x, gy + 11); ctx.fillText(n + '/' + cap, x, gy + 11);
   ctx.restore();
-  flask(); ctx.lineWidth = 2.2; ctx.strokeStyle = PLUM; ctx.lineJoin = 'round'; ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(vx - 8, bodyY - 5, 2.6, 8, .3, 0, 6.3); ctx.fill();   // reflet
-  ctx.fillStyle = '#e0b07a'; rrect(vx - 6.5, vt - 2, 13, 8, 3); ctx.fill(); ctx.strokeStyle = PLUM; ctx.lineWidth = 1.6; ctx.stroke();                                     // bouchon
-  ctx.strokeStyle = 'rgba(90,45,82,.55)'; ctx.lineWidth = 1;                // graduations : une par roche
-  for (let i = 1; i < cap; i++) { const gy = bot - 2 - i * (bot - 2 - (vt + 12)) / cap; ctx.beginPath(); ctx.moveTo(vx + 9, gy); ctx.lineTo(vx + 14, gy); ctx.stroke(); }
-  if (full) { ctx.save(); ctx.globalAlpha = .35 + .25 * Math.sin(t * 6); ctx.strokeStyle = '#ffd66b'; ctx.lineWidth = 5; flask(); ctx.stroke(); ctx.restore(); }
-  // compteur « 3 / 5 »
-  ctx.fillStyle = full ? '#fff3c4' : '#fff8f0'; rrect(vx - 22, 160, 44, 19, 9.5); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = full ? '#ffd66b' : '#fff'; ctx.stroke();
-  ctx.font = '900 13px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = full ? '#9a5d12' : PLUM; ctx.fillText(n + ' / ' + cap, vx, 174);
+  ctx.restore();                                            // fin du décalage « plafond »
   // consigne tant qu'on n'a jamais lâché de roche
   if (!tapped && n >= 1) {
     const pl = .75 + .25 * Math.sin(t * 4);
@@ -510,8 +523,7 @@ function sawTooth(dir, rootR, tipR, step, a0) {          // dent « crochet » :
 function saw(x, y, ang, dir, hubCol, sh) {
   const Rb = 27, Rt = 33.5, step = 6.2832 / SAW_TEETH, ink = INK;
   ctx.save(); ctx.translate(x + (Math.random() - .5) * 1.6 * sh, y + (Math.random() - .5) * 1.6 * sh);
-  // ombre portée et épaisseur de la lame
-  ctx.fillStyle = 'rgba(90,45,82,.3)'; disc(3, 5, Rt); ctx.fill();
+  // épaisseur de la lame (pas d'ombre portée)
   ctx.fillStyle = '#4a4068'; disc(1.6, 2.4, Rb + 1.5); ctx.fill();
   // dents : acier, contour sombre, arête d'attaque claire
   ctx.save(); ctx.rotate(ang);
@@ -549,11 +561,7 @@ function saw(x, y, ang, dir, hubCol, sh) {
   ctx.restore();
 }
 let sawShake = 0;
-function drawCrusherBack() {                         // fente sombre derrière les lames (avant les roches : elles passent devant)
-  const x0 = G.shaftSide < 0 ? G.wallL : G.ledgeX, x1 = G.shaftSide < 0 ? G.ledgeX : G.wallR, y = G.crushY;
-  ctx.fillStyle = vgrad(0, y - 6, 0, y + 40, '#8a6a9c', '#4d3860', '#33243f'); ctx.fillRect(x0, y - 6, x1 - x0, 46);
-  ctx.fillStyle = vgrad(0, y + 38, 0, y + 64, 'rgba(90,45,82,.3)', 'rgba(90,45,82,.1)', 'rgba(90,45,82,0)'); ctx.fillRect(x0, y + 38, x1 - x0, 26);
-}
+function drawCrusherBack() {}                      // plus de fente sombre derrière les lames : on voit directement le fond du puits
 function drawCrusher() {
   game.rollers.forEach((r, i) => saw(r.x, G.crushY, r.ang, i % 2 ? -1 : 1, SAW_HUB[i % 2], sawShake));
 }
@@ -788,6 +796,13 @@ let last = {};
 /* Chaque niveau place ses boutons et son panneau d'infos sur ses machines ; le bouton du transport s'appelle Piston ou Tapis. */
 function placeLayout() {
   for (const k in buttons) { const pos = G.btn && G.btn[k]; if (pos) { buttons[k].el.style.left = pos[0] + 'px'; buttons[k].el.style.top = pos[1] + 'px'; } }
+  const r3 = $('row3'); r3.style.left = G.pipeX < 180 ? 'auto' : '8px'; r3.style.right = G.pipeX < 180 ? '8px' : 'auto';   // pièces, saphirs et technologies passent du côté opposé au tuyau
+  if (buttons.ore) { buttons.ore.el.style.left = (G.pipeX - 29.5) + 'px'; buttons.ore.el.style.top = (G.ceil - 33) + 'px'; }      // le bouton Minerai est posé sur le tuyau
+  if (buttons.robot) {                                                                  // le bouton Robots est centré sur le corps de la forge (hors de la porte)
+    const fL = G.fdir > 0 ? G.furnaceX : G.wallL, fR = G.fdir > 0 ? G.wallR : G.furnaceX;
+    const bL = G.fdir > 0 ? fL + 32 : fL, bR = G.fdir > 0 ? fR : fR - 32;
+    buttons.robot.el.style.left = ((bL + bR) / 2 - 29.5) + 'px'; buttons.robot.el.style.top = ((G.furnaceTop + 9 + G.floorY) / 2 - 15) + 'px';
+  }
   if (G.info) { els.info.style.left = G.info[0] + 'px'; els.info.style.top = G.info[1] + 'px'; }
   els.info.classList.toggle('compact', !!G.compact);
   const two = !!(G.belts && G.belts.length > 1);                                       // deux tapis : un bouton chacun
@@ -797,7 +812,7 @@ function placeLayout() {
 }
 function setText(el, key, v) { if (last[key] !== v) { last[key] = v; el.textContent = v; } }
 function updateUi() {
-  setText(els.title, 'title', 'Niveau ' + S.stage);
+  setText(els.title, 'title', (game.test ? 'TEST ' : '') + 'Niveau ' + S.stage);
   const goal = RTG.stageGoal(S.stage);
   setText(els.txt, 'bar', RTG.fmt(S.progress) + '/' + RTG.fmt(goal));
   const w = Math.min(100, S.progress / goal * 100).toFixed(1) + '%'; if (last.w !== w) { last.w = w; els.fill.style.width = w; }
@@ -868,6 +883,18 @@ $('bSet').addEventListener('click', () => $('modal').classList.add('on'));
 const syncSound = () => { $('mSound').textContent = 'Son : ' + (soundOn ? 'activé' : 'coupé'); };
 $('mSound').addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('rocheToGemSound', soundOn ? '1' : '0'); } catch (e) {} syncSound(); if (soundOn) { unlockAudio(); sfxDrop(); } });
 syncSound();
+/* Menu test (bugs) : saute à un niveau, argent illimité, rien n'est sauvegardé (voir save()). Quitter recharge la vraie partie. */
+function drawTest() {
+  $('tLvls').innerHTML = RTG.LEVELS.map((l, i) => '<button data-n="' + (i + 1) + '"' + (game.test && (S.stage - 1) % RTG.LEVELS.length === i ? ' class="cur"' : '') + '>Niveau ' + (i + 1) + '</button>').join('');
+}
+$('mTestOpen').addEventListener('click', () => { $('modal').classList.remove('on'); drawTest(); $('mTest').classList.add('on'); });
+$('tLvls').addEventListener('click', e => {
+  const b = e.target.closest('button[data-n]'); if (!b) return;
+  TEST = true; document.body.classList.add('test'); game.gotoStage(+b.dataset.n);
+  $('mDone').classList.remove('on'); buildBg(); placeLayout(); $('mTest').classList.remove('on');
+});
+$('tBack').addEventListener('click', () => $('mTest').classList.remove('on'));
+$('tQuit').addEventListener('click', () => { if (game.test) location.reload(); else $('mTest').classList.remove('on'); });
 $('mClose').addEventListener('click', () => { $('modal').classList.remove('on'); rb.classList.remove('sure'); rb.textContent = 'Tout effacer et recommencer'; });
 const rb = $('mReset');
 rb.addEventListener('click', () => {

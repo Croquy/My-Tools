@@ -141,7 +141,7 @@
       belts: [{ x0: 16, x1: 250, y: 300, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 470, x1: 146, y1: 505 }],
       cross: { x: 242, y: 398, r: 42, w: .7, dir: -1 },
-      btn: { ore: [142, 136], belt: [24, 316], cross: [279, 484], crush: [149, 540], robot: [262, 598] }, info: [228, 524]
+      btn: { ore: [142, 136], belt: [24, 316], cross: [279, 484], crush: [149, 540], robot: [262, 598] }, info: [228, 514]
     },
     cavity: [[344, 170], [16, 170], [16, 300], [250, 300], [250, 350], [16, 350], [16, 650], [248, 650], [248, 580], [146, 580], [146, 505], [344, 470]],
     rects: g => [
@@ -152,6 +152,34 @@
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[146, 505], [344, 470], [344, 580], [146, 580]]]
+  }, {
+    /* Niveau 7 : un vrai circuit, plus haut que les autres (plafond à 150, sol à 690). Chaque machine fait un travail que les autres ne
+       font pas, et les roches n'ont qu'un chemin : le piston les pousse hors de l'étagère, elles tombent dans un puits étroit dont la
+       croix est la porte tournante (une roche à la fois), puis un tapis les emmène à droite, elles glissent sur une pente jusqu'aux
+       scies, et les robots portent les éclats à la fonderie. Roches, scies et boutons sont un peu plus petits (rockK). */
+    id: 'circuit', name: 'Le circuit',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, shelfY: 250, shelfL: 110, shelfR: 344, ledgeX: 136, floorY: 690, rockK: .9,
+      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 184,
+      pistonY: 230, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 207, rodX: 322,
+      crushY: 600, rollerR: 26, sawX: [46, 106], nipX: 76,
+      furnaceX: 200, furnaceTop: 640, entryX: 190,       // forge longue : le couloir du bas est vide
+      hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
+      belts: [{ x0: 16, x1: 250, y: 420, dir: 1, k: 'belt' }],
+      slopes: [{ x0: 344, y0: 545, x1: 136, y1: 580 }],
+      cross: { x: 63, y: 305, r: 45, w: .7, dir: 1 },               // remplit toute la largeur du puits (94) : porte tournante, aucun coin mort
+      btn: { ore: [158, 108], piston: [284, 256], cross: [122, 258], belt: [24, 436], crush: [150, 600], robot: [268, 596] }, info: [226, 289]
+    },
+    cavity: [[16, 140], [344, 140], [344, 250], [110, 250], [110, 350], [344, 350], [344, 545], [136, 580], [136, 640], [200, 640], [200, 690], [16, 690], [16, 470], [250, 470], [250, 420], [16, 420]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.shelfL, g.shelfY, g.wallR, 350],                          // bloc A : l'étagère du piston
+      [g.wallL, 432, 250, 470],                                    // bloc B : porte le tapis (dessus à y 420)
+      [g.furnaceX, g.furnaceTop, 400, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[136, 580], [344, 545], [344, 640], [136, 640]]]   // bloc C : la pente vers les scies
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
@@ -330,7 +358,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
     /* --- apparition d'une roche au bout du tuyau --- */
     function makeRock(tier, x, y, shiny) {
-      const r = (14 + tier * .9) * 1.1;                 // un peu plus grosses qu'avant : le dessin est maintenant calé sur la forme, il paraissait trop petit sinon
+      const r = (14 + tier * .9) * 1.1 * (G.rockK || 1);   // un peu plus grosses qu'avant : le dessin est maintenant calé sur la forme, il paraissait trop petit sinon
       const body = Bodies.polygon(x, y, 7, r, {
         friction: .7, frictionStatic: 1, restitution: .15, density: .002, frictionAir: .008,
         collisionFilter: { category: CAT.ROCK, mask: CAT.STATIC | CAT.ROCK | CAT.PISTON }
@@ -401,7 +429,9 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     }
 
     function addIncome(gain) {
-      state.money += gain; state.earned += gain; state.progress += gain; sim.delivered += gain;
+      state.money += gain; sim.delivered += gain;
+      if (sim.test) return;                                          // mode test : ni objectif, ni saphirs
+      state.earned += gain; state.progress += gain;
       if (!state.done && state.progress >= stageGoal(state.stage)) {
         state.done = true; const g = gemsFor(state.stage); state.gems += g;
         sim.events.push({ k: 'levelDone', stage: state.stage, gems: g });
@@ -515,6 +545,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       // réserve du tuyau : se remplit seule, en pause quand elle est pleine
       const cap = pipeCap(state.lv.ore, state.tech);
       state.stock = state.stock < cap ? Math.min(cap, state.stock + dt / pipeReload(state.lv.ore)) : cap;
+      if (sim.test) state.stock = cap;                                   // mode test : la réserve est toujours pleine
       sim.cool = Math.max(0, sim.cool - dt);
       if (sim.hold && sim.cool <= 0) release();
       if (!G.hasPiston) {                                                // pas de piston : tête et tige rangées hors de la carte
@@ -644,9 +675,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       return true;
     };
     /* Niveau suivant : tout repart de zéro (argent, améliorations, roches, robots), sauf saphirs et technologies. */
-    sim.nextLevel = function () {
-      if (!state.done) return false;
-      state.stage++; state.done = false; state.progress = 0; state.earned = 0;
+    function enterStage() {
+      state.done = false; state.progress = 0; state.earned = 0;
       state.money = state.tech.plan ? 25 : 0;
       state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, cross: 1, crush: 1, robot: 1 }; state.stock = 2;
       for (const r of sim.rocks) Composite.remove(world, r.body);
@@ -655,10 +685,19 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.queue.length = 0;
       sim.cool = 0; sim.hold = false; sim.cyc = 2 * pistonMove(1, state.tech) + HOLD; sim.mv = pistonMove(1, state.tech); sim.period = pistonPeriod(1, state.tech);
       const nl = levelOf(state.stage);
-      if (nl !== curLevel) { applyLevel(nl); if (G.hasPiston) { Body.setPosition(head, { x: G.xRet, y: plateY() }); fitRod(); } sim.events.push({ k: 'layout', id: nl.id }); }
+      if (nl !== curLevel) { applyLevel(nl); Body.setPosition(head, { x: G.hasPiston ? G.xRet : -300, y: plateY() }); fitRod(); sim.events.push({ k: 'layout', id: nl.id }); }
       refreshRobots();
       sim.events.push({ k: 'level', stage: state.stage });
+    }
+    sim.nextLevel = function () {
+      if (!state.done) return false;
+      state.stage++; enterStage();
       return true;
+    };
+    /* Menu de test (bugs) : saute à n'importe quel niveau, argent illimité, réserve toujours pleine. Rien n'est sauvegardé : la page
+       ne l'écrit plus et la sortie du mode test recharge la vraie sauvegarde. */
+    sim.gotoStage = function (n) {
+      sim.test = true; state.stage = Math.max(1, Math.floor(n)); enterStage(); state.money = 1e9;
     };
     sim.canBuyTech = id => { const t = TECH.find(x => x.id === id); return !!t && !state.tech[id] && state.gems >= t.cost; };
     sim.buyTech = function (id) {
