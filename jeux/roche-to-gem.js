@@ -552,7 +552,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const mushCharge = (L, t) => SLOW * Math.max(.35, 2 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));                                                // secondes pour que les battants s'ouvrent ou se ferment
   const slopeSpeed = (L, t) => SLOPE_BASE *   // pas ralenti par SLOW : à moitié, il glissait moins vite que la gravité seule et l'amélioration ne servait plus à rien
      Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));
-  const crushDps = C => Math.pow(1.05, C - 1) / SLOW;
+  const crushDps = C => 1.5 * Math.pow(1.05, C - 1) / SLOW;        // ×1,5 (demande du 16/12 : le broyage était trop lent)
   const rockHp = t => 4 + .8 * t;
   const shardsPer = O => Math.min(8, 3 + Math.floor((O - 1) / 4));    // +1 gemme par roche tous les 4 niveaux de Minerai
   const robotCount = R => Math.min(6, 1 + Math.floor((R - 1) / 3));
@@ -665,10 +665,11 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
     /* La tête est un corps statique déplacé à la main (comme la tige) : un corps dynamique repoussé par les roches rebondissait, clignotait
        et les envoyait voler. Statique, elle pousse les roches par la correction de pénétration : doucement, sans choc. */
-    /* Pour la physique, la tête est plus haute que son dessin (74 px au lieu de 36) : une roche poussée ne peut plus monter sur le bout
-       et passer par-dessus (bug vu sur la 2.2.0). Le dessin, lui, garde la tête d'origine. */
-    const plateY = () => !G.hasPiston ? -300 : G.pistonY + G.pistonH / 2 - 2 - G.plateH / 2;
-    const head = Bodies.rectangle(G.xRet || -300, plateY(), G.headW || 14, G.plateH || 74, {
+    /* Tête et tige font exactement la taille de leur dessin (36 px de haut) et restent toujours solides. Avant, la tête faisait 74 px
+       (un mur invisible au-dessus) et devenait traversable au retour : les roches tombées pendant que le piston était sorti
+       se cognaient dans le vide ou le traversaient (refait le 16/12). Une roche posée dessus avance avec lui et retombe devant au retour. */
+    const plateY = () => !G.hasPiston ? -300 : G.pistonY;
+    const head = Bodies.rectangle(G.xRet || -300, plateY(), G.headW || 14, G.pistonH || 36, {
       isStatic: true, friction: .3, restitution: 0,
       collisionFilter: { category: CAT.PISTON, mask: CAT.ROCK }
     });
@@ -969,8 +970,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         Body.setPosition(head, { x: -300, y: -300 }); Body.setPosition(rod, { x: -300, y: -300 }); sim.headX = -300;
       } else {
         const nx = pistonX(sim.cyc, sim.mv);
-        // au retour la tête passe à travers les roches tombées derrière elle (sinon elle les écraserait contre le mur)
-        head.collisionFilter.mask = sim.cyc >= sim.mv + HOLD ? 0 : CAT.ROCK; rod.collisionFilter.mask = CAT.ROCK;
+        // tête et tige toujours solides (voir plus haut)
+        head.collisionFilter.mask = CAT.ROCK; rod.collisionFilter.mask = CAT.ROCK;
         Body.setPosition(head, { x: nx, y: plateY() });
         fitRod(); sim.headV = sim.headX === undefined || sim.headX < -200 ? 0 : nx - sim.headX; sim.headX = nx;
       }
@@ -1127,7 +1128,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
            on la remet devant la tête, en l'air, au-dessus de la pile. Avant, ces roches étaient effacées (3 % des roches lâchées) et,
            comme le jeu repose sur des roches qui s'entrechoquent, il en tombait encore moins. */
         const lostRock = p.x < -20 || p.x > W + 20 || p.y > H + 20 || p.y < 100;
-        const behindHead = G.hasPiston && (G.pdir > 0 ? p.x < G.xRet - 12 : p.x > G.xRet + 12) && p.y > G.shelfY - 130 && p.y < G.shelfY + 5;
+        const behindHead = G.hasPiston && (G.pdir > 0 ? p.x < G.xRet - 12 : p.x > G.xRet + 12) && p.y > G.pistonY - G.pistonH / 2 && p.y < G.shelfY + 5;   // coincée à hauteur de tige (posée dessus, elle est normale)
         /* Roche posée sur le piston (tige ou tête) : elle reste dessus. À l'aller, le piston l'emporte ; au retour, elle reste sur place
            et la tige se retire dessous : elle retombe alors devant la tête. Avant, elle glissait seule vers l'avant (demande du 16/12). */
         if (G.hasPiston && !lostRock && sim.headX !== undefined) {
