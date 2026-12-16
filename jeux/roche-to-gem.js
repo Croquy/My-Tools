@@ -465,11 +465,12 @@
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
   const inShaft = x => G.shaftSide < 0 ? x < G.ledgeX : x > G.ledgeX;   // le puits des scies est à gauche (niveau 1) ou à droite (niveau 2)
+  const SAPH_P = 1 / 150;                            // roche-saphir : une roche sur 150 environ, +1 saphir une fois broyée (seule source en cours de niveau)
   const SHINY_P = .08, SHINY_MULT = 3;                 // roche brillante : rare, vaut 3 fois plus (mêmes PV : elle rapporte plus pour le même effort)
   const VISIT_FIRST = 25, VISIT_GAP = [45, 60], VISIT_LIFE = 9, RING_LIFE = 15, COIN_GEMS = 12;   // visiteurs et bonus
-  /* Slime gourmand : bonus rare (toutes les 3 à 4 min). Il attend au fond ; touché, il avale jusqu'à SLIME_EAT morceaux au sol en
+  /* Slime gourmand : bonus rare (toutes les 1 min 30 à 2 min). Il attend au fond ; touché, il avale jusqu'à SLIME_EAT morceaux au sol en
      allant vers la forge, grossit, plonge dedans et les vend d'un coup. Le slime irisé (rare) les vend deux fois plus cher. */
-  const SLIME_FIRST = [120, 180], SLIME_GAP = [180, 240], SLIME_WAIT = 12, SLIME_EAT = 15, SLIME_SPEED = 40, SLIME_IRIS_P = .15, SLIME_IRIS_MULT = 2;
+  const SLIME_FIRST = [60, 90], SLIME_GAP = [90, 120], SLIME_WAIT = 12, SLIME_EAT = 15, SLIME_SPEED = 40, SLIME_IRIS_P = .15, SLIME_IRIS_MULT = 2;
   const PAUSE = .5;                                   // pause des robots au ramassage et au dépôt
   const SHARD_R = 2.8, SHARD_MAX = 60;
   const ROCK_CAP = 60;                                 // garde-fou de performance seulement : les roches ont le droit de s'entasser, c'est le principe du jeu
@@ -732,7 +733,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function pickTier() { const top = oreTier(state.stage); return (top === 0 || rng() < .55) ? top : Math.floor(rng() * top); }
     function trySpawn() {
       if (sim.rocks.length >= ROCK_CAP) return false;
-      makeRock(pickTier(), G.pipeX + (rng() - .5) * 14, G.spawnY, rng() < SHINY_P);
+      const rk = makeRock(pickTier(), G.pipeX + (rng() - .5) * 14, G.spawnY, rng() < SHINY_P);
+      if (!sim.test && !sim.replay && rng() < SAPH_P) { rk.sap = true; rk.shiny = false; }
       return true;
     }
 
@@ -776,6 +778,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       Composite.remove(world, rock.body);
       sim.rocks.splice(sim.rocks.indexOf(rock), 1);
       sim.crushedRocks++;
+      if (rock.sap) { state.gems += 1; sim.events.push({ k: 'float', x: p.x, y: G.crushY - 30, text: '+1 saphir', gain: 0, blue: true }); }
       sim.shake = .25;
       sim.events.push({ k: 'crush', x: p.x, y: G.crushY, tier: rock.tier, shiny: rock.shiny });
     }
@@ -880,7 +883,6 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         sim.ring = RING_LIFE;
         sim.events.push({ k: 'float', x: 180, y: 300, text: 'x2 pendant ' + RING_LIFE + ' s', gain: 0 });
       }
-      if (!sim.test && !sim.replay && rng() < .2) { state.gems += 1; res.gem = true; sim.events.push({ k: 'float', x: 180, y: 262, text: '+1 saphir', gain: 0, blue: true }); }
       sim.events.push({ k: 'bonus', bonus: res.bonus });
       return res;
     };
@@ -1222,7 +1224,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   const API = {
-    W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
+    W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
     beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, techLv, techCost, fmt, newState, sanitize, createGame
   };

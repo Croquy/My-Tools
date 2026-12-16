@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.17.1';
+const VERSION = '2.18.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -192,7 +192,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.17.1"></script>
+<script src="roche-to-gem.js?v=2.18.0"></script>
 <script>
 (function () {
 'use strict';
@@ -673,7 +673,14 @@ function drawRocks(t) {
     const p = r.body.position, dmg = 1 - r.hp / r.hpMax;
     let jx = 0, jy = 0;
     if (dmg > 0 && p.y > G.crushY - 62) { jx = Math.sin(t * 90 + r.body.id) * dmg * 1.6; jy = Math.cos(t * 77) * dmg * 1.2; }
-    rockSprite(r.tier, p.x + jx, p.y + jy, r.r * 2, r.body.angle, r.v);
+    if (r.sap) {                                                            // roche-saphir : le saphir bleu de la planche, avec un halo
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const sg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, r.r * 2.1);
+      sg.addColorStop(0, 'rgba(150,200,255,.7)'); sg.addColorStop(1, 'rgba(90,150,255,0)'); ctx.fillStyle = sg; ctx.fillRect(p.x - r.r * 2.2, p.y - r.r * 2.2, r.r * 4.4, r.r * 4.4); ctx.restore();
+      if (atlasOk) { const sz = r.r * 2.3; ctx.save(); ctx.translate(p.x + jx, p.y + jy); ctx.rotate(r.body.angle); ctx.drawImage(atlas, 256, 224, 112, 112, -sz / 2, -sz / 2, sz, sz); ctx.restore(); }
+      else rockSprite(r.tier, p.x + jx, p.y + jy, r.r * 2, r.body.angle, r.v);
+      ctx.fillStyle = '#eaf4ff';
+      for (let k = 0; k < 3; k++) { const a = t * 1.6 + k * 2.1, tw = .5 + .5 * Math.sin(t * 7 + k * 2); star(p.x + Math.cos(a) * r.r * .8, p.y + Math.sin(a * 1.3) * r.r * .7, 2.2 + tw * 3); }
+    } else rockSprite(r.tier, p.x + jx, p.y + jy, r.r * 2, r.body.angle, r.v);
     if (r.shiny) {                                                          // brillante : halo et étincelles, vaut 3 fois plus
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const hg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, r.r * 1.9);
       hg.addColorStop(0, 'rgba(255,245,200,.6)'); hg.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = hg; ctx.fillRect(p.x - r.r * 2, p.y - r.r * 2, r.r * 4, r.r * 4); ctx.restore();

@@ -316,9 +316,9 @@ test('sauvegarde relue : la progression du niveau et l\'argent gagné restent (b
   assert.strictEqual(s.progress, 345); assert.strictEqual(s.earned, 400); assert.strictEqual(s.money, 120); assert.strictEqual(s.stage, 4);
 });
 
-test('slime gourmand : rare, attend qu\'on le touche, sinon repart ; touché, il file à la forge puis revient 3 à 4 min plus tard', () => {
+test('slime gourmand : rare, attend qu\'on le touche, sinon repart ; touché, il file à la forge puis revient 1 min 30 à 2 min plus tard', () => {
   const g = R.createGame({ rng: rng(41) });
-  assert.ok(g.nextSlime >= 120 && g.nextSlime <= 180, 'premier passage entre 2 et 3 min');
+  assert.ok(g.nextSlime >= R.SLIME_FIRST[0] && g.nextSlime <= R.SLIME_FIRST[1], 'premier passage entre 1 min et 1 min 30');
   g.nextSlime = 0; g.step(1 / 60);
   assert.ok(g.slime && g.slime.st === 'wait', 'il attend');
   for (let i = 0; i < (R.SLIME_WAIT + 1) * 60; i++) g.step(1 / 60);
@@ -348,4 +348,17 @@ test('Piston Allongé : la tête va plus loin à chaque niveau, sans dépasser l
   });
   assert.ok(ends[1] < ends[0] - 5 && ends[2] < ends[1] - 5, 'plus loin : ' + ends.map(Math.round));
   assert.ok(ends[3] >= R.G.ledgeX + 19, 'reste sur l\'étagère : ' + Math.round(ends[3]));
+});
+
+test('roche-saphir : +1 saphir une fois broyée, et les visiteurs n\'en donnent plus', () => {
+  const g = R.createGame({ rng: rng(7) }); g.state.stock = 5; g.state.lv.crush = 30;
+  g.press(); for (let i = 0; i < 60 && !g.rocks.length; i++) g.step(1 / 60); g.unpress();
+  assert.ok(g.rocks.length, 'une roche est tombée'); g.rocks[0].sap = true;
+  const M = require('../lib/matter/matter.min.js'); M.Body.setPosition(g.rocks[0].body, { x: R.G.nipX, y: R.G.crushY - 50 }); M.Body.setVelocity(g.rocks[0].body, { x: 0, y: 0 });
+  const before = g.state.gems;
+  for (let i = 0; i < 60 * 90 && g.rocks.some(r => r.sap); i++) g.step(1 / 60);
+  assert.ok(!g.rocks.some(r => r.sap), 'broyée'); assert.strictEqual(g.state.gems, before + 1);
+  assert.ok(R.SAPH_P > 0 && R.SAPH_P < .02);
+  let gems = 0; for (let k = 0; k < 30; k++) { const h = R.createGame({ rng: rng(100 + k) }); h.nextVisit = 0; h.step(1 / 60); h.claimVisit && h.claimVisit(); gems += h.state.gems; }
+  assert.strictEqual(gems, 0);
 });
