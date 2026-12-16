@@ -408,6 +408,9 @@
   const inShaft = x => G.shaftSide < 0 ? x < G.ledgeX : x > G.ledgeX;   // le puits des scies est à gauche (niveau 1) ou à droite (niveau 2)
   const SHINY_P = .08, SHINY_MULT = 3;                 // roche brillante : rare, vaut 3 fois plus (mêmes PV : elle rapporte plus pour le même effort)
   const VISIT_FIRST = 25, VISIT_GAP = [45, 60], VISIT_LIFE = 9, RING_LIFE = 15, COIN_GEMS = 12;   // visiteurs et bonus
+  /* Slime gourmand : bonus rare (toutes les 3 à 4 min). Il attend au fond ; touché, il avale jusqu'à SLIME_EAT morceaux au sol en
+     allant vers la forge, grossit, plonge dedans et les vend d'un coup. Le slime irisé (rare) les vend deux fois plus cher. */
+  const SLIME_FIRST = [120, 180], SLIME_GAP = [180, 240], SLIME_WAIT = 12, SLIME_EAT = 15, SLIME_SPEED = 40, SLIME_IRIS_P = .15, SLIME_IRIS_MULT = 2;
   const PAUSE = .5;                                   // pause des robots au ramassage et au dépôt
   const SHARD_R = 2.8, SHARD_MAX = 60;
   const ROCK_CAP = 60;                                 // garde-fou de performance seulement : les roches ont le droit de s'entasser, c'est le principe du jeu
@@ -738,6 +741,49 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       for (const q of sim.queue) q.t -= dt;                              // roches du bonus : une toutes les 0,3 s, sans passer par la réserve
       while (sim.queue.length && sim.queue[0].t <= 0) { const q = sim.queue.shift(); makeRock(q.tier, G.pipeX + (rng() - .5) * 16, G.spawnY, false); }
     }
+    /* --- slime gourmand --- */
+    sim.slime = null; sim.nextSlime = SLIME_FIRST[0] + rng() * (SLIME_FIRST[1] - SLIME_FIRST[0]);
+    const slimeGap = () => SLIME_GAP[0] + rng() * (SLIME_GAP[1] - SLIME_GAP[0]);
+    function tickSlime(dt) {
+      const sl = sim.slime;
+      if (!sl) {
+        if (!state.done && (sim.nextSlime -= dt) <= 0) {
+          const fromRight = G.entryX < W / 2;                            // il arrive du côté opposé à la forge
+          sim.slime = { st: 'wait', t: 0, x: fromRight ? G.wallR - 24 : G.wallL + 24, dir: fromRight ? -1 : 1, iris: rng() < SLIME_IRIS_P, eaten: 0, value: 0 };
+          sim.events.push({ k: 'slime', iris: sim.slime.iris });
+        }
+        return;
+      }
+      sl.t += dt;
+      if (sl.st === 'wait') {
+        if (sl.t >= SLIME_WAIT) { sl.st = 'leave'; sl.t = 0; }
+      } else if (sl.st === 'leave') {                                    // pas touché : il repart par où il est venu
+        sl.x -= sl.dir * SLIME_SPEED * dt;
+        if (sl.x < -30 || sl.x > W + 30) { sim.slime = null; sim.nextSlime = slimeGap(); }
+      } else if (sl.st === 'eat') {
+        const d = G.entryX - sl.x;
+        if (Math.abs(d) <= 3) {
+          const gain = Math.round(sl.value * (sl.iris ? SLIME_IRIS_MULT : 1) * 10) / 10;
+          if (gain > 0) { addIncome(gain); sim.events.push({ k: 'float', x: G.entryX + 2, y: G.floorY - 46, text: '+$' + fmt(gain), gain }); sim.events.push({ k: 'furnace' }); }
+          sim.slime = null; sim.nextSlime = slimeGap();
+          return;
+        }
+        sl.x += Math.sign(d) * Math.min(Math.abs(d), SLIME_SPEED * dt);
+        if (sl.eaten < SLIME_EAT) for (const sh of floorShards()) {       // avale les morceaux qu'il touche (pas ceux qu'un robot vise)
+          if (sh.claimed || Math.abs(sh.body.position.x - sl.x) > 20) continue;
+          sl.eaten++; sl.value += sh.v; removeShard(sh);
+          sim.events.push({ k: 'gulp', x: sl.x });
+          if (sl.eaten >= SLIME_EAT) break;
+        }
+      }
+    }
+    sim.claimSlime = function () {
+      const sl = sim.slime;
+      if (!sl || sl.st !== 'wait' || state.done) return false;
+      sl.st = 'eat'; sl.t = 0;
+      sim.events.push({ k: 'float', x: sl.x, y: G.floorY - 50, text: sl.iris ? 'Slime irisé : x2 !' : 'Miam !', gain: 0 });
+      return true;
+    };
     sim.claimVisit = function () {
       if (!sim.visit || state.done) return null;
       const kind = sim.visit.kind; sim.visit = null; sim.nextVisit = VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0]);
@@ -824,7 +870,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function tick(dt) {
       if (state.done) return;                                            // niveau terminé : tout est figé jusqu'au niveau suivant
       sim.time += dt;
-      tickVisit(dt);
+      tickVisit(dt); tickSlime(dt);
       // piston : les durées du cycle sont fixées au début de chaque cycle
       sim.cyc += dt;
       if (sim.cyc >= sim.period) { sim.cyc -= sim.period; sim.mv = pistonMove(state.lv.piston, state.tech); sim.period = pistonPeriod(state.lv.piston, state.tech); sim.spawnedThis = false; }
@@ -1051,6 +1097,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       for (const x of sim.shards) Composite.remove(world, x.body);
       sim.rocks.length = 0; sim.shards.length = 0; sim.robots.length = 0; sim.bites.length = 0;
       sim.visit = null; sim.nextVisit = VISIT_FIRST + rng() * 15; sim.ring = 0; sim.queue.length = 0;
+      sim.slime = null; sim.nextSlime = SLIME_FIRST[0] + rng() * (SLIME_FIRST[1] - SLIME_FIRST[0]);
       sim.cool = 0; sim.hold = false; sim.cyc = 2 * pistonMove(1, state.tech) + HOLD; sim.mv = pistonMove(1, state.tech); sim.period = pistonPeriod(1, state.tech);
       const nl = levelOf(state.stage);
       if (nl !== curLevel) { applyLevel(nl); Body.setPosition(head, { x: G.hasPiston ? G.xRet : -300, y: plateY() }); fitRod(); sim.events.push({ k: 'layout', id: nl.id }); }
@@ -1083,7 +1130,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   const API = {
-    W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
+    W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
     beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, fmt, newState, sanitize, createGame
   };

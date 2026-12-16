@@ -257,3 +257,12 @@ test('piston vertical (niveau 14) : il remonte les roches jusqu\'à la marche, l
   assert.ok(seen.size >= 10, 'des roches passent la marche (' + seen.size + ')');
 });
 
+
+test('slime gourmand (niveau 1) : avale au plus 15 morceaux au sol et les vend à la forge', () => {
+  const g = R.createGame({ rng: rng(12), state: { v: 2, stage: 1, stock: 5 } }); g.state.lv.robot = 1;
+  g.press(); for (let i = 0; i < 90 * 60; i++) { g.step(1 / 60); g.state.done = false; }
+  const before = g.state.money; g.nextSlime = 0; g.step(1 / 60); assert.ok(g.claimSlime());
+  let eaten = 0; for (let i = 0; i < 20 * 60 && g.slime; i++) { eaten = g.slime.eaten; g.step(1 / 60); g.state.done = false; }
+  assert.strictEqual(g.slime, null); assert.ok(eaten <= R.SLIME_EAT, 'au plus 15'); assert.ok(eaten > 0, 'il a mangé (' + eaten + ')');
+  assert.ok(g.state.money > before, 'vente');
+});

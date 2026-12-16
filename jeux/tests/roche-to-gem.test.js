@@ -307,3 +307,19 @@ test('sauvegarde relue : la progression du niveau et l\'argent gagné restent (b
   const s = R.sanitize({ v: 2, stage: 4, money: 120, progress: 345, earned: 400, lv: { ore: 3 } });
   assert.strictEqual(s.progress, 345); assert.strictEqual(s.earned, 400); assert.strictEqual(s.money, 120); assert.strictEqual(s.stage, 4);
 });
+
+test('slime gourmand : rare, attend qu\'on le touche, sinon repart ; touché, il file à la forge puis revient 3 à 4 min plus tard', () => {
+  const g = R.createGame({ rng: rng(41) });
+  assert.ok(g.nextSlime >= 120 && g.nextSlime <= 180, 'premier passage entre 2 et 3 min');
+  g.nextSlime = 0; g.step(1 / 60);
+  assert.ok(g.slime && g.slime.st === 'wait', 'il attend');
+  for (let i = 0; i < (R.SLIME_WAIT + 1) * 60; i++) g.step(1 / 60);
+  assert.ok(!g.slime || g.slime.st === 'leave', 'pas touché : il repart');
+  assert.strictEqual(g.claimSlime(), false, 'trop tard');
+  for (let i = 0; i < 20 * 60 && g.slime; i++) g.step(1 / 60);
+  assert.strictEqual(g.slime, null); assert.ok(g.nextSlime >= R.SLIME_GAP[0] - 1 && g.nextSlime <= R.SLIME_GAP[1]);
+  g.nextSlime = 0; g.step(1 / 60); assert.ok(g.claimSlime(), 'touché à temps');
+  assert.strictEqual(g.slime.st, 'eat');
+  for (let i = 0; i < 20 * 60 && g.slime; i++) g.step(1 / 60);
+  assert.strictEqual(g.slime, null, 'arrivé à la forge');
+});

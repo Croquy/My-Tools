@@ -331,3 +331,11 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.14.1 : recharge du tuyau
 - Une roche prête toutes les 5 s au niveau 1 du Minerai (au lieu de 3 s) ; -4 % par niveau, plancher 0,5 s.
+
+## 2.15.0 : slime gourmand (bonus rare)
+- Toutes les 3 à 4 min (premier passage entre 2 et 3 min), un slime vert arrive au fond, du côté opposé à la forge, et attend 12 s.
+  **Il faut le toucher** : sinon il repart. Touché, il file vers la forge en avalant jusqu'à 15 morceaux au sol (pas ceux qu'un
+  robot a déjà visés), grossit un peu, plonge dans la forge et les vend d'un coup. Version rare (15 %) : le slime irisé, qui vend x2.
+- Images : `jeux/img/roche-to-gem/slime-vert.webp` et `slime-irise.webp`, tirées de la planche de personnages de l'utilisateur
+  (`croquy/assets-packs`, `croquy-generes/personnages/`).
+- Moteur : `game.slime` (`st` wait/leave/eat, `x`, `eaten`, `iris`), `game.claimSlime()`, réglages `SLIME_*`.
