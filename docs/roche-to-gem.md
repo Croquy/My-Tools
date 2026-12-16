@@ -380,3 +380,4 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - 2.20.2 : niveau 9, croix remontée (y 482 -> 440) pour dégager les scies.
 - 2.20.3 : niveau 8, croix plus grande (rayon 39 -> 51), remontée et décalée vers la droite (133, 215 -> 147, 193). Elle frôle le pilier, le plafond et le coin du toboggan.
 - 2.20.4 : le menu « Rejouer un niveau » suit la partie en direct. Avant, il était figé au chargement de la page : les niveaux finis depuis n'y apparaissaient pas.
+- 2.20.5 : niveau 8, toboggan retiré (machine, bouton et amélioration). Le mur en pente reste, les roches y roulent seules.
