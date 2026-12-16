@@ -70,14 +70,14 @@ test('achat : débite, monte d\'un niveau, refuse sans argent', () => {
 
 test('réserve du tuyau : capacité +1 tous les 2 niveaux, rechargement plus rapide', () => {
   assert.strictEqual(R.pipeCap(1), 5); assert.strictEqual(R.pipeCap(2), 5); assert.strictEqual(R.pipeCap(3), 6); assert.strictEqual(R.pipeCap(9), 9);
-  assert.strictEqual(R.pipeReload(1), 3);
+  assert.strictEqual(R.pipeReload(1), 5);
   for (let L = 2; L < 30; L++) assert.ok(R.pipeReload(L) <= R.pipeReload(L - 1) && R.pipeReload(L) >= .5);
 });
 
-test('la réserve se remplit seule (une roche / 3 s), puis la production s\'arrête quand elle est pleine', () => {
+test('la réserve se remplit seule (une roche / 5 s), puis la production s\'arrête quand elle est pleine', () => {
   const g = R.createGame({ rng: rng(2) });
   assert.strictEqual(g.state.stock, 2);
-  for (let t = 0; t < 3 * 60; t++) g.step(1 / 60);
+  for (let t = 0; t < 5 * 60; t++) g.step(1 / 60);
   assert.ok(Math.abs(g.state.stock - 3) < .05, 'stock ' + g.state.stock);
   for (let t = 0; t < 120 * 60; t++) g.step(1 / 60);
   assert.strictEqual(g.state.stock, 5);

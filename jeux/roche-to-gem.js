@@ -460,7 +460,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
      L'amélioration Minerai agrandit la réserve (+1 tous les 2 niveaux) et accélère le rechargement. */
   const DROP_GAP = .25;
   const pipeCap = (L, t) => 5 + Math.floor((L - 1) / 2) + (t && t.tank ? 1 : 0);
-  const pipeReload = L => Math.max(.5, 3 * Math.pow(.96, L - 1));   // secondes pour une roche prête : 3 s au départ
+  const pipeReload = L => Math.max(.5, 5 * Math.pow(.96, L - 1));   // secondes pour une roche prête : 5 s au départ (16/12/2026)
   const oreTier = stage => Math.min(9, stage - 1);                   // minerai le plus précieux du niveau (les précédents tombent aussi)
   const oreMult = L => 1 + .2 * (L - 1);
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
