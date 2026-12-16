@@ -305,8 +305,8 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   g.state.done = true; g.nextLevel();                          // niveau 15 : les deux chemins (pilier pointu, tapis, croix, toboggan)
   assert.strictEqual(g.level.id, 'deux-chemins'); assert.ok(R.G.cross && R.G.belts.length === 1 && R.G.slopes.length === 1 && g.level.holes.length === 1);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
-  g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder
-  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.cross, undefined); assert.strictEqual(R.G.trap, undefined); assert.strictEqual(R.G.mush, undefined); assert.strictEqual(R.G.lift, undefined);
+  g.state.done = true; assert.strictEqual(g.nextLevel(), false, 'après le dernier niveau : pas de suite (d\'autres niveaux arrivent)');
+  assert.strictEqual(g.level.id, 'deux-chemins'); assert.strictEqual(g.state.stage, 15);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
 });
 
@@ -525,4 +525,17 @@ test('piston vertical (niveau 14) : il remonte les roches jusqu\'à la marche, l
   }
   assert.ok(top <= R.G.lift.yTop + 1, 'le plateau monte jusqu\'en haut');
   assert.ok(seen.size >= 10, 'des roches passent la marche (' + seen.size + ')');
+});
+
+test('rejouer un niveau : il repart de zéro, vise son objectif d\'origine et ne rapporte rien', () => {
+  const g = R.createGame({ rng: rng(77), state: { v: 2, stage: 9, gems: 4, tech: { plan: true } } });
+  g.replayStage(3);
+  assert.strictEqual(g.state.stage, 3); assert.strictEqual(g.level.id, R.LEVELS[2].id); assert.strictEqual(g.state.money, 25);
+  g.state.progress = R.stageGoal(3) - 1; g.state.money = 0;
+  g.events.length = 0;
+  for (let i = 0; i < 60 * 240 && !g.state.done; i++) { if (i % 30 === 0) g.press(); g.step(1 / 60); g.release && g.release(); }
+  assert.ok(g.state.done, 'objectif atteint'); assert.ok(g.events.some(e => e.k === 'replayDone'));
+  assert.ok(!g.events.some(e => e.k === 'levelDone')); assert.strictEqual(g.state.gems, 4, 'aucun saphir');
+  assert.strictEqual(g.nextLevel(), false, 'pas de niveau suivant depuis un niveau rejoué');
+  assert.deepStrictEqual(R.sanitize({ v: 2, stage: 20 }).stage, 15);
 });

@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.12.0';
+const VERSION = '2.13.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 @keyframes pop{40%{scale:.9}}
 .info{position:absolute;left:176px;top:466px;width:132px;padding:5px 8px;border-radius:13px;background:rgba(255,248,240,.9);border:2px solid #fff;box-shadow:0 2px 0 rgba(90,45,82,.3);font-size:10px;line-height:1.35;color:#7a5a7a}
 .info.compact{width:112px;padding:4px 7px;font-size:9.5px;line-height:1.3;border-radius:12px}
-.info b{color:#5a2d52}.info .row{display:flex;justify-content:space-between;gap:6px}
+.info b{color:#5a2d52;white-space:nowrap}.info .row{display:flex;justify-content:space-between;gap:6px}
 .ver{position:absolute;right:8px;bottom:6px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(90,45,82,.6)}
 .banner{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:34px;font-weight:900;pointer-events:none;opacity:0;transform:scale(.8);color:var(--gold)}
 .banner.show{animation:ban 2.2s ease-out}
@@ -132,7 +132,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <h2 id="dTitle">Niveau terminé !</h2>
       <p>Tu as gagné assez d'argent. Les saphirs servent à acheter des technologies qui restent à chaque niveau.</p>
       <div class="gain"><i class="sap"></i><span id="dGain">+2</span></div>
+      <p id="dLast" style="display:none"><b>D'autres niveaux arrivent bientôt.</b> En attendant, tu peux rejouer les niveaux pour le plaisir.</p>
       <button id="dTech">Technologies</button>
+      <button id="dReplay" style="display:none">Rejouer un niveau</button>
       <button class="main" id="dNext">Niveau suivant</button>
     </div>
   </div>
@@ -142,6 +144,23 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <p>Permanentes : elles restent à chaque nouveau niveau. Tu as <b id="tGems">0</b> <i class="sap" style="--s:16px;vertical-align:-3px"></i></p>
       <div id="tList"></div>
       <button class="main" id="tClose">Retour</button>
+    </div>
+  </div>
+  <div class="modal" id="mLvl">
+    <div class="card">
+      <h2>Rejouer un niveau</h2>
+      <p id="lText">Pour le plaisir : le niveau repart de zéro et ne rapporte rien. Ta partie reste de côté, telle quelle.</p>
+      <div class="lvgrid" id="lLvls"></div>
+      <button id="lResume" style="display:none">Reprendre ma partie</button>
+      <button class="main" id="lBack">Retour</button>
+    </div>
+  </div>
+  <div class="modal" id="mReplay">
+    <div class="card">
+      <h2 id="rTitle">Niveau refait !</h2>
+      <p>Bravo. Rien à gagner, c'était pour le plaisir.</p>
+      <button id="rOther">Rejouer un autre niveau</button>
+      <button class="main" id="rResume">Reprendre ma partie</button>
     </div>
   </div>
   <div class="modal" id="mTest">
@@ -160,6 +179,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <p id="mVer"></p>
       <p>Les roches tombent, le piston les pousse, le broyeur les transforme en gemmes, les robots les portent à la fonderie.</p>
       <button id="mSound">Son : activé</button>
+      <button id="mLvlOpen">Rejouer un niveau</button>
       <button id="mTestOpen">Menu test (bugs)</button>
       <button class="main" id="mClose">Retour au jeu</button>
       <button class="danger" id="mReset">Tout effacer et recommencer</button>
@@ -169,7 +189,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.12.0"></script>
+<script src="roche-to-gem.js?v=2.13.0"></script>
 <script>
 (function () {
 'use strict';
@@ -181,7 +201,8 @@ let resetting = false;
 function loadState() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 const game = RTG.createGame({ state: loadState() });
 const S = game.state;
-function save() { if (resetting || game.test) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const REAL_STAGE = S.stage, REAL_DONE = S.done;       // la vraie partie, telle qu'au chargement (pour le menu « Rejouer un niveau »)
+function save() { if (resetting || game.test || game.replay) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 window.save = save;                       // pwa.js l'appelle avant un rechargement
 setInterval(save, 5000);
 
@@ -864,13 +885,18 @@ function onEvent(e) {
     if (!tapped) { tapped = true; try { localStorage.setItem('rocheToGemTapped', '1'); } catch (er) {} }
     for (let i = 0; i < 6; i++) parts.push({ x: G.pipeX + (Math.random() - .5) * 30, y: G.spawnY + 4, vx: (Math.random() - .5) * 70, vy: 10 + Math.random() * 30, life: .4, t: 0, col: 'rgba(255,255,255,.7)', s: 2 + Math.random() * 2, dust: true });
   }
+  else if (e.k === 'replayDone') { setTimeout(() => { $('rTitle').textContent = 'Niveau ' + e.stage + ' refait !'; $('mReplay').classList.add('on'); }, 700); }
   else if (e.k === 'levelDone') { save(); setTimeout(showDone, 700); for (let i = 0; i < 14; i++) sparkle(30 + Math.random() * 300, 300 + Math.random() * 300, i % 2 ? '#bfe3ff' : '#ffffff'); }
   else if (e.k === 'level') { showBanner('Niveau ' + e.stage, 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n); save(); }
   else if (e.k === 'tech') save();
   else if (e.k === 'layout') { buildBg(); placeLayout(); }                                  // nouveau circuit : on refait le décor
   else if (e.k === 'ring') { for (let i = 0; i < 8; i++) sparkle(e.x + (Math.random() - .5) * 50, e.y, i % 2 ? '#ffe08a' : '#ffb3dc'); }
   else if (e.k === 'bonus') { for (let i = 0; i < 16; i++) sparkle(60 + Math.random() * 240, 220 + Math.random() * 80, i % 3 ? '#ffe9a8' : '#ffffff'); save(); }
-  else if (e.k === 'buy') { const b = document.querySelector('.upg[data-k="' + e.kind + '"]'); if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } save(); }
+  else if (e.k === 'buy') {
+    const b = document.querySelector('.upg[data-k="' + e.kind + '"]');
+    if (b) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); floats.push({ x: Math.max(60, Math.min(300, b.offsetLeft + b.offsetWidth / 2)), y: b.offsetTop - 4, t: 0, text: buyText(e.kind) }); }
+    save();
+  }
 }
 function sparks(dt) {
   const bites = game.bites;
@@ -915,6 +941,16 @@ const buttons = {};
 document.querySelectorAll('.upg').forEach(b => { buttons[b.dataset.k] = { el: b, p: b.querySelector('.p'), lv: b.querySelector('.lv') }; b.addEventListener('click', () => game.buy(b.dataset.k)); });
 function showBanner(t, sub) { const b = els.banner; b.innerHTML = t + '<small>' + sub + '</small>'; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 let last = {};
+/* Petit texte au-dessus du bouton après un achat : ce qu'on vient de gagner (sinon, entre deux paliers, on croit qu'il ne s'est rien passé). */
+function buyText(k) {
+  const L = S.lv[k];
+  if (k === 'robot') return RTG.robotCount(L) > RTG.robotCount(L - 1) ? '+1 robot !' : RTG.robotCap(L) > RTG.robotCap(L - 1) ? '+1 morceau porté' : '+5 % vitesse';
+  if (k === 'ore') return RTG.shardsPer(L) > RTG.shardsPer(L - 1) ? '+1 morceau / roche' : '+20 % valeur';
+  if (k === 'crush') return '+5 % broyage';
+  if (k === 'trap') return 'Ouverte plus souvent';
+  if (k === 'mush') return 'Saute plus souvent';
+  return '+5 % vitesse';
+}
 /* Chaque niveau place ses boutons et son panneau d'infos sur ses machines ; le bouton du transport s'appelle Piston ou Tapis. */
 function placeLayout() {
   for (const k in buttons) { const pos = G.btn && G.btn[k]; if (pos) { buttons[k].el.style.left = pos[0] + 'px'; buttons[k].el.style.top = pos[1] + 'px'; } }
@@ -936,7 +972,7 @@ function placeLayout() {
 }
 function setText(el, key, v) { if (last[key] !== v) { last[key] = v; el.textContent = v; } }
 function updateUi() {
-  setText(els.title, 'title', (game.test ? 'TEST ' : '') + 'Niveau ' + S.stage);
+  setText(els.title, 'title', (game.test ? 'TEST ' : game.replay ? 'Rejoué : ' : '') + 'Niveau ' + S.stage);
   const goal = RTG.stageGoal(S.stage);
   setText(els.txt, 'bar', RTG.fmt(S.progress) + '/' + RTG.fmt(goal));
   const w = Math.min(100, S.progress / goal * 100).toFixed(1) + '%'; if (last.w !== w) { last.w = w; els.fill.style.width = w; }
@@ -951,18 +987,23 @@ function updateUi() {
     if (st === 'no') { const f = Math.floor(Math.min(1, S.money / RTG.cost(k, S.lv[k], S.stage)) * 50) / 50; if (last['f' + k] !== f) { last['f' + k] = f; b.el.style.setProperty('--f', f); } }
   }
   const top = RTG.oreTier(S.stage);
-  const nextTier = top < 9 ? 'Niveau suivant : ' + TIERS[top + 1].n : 'Dernier minerai atteint';
+  const nextTier = top < 9 ? 'Ensuite : ' + TIERS[top + 1].n : 'Dernier minerai atteint';
+  const val = RTG.shardValue(top, S.lv, S.tech), robotPct = Math.round((RTG.robotSpeed(S.lv.robot, S.tech) / RTG.robotSpeed(1) - 1) * 100);
   const per = RTG.pipeReload(S.lv.ore).toFixed(1).replace('.', ',') + ' s';
   const html = '<div class="row"><span>Roche</span><b>' + TIERS[top].n + '</b></div>'
-    + '<div class="row"><span>Recharge</span><b>' + per + '</b></div>'
-    + '<div class="row"><span>Gemmes / roche</span><b>' + RTG.shardsPer(S.lv.ore) + '</b></div>'
+    + (G.compact ? '' : '<div class="row"><span>Recharge</span><b>' + per + '</b></div>')   // panneau compact : 4 lignes, comme avant
+    + '<div class="row"><span>Valeur / roche</span><b>' + String(Math.round(val * RTG.shardsPer(S.lv.ore) * 10) / 10).replace('.', ',') + '</b></div>'
     + '<div class="row"><span>Robots</span><b>' + RTG.robotCount(S.lv.robot) + ' × ' + RTG.robotCap(S.lv.robot) + '</b></div>'
+    + (robotPct ? '<div class="row"><span>Vitesse</span><b>+' + robotPct + ' %</b></div>' : '')
     + (G.compact ? '' : '<div style="color:#8a94a5;font-size:11px;margin-top:2px">' + nextTier + '</div>');
   if (last.info !== html) { last.info = html; els.info.innerHTML = html; }
 }
 
 /* Fin de niveau et technologies */
-function showDone() { $('dTitle').textContent = 'Niveau ' + S.stage + ' terminé !'; $('dGain').textContent = '+' + RTG.gemsFor(S.stage); $('mDone').classList.add('on'); }
+function showDone() {
+  const last = S.stage >= RTG.LEVELS.length;                         // dernier niveau : pas de suite pour l'instant, on peut rejouer les autres
+  $('dLast').style.display = last ? '' : 'none'; $('dReplay').style.display = last ? '' : 'none'; $('dNext').style.display = last ? 'none' : '';
+  $('dTitle').textContent = 'Niveau ' + S.stage + ' terminé !'; $('dGain').textContent = '+' + RTG.gemsFor(S.stage); $('mDone').classList.add('on'); }
 function drawTech() {
   $('tGems').textContent = S.gems;
   $('tList').innerHTML = RTG.TECH.map(t => S.tech[t.id]
@@ -1007,6 +1048,27 @@ $('bSet').addEventListener('click', () => $('modal').classList.add('on'));
 const syncSound = () => { $('mSound').textContent = 'Son : ' + (sonR.val ? 'activé' : 'coupé'); };
 $('mSound').addEventListener('click', () => { sonR.bascule(); syncSound(); if (sonR.val) { unlockAudio(); sfxDrop(); } });
 syncSound();
+/* Rejouer un niveau déjà atteint, pour le plaisir : rien n'est gagné ni sauvegardé ; « Reprendre ma partie » recharge la vraie partie. */
+function drawLvl() {
+  const max = Math.min(RTG.LEVELS.length, REAL_DONE ? REAL_STAGE : REAL_STAGE - 1);
+  $('lLvls').innerHTML = Array.from({ length: max }, (_, i) => '<button data-n="' + (i + 1) + '"' + (game.replay && S.stage === i + 1 ? ' class="cur"' : '') + '>Niveau ' + (i + 1) + '</button>').join('');
+  $('lText').textContent = max ? "Pour le plaisir : le niveau repart de zéro et ne rapporte rien. Ta partie reste de côté, telle quelle."
+    : 'Termine le niveau 1 pour pouvoir le rejouer.';
+  $('lResume').style.display = game.replay ? '' : 'none';
+}
+function openLvl() { ['modal', 'mDone', 'mReplay'].forEach(id => $(id).classList.remove('on')); drawLvl(); $('mLvl').classList.add('on'); }
+$('mLvlOpen').addEventListener('click', openLvl);
+$('dReplay').addEventListener('click', openLvl);
+$('rOther').addEventListener('click', openLvl);
+$('lLvls').addEventListener('click', e => {
+  const b = e.target.closest('button[data-n]'); if (!b || game.test) return;
+  game.replayStage(+b.dataset.n); buildBg(); placeLayout(); $('mLvl').classList.remove('on');
+});
+$('lBack').addEventListener('click', () => { $('mLvl').classList.remove('on'); if (S.done && !game.replay) showDone(); });
+const resume = () => location.reload();                              // la sauvegarde n'a pas été touchée : on retrouve sa partie
+$('lResume').addEventListener('click', resume);
+$('rResume').addEventListener('click', resume);
+
 /* Menu test (bugs) : saute à un niveau, argent illimité, rien n'est sauvegardé (voir save()). Quitter recharge la vraie partie. */
 function drawTest() {
   $('tLvls').innerHTML = RTG.LEVELS.map((l, i) => '<button data-n="' + (i + 1) + '"' + (game.test && (S.stage - 1) % RTG.LEVELS.length === i ? ' class="cur"' : '') + '>Niveau ' + (i + 1) + '</button>').join('');

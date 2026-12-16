@@ -503,7 +503,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     const s = newState();
     if (!d || typeof d !== 'object' || d.v !== 2) return s;          // anciennes sauvegardes (avant les niveaux) : on repart de zéro
     const num = (x, def) => (typeof x === 'number' && isFinite(x) && x >= 0) ? x : def;
-    s.money = num(d.money, 0); s.stage = Math.max(1, Math.floor(num(d.stage, 1))); s.progress = num(d.progress, 0); s.earned = num(d.earned, 0);
+    s.money = num(d.money, 0); s.stage = Math.max(1, Math.floor(num(d.stage, 1)));
+    if (s.stage > LEVELS.length) { s.stage = LEVELS.length; d.done = true; }   // le tableau ne boucle plus : au-delà du dernier niveau, on s'y arrête s.progress = num(d.progress, 0); s.earned = num(d.earned, 0);
     s.gems = Math.floor(num(d.gems, 0)); s.done = d.done === true;
     for (const k of Object.keys(s.lv)) s.lv[k] = Math.max(1, Math.floor(num(d.lv && d.lv[k], 1)));
     s.lv.piston = Math.min(s.lv.piston, PISTON_MAX);
@@ -708,6 +709,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       state.money += gain; sim.delivered += gain;
       if (sim.test) return;                                          // mode test : ni objectif, ni saphirs
       state.earned += gain; state.progress += gain;
+      if (sim.replay) {                                              // niveau rejoué pour le plaisir : on vise l'objectif, sans rien gagner
+        if (!state.done && state.progress >= stageGoal(state.stage)) { state.done = true; sim.events.push({ k: 'replayDone', stage: state.stage }); }
+        return;
+      }
       if (!state.done && state.progress >= stageGoal(state.stage)) {
         state.done = true; const g = gemsFor(state.stage); state.gems += g;
         sim.events.push({ k: 'levelDone', stage: state.stage, gems: g });
@@ -744,7 +749,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         sim.ring = RING_LIFE;
         sim.events.push({ k: 'float', x: 180, y: 300, text: 'x2 pendant ' + RING_LIFE + ' s', gain: 0 });
       }
-      if (rng() < .2) { state.gems += 1; res.gem = true; sim.events.push({ k: 'float', x: 180, y: 262, text: '+1 saphir', gain: 0, blue: true }); }
+      if (!sim.test && !sim.replay && rng() < .2) { state.gems += 1; res.gem = true; sim.events.push({ k: 'float', x: 180, y: 262, text: '+1 saphir', gain: 0, blue: true }); }
       sim.events.push({ k: 'bonus', bonus: res.bonus });
       return res;
     };
@@ -1037,12 +1042,17 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       sim.events.push({ k: 'level', stage: state.stage });
     }
     sim.nextLevel = function () {
-      if (!state.done) return false;
+      if (!state.done || sim.replay || state.stage >= LEVELS.length) return false;   // après le dernier niveau : d'autres arrivent bientôt
       state.stage++; enterStage();
       return true;
     };
     /* Menu de test (bugs) : saute à n'importe quel niveau, argent illimité, réserve toujours pleine. Rien n'est sauvegardé : la page
        ne l'écrit plus et la sortie du mode test recharge la vraie sauvegarde. */
+    /* Rejouer un niveau déjà atteint, pour le plaisir : il repart de zéro et ne rapporte rien (ni saphir, ni progression). La page
+       n'écrit pas la sauvegarde pendant ce temps : la vraie partie reste telle quelle et revient au rechargement. */
+    sim.replayStage = function (n) {
+      sim.replay = true; state.stage = Math.max(1, Math.min(LEVELS.length, Math.floor(n))); enterStage();
+    };
     sim.gotoStage = function (n) {
       sim.test = true; state.stage = Math.max(1, Math.floor(n)); enterStage(); state.money = 1e9;
     };
