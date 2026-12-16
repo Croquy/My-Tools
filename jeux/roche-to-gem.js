@@ -440,14 +440,21 @@
   const cost = (kind, lvl, stage) => Math.floor(BASE[kind] * levelMult(stage || 1) * Math.pow(GROW[kind], lvl - 1));
   const maxed = (kind, lvl) => kind === 'piston' && lvl >= PISTON_MAX;
   /* Technologies permanentes : achetées avec des saphirs, conservées d'un niveau à l'autre. */
+  /* Technologies (payées en saphirs, gardées d'un niveau à l'autre). Chacune a plusieurs niveaux (max) : le niveau L coûte cost × L.
+     state.tech[id] = niveau acquis (0 ou absent : pas acquise ; les vieilles sauvegardes avec true valent 1). d : effet par niveau. */
   const TECH = [
-    { id: 'plan',   n: 'Plan de Minage',    cost: 2, d: 'Chaque niveau commence avec +25 pièces' },
-    { id: 'tank',   n: 'Réservoir Étendu',  cost: 3, d: '+1 roche en réserve dans le tuyau' },
-    { id: 'team',   n: 'Équipe Agile',      cost: 3, d: 'Robots +5 % de vitesse' },
-    { id: 'piston', n: 'Piston Renforcé',   cost: 4, d: 'Piston +5 % de vitesse' },
-    { id: 'blades', n: 'Lames Enchantées',  cost: 5, d: '+10 % de chance d\'un morceau en plus au broyage' },
-    { id: 'pure',   n: 'Alchimie Pure',     cost: 6, d: '+15 % de valeur sur tous les morceaux' }
+    { id: 'plan',   n: 'Plan de Minage',     cost: 2, max: 5, d: 'Chaque niveau commence avec +25 pièces' },
+    { id: 'tank',   n: 'Réservoir Étendu',   cost: 3, max: 3, d: '+1 roche en réserve dans le tuyau' },
+    { id: 'team',   n: 'Équipe Agile',       cost: 3, max: 5, d: 'Robots +5 % de vitesse' },
+    { id: 'piston', n: 'Mécanique Huilée',   cost: 4, max: 5, d: 'Toutes les machines +5 % de vitesse' },
+    { id: 'blades', n: 'Lames Enchantées',   cost: 5, max: 3, d: '+10 % de chance d\'un morceau en plus au broyage' },
+    { id: 'pure',   n: 'Alchimie Pure',      cost: 6, max: 5, d: '+15 % de valeur sur tous les morceaux' },
+    { id: 'start',  n: 'Atelier Préparé',    cost: 6, max: 3, d: 'Chaque niveau commence avec le Broyeur et les Robots un niveau plus haut' },
+    { id: 'slime',  n: 'Slime Apprivoisé',   cost: 4, max: 3, d: 'Le slime gourmand passe 20 % plus souvent' },
+    { id: 'visits', n: 'Visiteurs Fidèles',  cost: 3, max: 3, d: 'La fée et le champignon passent 10 % plus souvent' }
   ];
+  const techLv = (t, id) => (t && +t[id]) || 0;                      // niveau d'une technologie (true des vieilles sauvegardes = 1)
+  const techCost = (id, L) => { const x = TECH.find(y => y.id === id); return x ? x.cost * L : Infinity; };
   const TECH_IDS = TECH.map(x => x.id);
   const gemsFor = n => 2 + (n % 2);                                // saphirs gagnés en finissant le niveau n : 3, 2, 3, 2…
   /* Cycle du piston : sortie (mv), pause sortie, retour (mv), repos fixe REST (la roche tombe pendant ce temps, piston rentré).
@@ -457,22 +464,22 @@
    (les niveaux durent donc plus longtemps). Le toboggan n'est pas ralenti (voir slopeSpeed). */
 const SLOW = 2;
 const REST = .6, HOLD = .05;
-const pistonMove = (L, t) => SLOW * Math.max(.35, 2.8 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));   // niveau 1 : 5,6 s pour sortir (cycle de 11,9 s)
+const pistonMove = (L, t) => SLOW * Math.max(.35, 2.8 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));   // niveau 1 : 5,6 s pour sortir (cycle de 11,9 s)
 const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes pour un aller-retour du piston
   /* Réserve du tuyau : les roches s'accumulent toutes seules, le joueur les lâche au toucher (une toutes les DROP_GAP s en maintenant).
      L'amélioration Minerai agrandit la réserve (+1 tous les 2 niveaux) et accélère le rechargement. */
   const DROP_GAP = .25;
-  const pipeCap = (L, t) => 5 + Math.floor((L - 1) / 2) + (t && t.tank ? 1 : 0);
+  const pipeCap = (L, t) => 5 + Math.floor((L - 1) / 2) + techLv(t, 'tank');
   const pipeReload = L => Math.max(.5, 5 * Math.pow(.96, L - 1));   // secondes pour une roche prête : 5 s au départ (16/12/2026)
   const oreTier = stage => Math.min(9, stage - 1);                   // minerai le plus précieux du niveau (les précédents tombent aussi)
   const oreMult = L => 1 + .2 * (L - 1);
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
-  const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
+  const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));
   const SLOPE_BASE = 62;                                             // px/s au niveau 1 du toboggan : il aide la roche à glisser, +5 % par niveau
   const FAN_BASE = 30;                                                  // px/s : levitation douce, les roches flottent
-  const fanSpeed = (L, t) => FAN_BASE / SLOW * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
+  const fanSpeed = (L, t) => FAN_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));
   /* Trappe : fermée trapShut s, ouverte trapOpen s ; l'amélioration raccourcit l'attente et allonge l'ouverture. */
-  const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));
+  const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));
   const trapOpen = L => SLOW * Math.min(2.5, .9 * Math.pow(1.04, L - 1));
   const TRAP_MOVE = .3;
   /* Champignon rebondissant : fixe ; une fois rechargé (mushCharge s), il fait sauter les roches posées sur lui, en cloche, vers un point
@@ -480,21 +487,21 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   /* Piston vertical (monte-charge) : attend en bas LIFT_WAIT s (les roches tombent dessus), monte en liftMove s, reste en haut LIFT_HOLD s
      (penché vers la sortie, petite poussée), redescend. L'amélioration le rend plus rapide. */
   const LIFT_WAIT = 1.2, LIFT_HOLD = .8;
-  const liftMove = (L, t) => SLOW * Math.max(.45, 2.4 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));
-  const mushCharge = (L, t) => SLOW * Math.max(.35, 2 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));                                                // secondes pour que les battants s'ouvrent ou se ferment
+  const liftMove = (L, t) => SLOW * Math.max(.45, 2.4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));
+  const mushCharge = (L, t) => SLOW * Math.max(.35, 2 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')));                                                // secondes pour que les battants s'ouvrent ou se ferment
   const slopeSpeed = (L, t) => SLOPE_BASE *   // pas ralenti par SLOW : à moitié, il glissait moins vite que la gravité seule et l'amélioration ne servait plus à rien
-     Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
+     Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));
   const crushDps = C => Math.pow(1.05, C - 1) / SLOW;
   const rockHp = t => 4 + .8 * t;
   const shardsPer = O => Math.min(8, 3 + Math.floor((O - 1) / 4));    // +1 gemme par roche tous les 4 niveaux de Minerai
   const robotCount = R => Math.min(6, 1 + Math.floor((R - 1) / 3));
-  const robotSpeed = (R, t) => 40 * Math.pow(1.05, R - 1) * (t && t.team ? 1.05 : 1);
+  const robotSpeed = (R, t) => 40 * Math.pow(1.05, R - 1) * Math.pow(1.05, techLv(t, 'team'));
   const robotCap = R => Math.min(5, 1 + Math.floor((R - 1) / 4));
   /* Objectif d'argent gagné par niveau, réglé au robot d'équilibrage pour 10 à 15 minutes de jeu actif (docs/roche-to-gem.md). */
   const GOAL1 = 500;                                                  // objectif du niveau 1 : environ 14 minutes pour le robot d'équilibrage (un vrai joueur est plus lent)
   /* goalK (dans G) : réglage d'un niveau trop rapide ou trop lent pour le robot d'équilibrage (le niveau 8 se finissait en 8 minutes). */
   const stageGoal = n => Math.round(GOAL1 * levelMult(Math.min(n, 12)) * (n > 12 ? Math.pow(1.5, n - 12) : 1) * (levelOf(n).G.goalK || 1) / 10) * 10;
-  const shardValue = (tier, lv, t) => Math.max(.5, Math.round(TIERS[tier].v * oreMult(lv.ore) * (t && t.pure ? 1.15 : 1) * 10) / 10);
+  const shardValue = (tier, lv, t) => Math.max(.5, Math.round(TIERS[tier].v * oreMult(lv.ore) * (1 + .15 * techLv(t, 'pure')) * 10) / 10);
 
   function fmt(n) {
     n = Math.floor(n);
@@ -517,7 +524,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     s.gems = Math.floor(num(d.gems, 0)); s.done = d.done === true;
     for (const k of Object.keys(s.lv)) s.lv[k] = Math.max(1, Math.floor(num(d.lv && d.lv[k], 1)));
     s.lv.piston = Math.min(s.lv.piston, PISTON_MAX);
-    for (const id of TECH_IDS) if (d.tech && d.tech[id] === true) s.tech[id] = true;
+    for (const t of TECH) { const v = d.tech && d.tech[t.id]; const L = v === true ? 1 : Math.floor(num(v, 0)); if (L > 0) s.tech[t.id] = Math.min(t.max, L); }
     s.stock = Math.min(num(d.stock, s.stock), pipeCap(s.lv.ore, s.tech));
     return s;
   }
@@ -694,7 +701,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
     function crush(rock) {
       const p = rock.body.position;
-      const n = shardsPer(state.lv.ore) + (state.tech.blades && rng() < .1 ? 1 : 0);
+      const n = shardsPer(state.lv.ore) + (rng() < .1 * techLv(state.tech, 'blades') ? 1 : 0);
       const val = shardValue(rock.tier, state.lv, state.tech) * (rock.shiny ? SHINY_MULT : 1);
       for (let k = 0; k < n; k++) {
         const s = addShard(G.nipX + (rng() - .5) * 14, G.crushY + G.rollerR + 5 + rng() * 4, rock.tier, val, 1, rock.v);
@@ -734,7 +741,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       sim.ring = Math.max(0, sim.ring - dt);
       if (sim.visit) {
         sim.visit.t += dt;
-        if (sim.visit.t >= sim.visit.dur) { sim.visit = null; sim.nextVisit = VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0]); }
+        if (sim.visit.t >= sim.visit.dur) { sim.visit = null; sim.nextVisit = (VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0])) / (1 + .1 * techLv(state.tech, 'visits')); }
       } else if ((sim.nextVisit -= dt) <= 0) {
         sim.visit = { kind: rng() < .5 ? 'fairy' : 'mush', t: 0, dur: VISIT_LIFE, id: sim.time };
       }
@@ -743,7 +750,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     }
     /* --- slime gourmand --- */
     sim.slime = null; sim.nextSlime = SLIME_FIRST[0] + rng() * (SLIME_FIRST[1] - SLIME_FIRST[0]);
-    const slimeGap = () => SLIME_GAP[0] + rng() * (SLIME_GAP[1] - SLIME_GAP[0]);
+    const slimeGap = () => (SLIME_GAP[0] + rng() * (SLIME_GAP[1] - SLIME_GAP[0])) / (1 + .2 * techLv(state.tech, 'slime'));
     function tickSlime(dt) {
       const sl = sim.slime;
       if (!sl) {
@@ -786,7 +793,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     };
     sim.claimVisit = function () {
       if (!sim.visit || state.done) return null;
-      const kind = sim.visit.kind; sim.visit = null; sim.nextVisit = VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0]);
+      const kind = sim.visit.kind; sim.visit = null; sim.nextVisit = (VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0])) / (1 + .1 * techLv(state.tech, 'visits'));
       const pick = Math.floor(rng() * 3), top = oreTier(state.stage), res = { kind, bonus: ['coins', 'rocks', 'ring'][pick] };
       if (pick === 0) {
         const gain = Math.round(COIN_GEMS * shardValue(top, state.lv, state.tech) * 10) / 10;
@@ -892,7 +899,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         fitRod(); sim.headX = nx;
       }
       if (crossBody) {                                                  // croix : tourne en continu, entraîne les roches qui reposent sur un bras
-        const k = G.cross, w = k.w / SLOW * Math.pow(1.05, state.lv.cross - 1) * (state.tech && state.tech.piston ? 1.05 : 1) * k.dir;
+        const k = G.cross, w = k.w / SLOW * Math.pow(1.05, state.lv.cross - 1) * Math.pow(1.05, techLv(state.tech, 'piston')) * k.dir;
         crossAng += w * dt; Body.setAngle(crossBody, crossAng); sim.crossAng = crossAng;
         for (const rock of sim.rocks) {
           const q = rock.body.position, dx = q.x - k.x, dy = q.y - k.y, d = Math.hypot(dx, dy);
@@ -1091,8 +1098,9 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     /* Niveau suivant : tout repart de zéro (argent, améliorations, roches, robots), sauf saphirs et technologies. */
     function enterStage() {
       state.done = false; state.progress = 0; state.earned = 0;
-      state.money = state.tech.plan ? 25 : 0;
+      state.money = 25 * techLv(state.tech, 'plan');
       state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, crush: 1, robot: 1 }; state.stock = 2;
+      const st0 = techLv(state.tech, 'start'); state.lv.crush += st0; state.lv.robot += st0;   // Atelier Préparé
       for (const r of sim.rocks) Composite.remove(world, r.body);
       for (const x of sim.shards) Composite.remove(world, x.body);
       sim.rocks.length = 0; sim.shards.length = 0; sim.robots.length = 0; sim.bites.length = 0;
@@ -1119,10 +1127,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     sim.gotoStage = function (n) {
       sim.test = true; state.stage = Math.max(1, Math.floor(n)); enterStage(); state.money = 1e9;
     };
-    sim.canBuyTech = id => { const t = TECH.find(x => x.id === id); return !!t && !state.tech[id] && state.gems >= t.cost; };
+    sim.canBuyTech = id => { const t = TECH.find(x => x.id === id), L = techLv(state.tech, id); return !!t && L < t.max && state.gems >= techCost(id, L + 1); };
     sim.buyTech = function (id) {
       if (!sim.canBuyTech(id)) return false;
-      state.gems -= TECH.find(x => x.id === id).cost; state.tech[id] = true;
+      const L = techLv(state.tech, id) + 1; state.gems -= techCost(id, L); state.tech[id] = L;
       sim.events.push({ k: 'tech', id });
       return true;
     };
@@ -1132,7 +1140,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
     beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
-    stageGoal, shardValue, fmt, newState, sanitize, createGame
+    stageGoal, shardValue, techLv, techCost, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;
 })(this);
