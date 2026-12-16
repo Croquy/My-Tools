@@ -268,3 +268,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 ## 2.8.3 : éclats et scies
 - Les éclats ne sont plus des petites gemmes toutes pareilles : chacun est un morceau irrégulier découpé dans l'image de la roche broyée (sa variante), forme et coin tirés au hasard (`s.rv`, `s.sd`, hors du hasard du jeu). Deux éclats fusionnés gardent l'apparence du plus précieux. Les robots portent les mêmes morceaux.
 - Les scies sont dessinées à la taille de leur corps (`rollerR / 30`) : au niveau 8 (rayon 20) la paire remplit pile le couloir au lieu de déborder.
+
+## 2.8.4 : niveau 8, broyeur à mi-hauteur
+- Scies descendues de y 380 à 500 (mi-hauteur du couloir), bouton Broyeur à côté ; bouton Croix remonté juste sous le départ du toboggan, au plus près de la croix ; Toboggan dessous.
