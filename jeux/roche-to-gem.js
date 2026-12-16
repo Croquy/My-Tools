@@ -116,7 +116,7 @@
       furnaceX: 112, furnaceTop: 580, entryX: 122,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 16, y0: 470, x1: 214, y1: 505 }],
-      cross: { x: 118, y: 398, r: 42, w: .7, dir: 1 },              // dir 1 : sens horaire (le haut part vers la droite)
+      cross: { x: 63, y: 360, r: 45, w: .7, dir: 1 },               // dir 1 : sens horaire (le haut part vers la droite)
       btn: { ore: [160, 136], piston: [276, 308], cross: [160, 306], slope: [22, 484], crush: [152, 540], robot: [14, 598] }, info: [20, 512]
     },
     cavity: [[16, 170], [344, 170], [344, 300], [110, 300], [110, 350], [344, 350], [344, 650], [112, 650], [112, 580], [214, 580], [214, 505], [16, 470]],

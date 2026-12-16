@@ -241,3 +241,5 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
 - À faire : la fée qui traverse l'écran est dessinée avec des cercles et des formes géométriques, trop « rond et rouge » ; l'utilisateur cherche une vraie image pour la remplacer.
 - Position de la croix du niveau 5 : l'utilisateur la trouve mal placée ; en simulation 33 roches sur 54 passent près d'elle sans rester coincées. Question posée, pas de changement tant qu'il n'a pas précisé.
 
+## 2.7.1 : croix du niveau 5
+La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle touche les deux murs, comme au niveau 7. Elle était sous le coin de l'étagère et ne servait à rien.
