@@ -276,7 +276,7 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   assert.strictEqual(g.level.id, 'croix-et-piston'); assert.ok(R.G.cross); assert.strictEqual(R.G.pdir, undefined);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 6 : croix + tapis en miroir
-  assert.strictEqual(g.level.id, 'croix-et-tapis'); assert.strictEqual(R.G.hasPiston, false); assert.strictEqual(R.G.cross.dir, -1); assert.strictEqual(R.G.belts.length, 1);
+  assert.strictEqual(g.level.id, 'croix-et-tapis'); assert.strictEqual(R.G.hasPiston, false); assert.strictEqual(R.G.cross.dir, 1); assert.strictEqual(R.G.belts.length, 1);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 7 : le circuit (piston, croix-porte, tapis, pente, scies)
   assert.strictEqual(g.level.id, 'circuit'); assert.strictEqual(R.G.floorY, 690); assert.ok(R.G.cross && R.G.belts.length === 1 && R.G.hasPiston);

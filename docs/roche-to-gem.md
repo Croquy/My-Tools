@@ -243,3 +243,7 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
 
 ## 2.7.1 : croix du niveau 5
 La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle touche les deux murs, comme au niveau 7. Elle était sous le coin de l'étagère et ne servait à rien.
+
+## 2.7.2 : croix et boutons
+- Niveaux 5, 6, 7 : sens des croix inversés (elles freinent les roches). Niveau 6 : la croix est entre le bout du muret et le mur (x 297, y 360). Boutons Croix des niveaux 5 et 6 collés au bout du muret.
+- Boutons d'amélioration : le prix est centré sous le nom, la pièce est à gauche du chiffre.
