@@ -248,17 +248,19 @@
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 16, y0: 480, x1: 240, y1: 580 }],
       trap: { x0: 16, x1: 150, y: 372, h: 10, pulse: true },        // trappe à coups : brève ouverture toutes les 1,2 s
-      btn: { ore: [158, 108], piston: [200, 262], trap: [160, 410], slope: [64, 566], crush: [168, 598], robot: [24, 592] }, info: [184, 322]
+      btn: { ore: [158, 108], piston: [200, 262], trap: [214, 404], slope: [64, 566], crush: [168, 598], robot: [24, 592] }, info: [184, 322]
     },
-    cavity: [[16, 140], [344, 140], [344, 244], [150, 244], [150, 330], [120, 372], [150, 372], [150, 470], [344, 470], [344, 690], [110, 690], [110, 640], [240, 640], [240, 580], [16, 480], [16, 372], [40, 372], [16, 340]],
+    cavity: [[16, 140], [344, 140], [344, 244], [150, 244], [150, 330], [120, 372], [150, 372], [150, 400], [220, 470], [344, 470], [344, 690], [110, 690], [110, 640], [240, 640], [240, 580], [16, 480], [16, 372], [40, 372], [16, 340]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
-      [g.shelfL, g.shelfY, g.wallR, 470],                          // grand bloc : l'étagère du piston
+      [g.shelfL, g.shelfY, g.wallR, 400],                          // grand bloc : l'étagère du piston
+      [220, 400, g.wallR, 470],
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[16, 480], [240, 580], [240, 640], [16, 640]],   // bloc du toboggan
+      [[150, 400], [220, 400], [220, 470]],                          // coin du grand bloc sous la trappe coupé en biais (16/12)
       [[16, 340], [40, 372], [16, 372]], [[150, 330], [150, 372], [120, 372]]]   // coins en biseau au-dessus de la trappe : les roches ne restent plus coincées dans l'angle
 
   }, {
