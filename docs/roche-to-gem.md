@@ -310,3 +310,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
   « +1 morceau porté », « +1 morceau / roche »…). Entre deux paliers, on croyait qu'il ne se passait rien.
 - **Panneau d'infos** : « Gemmes / roche » retiré (on confondait avec les saphirs) ; à la place « Valeur / roche » (valeur d'un morceau
   du meilleur minerai × morceaux par roche) et une ligne « Vitesse » des robots (+x %). Le panneau compact n'a pas la ligne Recharge.
+
+## 2.13.1 : progression gardée, libellés
+- Bug de la 2.13.0 : à la relecture de la sauvegarde (retour de veille, rechargement), la progression du niveau repartait à zéro
+  (la ligne qui la relit s'était retrouvée en commentaire). Corrigé, avec un test.
+- Libellés : plus de « gemme » ni de « fiole » (on parle de morceaux et de la réserve du tuyau) dans les technologies et l'aide.

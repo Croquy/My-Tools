@@ -439,11 +439,11 @@
   /* Technologies permanentes : achetées avec des saphirs, conservées d'un niveau à l'autre. */
   const TECH = [
     { id: 'plan',   n: 'Plan de Minage',    cost: 2, d: 'Chaque niveau commence avec +25 pièces' },
-    { id: 'tank',   n: 'Réservoir Étendu',  cost: 3, d: '+1 place dans la fiole' },
+    { id: 'tank',   n: 'Réservoir Étendu',  cost: 3, d: '+1 roche en réserve dans le tuyau' },
     { id: 'team',   n: 'Équipe Agile',      cost: 3, d: 'Robots +5 % de vitesse' },
     { id: 'piston', n: 'Piston Renforcé',   cost: 4, d: 'Piston +5 % de vitesse' },
-    { id: 'blades', n: 'Lames Enchantées',  cost: 5, d: '+10 % de chance d\'une gemme en plus au broyage' },
-    { id: 'pure',   n: 'Alchimie Pure',     cost: 6, d: '+15 % de valeur sur toutes les gemmes' }
+    { id: 'blades', n: 'Lames Enchantées',  cost: 5, d: '+10 % de chance d\'un morceau en plus au broyage' },
+    { id: 'pure',   n: 'Alchimie Pure',     cost: 6, d: '+15 % de valeur sur tous les morceaux' }
   ];
   const TECH_IDS = TECH.map(x => x.id);
   const gemsFor = n => 2 + (n % 2);                                // saphirs gagnés en finissant le niveau n : 3, 2, 3, 2…
@@ -504,7 +504,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     if (!d || typeof d !== 'object' || d.v !== 2) return s;          // anciennes sauvegardes (avant les niveaux) : on repart de zéro
     const num = (x, def) => (typeof x === 'number' && isFinite(x) && x >= 0) ? x : def;
     s.money = num(d.money, 0); s.stage = Math.max(1, Math.floor(num(d.stage, 1)));
-    if (s.stage > LEVELS.length) { s.stage = LEVELS.length; d.done = true; }   // le tableau ne boucle plus : au-delà du dernier niveau, on s'y arrête s.progress = num(d.progress, 0); s.earned = num(d.earned, 0);
+    if (s.stage > LEVELS.length) { s.stage = LEVELS.length; d.done = true; }   // le tableau ne boucle plus : au-delà du dernier niveau, on s'y arrête
+    s.progress = num(d.progress, 0); s.earned = num(d.earned, 0);
     s.gems = Math.floor(num(d.gems, 0)); s.done = d.done === true;
     for (const k of Object.keys(s.lv)) s.lv[k] = Math.max(1, Math.floor(num(d.lv && d.lv[k], 1)));
     s.lv.piston = Math.min(s.lv.piston, PISTON_MAX);
@@ -983,7 +984,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         const behindHead = G.hasPiston && (G.pdir > 0 ? p.x < G.xRet - 12 : p.x > G.xRet + 12) && p.y > G.shelfY - 130 && p.y < G.shelfY + 5;
         if (lostRock || behindHead) {
           const hx = sim.headX === undefined ? G.xRet : sim.headX;
-          sim.relocated = (sim.relocated || 0) + 1;
+          sim.relocated = (sim.relocated || 0) + 1; if (behindHead) sim.relocBehind = (sim.relocBehind || 0) + 1;
           if (!G.hasPiston) Body.setPosition(rock.body, { x: G.pipeX + (rng() - .5) * 14, y: G.spawnY });     // sans piston : elle repart du tuyau
           else Body.setPosition(rock.body, { x: G.pdir > 0 ? Math.min(G.shelfR - 30, hx + 30 + rng() * 20) : Math.max((G.shelfL || G.ledgeX) + 30, hx - 30 - rng() * 20), y: G.shelfY - 120 });
           Body.setVelocity(rock.body, { x: 0, y: 0 }); Body.setAngularVelocity(rock.body, 0);

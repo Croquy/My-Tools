@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.13.0';
+const VERSION = '2.13.1';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -177,7 +177,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
     <div class="card">
       <h2>Roche to Gem</h2>
       <p id="mVer"></p>
-      <p>Les roches tombent, le piston les pousse, le broyeur les transforme en gemmes, les robots les portent à la fonderie.</p>
+      <p>Les roches tombent, le piston les pousse, le broyeur les casse en morceaux, les robots les portent à la fonderie.</p>
       <button id="mSound">Son : activé</button>
       <button id="mLvlOpen">Rejouer un niveau</button>
       <button id="mTestOpen">Menu test (bugs)</button>
@@ -189,7 +189,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.13.0"></script>
+<script src="roche-to-gem.js?v=2.13.1"></script>
 <script>
 (function () {
 'use strict';

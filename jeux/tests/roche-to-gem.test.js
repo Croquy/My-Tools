@@ -539,3 +539,8 @@ test('rejouer un niveau : il repart de zéro, vise son objectif d\'origine et ne
   assert.strictEqual(g.nextLevel(), false, 'pas de niveau suivant depuis un niveau rejoué');
   assert.deepStrictEqual(R.sanitize({ v: 2, stage: 20 }).stage, 15);
 });
+
+test('sauvegarde relue : la progression du niveau et l\'argent gagné restent (bug 2.13.0 : la progression repartait à zéro)', () => {
+  const s = R.sanitize({ v: 2, stage: 4, money: 120, progress: 345, earned: 400, lv: { ore: 3 } });
+  assert.strictEqual(s.progress, 345); assert.strictEqual(s.earned, 400); assert.strictEqual(s.money, 120); assert.strictEqual(s.stage, 4);
+});
