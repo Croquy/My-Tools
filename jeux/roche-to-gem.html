@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.20.3';
+const VERSION = '2.20.4';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -193,7 +193,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.20.3"></script>
+<script src="roche-to-gem.js?v=2.20.4"></script>
 <script>
 (function () {
 'use strict';
@@ -205,7 +205,7 @@ let resetting = false;
 function loadState() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 const game = RTG.createGame({ state: loadState() });
 const S = game.state;
-const REAL_STAGE = S.stage, REAL_DONE = S.done;       // la vraie partie, telle qu'au chargement (pour le menu « Rejouer un niveau »)
+let REAL_STAGE = S.stage, REAL_DONE = S.done;         // la vraie partie (pour le menu « Rejouer un niveau ») : suivie en direct hors rejeu et hors mode test
 function save() { if (resetting || game.test || game.replay) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 window.save = save;                       // pwa.js l'appelle avant un rechargement
 setInterval(save, 5000);
@@ -1134,6 +1134,7 @@ $('mSound').addEventListener('click', () => { sonR.bascule(); syncSound(); if (s
 syncSound();
 /* Rejouer un niveau déjà atteint, pour le plaisir : rien n'est gagné ni sauvegardé ; « Reprendre ma partie » recharge la vraie partie. */
 function drawLvl() {
+  if (!game.replay && !game.test) { REAL_STAGE = S.stage; REAL_DONE = S.done; }   // avant : figé au chargement, les niveaux finis depuis n'apparaissaient pas
   const max = Math.min(RTG.LEVELS.length, REAL_DONE ? REAL_STAGE : REAL_STAGE - 1);
   $('lLvls').innerHTML = Array.from({ length: max }, (_, i) => '<button data-n="' + (i + 1) + '"' + (game.replay && S.stage === i + 1 ? ' class="cur"' : '') + '>Niveau ' + (i + 1) + '</button>').join('');
   $('lText').textContent = max ? "Pour le plaisir : le niveau repart de zéro et ne rapporte rien. Ta partie reste de côté, telle quelle."

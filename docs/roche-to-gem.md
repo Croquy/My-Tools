@@ -379,3 +379,4 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - 2.20.1 : grandes croix (rayon 45-51 -> 68 : deux roches tiennent entre deux bras) aux niveaux 5, 6, 7, 9 et 15. L'étagère, le bloc ou le pilier voisin est raccourci (5 et 7 : étagère à partir de x 158 ; 6 : tapis jusqu'à x 202 ; 9 : bloc du tapis jusqu'à x 202, avec un rebord en biais au-dessus des scies ; 15 : pilier rogné à x 202). Niveau 8 inchangé (colonne de 78 px). Débit égal ou meilleur en simulation (niveau 15 : 40 broyées sur 52 au lieu de 31).
 - 2.20.2 : niveau 9, croix remontée (y 482 -> 440) pour dégager les scies.
 - 2.20.3 : niveau 8, croix plus grande (rayon 39 -> 51), remontée et décalée vers la droite (133, 215 -> 147, 193). Elle frôle le pilier, le plafond et le coin du toboggan.
+- 2.20.4 : le menu « Rejouer un niveau » suit la partie en direct. Avant, il était figé au chargement de la page : les niveaux finis depuis n'y apparaissaient pas.
