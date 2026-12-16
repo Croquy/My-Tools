@@ -247,10 +247,10 @@
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 16, y0: 480, x1: 240, y1: 580 }],
-      trap: { x0: 16, x1: 150, y: 372, h: 10 },
-      btn: { ore: [158, 108], piston: [200, 262], trap: [160, 352], slope: [64, 566], crush: [168, 598], robot: [24, 592] }, info: [176, 392]
+      trap: { x0: 16, x1: 150, y: 372, h: 10, pulse: true },        // trappe à coups : brève ouverture toutes les 1,2 s
+      btn: { ore: [158, 108], piston: [200, 262], trap: [160, 410], slope: [64, 566], crush: [168, 598], robot: [24, 592] }, info: [184, 322]
     },
-    cavity: [[16, 140], [344, 140], [344, 244], [150, 244], [150, 470], [344, 470], [344, 690], [110, 690], [110, 640], [240, 640], [240, 580], [16, 480]],
+    cavity: [[16, 140], [344, 140], [344, 244], [150, 244], [150, 330], [120, 372], [150, 372], [150, 470], [344, 470], [344, 690], [110, 690], [110, 640], [240, 640], [240, 580], [16, 480], [16, 372], [40, 372], [16, 340]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
@@ -258,7 +258,8 @@
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
     ],
-    polys: () => [[[16, 480], [240, 580], [240, 640], [16, 640]]]   // bloc du toboggan
+    polys: () => [[[16, 480], [240, 580], [240, 640], [16, 640]],   // bloc du toboggan
+      [[16, 340], [40, 372], [16, 372]], [[150, 330], [150, 372], [120, 372]]]   // coins en biseau au-dessus de la trappe : les roches ne restent plus coincées dans l'angle
 
   }, {
     /* Niveau 11 : la cheminée (tapis, ventilateur, trappe ; rien de nouveau). Le tapis amène les roches au pied du ventilateur ; le courant
@@ -600,6 +601,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
   const trapOpen = L => SLOW * Math.min(2.5, .9 * Math.pow(1.04, L - 1));
   const TRAP_MOVE = .3;
+  /* Trappe « à coups » (trap.pulse, niveau 10, demande du 16/12) : elle s'ouvre brièvement (0,3 s) toutes les 1,2 s environ ;
+     l'amélioration rapproche les coups et les allonge un peu. Les battants bougent deux fois plus vite. */
+  const pulseShut = (L, t) => Math.max(.5, 1.2 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
+  const pulseOpen = L => Math.min(.8, .3 * Math.pow(1.04, L - 1));
   /* Champignon rebondissant : fixe ; une fois rechargé (mushCharge s), il fait sauter les roches posées sur lui, en cloche, vers un point
      visé (tx, ty) en passant par le sommet apex. L'amélioration raccourcit la recharge : entre deux sauts, les roches s'entassent dessus. */
   /* Piston vertical (monte-charge) : attend en bas LIFT_WAIT s (les roches tombent dessus), monte en liftMove s, reste en haut LIFT_HOLD s
@@ -1053,14 +1058,14 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       if (trapL) {
         const k = G.trap, hw = (k.x1 - k.x0) / 2;
         trapT += dt;
-        if (trapPhase === 0 && trapT >= trapShut(state.lv.trap, state.tech)) { trapPhase = 1; trapT = 0; }
-        else if (trapPhase === 1 && trapT >= trapOpen(state.lv.trap)) {
+        if (trapPhase === 0 && trapT >= (k.pulse ? pulseShut : trapShut)(state.lv.trap, state.tech)) { trapPhase = 1; trapT = 0; }
+        else if (trapPhase === 1 && trapT >= (k.pulse ? pulseOpen : trapOpen)(state.lv.trap)) {
           // on ne referme pas sur une roche : on attend que le passage soit libre (sinon les battants la coinceraient)
           const busy = sim.rocks.some(r => { const q = r.body.position; return k.vertical ? q.x > k.x - r.r - 2 && q.x < k.x + k.w + r.r + 2 && q.y > k.y0 - r.r && q.y < k.y1 + r.r
             : q.x > k.x0 - r.r && q.x < k.x1 + r.r && q.y > k.y - r.r - 2 && q.y < k.y + k.h + r.r + 2; });
           if (!busy) { trapPhase = 0; trapT = 0; }
         }
-        sim.trapK = Math.max(0, Math.min(1, sim.trapK + (trapPhase ? 1 : -1) * dt / TRAP_MOVE));
+        sim.trapK = Math.max(0, Math.min(1, sim.trapK + (trapPhase ? 1 : -1) * dt / (k.pulse ? TRAP_MOVE / 2 : TRAP_MOVE)));
         if (k.vertical) {
           const hh = (k.y1 - k.y0) / 2, off = sim.trapK * hh;
           Body.setPosition(trapL, { x: k.x + k.w / 2, y: k.y0 + hh / 2 - off });
@@ -1305,7 +1310,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, TURBO_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SAPH_SURE, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
-    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, portalOpen, portalShut, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
+    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, pulseShut, pulseOpen, portalOpen, portalShut, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, techLv, techCost, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;
