@@ -257,3 +257,10 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Minerais : 4 variantes par palier (`img/roche-to-gem/variantes.webp`, 4 colonnes x 10 lignes, 112 px), une par roche (champ `v`, tiré
   d'un hachage du numéro de roche, pas du générateur aléatoire). Fée du bonus : `img/roche-to-gem/fee.webp`. Les deux viennent des planches
   générées par l'utilisateur (`croquy/assets-packs`, dossier `croquy-generes/`), reconstruites par `tools/build-roche-to-gem-variantes.py`.
+
+## 2.8.1 : nettoyage
+- Code mort retiré : tremblement du tuyau (`pipeWobble`), `shakeT`, `drawCrusherBack` vide, chemin inutilisé dans `buildBg`.
+- Taille du dessin des variantes **mesurée au chargement** de `variantes.webp` (`VAR_K` : 90 % du rayon qui contient 95 % des pixels
+  visibles = bord du corps physique), au lieu d'un tableau calé à la main. `ROCK_K` ne sert plus qu'à l'ancienne planche, en secours le
+  temps que les variantes chargent. La jauge du tuyau montre la variante 1 du minerai.
+- Les sprites des variantes et de la fée ont été découpés avec `snippets/decoupe-planche.py` (Ref_coding), qui donne le même résultat.
