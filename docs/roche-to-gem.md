@@ -394,3 +394,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
   5 rad/s, ×2 en turbo) chaque fois qu'une roche passe sous le pivot (`rock.swDone`). Automatique, pas de bouton. Dessin : `drawSwitch()`.
 - Niveau 20 : à gauche une croix, à droite un tapis, deux toboggans vers les scies au centre, forge à gauche. Simulation : 28 à gauche,
   24 à droite, 0 échappée, 48/52 broyées en 4 min.
+
+## 2.22.1 : objectifs doublés
+- `GOAL1 = 1000` (avant 500) : tous les objectifs de niveau doublent (ils en dépendent tous), les 5 roches-saphir sûres restent réparties sur l'objectif.

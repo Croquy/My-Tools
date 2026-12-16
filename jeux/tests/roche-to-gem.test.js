@@ -21,7 +21,7 @@ function run(sim, secs, buyer) {
 test('prix, objectifs et paliers de roche', () => {
   assert.strictEqual(R.cost('ore', 1), 20);
   assert.ok(R.cost('ore', 5) > R.cost('ore', 4));
-  assert.strictEqual(R.stageGoal(1), 500);
+  assert.strictEqual(R.stageGoal(1), 1000);
   assert.ok(R.stageGoal(10) > R.stageGoal(9));
   assert.strictEqual(R.oreTier(1), 0);
   assert.strictEqual(R.oreTier(2), 1);
