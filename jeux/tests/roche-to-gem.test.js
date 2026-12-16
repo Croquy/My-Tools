@@ -302,6 +302,9 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   g.state.done = true; g.nextLevel();                          // niveau 14 : le monte-charge (toboggan, piston vertical, îlot)
   assert.strictEqual(g.level.id, 'monte-charge'); assert.ok(R.G.lift && R.G.slopes.length === 1 && !R.G.hasPiston && g.level.holes.length === 1);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 15 : les deux chemins (pilier pointu, tapis, croix, toboggan)
+  assert.strictEqual(g.level.id, 'deux-chemins'); assert.ok(R.G.cross && R.G.belts.length === 1 && R.G.slopes.length === 1 && g.level.holes.length === 1);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder
   assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.cross, undefined); assert.strictEqual(R.G.trap, undefined); assert.strictEqual(R.G.mush, undefined); assert.strictEqual(R.G.lift, undefined);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
@@ -469,8 +472,8 @@ test('niveau 8 : le ventilateur fait monter les roches, la croix les renvoie, ri
   assert.strictEqual(g.spawned, g.crushedRocks + g.rocks.length);                   // rien ne disparaît
 });
 
-test('niveaux 9 à 14 : tout passe par les scies, rien ne disparaît ni ne reste coincé ; la trappe s\'ouvre et se referme', () => {
-  for (const st of [9, 10, 11, 12, 13, 14]) {
+test('niveaux 9 à 15 : tout passe par les scies, rien ne disparaît ni ne reste coincé ; la trappe s\'ouvre et se referme', () => {
+  for (const st of [9, 10, 11, 12, 13, 14, 15]) {
     let a = 7; const rng = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };
     const g = R.createGame({ rng, state: { v: 2, stage: st, stock: 5 } }); g.press();
     let esc = 0, opened = 0, last = 0; const still = new Map(); let stuck = 0;
