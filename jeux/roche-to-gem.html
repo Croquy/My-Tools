@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.21.3';
+const VERSION = '2.22.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -193,7 +193,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.21.3"></script>
+<script src="roche-to-gem.js?v=2.22.0"></script>
 <script>
 (function () {
 'use strict';
@@ -665,6 +665,17 @@ function drawCross() {
   ctx.fillStyle = hg; disc(0, 0, 11); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
   ctx.rotate(-a); ctx.fillStyle = '#fff'; star(0, 0, 6); ctx.fill();
   ctx.restore();
+}
+/* Aiguillage : clapet doré sur la pointe du pilier, il bascule d'un côté à l'autre à chaque roche. */
+function drawSwitch() {
+  if (!G.switch) return;
+  const k = G.switch, a = game.swAng === undefined ? -Math.PI / 4 : game.swAng;
+  ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(a);
+  ctx.fillStyle = vgrad(0, -4, 0, 4, '#fff3c4', '#e6a92a', '#a8661a'); rrect(-3, -4, k.len + 3, 8, 4); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(4, -2.5, k.len - 10, 1.6);
+  ctx.restore();
+  const g = ctx.createRadialGradient(k.x - 1, k.y - 1, 1, k.x, k.y, 7); g.addColorStop(0, SIL[0]); g.addColorStop(1, SIL[2]);
+  ctx.fillStyle = g; disc(k.x, k.y, 6); ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = INK; ctx.stroke();
 }
 /* Tapis roulants : bande violette bordée d'argent, chevrons qui défilent à la vitesse réelle, rouleaux aux deux bouts. */
 function drawBelts(t) {
@@ -1185,7 +1196,7 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawPortal(time); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
+  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawPortal(time); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawSwitch(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
   ctx.restore();
   ctx = fxCtx; ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.clearRect(0, 0, W, H);   // visiteurs devant tout
   drawSlime(time); drawVisitor(time); ctx = mainCtx;

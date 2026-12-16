@@ -517,6 +517,35 @@
       [g.furnaceX, g.furnaceTop, 400, 780],                        // forge
       [-40, g.floorY, 400, 780]
     ]
+  }, {
+    /* Niveau 20 : l'aiguillage (nouveau, automatique). Sous le tuyau, un clapet sur la pointe d'un pilier bascule à chaque roche :
+       une roche part à gauche (croix), la suivante à droite (tapis). Deux toboggans ramènent tout aux scies au centre. Forge à gauche. */
+    id: 'aiguillage', name: 'L\'aiguillage',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 0, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 180, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 585, rollerR: 20, sawX: [160, 200], nipX: 180,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      switch: { x: 180, y: 250, len: 44 },                          // clapet : pivot sur la pointe du pilier
+      cross: { x: 80, y: 330, r: 56, w: .7, dir: -1 },
+      belts: [{ x0: 210, x1: 300, y: 330, dir: 1, k: 'belt' }],
+      slopes: [{ x0: 16, y0: 440, x1: 146, y1: 500 }, { x0: 344, y0: 440, x1: 214, y1: 500 }],
+      btn: { ore: [0, 0], cross: [24, 396], belt: [214, 368], slope: [40, 520], crush: [240, 520], robot: [0, 0] }, info: [230, 562]
+    },
+    cavity: [[16, 140], [344, 140], [344, 440], [214, 500], [214, 610], [344, 610], [344, 690], [110, 690], [110, 640], [16, 640], [16, 610],
+      [146, 610], [146, 500], [16, 440]],
+    holes: [[[150, 280], [150, 440], [210, 440], [210, 362], [300, 362], [300, 330], [210, 330], [210, 280], [180, 250]]],   // pilier + bloc du tapis (sens inverse)
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [210, 342, 300, 362],                                        // bloc du tapis (dessus à y 330)
+      [-40, g.furnaceTop, g.furnaceX, 780],                        // forge
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[180, 250], [210, 280], [210, 440], [150, 440], [150, 280]],   // pilier au toit pointu
+      [[16, 440], [146, 500], [146, 610], [16, 610]],                  // toboggan gauche
+      [[344, 440], [214, 500], [214, 610], [344, 610]]]                // toboggan droit
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
@@ -673,6 +702,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     const rollers = [];
     let statics = [], curLevel = null;
     let crossBody = null, crossAng = 0;
+    let swBody = null, swAng = 0;                                       // aiguillage : clapet et son angle
     let trapL = null, trapR = null, trapT = 0, trapPhase = 0;
     let liftB = null, liftT = 0, liftPhase = 0;                         // piston vertical : 0 attente en bas, 1 montée, 2 en haut, 3 descente
     let mushB = null, mushT = 0;                                        // champignon : temps depuis le dernier saut          // trappe : phase 0 fermée, 1 ouverte ; sim.trapK = ouverture (0 à 1)
@@ -691,6 +721,13 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         crossBody = Body.create({ parts: [bar(2 * k.r, 8), bar(8, 2 * k.r)], isStatic: true, friction: .6, restitution: .02, collisionFilter: { category: CAT.STATIC, mask: CAT.ROCK } });
         crossBody.parts.forEach(q => { q.collisionFilter = { category: CAT.STATIC, mask: CAT.ROCK }; });
         crossAng = 0; statics.push(crossBody);
+      }
+      swBody = null; sim.swSide = -1;
+      if (G.switch) {                                                  // aiguillage : barre statique qui pivote sur la pointe du pilier
+        const k = G.switch; swAng = -Math.PI / 4;
+        swBody = Bodies.rectangle(k.x, k.y, k.len, 7, solid); swBody.friction = .05; swBody.frictionStatic = .1;
+        Body.setAngle(swBody, swAng); Body.setPosition(swBody, { x: k.x + Math.cos(swAng) * k.len / 2, y: k.y + Math.sin(swAng) * k.len / 2 });
+        statics.push(swBody); sim.swAng = swAng;
       }
       trapL = trapR = null; sim.trapK = 0; trapT = 0; trapPhase = 0;
       if (G.trap) {                                                    // trappe : deux battants statiques qui glissent dans les murs
@@ -1042,6 +1079,14 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         head.collisionFilter.mask = CAT.ROCK; rod.collisionFilter.mask = CAT.ROCK;
         Body.setPosition(head, { x: nx, y: plateY() });
         fitRod(); sim.headV = sim.headX === undefined || sim.headX < -200 ? 0 : nx - sim.headX; sim.headX = nx;
+      }
+      if (swBody) {                                                     // aiguillage : bascule après chaque roche passée sous le pivot
+        const k = G.switch;
+        for (const rock of sim.rocks) if (!rock.swDone && rock.body.position.y > k.y + 14) { rock.swDone = true; sim.swSide = -sim.swSide; }
+        const goal = sim.swSide < 0 ? -Math.PI / 4 : -3 * Math.PI / 4, st = 5 * dt * TURBO;
+        swAng += Math.max(-st, Math.min(st, goal - swAng));
+        Body.setAngle(swBody, swAng); Body.setPosition(swBody, { x: k.x + Math.cos(swAng) * k.len / 2, y: k.y + Math.sin(swAng) * k.len / 2 });
+        sim.swAng = swAng;
       }
       if (crossBody) {                                                  // croix : tourne en continu, entraîne les roches qui reposent sur un bras
         const k = G.cross, w = k.w / SLOW * Math.pow(1.05, state.lv.cross - 1) * Math.pow(1.05, techLv(state.tech, 'piston')) * k.dir * TURBO;

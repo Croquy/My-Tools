@@ -388,3 +388,9 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 ## 2.21.3 : trappe moins souvent ouverte, roches moins dures
 - Trappe en impulsions (niveau 10) : fermée environ 3 s (mini 1,2 s avec les améliorations) pour 0,3 s ouverte.
 - `rockHp = 4 + .25 × palier` (avant `4 + .8 ×`) : le diamant passe de 11,2 à 6,25 PV, le broyeur ne s'essouffle plus aux derniers niveaux.
+
+## 2.22.0 : niveau 20, l'aiguillage
+- Nouveau mécanisme `G.switch = {x, y, len}` : clapet statique sur la pointe d'un pilier, sous le tuyau. Il bascule (angle −π/4 ↔ −3π/4,
+  5 rad/s, ×2 en turbo) chaque fois qu'une roche passe sous le pivot (`rock.swDone`). Automatique, pas de bouton. Dessin : `drawSwitch()`.
+- Niveau 20 : à gauche une croix, à droite un tapis, deux toboggans vers les scies au centre, forge à gauche. Simulation : 28 à gauche,
+  24 à droite, 0 échappée, 48/52 broyées en 4 min.
