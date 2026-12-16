@@ -347,7 +347,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       for (const b of (G.belts || [])) statics.push(Bodies.rectangle((b.x0 + b.x1) / 2, b.y + 6, b.x1 - b.x0, 12, { isStatic: true, friction: 0, frictionStatic: 0, restitution: .02, collisionFilter: { category: CAT.STATIC, mask: CAT.ROCK | CAT.SHARD } }));
       Composite.add(world, statics);
     }
-    const sim0 = {}; const sim = sim0;
+    const sim0 = { shardSeq: 0 }; const sim = sim0;
     applyLevel(levelOf(state.stage));
 
     /* La tête est un corps statique déplacé à la main (comme la tige) : un corps dynamique repoussé par les roches rebondissait, clignotait
@@ -423,13 +423,14 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     sim.press = function () { sim.hold = true; if (sim.cool <= 0) release(); };     // toucher : une roche tout de suite, puis au rythme si on garde le doigt
     sim.unpress = function () { sim.hold = false; };
 
-    function addShard(x, y, tier, value, merged) {
+    function addShard(x, y, tier, value, merged, rv) {
       const b = Bodies.circle(x, y, SHARD_R, {
         restitution: .35, friction: .2, density: .002, frictionAir: .004,
         collisionFilter: { category: CAT.SHARD, mask: CAT.STATIC | CAT.SHARD }
       });
       Composite.add(world, b);
-      const s = { body: b, tier, v: value, m: merged || 1, claimed: null, still: 0 };
+      const sd = ((Math.sin(++sim.shardSeq * 91.345) * 43758.5453) % 1 + 1) % 1;      // forme et morceau de roche du dessin (pas le hasard du jeu)
+      const s = { body: b, tier, v: value, m: merged || 1, claimed: null, still: 0, rv: rv || 0, sd };
       sim.shards.push(s);
       return s;
     }
@@ -443,7 +444,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       const n = shardsPer(state.lv.ore) + (state.tech.blades && rng() < .1 ? 1 : 0);
       const val = shardValue(rock.tier, state.lv, state.tech) * (rock.shiny ? SHINY_MULT : 1);
       for (let k = 0; k < n; k++) {
-        const s = addShard(G.nipX + (rng() - .5) * 14, G.crushY + G.rollerR + 5 + rng() * 4, rock.tier, val);
+        const s = addShard(G.nipX + (rng() - .5) * 14, G.crushY + G.rollerR + 5 + rng() * 4, rock.tier, val, 1, rock.v);
         Body.setVelocity(s.body, { x: (rng() - .5) * 2.4, y: .5 + rng() * 1.2 });
       }
       Composite.remove(world, rock.body);
@@ -561,9 +562,9 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       }
       if (!bi) return;
       const x = (bi.body.position.x + bj.body.position.x) / 2, y = (bi.body.position.y + bj.body.position.y) / 2;
-      const tier = Math.max(bi.tier, bj.tier), v = bi.v + bj.v, m = bi.m + bj.m;
+      const big = bi.tier >= bj.tier ? bi : bj, tier = big.tier, v = bi.v + bj.v, m = bi.m + bj.m;
       removeShard(bi); removeShard(bj);
-      addShard(x, y, tier, v, m);
+      addShard(x, y, tier, v, m, big.rv);
     }
 
     function tick(dt) {
