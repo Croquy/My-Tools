@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.4.0';
+const VERSION = '2.5.0';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #cv{position:absolute;left:0;top:0;width:360px;height:720px;display:block;filter:saturate(1.08)}
 .stroke{text-shadow:0 2px 0 #5a2d52,2px 0 0 #5a2d52,-2px 0 0 #5a2d52,0 -2px 0 #5a2d52,1.5px 1.5px 0 #5a2d52,-1.5px 1.5px 0 #5a2d52,1.5px -1.5px 0 #5a2d52,-1.5px -1.5px 0 #5a2d52}
 /* icônes du pack (planche 3 x 2, cases de 96 px) : --c colonne, --r ligne, --s taille */
-.sp{display:inline-block;flex:none;--s:20px;width:var(--s);height:var(--s);background:url(img/roche-to-gem/icones.webp?v=2) no-repeat;background-size:calc(var(--s)*3) calc(var(--s)*3);background-position:calc(var(--s)*var(--c)*-1) calc(var(--s)*var(--r)*-1)}
+.sp{display:inline-block;flex:none;--s:20px;width:var(--s);height:var(--s);background:url(img/roche-to-gem/icones.webp?v=3) no-repeat;background-size:calc(var(--s)*3) calc(var(--s)*3);background-position:calc(var(--s)*var(--c)*-1) calc(var(--s)*var(--r)*-1)}
 .sap{display:inline-block;flex:none;--s:22px;width:var(--s);height:var(--s);background:url(img/roche-to-gem/planche.webp?v=2.0.0) no-repeat;background-size:calc(var(--s)*5.714) calc(var(--s)*3.143);background-position:calc(var(--s)*-2.2857) calc(var(--s)*-2);filter:drop-shadow(0 0 3px rgba(120,190,255,.95));animation:tw 2.6s ease-in-out infinite}
 @keyframes tw{50%{filter:drop-shadow(0 0 7px rgba(170,225,255,1)) brightness(1.25)}}
 .hud .gems{position:absolute;right:8px;top:46px;min-width:60px;height:28px;padding:0 9px 0 5px;border-radius:14px;background:linear-gradient(#f2f8ff,#cfe3ff);border:3px solid #fff;box-shadow:0 3px 0 rgba(40,80,150,.4);display:flex;align-items:center;justify-content:flex-end;gap:4px;font-weight:900;font-size:15px;color:#27508f}
@@ -107,6 +107,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <button class="upg" data-k="piston" style="left:270px;top:308px"><span class="ico"><i class="sp" style="--c:0;--r:1"></i></span><span class="nm">Piston</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="belt" style="left:232px;top:312px;display:none"><span class="ico"><i class="sp" style="--c:0;--r:2"></i></span><span class="nm">Tapis</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="belt2" style="left:22px;top:448px;display:none"><span class="ico"><i class="sp" style="--c:0;--r:2"></i></span><span class="nm">Tapis</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
+  <button class="upg" data-k="cross" style="left:22px;top:484px;display:none"><span class="ico"><i class="sp" style="--c:1;--r:2"></i></span><span class="nm">Croix</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="crush" style="left:170px;top:412px"><span class="ico"><i class="sp" style="--c:1;--r:1"></i></span><span class="nm">Broyeur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">18</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="robot" style="left:262px;top:598px"><span class="ico"><i class="sp" style="--c:2;--r:1"></i></span><span class="nm">Robots</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">25</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="visitor" id="visitor" aria-label="Bonus"></button>
@@ -144,7 +145,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.4.0"></script>
+<script src="roche-to-gem.js?v=2.5.0"></script>
 <script>
 (function () {
 'use strict';
@@ -387,7 +388,9 @@ function drawPipe(t) {
 function star(x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.5708 + i * .6283, rr = i % 2 ? r * .45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
 function drawPiston() {
   if (!G.hasPiston) return;                                             // ce niveau n'a pas de piston
-  const hx = game.headX === undefined ? game.head.position.x : game.headX, y0 = G.pistonY - G.pistonH / 2, H = G.pistonH, ink = INK;
+  const mir = G.pdir > 0;                                               // piston collé au mur gauche : même dessin, retourné
+  if (mir) { ctx.save(); ctx.translate(360, 0); ctx.scale(-1, 1); }
+  const hx0 = game.headX === undefined ? game.head.position.x : game.headX, hx = mir ? 360 - hx0 : hx0, y0 = G.pistonY - G.pistonH / 2, H = G.pistonH, ink = INK;
   // ombre portée du bras sur le fond
   ctx.fillStyle = 'rgba(90,45,82,.25)'; ctx.fillRect(hx + 4, y0 + H - 2, G.wallR - hx - 4, 7);
   // tige : cylindre horizontal bleu, dégradé vertical + reflet + joints
@@ -414,6 +417,42 @@ function drawPiston() {
   for (const [bx, by] of [[mx + 4, my + 4], [mx + mw - 4, my + 4], [mx + 4, my + mh - 4], [mx + mw - 4, my + mh - 4]]) {
     const rg = ctx.createRadialGradient(bx - .6, by - .6, .3, bx, by, 2.3); rg.addColorStop(0, '#fff'); rg.addColorStop(1, '#7e7899'); ctx.fillStyle = rg; disc(bx, by, 2); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = ink; ctx.stroke();
   }
+  if (mir) ctx.restore();
+}
+/* Pentes : bande violette posée sur le bord incliné d'un bloc. */
+function drawSlopes() {
+  if (!G.slopes) return;
+  for (const q of G.slopes) {
+    const dx = q.x1 - q.x0, dy = q.y1 - q.y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, sg = ny > 0 ? 1 : -1;   // normale vers l'intérieur du bloc
+    ctx.save(); ctx.lineCap = 'round';
+    const ox = nx * sg * 5, oy = ny * sg * 5;
+    ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(q.x0 + ox, q.y0 + oy); ctx.lineTo(q.x1 + ox, q.y1 + oy); ctx.stroke();
+    ctx.strokeStyle = VIO[1]; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(q.x0 + ox, q.y0 + oy); ctx.lineTo(q.x1 + ox, q.y1 + oy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x0 + ox * .35, q.y0 + oy * .35); ctx.lineTo(q.x1 + ox * .35, q.y1 + oy * .35); ctx.stroke();
+    ctx.restore();
+  }
+}
+/* Croix tournante : deux barres violettes aux bouts d'argent, moyeu doré avec une étoile. */
+function drawCross() {
+  if (!G.cross) return;
+  const k = G.cross, a = game.crossAng || 0;
+  ctx.save(); ctx.translate(k.x, k.y); ctx.rotate(a);
+  ctx.fillStyle = 'rgba(90,45,82,.22)'; for (const r of [0, Math.PI / 2]) { ctx.save(); ctx.rotate(r); rrect(-k.r, -1, 2 * k.r, 8, 4); ctx.fill(); ctx.restore(); }
+  for (const r of [0, Math.PI / 2]) {
+    ctx.save(); ctx.rotate(r);
+    ctx.fillStyle = vgrad(0, -4, 0, 4, '#d9c2fa', '#8d63d4', '#4d2f8c'); rrect(-k.r, -4, 2 * k.r, 8, 4); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(-k.r + 5, -2.5, 2 * k.r - 10, 1.8);
+    ctx.restore();
+  }
+  for (let i = 0; i < 4; i++) {
+    ctx.save(); ctx.rotate(i * Math.PI / 2); ctx.translate(k.r - 3, 0);
+    const g = ctx.createRadialGradient(-1, -1, 1, 0, 0, 7); g.addColorStop(0, SIL[0]); g.addColorStop(1, SIL[2]);
+    ctx.fillStyle = g; disc(0, 0, 6); ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+  }
+  const hg = ctx.createRadialGradient(-2, -2, 1, 0, 0, 12); hg.addColorStop(0, '#fff3c4'); hg.addColorStop(1, '#e6a92a');
+  ctx.fillStyle = hg; disc(0, 0, 11); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.rotate(-a); ctx.fillStyle = '#fff'; star(0, 0, 6); ctx.fill();
+  ctx.restore();
 }
 /* Tapis roulants : bande violette bordée d'argent, chevrons qui défilent à la vitesse réelle, rouleaux aux deux bouts. */
 function drawBelts(t) {
@@ -848,7 +887,7 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); drawPipe(time); drawRing(time); drawPiston(); drawBelts(time); drawCrusherBack(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
+  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawPiston(); drawBelts(time); drawCross(); drawCrusherBack(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
   ctx.restore();
   updateUi();
   requestAnimationFrame(frame);

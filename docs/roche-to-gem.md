@@ -215,3 +215,12 @@ compatible avec la 1.x (reset complet, voulu : le jeu était en test) : `sanitiz
 - **Boutons et panneau d'infos plus petits** (scale .78 pour les boutons, panneau plus étroit) et calés au bord de leur machine : Piston sous le piston à droite, Tapis au bout du tapis ou sur son bloc, Broyeur contre les scies, panneau d'infos en bas du bloc de brique, juste au-dessus de la forge (niveaux 2 et 3).
 - **Un bouton par tapis au niveau 2** : « Tapis 1 » (en haut, au bord droit de son bloc) et « Tapis 2 » (en bas, au bout gauche), chacun avec son niveau et son prix (`belt` et `belt2`, `k` dans chaque tapis de `G.belts`). Au niveau 3, un seul « Tapis ». Équilibrage du robot : niveau 1 en 9 min, niveau 2 en 11, niveau 3 en 11.
 
+## 2.5.0 : niveaux 4, 5 et 6, niveaux plus longs
+- **Niveau 4 « La pente »** : le niveau 3 en miroir (piston à gauche, qui pousse vers la droite ; les roches tombent sur une pente qui descend vers les scies, à gauche ; forge à droite). Pas de nouveau bouton.
+- **Niveau 5 « La croix »** : piston en haut à droite, les roches tombent sur une **croix tournante** (deux barres, sens horaire) qui les porte vers la droite et les dépose sur une pente jusqu'aux scies, à droite. Nouveau bouton **Croix** (+5 % de vitesse de rotation par niveau).
+- **Niveau 6 « La croix et le tapis »** : miroir du 5, tapis à la place du piston, croix dans l'autre sens, pente vers la gauche.
+- **Moteur** : `G.pdir = 1` pour un piston collé au mur gauche (le dessin est retourné par un miroir du canvas) ; `level.polys(G)` pour les blocs à dessus incliné (corps statiques à friction très basse) et `G.slopes` pour leur dessin ; `G.cross = { x, y, r, w, dir }` : corps statique à deux barres que le moteur fait tourner à chaque pas, avec un entraînement des roches posées sur un bras (comme les tapis).
+- **Boutons** : le type `cross` est un 6e type d'amélioration (`state.lv.cross`), icône « moteur céleste » du pack Sownddddd (8e case de `icones.webp`, 3 colonnes).
+- **Équilibrage** (robot qui achète le moins cher) : niveau 4 en 11 min, niveau 5 en 11, niveau 6 en 12. Le tableau `LEVELS` a maintenant 6 niveaux, puis revient au niveau 1.
+- **Tests** : 62 (les niveaux 4 à 6 broient tout, rien ne disparaît, rien n'arrive en bas sans être broyé, la croix tourne).
+- **Niveaux plus longs** (à la demande) : objectif du niveau 1 passé de 360 à 500, les suivants suivent la valeur des roches. Robot d'équilibrage : 11, 13, 12, 12, 13 et 15 min pour les niveaux 1 à 6 (un vrai joueur est plus lent).

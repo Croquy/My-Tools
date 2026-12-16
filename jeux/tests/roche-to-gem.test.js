@@ -21,7 +21,7 @@ function run(sim, secs, buyer) {
 test('prix, objectifs et paliers de roche', () => {
   assert.strictEqual(R.cost('ore', 1), 20);
   assert.ok(R.cost('ore', 5) > R.cost('ore', 4));
-  assert.strictEqual(R.stageGoal(1), 360);
+  assert.strictEqual(R.stageGoal(1), 500);
   assert.ok(R.stageGoal(10) > R.stageGoal(9));
   assert.strictEqual(R.oreTier(1), 0);
   assert.strictEqual(R.oreTier(2), 1);
@@ -179,7 +179,7 @@ test('niveau suivant : argent, améliorations, roches et robots repartent de zé
   g.state.lv = { ore: 6, piston: 5, belt: 3, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
   assert.ok(g.nextLevel());
   assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, 25, 'Plan de Minage : +25 pièces');
-  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, crush: 1, robot: 1 });
+  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, cross: 1, crush: 1, robot: 1 });
   assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
   assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
   assert.ok(!g.state.done);
@@ -269,9 +269,33 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   assert.strictEqual(g.level.id, 'poussoir-et-tapis'); assert.strictEqual(R.G.hasPiston, true); assert.strictEqual(R.G.belts.length, 1);
   assert.strictEqual(R.G.xExt, 207);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
-  g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder des tapis
-  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined);
+  g.state.done = true; g.nextLevel();                          // niveau 4 : miroir du 3, piston à gauche, pente
+  assert.strictEqual(g.level.id, 'pente-miroir'); assert.strictEqual(R.G.pdir, 1); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.slopes.length, 1);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 5 : la croix
+  assert.strictEqual(g.level.id, 'croix-et-piston'); assert.ok(R.G.cross); assert.strictEqual(R.G.pdir, undefined);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 6 : croix + tapis en miroir
+  assert.strictEqual(g.level.id, 'croix-et-tapis'); assert.strictEqual(R.G.hasPiston, false); assert.strictEqual(R.G.cross.dir, -1); assert.strictEqual(R.G.belts.length, 1);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // le tableau boucle : retour au puits fleuri, sans rien garder
+  assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.crushY, 430); assert.strictEqual(R.G.belts, undefined); assert.strictEqual(R.G.cross, undefined);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+});
+
+test('niveaux 4 à 6 : tout est broyé, rien ne disparaît, rien ne tombe sans broyage, la croix tourne', () => {
+  for (const stage of [4, 5, 6]) {
+    const g = R.createGame({ rng: rng(30 + stage), state: { v: 2, stage, stock: 5 } }); g.press();
+    let unbroken = 0;
+    for (let i = 0; i < 100 * 60; i++) {
+      g.step(1 / 60); g.state.done = false; g.events.length = 0;
+      for (const k of g.rocks) { const y = k.body.position.y; if (y > R.G.crushY + R.G.rollerR + 8 && y < R.G.floorY - 6) unbroken++; }
+    }
+    assert.strictEqual(unbroken, 0, 'niveau ' + stage + ' : roches passées sans broyage');
+    assert.ok(g.crushedRocks >= 6, 'niveau ' + stage + ' : broyées ' + g.crushedRocks);
+    assert.strictEqual(g.spawned, g.crushedRocks + g.rocks.length, 'niveau ' + stage + ' : une roche a disparu');
+    if (stage > 4) assert.ok(Math.abs(g.crossAng) > 3, 'la croix ne tourne pas');
+  }
 });
 
 test('niveau 2 : tapis -> scies -> robots -> forge ; aucune roche n\'arrive en bas sans être broyée', () => {
