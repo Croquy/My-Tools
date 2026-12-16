@@ -299,20 +299,21 @@
       crushY: 600, rollerR: 26, sawX: [260, 314], nipX: 287,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
-      mush: { x0: 16, x1: 140, y: 560, tx: 262, ty: 430, apex: 352 },   // chapeau fixe (surface à y 560) : il renvoie les roches en cloche, sous l'étagère, vers la colonne des scies
+      mush: { x0: 16, x1: 140, y: 560, tx: 262, ty: 445, apex: 352 },   // chapeau fixe (surface à y 560) : il renvoie les roches en cloche, sous l'étagère, vers la colonne des scies
       trap: { x0: 230, x1: 344, y: 470, h: 10 },
       btn: { ore: [0, 0], piston: [150, 256], mush: [36, 604], trap: [152, 446], crush: [152, 586], robot: [0, 0] }, info: [226, 250]
     },
-    cavity: [[16, 140], [344, 140], [344, 240], [140, 240], [140, 322], [344, 322], [344, 690], [110, 690], [110, 640], [230, 640], [230, 410], [140, 380], [140, 576], [16, 576]],
+    cavity: [[16, 140], [344, 140], [344, 240], [140, 240], [140, 290], [180, 322], [344, 322], [344, 690], [110, 690], [110, 640], [230, 640], [230, 455], [140, 430], [140, 576], [16, 576]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
-      [g.shelfL, g.shelfY, g.wallR, 322],                          // étagère du piston
+      [180, g.shelfY, g.wallR, 322],                               // étagère du piston (son coin gauche est en biais, voir polys)
       [g.wallL, 576, 140, 640],                                    // fond du puits du champignon
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
     ],
-    polys: () => [[[140, 380], [230, 410], [230, 640], [140, 640]]]   // la marche en biais, entre le puits et la colonne des scies
+    polys: () => [[[140, 430], [230, 455], [230, 640], [140, 640]],   // la marche en biais, entre le puits et la colonne des scies (abaissée de 50 px le 16/12)
+      [[140, 240], [180, 240], [180, 322], [140, 290]]]               // coin gauche de l'étagère coupé en biais : les roches qui sautent glissent dessous
   }, {
     /* Niveau 13 : le grand saut (piston, champignon, tapis). Le piston, collé au mur de gauche, pousse les roches sur un plateau suspendu ;
        elles tombent dans le puits du champignon (à droite), qui les fait sauter jusque sur le tapis ; le tapis les emmène à gauche et les lâche
