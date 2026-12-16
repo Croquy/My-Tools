@@ -407,3 +407,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.22.4 : niveau 12, tapis sur toute l'étagère
 - Le tapis va de x 140 à 344 (avant 180) : plus de bout plat où les roches restaient posées. Simulation : 0 échappée, 45/52 broyées.
+
+## 2.22.5 : niveau 12, boutons rangés
+- Trappe et Tapis sur l'étagère (le bouton Trappe flottait dans le puits), Champignon sur la marche à côté de Broyeur, infos sur le socle du champignon.

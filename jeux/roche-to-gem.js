@@ -305,7 +305,7 @@
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       mush: { x0: 16, x1: 140, y: 560, tx: 262, ty: 445, apex: 352 },   // chapeau fixe (surface à y 560) : il renvoie les roches en cloche, sous l'étagère, vers la colonne des scies
       trap: { x0: 16, x1: 140, y: 285, h: 10 },                     // en haut du puits de gauche (déplacée le 16/12) : retient les roches, les lâche sur le champignon
-      btn: { ore: [0, 0], belt: [150, 256], mush: [36, 604], trap: [24, 306], crush: [152, 586], robot: [0, 0] }, info: [226, 250]
+      btn: { ore: [0, 0], belt: [216, 256], mush: [152, 548], trap: [150, 250], crush: [152, 586], robot: [0, 0] }, info: [12, 578]   // trappe et tapis sur l'étagère, infos sur le socle du champignon
     },
     cavity: [[16, 140], [344, 140], [344, 240], [140, 240], [140, 290], [180, 322], [344, 322], [344, 690], [110, 690], [110, 640], [230, 640], [230, 455], [140, 430], [140, 576], [16, 576]],
     rects: g => [
