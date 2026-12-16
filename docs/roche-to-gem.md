@@ -264,3 +264,7 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
   visibles = bord du corps physique), au lieu d'un tableau calé à la main. `ROCK_K` ne sert plus qu'à l'ancienne planche, en secours le
   temps que les variantes chargent. La jauge du tuyau montre la variante 1 du minerai.
 - Les sprites des variantes et de la fée ont été découpés avec `snippets/decoupe-planche.py` (Ref_coding), qui donne le même résultat.
+
+## 2.8.3 : éclats et scies
+- Les éclats ne sont plus des petites gemmes toutes pareilles : chacun est un morceau irrégulier découpé dans l'image de la roche broyée (sa variante), forme et coin tirés au hasard (`s.rv`, `s.sd`, hors du hasard du jeu). Deux éclats fusionnés gardent l'apparence du plus précieux. Les robots portent les mêmes morceaux.
+- Les scies sont dessinées à la taille de leur corps (`rollerR / 30`) : au niveau 8 (rayon 20) la paire remplit pile le couloir au lieu de déborder.

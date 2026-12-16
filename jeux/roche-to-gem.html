@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.8.2';
+const VERSION = '2.8.3';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.8.2"></script>
+<script src="roche-to-gem.js?v=2.8.3"></script>
 <script>
 (function () {
 'use strict';
@@ -363,6 +363,21 @@ function gem(x, y, s, col) {                   // éclat de gemme à facettes
   ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * .9, -s * .3); ctx.lineTo(0, .1 * s); ctx.lineTo(-s * .9, -s * .3); ctx.closePath();
   ctx.fillStyle = 'rgba(255,255,255,.38)'; ctx.fill();
   ctx.beginPath(); ctx.moveTo(0, .1 * s); ctx.lineTo(s * .62, s * .85); ctx.lineTo(0, s * .85); ctx.closePath(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill();
+  ctx.restore();
+}
+/* Éclat : un petit morceau irrégulier découpé dans l'image de la roche broyée (sa couleur et ses reflets), forme tirée de s.sd. */
+function shardBit(x, y, z, ang, tier, rv, sd) {
+  if (!varOk) { gem(x, y, z, TIERS[tier].gem); return; }
+  const n = 5 + Math.floor(sd * 3), r = k => { const h = Math.sin((sd * 97 + k) * 12.9898) * 43758.5453; return h - Math.floor(h); };
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang + sd * 6.28);
+  ctx.beginPath();
+  for (let k = 0; k < n; k++) { const a = k / n * 6.2832 + r(k) * .5, d = z * (.7 + r(k + 9) * .45); k ? ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d) : ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d); }
+  ctx.closePath();
+  ctx.save(); ctx.clip();
+  const c = VAR.cell, src = c * .3, ox = c * (.35 + r(20) * .3) - src / 2, oy = c * (.35 + r(21) * .3) - src / 2;   // un coin pris près du cœur de la roche
+  ctx.drawImage(varImg, rv * c + ox, tier * c + oy, src, src, -z * 1.25, -z * 1.25, z * 2.5, z * 2.5);
+  ctx.restore();
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(40,24,52,.8)'; ctx.stroke();
   ctx.restore();
 }
 /* Ancienne planche (secours, le temps que les variantes chargent) : taille du dessin par rapport à la forme de collision. */
@@ -585,7 +600,7 @@ function sawTooth(dir, rootR, tipR, step, a0) {          // dent « crochet » :
 }
 function saw(x, y, ang, dir, hubCol, sh) {
   const Rb = 27, Rt = 33.5, step = 6.2832 / SAW_TEETH, ink = INK;
-  ctx.save(); ctx.translate(x + (Math.random() - .5) * 1.6 * sh, y + (Math.random() - .5) * 1.6 * sh);
+  ctx.save(); ctx.translate(x + (Math.random() - .5) * 1.6 * sh, y + (Math.random() - .5) * 1.6 * sh); ctx.scale(G.rollerR / 30, G.rollerR / 30);
   // épaisseur de la lame (pas d'ombre portée)
   ctx.fillStyle = '#4a4068'; disc(1.6, 2.4, Rb + 1.5); ctx.fill();
   // dents : acier, contour sombre, arête d'attaque claire
@@ -630,7 +645,7 @@ function drawCrusher() {
 function drawShards() {
   for (const s of game.shards) {
     const p = s.body.position, z = 4.4 * (1 + .22 * Math.log2(s.m));
-    gem(p.x, p.y, z, TIERS[s.tier].gem);
+    shardBit(p.x, p.y, z * (.85 + s.sd * .35), s.body.angle, s.tier, s.rv, s.sd);
     if (parts.length < 200 && Math.random() < .012) sparkle(p.x, p.y, shade(TIERS[s.tier].gem, .55), { vx: (Math.random() - .5) * 20, vy: -10 - Math.random() * 20, life: .45, s: 2 + Math.random() * 1.2 });
   }
 }
@@ -685,7 +700,7 @@ function drawRobots(t) {
     magnet(px, my);
     if (carrying) {
       const n = r.carry.length;
-      r.carry.forEach((s, k) => gem(px + (k - (n - 1) / 2) * 7.5, my - 7.5 - (k % 2) * 3.2 - (k >= 3 ? 4 : 0), 3.8, TIERS[s.tier].gem));
+      r.carry.forEach((s, k) => shardBit(px + (k - (n - 1) / 2) * 7.5, my - 7.5 - (k % 2) * 3.2 - (k >= 3 ? 4 : 0), 3.8, 0, s.tier, s.rv || 0, s.sd || 0));
       ctx.strokeStyle = 'rgba(150,215,255,' + (.35 + .35 * pulse).toFixed(2) + ')'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(px - 3, my - 3.6); ctx.lineTo(px - 2.5, my - 5.8); ctx.moveTo(px + 3, my - 3.6); ctx.lineTo(px + 2.5, my - 5.8); ctx.stroke();
     }
