@@ -492,8 +492,8 @@
   /* ---------- Économie (formules pures, testées) ---------- */
   /* Un niveau = une partie complète : tout repart de zéro à chaque niveau, seules les technologies (payées en saphirs) restent.
      Les courbes viennent de la demande : coût ×1,16 par niveau d'amélioration, +5 % de vitesse, +20 % de valeur. */
-  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, fan: 15, cross: 15, trap: 15, mush: 15, lift: 15, crush: 18, robot: 25 };
-  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, lift: 1.16, crush: 1.16, robot: 1.16 };
+  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, fan: 15, cross: 15, trap: 15, mush: 15, lift: 15, crush: 18, robot: 15 };
+  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, lift: 1.16, crush: 1.16, robot: 1.14 };
   const PISTON_MAX = 30;                                           // au-delà, le déplacement n'accélère plus
   /* Chaque niveau a des roches plus précieuses : prix et objectif suivent la valeur moyenne d'une roche du niveau, sinon on achèterait tout en 2 minutes. */
   const levelMult = n => { const top = Math.min(9, n - 1); if (top === 0) return 1; let sum = 0; for (let i = 0; i < top; i++) sum += TIERS[i].v; return .55 * TIERS[top].v + .45 * sum / top; };

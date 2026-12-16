@@ -360,3 +360,4 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
   Une fois broyée, elle donne ses morceaux normaux et **+1 saphir**. Rien en mode test ni en rejouant un niveau. Elle remplace le saphir des visiteurs (fée, champignon), supprimé.
 - Slime gourmand plus fréquent (il mange peu) : premier passage entre 1 min et 1 min 30, puis toutes les 1 min 30 à 2 min.
 - 2.18.1 : au moins 5 saphirs par niveau. En plus de la fin de niveau (2 ou 3), trois roches-saphirs sûres tombent à 25, 50 et 75 % de l'objectif (`SAPH_SURE`, compteur `state.sapRocks`, sauvegardé). La roche sur 150 au hasard reste en bonus.
+- 2.18.2 : robots moins chers (base 25 -> 15, hausse par niveau 16 % -> 14 %).
