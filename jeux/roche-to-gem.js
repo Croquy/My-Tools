@@ -188,14 +188,14 @@
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 172, shelfR: 344, ledgeX: 262, floorY: 690, rockK: .82,
       pipeX: 40, pipeW: 46, spawnY: 148, ringY: 184,
-      crushY: 380, rollerR: 20, sawX: [282, 322], nipX: 302,     // les scies restent dans le couloir, sans toucher les murs
+      crushY: 500, rollerR: 20, sawX: [282, 322], nipX: 302,     // les scies restent dans le couloir, sans toucher les murs
       furnaceX: 260, furnaceW: 112, furnaceTop: 640, entryX: 270,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 94, y: 562, dir: 1, k: 'belt' }],
       slopes: [{ x0: 172, y0: 244, x1: 260, y1: 322 }],
       cross: { x: 133, y: 215, r: 39, w: .7, dir: 1 },                // remplit toute la largeur de la colonne (78) : aucun coin mort
       fan: { x0: 94, x1: 172, y0: 238, y1: 562 },                      // la colonne d'air : les roches y montent doucement
-      btn: { ore: [158, 108], belt: [20, 574], fan: [96, 574], cross: [186, 376], slope: [184, 330], crush: [188, 424], robot: [268, 596] }, info: [26, 612]
+      btn: { ore: [158, 108], belt: [20, 574], fan: [96, 574], cross: [174, 322], slope: [186, 378], crush: [188, 482], robot: [268, 596] }, info: [26, 612]
     },
     cavity: [[16, 140], [64, 140], [64, 500], [94, 500], [94, 140], [344, 140], [344, 690], [260, 690], [260, 322], [172, 244], [172, 562], [16, 562]],
     rects: g => [
