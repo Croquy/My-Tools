@@ -53,3 +53,14 @@ Règle : une mécanique nouvelle tous les deux niveaux au plus ; entre les deux,
 
 Réduction des éléments **progressive, niveau par niveau** (décidé le 16/12/2026) : les niveaux 1 à 4 gardent la taille actuelle, puis roches et scies rétrécissent au fur et à mesure que les circuits se remplissent (environ -10 % aux niveaux 5-6, -18 % aux niveaux 7-8, -25 % aux niveaux 9-10), avec une échelle par niveau dans les données du niveau. Bulles (bumpers) et trappe à bascule : mises de côté, à reprendre après le niveau 10.
 
+## Ce qui a vraiment été fait (16/12/2026)
+Le plan ci-dessus a bougé en route : 7 = le circuit (piston, croix, tapis, pente), 8 = **ventilateur** (nouveau), 9 = « le grand Z »
+(piston, tapis, croix : rien de nouveau), 10 = **trappe** (nouveau : deux battants qui s'ouvrent et se ferment tout seuls ; améliorée,
+elle s'ouvre plus souvent et plus longtemps ; elle ne se referme jamais sur une roche). Portails et champignon : pas encore faits.
+
+## Pour les niveaux suivants (demande du 16/12/2026)
+Les niveaux 1 à 10 se ressemblent trop (murs droits, étagère + colonne + scies). Pour la suite, **varier vraiment les formes** :
+- murs en travers, en biais, blocs au milieu du puits (pas seulement des rectangles accrochés aux murs) ;
+- pistons qui ne sont pas horizontaux (en biais, vers le haut : voir le champignon), et pas forcément dès le départ du circuit ;
+- départ du tuyau ailleurs, circuits qui remontent, plusieurs chemins qui se rejoignent.
+Toujours : schéma + capture avant de publier, murs fermés, rien ne passe sans les scies.
