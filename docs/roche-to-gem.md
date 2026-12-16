@@ -274,3 +274,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.8.5 : toboggans arrondis
 - Les toboggans ont des bouts arrondis ; chaque bout recule juste assez pour que l'arrondi touche le mur sans le dépasser (plus de découpe droite).
+
+## 2.8.6 : niveau 8, bouton Croix au plafond
+- Le bouton Croix est au plafond, juste au-dessus de la croix (à côté de Minerai) ; Toboggan remonté sous le toboggan.
