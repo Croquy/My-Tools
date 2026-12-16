@@ -239,7 +239,7 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   assert.strictEqual(g.level.id, 'circuit'); assert.strictEqual(R.G.floorY, 690); assert.ok(R.G.cross && R.G.belts.length === 1 && R.G.hasPiston);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 8 : le courant d'air (tapis, ventilateur, croix, toboggan, scies)
-  assert.strictEqual(g.level.id, 'courant-d-air'); assert.ok(R.G.fan && R.G.cross && R.G.belts.length === 1 && R.G.slopes.length === 1 && !R.G.hasPiston);
+  assert.strictEqual(g.level.id, 'courant-d-air'); assert.ok(R.G.fan && R.G.cross && R.G.belts.length === 1 && !R.G.slopes && !R.G.hasPiston);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 9 : le grand Z (piston, tapis, croix, scies), rien de nouveau
   assert.strictEqual(g.level.id, 'grand-z'); assert.ok(R.G.hasPiston && R.G.cross && R.G.belts.length === 1 && !R.G.fan && !R.G.trap);
