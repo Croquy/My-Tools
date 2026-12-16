@@ -10,11 +10,11 @@
 <link rel="icon" type="image/png" href="../icons/roche-to-gem-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="../icons.js"></script>
+<script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.8.1';
-/* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
-(function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
+const VERSION = '2.8.2';
+Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
 <style>
@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.8.1"></script>
+<script src="roche-to-gem.js?v=2.8.2"></script>
 <script>
 (function () {
 'use strict';
@@ -219,7 +219,7 @@ const ctx = cv.getContext('2d');
 let sc = 1, bg = null;
 function fit() {
   const z = parseFloat(document.body.style.zoom) || 1;
-  const aw = innerWidth / z, ah = innerHeight / z;
+  const aw = Jeu.largeurUtile(), ah = Jeu.hauteurUtile();
   document.body.style.height = ah + 'px';  // 100vh × zoom cassait le mode ordinateur de Brave : on recale sur innerHeight / zoom
   sc = Math.min(aw / W, ah / H);
   wrap.style.width = W * sc + 'px'; wrap.style.height = H * sc + 'px';
@@ -234,7 +234,7 @@ addEventListener('DOMContentLoaded', () => requestAnimationFrame(fit));
 /* ---------- Décor fixe (briques, béton), dessiné une fois par taille d'écran ---------- */
 /* Décor féerique : pierre pêche, bordure de mousse menthe, fleurs et champignons, puits crème et lavande, cristaux pâles.
    Tout est dessiné une fois par taille d'écran (le fond ne bouge pas) ; la poussière de fée, elle, est animée (drawDust). */
-function lcg(seed) { let v = seed >>> 0; return () => (v = (Math.imul(v, 1664525) + 1013904223) >>> 0) / 4294967296; }
+const lcg = Jeu.alea;
 const PLUM = '#5a2d52';
 let TEST = false;                                  // mode test (menu des bugs) : fond rouge, rien n'est sauvegardé
 function flower(c, x, y, r, petal, centre) {
@@ -907,8 +907,8 @@ $('tClose').addEventListener('click', () => { $('mTech').classList.remove('on');
 $('dNext').addEventListener('click', () => { $('mDone').classList.remove('on'); game.nextLevel(); save(); });
 
 /* Toucher = lâcher une roche ; garder le doigt = une toutes les 0,25 s. Son synthétisé (pas de fichier), coupable dans les réglages. */
-let ac = null, noiseBuf = null, soundOn = true;
-try { soundOn = localStorage.getItem('rocheToGemSound') !== '0'; } catch (e) {}
+let ac = null, noiseBuf = null;
+const sonR = Jeu.reglage('rocheToGemSound', true);          // réglage son (jeu-mobile.js), clé d'origine gardée
 function unlockAudio() {
   try {
     if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) { ac = new A(); noiseBuf = ac.createBuffer(1, ac.sampleRate * .1, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } }
@@ -916,7 +916,7 @@ function unlockAudio() {
   } catch (e) {}
 }
 function sfxDrop() {                                // « clonk » mécanique : coup sourd qui descend + claquement métallique
-  if (!soundOn || !ac) return;
+  if (!sonR.val || !ac) return;
   const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
   o.type = 'sine'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(52, t + .15);
   g.gain.setValueAtTime(.45, t); g.gain.exponentialRampToValueAtTime(.001, t + .18); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .2);
@@ -935,8 +935,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) press
 $('ver').textContent = 'v' + VERSION; $('mVer').textContent = 'Version ' + VERSION;
 $('bRefresh').addEventListener('click', () => MT.refresh());
 $('bSet').addEventListener('click', () => $('modal').classList.add('on'));
-const syncSound = () => { $('mSound').textContent = 'Son : ' + (soundOn ? 'activé' : 'coupé'); };
-$('mSound').addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('rocheToGemSound', soundOn ? '1' : '0'); } catch (e) {} syncSound(); if (soundOn) { unlockAudio(); sfxDrop(); } });
+const syncSound = () => { $('mSound').textContent = 'Son : ' + (sonR.val ? 'activé' : 'coupé'); };
+$('mSound').addEventListener('click', () => { sonR.bascule(); syncSound(); if (sonR.val) { unlockAudio(); sfxDrop(); } });
 syncSound();
 /* Menu test (bugs) : saute à un niveau, argent illimité, rien n'est sauvegardé (voir save()). Quitter recharge la vraie partie. */
 function drawTest() {

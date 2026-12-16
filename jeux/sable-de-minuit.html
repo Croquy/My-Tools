@@ -150,13 +150,13 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.36.1"></script>
+<script src="sable-de-minuit.js?v=2.36.2"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.36.1';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.36.2';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -825,10 +825,9 @@ function frame(t){
 }
 sizeCanvases();if(window.ResizeObserver){const ro=new ResizeObserver(()=>sizeCanvases());ro.observe(dc);ro.observe(gc)}catchUp();openSheet(localStorage.getItem('sdm-tab')||'dig');tickUI(true);requestAnimationFrame(frame);
 </script>
+<script src="jeu-mobile.js"></script>
 <script>
-// Double tap : certains navigateurs (Brave, option « forcer le zoom ») zooment malgré le viewport.
-// Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste (les tapes du jeu passent par pointerdown).
-(function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button,input,select,textarea,a,label,#inv,#toast'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
+Jeu.antiZoom('button,input,select,textarea,a,label,#inv,#toast');   // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
 </body>

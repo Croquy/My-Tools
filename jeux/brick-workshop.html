@@ -10,11 +10,11 @@
 <link rel="icon" type="image/png" href="../icons/brick-workshop-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="../icons.js"></script>
+<script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.0.0';
-/* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
-(function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
+const VERSION = '2.0.1';
+Jeu.antiZoom('button');   // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
 <style>
@@ -393,7 +393,7 @@ function zoomOf() { return parseFloat(document.body.style.zoom) || 1; }
 /* Hauteur = écran réel (innerHeight / zoom) : en mode ordinateur de Brave, pwa.js met un zoom sur body et 100vh était
    multiplié par ce zoom (le bas du jeu sortait de l'écran). */
 function fit() {
-  document.body.style.height = (innerHeight / zoomOf()) + 'px';
+  document.body.style.height = Jeu.hauteurUtile() + 'px';
   const r = dc.getBoundingClientRect(), k = Math.min(3, Math.max(1, (window.devicePixelRatio || 1) * zoomOf()));
   dc.width = Math.round(LW * k); dc.height = Math.round(LW * k * r.height / Math.max(1, r.width));
   drawPlate(); lastW = 0;
