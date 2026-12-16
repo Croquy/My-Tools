@@ -319,26 +319,26 @@
     polys: () => [[[140, 430], [230, 455], [230, 640], [140, 640]],   // la marche en biais, entre le puits et la colonne des scies (abaissée de 50 px le 16/12)
       [[140, 240], [180, 240], [180, 322], [140, 290]]]               // coin gauche de l'étagère coupé en biais : les roches qui sautent glissent dessous
   }, {
-    /* Niveau 13 : le grand saut (piston, champignon, tapis). Le piston, collé au mur de gauche, pousse les roches sur un plateau suspendu ;
-       elles tombent dans le puits du champignon (à droite), qui les fait sauter jusque sur le tapis ; le tapis les emmène à gauche et les lâche
+    /* Niveau 13 : le grand saut (tapis, champignon, tapis). Le tapis du plateau suspendu (à la place du piston depuis le 16/12) emmène les roches
+       à droite : elles tombent dans le puits du champignon (à droite), qui les fait sauter jusque sur le tapis ; le tapis les emmène à gauche et les lâche
        dans la colonne des scies. Forge en bas à droite. */
     id: 'grand-saut', name: 'Le grand saut',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 250, shelfL: 16, shelfR: 260, ledgeX: 100, floorY: 690, rockK: .82, goalK: .65,
       pipeX: 120, pipeW: 46, spawnY: 148, ringY: 184,
-      pdir: 1, pistonY: 230, pistonH: 36, headW: 14, plateH: 74, xRet: 48, xExt: 150, rodX: 38,
       crushY: 600, rollerR: 20, sawX: [38, 78], nipX: 58,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
-      hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
+      hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
       mush: { x0: 262, x1: 344, y: 520, tx: 150, ty: 340, apex: 322, chargeK: .5 },  // chapeau fixe : il renvoie les roches en cloche sur le tapis, sous le plateau
-      belts: [{ x0: 100, x1: 200, y: 360, dir: -1, k: 'belt' }],
-      btn: { ore: [0, 0], piston: [110, 260], mush: [250, 584], belt: [116, 380], crush: [116, 586], robot: [0, 0] }, info: [104, 470]
+      belts: [{ x0: 16, x1: 250, y: 238, dir: 1, k: 'belt' },        // sur le plateau, à la place du piston (16/12) : vers la droite, jusque dans le puits
+        { x0: 100, x1: 200, y: 360, dir: -1, k: 'belt2' }],
+      btn: { ore: [0, 0], belt: [110, 260], mush: [250, 584], belt2: [116, 380], crush: [116, 586], robot: [0, 0] }, info: [104, 470]
     },
     cavity: [[16, 140], [344, 140], [344, 536], [262, 536], [262, 520], [200, 372], [200, 360], [100, 360], [100, 640], [250, 640], [250, 690], [16, 690], [16, 300], [220, 300], [260, 250], [16, 250]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
-      [g.wallL, g.shelfY, 220, 300],                               // plateau suspendu du piston
+      [g.wallL, g.shelfY, 220, 300],                               // plateau suspendu du tapis
       [100, 372, 200, 640],                                        // bloc du tapis (dessus à y 360)
       [220, 536, 400, 640],                                        // fond du puits du champignon
       [g.furnaceX, g.furnaceTop, 400, 780],

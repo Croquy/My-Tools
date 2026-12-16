@@ -416,3 +416,7 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
   environ 660 lancées en 4 min). Le flanc est maintenant en biais (de (200,372) à (262,520)), le tapis va de 100 à 200, le chapeau de 262 à 344.
 - `mush.chargeK` (nouveau, facultatif) : multiplie le temps de recharge du champignon sur un niveau. Niveau 13 : 0,5, pour que le tas ne grossisse pas.
 - Simulation : 42/52 broyées (26 avant), 0 échappée.
+
+## 2.22.7 : niveau 13, tapis à la place du piston
+- Le plateau du haut porte un tapis vers la droite (x 16 à 250, y 238, « Tapis 1 ») ; le tapis du bas devient « Tapis 2 ».
+  Simulation : 50 sauts sur 50 passent, 47/52 broyées, 0 échappée.
