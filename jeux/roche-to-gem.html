@@ -918,7 +918,9 @@ let last = {};
 /* Chaque niveau place ses boutons et son panneau d'infos sur ses machines ; le bouton du transport s'appelle Piston ou Tapis. */
 function placeLayout() {
   for (const k in buttons) { const pos = G.btn && G.btn[k]; if (pos) { buttons[k].el.style.left = pos[0] + 'px'; buttons[k].el.style.top = pos[1] + 'px'; } }
-  const r3 = $('row3'); r3.style.left = G.pipeX < 180 ? 'auto' : '8px'; r3.style.right = G.pipeX < 180 ? '8px' : 'auto';   // pièces, saphirs et technologies passent du côté opposé au tuyau
+  const r3 = $('row3'), mid = G.pipeX > 130 && G.pipeX < 230;                // tuyau au milieu : pièces à gauche, saphirs et technologies à droite
+  r3.style.left = mid || G.pipeX >= 180 ? '8px' : 'auto'; r3.style.right = mid || G.pipeX < 180 ? '8px' : 'auto';   // sinon tout passe du côté opposé au tuyau
+  if (r3.firstElementChild) r3.firstElementChild.style.marginRight = mid ? 'auto' : '';
   if (buttons.ore) { buttons.ore.el.style.left = (G.pipeX - 29.5) + 'px'; buttons.ore.el.style.top = (G.ceil - 33) + 'px'; }      // le bouton Minerai est posé sur le tuyau
   if (buttons.robot) {                                                                  // le bouton Robots est centré sur le corps de la forge (hors de la porte)
     const fL = G.fdir > 0 ? G.furnaceX : (G.furnaceW ? G.furnaceX - G.furnaceW : G.wallL), fR = G.fdir > 0 ? (G.furnaceW ? G.furnaceX + G.furnaceW : G.wallR) : G.furnaceX;   // furnaceW : forge plus courte
