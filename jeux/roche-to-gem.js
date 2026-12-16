@@ -258,6 +258,88 @@
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[16, 480], [240, 580], [240, 640], [16, 640]]]   // bloc du toboggan
+
+  }, {
+    /* Niveau 11 : la cheminée (tapis, ventilateur, trappe ; rien de nouveau). Le tapis amène les roches au pied du ventilateur ; le courant
+       les monte sous un plafond en biais, elles basculent par-dessus le mur mince dans la colonne de droite, où la trappe les retient
+       avant les scies. Forge en bas à gauche. */
+    id: 'cheminee', name: 'La cheminée',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 270, floorY: 690, rockK: .82,
+      pipeX: 60, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 590, rollerR: 18, sawX: [289, 325], nipX: 307,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      belts: [{ x0: 16, x1: 180, y: 300, dir: 1, k: 'belt' }],
+      fan: { x0: 180, x1: 250, y0: 160, y1: 460 },
+      trap: { x0: 270, x1: 344, y: 470, h: 10 },
+      btn: { ore: [0, 0], belt: [24, 318], fan: [100, 440], trap: [194, 474], crush: [194, 566], robot: [0, 0] }, info: [24, 490]
+    },
+    cavity: [[16, 140], [166, 140], [166, 240], [180, 240], [180, 140], [250, 140], [344, 168], [344, 690], [110, 690], [110, 640], [270, 640], [270, 236], [250, 250], [250, 460], [180, 460], [180, 300], [16, 300]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.wallL, 312, 180, 640],                                    // bloc du tapis (dessus à y 300)
+      [180, 460, 270, 640],                                        // pied du ventilateur
+      [166, 100, 180, 240],                                        // muret suspendu : les roches qui montent ne retombent pas sur le tapis
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[250, 140], [344, 140], [344, 168]],             // plafond en biais au-dessus de la colonne des scies
+      [[250, 250], [270, 236], [270, 460], [250, 460]]]               // mur mince, sommet en biais
+  }, {
+    /* Niveau 12 : le champignon rebondissant (nouveau). Le piston pousse les roches dans le puits de gauche ; le champignon, au fond, les
+       fait sauter en cloche par-dessus la marche, sous l'étagère, jusque dans la colonne de droite ; la trappe les retient, puis les scies.
+       Forge en bas à gauche. */
+    id: 'champignon', name: 'Le champignon',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, shelfY: 240, shelfL: 140, shelfR: 344, ledgeX: 230, floorY: 690, rockK: .85,
+      pipeX: 290, pipeW: 48, spawnY: 148, ringY: 184,
+      pistonY: 220, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 222, rodX: 322,
+      crushY: 600, rollerR: 26, sawX: [260, 314], nipX: 287,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      mush: { x0: 16, x1: 140, y: 560, tx: 262, ty: 430, apex: 352 },   // chapeau fixe (surface à y 560) : il renvoie les roches en cloche, sous l'étagère, vers la colonne des scies
+      trap: { x0: 230, x1: 344, y: 470, h: 10 },
+      btn: { ore: [0, 0], piston: [150, 256], mush: [36, 604], trap: [152, 446], crush: [152, 586], robot: [0, 0] }, info: [226, 250]
+    },
+    cavity: [[16, 140], [344, 140], [344, 240], [140, 240], [140, 322], [344, 322], [344, 690], [110, 690], [110, 640], [230, 640], [230, 410], [140, 380], [140, 576], [16, 576]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.shelfL, g.shelfY, g.wallR, 322],                          // étagère du piston
+      [g.wallL, 576, 140, 640],                                    // fond du puits du champignon
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[140, 380], [230, 410], [230, 640], [140, 640]]]   // la marche en biais, entre le puits et la colonne des scies
+  }, {
+    /* Niveau 13 : le grand saut (piston, champignon, tapis). Le piston, collé au mur de gauche, pousse les roches sur un plateau suspendu ;
+       elles tombent dans le puits du champignon (à droite), qui les fait sauter jusque sur le tapis ; le tapis les emmène à gauche et les lâche
+       dans la colonne des scies. Forge en bas à droite. */
+    id: 'grand-saut', name: 'Le grand saut',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, shelfY: 250, shelfL: 16, shelfR: 260, ledgeX: 100, floorY: 690, rockK: .82, goalK: .65,
+      pipeX: 120, pipeW: 46, spawnY: 148, ringY: 184,
+      pdir: 1, pistonY: 230, pistonH: 36, headW: 14, plateH: 74, xRet: 48, xExt: 150, rodX: 38,
+      crushY: 600, rollerR: 20, sawX: [38, 78], nipX: 58,
+      furnaceX: 250, furnaceTop: 640, entryX: 240,
+      hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
+      mush: { x0: 220, x1: 344, y: 520, tx: 150, ty: 340, apex: 322 },  // chapeau fixe : il renvoie les roches en cloche sur le tapis, sous le plateau
+      belts: [{ x0: 100, x1: 220, y: 360, dir: -1, k: 'belt' }],
+      btn: { ore: [0, 0], piston: [110, 260], mush: [250, 584], belt: [116, 380], crush: [116, 586], robot: [0, 0] }, info: [106, 430]
+    },
+    cavity: [[16, 140], [344, 140], [344, 536], [220, 536], [220, 360], [100, 360], [100, 640], [250, 640], [250, 690], [16, 690], [16, 300], [220, 300], [260, 250], [16, 250]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.wallL, g.shelfY, 220, 300],                               // plateau suspendu du piston
+      [100, 372, 220, 640],                                        // bloc du tapis (dessus à y 360)
+      [220, 536, 400, 640],                                        // fond du puits du champignon
+      [g.furnaceX, g.furnaceTop, 400, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[220, 250], [260, 250], [220, 300]]]               // bout du plateau en biais
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
@@ -285,8 +367,8 @@
   /* ---------- Économie (formules pures, testées) ---------- */
   /* Un niveau = une partie complète : tout repart de zéro à chaque niveau, seules les technologies (payées en saphirs) restent.
      Les courbes viennent de la demande : coût ×1,16 par niveau d'amélioration, +5 % de vitesse, +20 % de valeur. */
-  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, fan: 15, cross: 15, trap: 15, crush: 18, robot: 25 };
-  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, crush: 1.16, robot: 1.16 };
+  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, fan: 15, cross: 15, trap: 15, mush: 15, crush: 18, robot: 25 };
+  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, crush: 1.16, robot: 1.16 };
   const PISTON_MAX = 30;                                           // au-delà, le déplacement n'accélère plus
   /* Chaque niveau a des roches plus précieuses : prix et objectif suivent la valeur moyenne d'une roche du niveau, sinon on achèterait tout en 2 minutes. */
   const levelMult = n => { const top = Math.min(9, n - 1); if (top === 0) return 1; let sum = 0; for (let i = 0; i < top; i++) sum += TIERS[i].v; return .55 * TIERS[top].v + .45 * sum / top; };
@@ -323,7 +405,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   /* Trappe : fermée trapShut s, ouverte trapOpen s ; l'amélioration raccourcit l'attente et allonge l'ouverture. */
   const trapShut = (L, t) => Math.max(1.2, 4 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));
   const trapOpen = L => Math.min(2.5, .9 * Math.pow(1.04, L - 1));
-  const TRAP_MOVE = .3;                                                // secondes pour que les battants s'ouvrent ou se ferment
+  const TRAP_MOVE = .3;
+  /* Champignon rebondissant : fixe ; une fois rechargé (mushCharge s), il fait sauter les roches posées sur lui, en cloche, vers un point
+     visé (tx, ty) en passant par le sommet apex. L'amélioration raccourcit la recharge : entre deux sauts, les roches s'entassent dessus. */
+  const mushCharge = (L, t) => Math.max(.35, 2 / Math.pow(1.05, L - 1) / (t && t.piston ? 1.05 : 1));                                                // secondes pour que les battants s'ouvrent ou se ferment
   const slopeSpeed = (L, t) => SLOPE_BASE * Math.pow(1.05, L - 1) * (t && t.piston ? 1.05 : 1);
   const crushDps = C => Math.pow(1.05, C - 1);
   const rockHp = t => 4 + .8 * t;
@@ -346,7 +431,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   function newState() {
-    return { v: 2, money: 0, stage: 1, progress: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
+    return { v: 2, money: 0, stage: 1, progress: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
   }
   function sanitize(d) {
     const s = newState();
@@ -380,7 +465,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     const rollers = [];
     let statics = [], curLevel = null;
     let crossBody = null, crossAng = 0;
-    let trapL = null, trapR = null, trapT = 0, trapPhase = 0;          // trappe : phase 0 fermée, 1 ouverte ; sim.trapK = ouverture (0 à 1)
+    let trapL = null, trapR = null, trapT = 0, trapPhase = 0;
+    let mushB = null, mushT = 0;                                        // champignon : temps depuis le dernier saut          // trappe : phase 0 fermée, 1 ouverte ; sim.trapK = ouverture (0 à 1)
     function applyLevel(level) {                                      // charge la géométrie d'un niveau : murs, scies ; l'ancienne est retirée
       for (const b of statics) Composite.remove(world, b);
       for (const k of Object.keys(G)) delete G[k];                // la géométrie d'un niveau ne doit rien garder du précédent
@@ -403,6 +489,12 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         trapL = Bodies.rectangle(k.x0 + hw / 2, k.y + k.h / 2, hw, k.h, solid);
         trapR = Bodies.rectangle(k.x1 - hw / 2, k.y + k.h / 2, hw, k.h, solid);
         statics.push(trapL, trapR);
+      }
+      mushB = null; mushT = 0; sim.mushK = 0; sim.mushSquash = 0;
+      if (G.mush) {                                                    // champignon : chapeau statique au fond du puits
+        const k = G.mush;
+        mushB = Bodies.rectangle((k.x0 + k.x1) / 2, k.y + 7, k.x1 - k.x0 - 4, 14, solid);
+        statics.push(mushB);
       }
       rollers.length = 0;
       G.sawX.forEach((x, i) => { const b = Bodies.circle(x, G.crushY, G.rollerR, solid); rollers.push({ x, body: b, ang: i * .5 }); statics.push(b); });
@@ -452,6 +544,20 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     refreshRobots();
 
     /* --- apparition d'une roche au bout du tuyau --- */
+    /* Vitesse (px par pas) pour qu'une roche partie de p passe par le sommet k.apex et retombe sur (k.tx, k.ty), en tenant compte de la
+       gravité et du freinage de l'air du moteur (v <- v * (1 - 0,008) + g à chaque pas). */
+    function jump(p, k) {
+      const g = engine.gravity.y * engine.gravity.scale * (1000 / 60) * (1000 / 60), d = 1 - .008;
+      let lo = -40, hi = 0;
+      for (let it = 0; it < 30; it++) {                                  // vitesse verticale qui monte juste jusqu'à apex
+        const vy = (lo + hi) / 2; let y = p.y, v = vy;
+        while (v < 0) { y += v; v = v * d + g; }
+        if (y > k.apex) hi = vy; else lo = vy;
+      }
+      let y = p.y, v = lo, n = 0, S = 0, f = 1;
+      while ((v < 0 || y < k.ty) && n < 600) { y += v; v = v * d + g; S += f; f *= d; n++; }
+      return { x: (k.tx - p.x) / Math.max(1, S), y: lo };
+    }
     function makeRock(tier, x, y, shiny) {
       const r = (14 + tier * .9) * 1.1 * (G.rockK || 1);   // un peu plus grosses qu'avant : le dessin est maintenant calé sur la forme, il paraissait trop petit sinon
       const body = Bodies.polygon(x, y, 7, r, {
@@ -682,6 +788,18 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         Body.setPosition(trapL, { x: k.x0 + hw / 2 - off, y: k.y + k.h / 2 });
         Body.setPosition(trapR, { x: k.x1 - hw / 2 + off, y: k.y + k.h / 2 });
       }
+      if (mushB) {
+        const k = G.mush, ch = mushCharge(state.lv.mush, state.tech);
+        mushT += dt; sim.mushK = Math.min(1, mushT / ch); sim.mushSquash = Math.max(0, sim.mushSquash - dt * 4);
+        if (mushT >= ch) {
+          const inPit = r => { const q = r.body.position; return q.x > k.x0 && q.x < k.x1 && q.y < k.y && q.y > k.apex; };
+          const on = sim.rocks.some(r => inPit(r) && r.body.position.y + r.r > k.y - 8) ? sim.rocks.filter(inPit) : [];   // tout le tas saute d'un coup
+          if (on.length) {
+            for (const r of on) { const v = jump(r.body.position, k); Body.setVelocity(r.body, { x: v.x * (.97 + rng() * .06), y: v.y }); Body.setAngularVelocity(r.body, (rng() - .5) * .2); }
+            mushT = 0; sim.mushSquash = 1; sim.events.push({ k: 'bounce', x: (k.x0 + k.x1) / 2, y: k.y });
+          }
+        }
+      }
       // rouleaux (rotation visuelle)
       const om = Math.min(10, 1.4 + .5 * state.lv.crush);                            // vitesse visuelle : monte avec le Broyeur
       rollers.forEach((r, i) => { r.ang += om * dt * (i % 2 ? -1 : 1); });
@@ -815,7 +933,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function enterStage() {
       state.done = false; state.progress = 0; state.earned = 0;
       state.money = state.tech.plan ? 25 : 0;
-      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, crush: 1, robot: 1 }; state.stock = 2;
+      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, crush: 1, robot: 1 }; state.stock = 2;
       for (const r of sim.rocks) Composite.remove(world, r.body);
       for (const x of sim.shards) Composite.remove(world, x.body);
       sim.rocks.length = 0; sim.shards.length = 0; sim.robots.length = 0; sim.bites.length = 0;
@@ -848,7 +966,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, COIN_GEMS, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
-    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
+    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, mushCharge, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;
