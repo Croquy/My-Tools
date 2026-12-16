@@ -397,3 +397,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.22.1 : objectifs doublés
 - `GOAL1 = 1000` (avant 500) : tous les objectifs de niveau doublent (ils en dépendent tous), les 5 roches-saphir sûres restent réparties sur l'objectif.
+
+## 2.22.2 : niveau 12, tapis à la place du piston
+- L'étagère du haut porte un tapis vers la gauche (x 180 à 344, y 228) au lieu du piston. Simulation : 0 échappée, 40/52 broyées (38 avant).
