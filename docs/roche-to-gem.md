@@ -297,3 +297,16 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 ## 2.12.0 : niveau 15
 - **Niveau 15 « Les deux chemins »** (`deux-chemins`) : rien de nouveau. Tuyau au milieu au-dessus d'un pilier au toit pointu (un `holes`) qui partage les roches : à gauche colonne puis tapis vers le centre, à droite croix (sens antihoraire) puis toboggan vers le centre ; entonnoir et scies au milieu, forge en bas à droite. `goalK: .5` (le robot mettait 19 minutes : au-delà du niveau 12, l'objectif monte de ×1,5 par niveau, plus vite que les gains ; chaque nouveau niveau devra être recalé au robot).
 - Tuyau au milieu : la barre pièces / saphirs / technologies se coupe en deux (pièces à gauche, saphirs et technologies à droite).
+
+## 2.13.0 : rejouer un niveau, bulles d'achat, panneau d'infos
+- **Rejouer un niveau** (réglages, ou fin du dernier niveau) : grille des niveaux déjà atteints. Le niveau choisi repart de zéro,
+  vise son objectif d'origine et **ne rapporte rien** (ni saphir de fin, ni saphir des visiteurs) : c'est pour le plaisir.
+  La sauvegarde n'est pas écrite pendant ce temps ; « Reprendre ma partie » recharge la page et la vraie partie revient telle quelle.
+  Moteur : `game.replayStage(n)`, drapeau `game.replay`, événement `replayDone`.
+- **Après le dernier niveau** (15) : plus de boucle vers le niveau 1. La fin affiche « D'autres niveaux arrivent bientôt » et un bouton
+  Rejouer un niveau ; `nextLevel()` refuse. Une vieille sauvegarde au-delà est ramenée au 15 (terminé). Quand on ajoutera le 16,
+  le bouton Niveau suivant reviendra tout seul.
+- **Bulle après un achat**, au-dessus du bouton : ce qu'on vient de gagner (« +5 % vitesse », « +20 % valeur », « +1 robot ! »,
+  « +1 morceau porté », « +1 morceau / roche »…). Entre deux paliers, on croyait qu'il ne se passait rien.
+- **Panneau d'infos** : « Gemmes / roche » retiré (on confondait avec les saphirs) ; à la place « Valeur / roche » (valeur d'un morceau
+  du meilleur minerai × morceaux par roche) et une ligne « Vitesse » des robots (+x %). Le panneau compact n'a pas la ligne Recharge.
