@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.8.4';
+const VERSION = '2.8.5';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.8.4"></script>
+<script src="roche-to-gem.js?v=2.8.5"></script>
 <script>
 (function () {
 'use strict';
@@ -480,12 +480,13 @@ function drawSlopes() {
   if (!G.slopes) return;
   for (const q of G.slopes) {
     const dx = q.x1 - q.x0, dy = q.y1 - q.y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, sg = ny > 0 ? 1 : -1;   // normale vers l'intérieur du bloc
-    ctx.save(); ctx.lineCap = 'butt';
-    ctx.beginPath(); ctx.rect(Math.min(q.x0, q.x1), 0, Math.abs(dx), H); ctx.clip();               // coupé net au ras des murs, aux deux bouts
-    const ox = nx * sg * 5, oy = ny * sg * 5;
-    ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(q.x0 + ox, q.y0 + oy); ctx.lineTo(q.x1 + ox, q.y1 + oy); ctx.stroke();
-    ctx.strokeStyle = VIO[1]; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(q.x0 + ox, q.y0 + oy); ctx.lineTo(q.x1 + ox, q.y1 + oy); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x0 + ox * .35, q.y0 + oy * .35); ctx.lineTo(q.x1 + ox * .35, q.y1 + oy * .35); ctx.stroke();
+    // bouts arrondis, sans déborder : chaque bout recule pour que son arrondi (rayon 6) touche le mur sans le dépasser
+    const ux = dx / L, uy = dy / L, k = 6 / Math.max(.3, Math.abs(ux));
+    const ox = nx * sg * 5, oy = ny * sg * 5, ax = q.x0 + ux * k, ay = q.y0 + uy * k, bx = q.x1 - ux * k, by = q.y1 - uy * k;
+    ctx.save(); ctx.lineCap = 'round';
+    ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(ax + ox, ay + oy); ctx.lineTo(bx + ox, by + oy); ctx.stroke();
+    ctx.strokeStyle = VIO[1]; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(ax + ox, ay + oy); ctx.lineTo(bx + ox, by + oy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax + ox * .35, ay + oy * .35); ctx.lineTo(bx + ox * .35, by + oy * .35); ctx.stroke();
     ctx.restore();
   }
 }
