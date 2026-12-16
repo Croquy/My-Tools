@@ -339,3 +339,11 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Images : `jeux/img/roche-to-gem/slime-vert.webp` et `slime-irise.webp`, tirées de la planche de personnages de l'utilisateur
   (`croquy/assets-packs`, `croquy-generes/personnages/`).
 - Moteur : `game.slime` (`st` wait/leave/eat, `x`, `eaten`, `iris`), `game.claimSlime()`, réglages `SLIME_*`.
+
+## 2.16.0 : technologies à niveaux
+- Les saphirs s'accumulaient (6 technologies, 23 saphirs en tout : tout acheté vers le niveau 7). Chaque technologie a maintenant
+  plusieurs niveaux (`max`), le niveau L coûte `cost × L`, et les effets se cumulent. `state.tech[id]` = niveau (les vieilles
+  sauvegardes avec `true` valent 1). Helpers `techLv(t, id)`, `techCost(id, L)`.
+- Nouvelles : Atelier Préparé (chaque niveau commence avec Broyeur et Robots +1, max 3), Slime Apprivoisé (slime 20 % plus
+  souvent, max 3), Visiteurs Fidèles (fée et champignon 10 % plus souvent, max 3). « Piston Renforcé » devient « Mécanique Huilée » :
+  elle accélérait déjà toutes les machines, le libellé le dit maintenant.

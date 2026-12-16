@@ -54,7 +54,7 @@ test('une sauvegarde abîmée est nettoyée, jamais acceptée telle quelle', () 
   const s = R.sanitize({ v: 2, money: -5, stage: 'x', lv: { ore: 0, piston: 99 }, tech: { plan: true, fake: true }, junk: 1 });
   assert.strictEqual(s.money, 0); assert.strictEqual(s.stage, 1);
   assert.strictEqual(s.lv.ore, 1); assert.strictEqual(s.lv.piston, R.PISTON_MAX); assert.strictEqual(s.lv.crush, 1);
-  assert.ok(!('junk' in s)); assert.deepStrictEqual(s.tech, { plan: true });
+  assert.ok(!('junk' in s)); assert.deepStrictEqual(s.tech, { plan: 1 }, 'true des vieilles sauvegardes = niveau 1');
   assert.deepStrictEqual(R.sanitize({ money: 50, stage: 4 }), R.newState(), 'vieille sauvegarde : on repart de zéro');
   assert.deepStrictEqual(R.sanitize(null), R.newState());
 });
@@ -140,7 +140,7 @@ test('fin de niveau : saphirs, gel, niveau suivant remet tout à zéro sauf les 
   assert.ok(g.events.some(e => e.k === 'levelDone'));
   const t0 = g.time; g.step(1); assert.strictEqual(g.time, t0, 'tout est figé');
   assert.ok(!g.nextLevel() === false);
-  g.state.gems = 6; assert.ok(g.buyTech('plan')); assert.ok(!g.buyTech('plan'), 'déjà acquise');
+  g.state.gems = 6; assert.ok(g.buyTech('plan')); assert.strictEqual(g.state.gems, 4); assert.ok(g.buyTech('plan'), 'niveau 2 : 4 saphirs'); assert.strictEqual(g.state.gems, 0); assert.ok(!g.buyTech('plan'), 'plus assez');
 });
 
 test('niveau suivant : argent, améliorations, roches et robots repartent de zéro ; technologies et saphirs restent', () => {
@@ -160,7 +160,9 @@ test('technologies : effets sur les formules', () => {
   assert.ok(R.pistonMove(1, t) < R.pistonMove(1, {}));
   assert.ok(Math.abs(R.robotSpeed(1, t) / R.robotSpeed(1, {}) - 1.05) < 1e-9);
   assert.ok(Math.abs(R.shardValue(0, { ore: 1 }, t) - 1.2) < .06 || R.shardValue(0, { ore: 1 }, t) >= 1);
-  assert.strictEqual(R.TECH.reduce((a, x) => a + x.cost, 0), 23);
+  assert.ok(R.TECH.length >= 9 && R.TECH.every(x => x.max >= 3));
+  assert.ok(R.pistonMove(1, { piston: 3 }) < R.pistonMove(1, { piston: 1 }), 'les niveaux de technologie se cumulent');
+  assert.strictEqual(R.pipeCap(1, { tank: 3 }), 8); assert.strictEqual(R.techCost('pure', 3), 18);
 });
 
 test('les robots font une pause au ramassage et au dépôt', () => {
@@ -322,4 +324,13 @@ test('slime gourmand : rare, attend qu\'on le touche, sinon repart ; touché, il
   assert.strictEqual(g.slime.st, 'eat');
   for (let i = 0; i < 20 * 60 && g.slime; i++) g.step(1 / 60);
   assert.strictEqual(g.slime, null, 'arrivé à la forge');
+});
+
+test('technologies à niveaux : plafond, Atelier Préparé au niveau suivant, sauvegarde', () => {
+  const g = R.createGame({ rng: rng(5) }); g.state.gems = 999;
+  for (let i = 0; i < 3; i++) assert.ok(g.buyTech('start'));
+  assert.ok(!g.buyTech('start'), 'max 3'); assert.strictEqual(g.state.tech.start, 3);
+  g.state.done = true; assert.ok(g.nextLevel());
+  assert.strictEqual(g.state.lv.crush, 4); assert.strictEqual(g.state.lv.robot, 4); assert.strictEqual(g.state.lv.ore, 1);
+  assert.deepStrictEqual(R.sanitize({ v: 2, tech: { start: 9, pure: 2, x: 4 } }).tech, { start: 3, pure: 2 });
 });

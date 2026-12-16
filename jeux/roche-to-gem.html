@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.15.0';
+const VERSION = '2.16.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .tech div{flex:1}
 .tech button{width:auto!important;margin:0!important;padding:6px 9px!important;font-size:13px;display:flex;align-items:center;gap:3px}
 .tech button:disabled{filter:grayscale(.7);opacity:.6}
-.tech.got{background:#e7fbf1;border-color:#a8e6cf}.tech.got span{font-weight:900;color:#1c8f66;font-size:12px}
+.tech .tl{font-style:normal;font-size:11px;color:#9a86d8;margin-left:3px}.tech.got{background:#e7fbf1;border-color:#a8e6cf}.tech.got span{font-weight:900;color:#1c8f66;font-size:12px}
 .gain{display:flex;align-items:center;justify-content:center;gap:6px;font-size:22px;font-weight:900;color:#27508f;margin:8px 0}.gain .sap{--s:34px}
 .lvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.card .lvgrid button{margin-top:0;padding:9px 0;font-size:13px}.card .lvgrid button.cur{background:linear-gradient(#ffeeb0,#ffc94d);color:#7a4a12}
 .testbar{display:none;position:absolute;left:6px;bottom:3px;padding:1px 9px;border-radius:7px;text-align:center;font-weight:900;font-size:9px;letter-spacing:.4px;color:#fff;background:repeating-linear-gradient(-45deg,#e0102a 0 8px,#d9a800 8px 16px);text-shadow:0 1px 2px #000;z-index:30;pointer-events:none}body.test .testbar{display:block}
@@ -190,7 +190,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.15.0"></script>
+<script src="roche-to-gem.js?v=2.16.0"></script>
 <script>
 (function () {
 'use strict';
@@ -1031,9 +1031,11 @@ function showDone() {
   $('dTitle').textContent = 'Niveau ' + S.stage + ' terminé !'; $('dGain').textContent = '+' + RTG.gemsFor(S.stage); $('mDone').classList.add('on'); }
 function drawTech() {
   $('tGems').textContent = S.gems;
-  $('tList').innerHTML = RTG.TECH.map(t => S.tech[t.id]
-    ? '<div class="tech got"><div><b>' + t.n + '</b><small>' + t.d + '</small></div><span>Acquise</span></div>'
-    : '<div class="tech"><div><b>' + t.n + '</b><small>' + t.d + '</small></div><button data-t="' + t.id + '"' + (game.canBuyTech(t.id) ? '' : ' disabled') + '>' + t.cost + ' <i class="sap" style="--s:16px"></i></button></div>').join('');
+  $('tList').innerHTML = RTG.TECH.map(t => {                         // plusieurs niveaux par technologie : niveau acquis / max, prix du suivant
+    const L = RTG.techLv(S.tech, t.id), head = '<div><b>' + t.n + ' <em class="tl">' + L + '/' + t.max + '</em></b><small>' + t.d + '</small></div>';
+    return L >= t.max ? '<div class="tech got">' + head + '<span>Max</span></div>'
+      : '<div class="tech' + (L ? ' some' : '') + '">' + head + '<button data-t="' + t.id + '"' + (game.canBuyTech(t.id) ? '' : ' disabled') + '>' + RTG.techCost(t.id, L + 1) + ' <i class="sap" style="--s:16px"></i></button></div>';
+  }).join('');
 }
 $('tList').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b && game.buyTech(b.dataset.t)) { drawTech(); save(); } });
 $('bTech').addEventListener('click', () => { drawTech(); $('mTech').classList.add('on'); });
