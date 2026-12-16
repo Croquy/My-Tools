@@ -301,7 +301,7 @@
       pipeX: 290, pipeW: 48, spawnY: 148, ringY: 184,
       crushY: 600, rollerR: 26, sawX: [260, 314], nipX: 287,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
-      belts: [{ x0: 180, x1: 344, y: 228, dir: -1, k: 'belt' }],     // sur l'étagère : vers la gauche, les roches tombent sur le coin en biais
+      belts: [{ x0: 140, x1: 344, y: 228, dir: -1, k: 'belt' }],     // toute l'étagère : vers la gauche, les roches tombent au bout dans le puits
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       mush: { x0: 16, x1: 140, y: 560, tx: 262, ty: 445, apex: 352 },   // chapeau fixe (surface à y 560) : il renvoie les roches en cloche, sous l'étagère, vers la colonne des scies
       trap: { x0: 16, x1: 140, y: 285, h: 10 },                     // en haut du puits de gauche (déplacée le 16/12) : retient les roches, les lâche sur le champignon
