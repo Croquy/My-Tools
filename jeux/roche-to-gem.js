@@ -330,21 +330,22 @@
       crushY: 600, rollerR: 20, sawX: [38, 78], nipX: 58,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
-      mush: { x0: 220, x1: 344, y: 520, tx: 150, ty: 340, apex: 322 },  // chapeau fixe : il renvoie les roches en cloche sur le tapis, sous le plateau
-      belts: [{ x0: 100, x1: 220, y: 360, dir: -1, k: 'belt' }],
-      btn: { ore: [0, 0], piston: [110, 260], mush: [250, 584], belt: [116, 380], crush: [116, 586], robot: [0, 0] }, info: [106, 430]
+      mush: { x0: 262, x1: 344, y: 520, tx: 150, ty: 340, apex: 322, chargeK: .5 },  // chapeau fixe : il renvoie les roches en cloche sur le tapis, sous le plateau
+      belts: [{ x0: 100, x1: 200, y: 360, dir: -1, k: 'belt' }],
+      btn: { ore: [0, 0], piston: [110, 260], mush: [250, 584], belt: [116, 380], crush: [116, 586], robot: [0, 0] }, info: [104, 470]
     },
-    cavity: [[16, 140], [344, 140], [344, 536], [220, 536], [220, 360], [100, 360], [100, 640], [250, 640], [250, 690], [16, 690], [16, 300], [220, 300], [260, 250], [16, 250]],
+    cavity: [[16, 140], [344, 140], [344, 536], [262, 536], [262, 520], [200, 372], [200, 360], [100, 360], [100, 640], [250, 640], [250, 690], [16, 690], [16, 300], [220, 300], [260, 250], [16, 250]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.wallL, g.shelfY, 220, 300],                               // plateau suspendu du piston
-      [100, 372, 220, 640],                                        // bloc du tapis (dessus à y 360)
+      [100, 372, 200, 640],                                        // bloc du tapis (dessus à y 360)
       [220, 536, 400, 640],                                        // fond du puits du champignon
       [g.furnaceX, g.furnaceTop, 400, 780],
       [-40, g.floorY, 400, 780]
     ],
-    polys: () => [[[220, 250], [260, 250], [220, 300]]]               // bout du plateau en biais
+    polys: () => [[[220, 250], [260, 250], [220, 300]],              // bout du plateau en biais
+      [[200, 372], [262, 520], [262, 640], [200, 640]]]               // flanc du puits en biais (16/12) : il s'écarte de la trajectoire du saut, les roches ne s'y cognent plus
 
   }, {
     /* Niveau 14 : le monte-charge (piston vertical). Les roches tombent du tuyau sur un toboggan qui les envoie à gauche, dans le puits du
@@ -1142,7 +1143,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         }
       }
       if (mushB) {
-        const k = G.mush, ch = mushCharge(state.lv.mush, state.tech);
+        const k = G.mush, ch = mushCharge(state.lv.mush, state.tech) * (k.chargeK || 1);   // chargeK : champignon plus rapide sur un niveau (moins de tas à faire sauter)
         mushT += dt; sim.mushK = Math.min(1, mushT / ch); sim.mushSquash = Math.max(0, sim.mushSquash - dt * 4);
         if (mushT >= ch) {
           const inPit = r => { const q = r.body.position; return q.x > k.x0 && q.x < k.x1 && q.y < k.y && q.y > k.apex; };
