@@ -73,7 +73,11 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
   `croquy/assets-packs`, dossier `croquy-generes/`.
 - Une page dans un sous-dossier vise le socle avec `../`. Pas de pages de renvoi depuis les anciennes adresses
   (décidé le 13/12/2026) : on passe par l'accueil.
-- Tests : `node --test jeux/tests/*.test.js` ; robot d'équilibrage du Sable de Minuit : `jeux/tests/sim/robot.js`.
+- Tests rapides (logique, sauvegarde, formules, menus) : `node --test jeux/tests/*.test.js`, lancés par `publier.sh` à chaque publication.
+- Tests physiques de Roche to Gem (simulation des niveaux, lents) : `node --test jeux/tests/physique/*.test.js`, **pas** lancés à la
+  publication (décidé le 16/12/2026). Les lancer à la main seulement quand on touche à la physique (moteur, collisions, vitesses,
+  machines), en filtrant les niveaux concernés (`--test-name-pattern`), et quand on crée un niveau. Un simple réglage ou un libellé : rien.
+- Robot d'équilibrage du Sable de Minuit : `jeux/tests/sim/robot.js`.
 
 ## Règles communes des pages
 - Toute page garde `viewport-fit=cover` dans sa balise viewport (sinon l'appli installée affiche des bandes sur Android).

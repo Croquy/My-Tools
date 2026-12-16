@@ -10,7 +10,7 @@
 #
 # Ce que fait le script, dans l'ordre :
 #   1. monte la version de la page (si elle en a une) ;
-#   2. lance tous les tests  */tests/*.test.js  (arrêt si un test échoue) ;
+#   2. lance les tests rapides  */tests/*.test.js  (arrêt si un test échoue) ; pas les sous-dossiers (tests physiques, à la main) ;
 #   3. crée une branche, commit, se replace sur le main à jour (une autre session a pu publier entre-temps),
 #      pousse, ouvre une pull request et la fusionne (squash) ;
 #   4. remet la copie locale sur main, attend le déploiement GitHub Pages et vérifie la page en ligne.
