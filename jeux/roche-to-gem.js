@@ -402,6 +402,65 @@
     polys: () => [[[180, 232], [250, 300], [250, 370], [110, 370], [110, 300]],   // pilier
       [[16, 500], [160, 500], [136, 600], [16, 600]],                  // bord gauche de l'entonnoir
       [[344, 470], [214, 530], [224, 600], [344, 600]]]                // bloc du toboggan, bord droit de l'entonnoir
+  }, {
+    /* Niveau 16 : le serpentin (rien de nouveau). Tapis vers la droite, toboggan vers la gauche, tapis 2 vers la droite, second toboggan
+       vers les scies au centre. Sous les scies, une trappe garde les morceaux et les lâche par paquets aux robots. Forge en bas à gauche.
+       Les deux toboggans partagent le bouton Toboggan. */
+    id: 'serpentin', name: 'Le serpentin',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 230, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 60, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 530, rollerR: 20, sawX: [170, 210], nipX: 190,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: false, compact: true, shaftSide: -1, fdir: -1, homeX: 330, homeStep: -30,   // shaftSide -1 : zone des scies = x < 230 (pas le toboggan)
+      belts: [{ x0: 16, x1: 250, y: 230, dir: 1, k: 'belt' }, { x0: 16, x1: 250, y: 420, dir: 1, k: 'belt2' }],
+      slopes: [{ x0: 344, y0: 290, x1: 100, y1: 335 }, { x0: 344, y0: 458, x1: 230, y1: 496 }],
+      trap: { x0: 150, x1: 230, y: 618, h: 10 },
+      btn: { ore: [0, 0], belt: [150, 268], slope: [250, 336], belt2: [24, 458], trap: [24, 600], crush: [250, 520], robot: [0, 0] }, info: [24, 512]
+    },
+    cavity: [[16, 140], [344, 140], [344, 290], [100, 335], [100, 365], [344, 320], [344, 458], [230, 496], [230, 640], [344, 640], [344, 690],
+      [110, 690], [110, 640], [150, 640], [150, 452], [250, 452], [250, 432], [16, 432], [16, 262], [250, 262], [250, 242], [16, 242]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.wallL, 242, 250, 262],                                    // étagère du tapis (dessus à y 230)
+      [g.wallL, 432, 250, 452],                                    // étagère du tapis 2
+      [g.wallL, 452, 150, 640],                                    // bloc de gauche, bord gauche du puits des scies
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[344, 290], [100, 335], [100, 365], [344, 320]],   // premier toboggan, accroché au mur de droite
+      [[344, 458], [230, 496], [230, 640], [344, 640]]]                // second toboggan, bord droit du puits
+  }, {
+    /* Niveau 17 : le souffle (variantes, pas de nouvelle machine). Le piston pousse les roches au bord de son étagère ; elles tombent
+       dans un couloir où un ventilateur couché les souffle vers la droite. Une porte (trappe verticale) coupe le couloir par moments.
+       Au bout, un toboggan les ramène aux scies. Forge en bas à gauche. */
+    id: 'souffle', name: 'Le souffle',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 110, shelfR: 344, ledgeX: 214, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 184,
+      pistonY: 224, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 207, rodX: 322,
+      crushY: 600, rollerR: 22, sawX: [148, 192], nipX: 170,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: true, compact: true, shaftSide: -1, fdir: -1, homeX: 330, homeStep: -30,
+      fan: { x0: 16, x1: 290, y0: 330, y1: 400, side: 1 },
+      trap: { vertical: true, x: 200, w: 12, y0: 320, y1: 400 },
+      slopes: [{ x0: 344, y0: 466, x1: 210, y1: 536 }],
+      btn: { ore: [0, 0], piston: [196, 262], fan: [24, 412], trap: [176, 412], slope: [252, 560], crush: [24, 560], robot: [0, 0] }, info: [24, 462]
+    },
+    cavity: [[16, 140], [344, 140], [344, 244], [110, 244], [110, 320], [344, 320], [344, 466], [210, 536], [220, 640], [344, 640], [344, 690],
+      [110, 690], [110, 640], [120, 640], [150, 520], [150, 450], [290, 450], [290, 400], [16, 400]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.shelfL, g.shelfY, 400, 320],                              // étagère du piston (le plafond du couloir)
+      [g.wallL, 400, 290, 450],                                    // sol du couloir
+      [g.wallL, 450, 150, 520],
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[16, 520], [150, 520], [120, 640], [16, 640]],      // bord gauche de l'entonnoir
+      [[344, 466], [210, 536], [220, 640], [344, 640]]]                // toboggan, bord droit de l'entonnoir
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
@@ -451,7 +510,8 @@
     { id: 'pure',   n: 'Alchimie Pure',      cost: 6, max: 5, d: '+15 % de valeur sur tous les morceaux' },
     { id: 'start',  n: 'Atelier Préparé',    cost: 6, max: 3, d: 'Chaque niveau commence avec le Broyeur et les Robots un niveau plus haut' },
     { id: 'slime',  n: 'Slime Apprivoisé',   cost: 4, max: 3, d: 'Le slime gourmand passe 20 % plus souvent' },
-    { id: 'visits', n: 'Visiteurs Fidèles',  cost: 3, max: 3, d: 'La fée et le champignon passent 10 % plus souvent' }
+    { id: 'visits', n: 'Visiteurs Fidèles',  cost: 3, max: 3, d: 'La fée et le champignon passent 10 % plus souvent' },
+    { id: 'reach',  n: 'Piston Allongé',     cost: 4, max: 3, d: 'Le piston pousse plus loin sur son étagère' }
   ];
   const techLv = (t, id) => (t && +t[id]) || 0;                      // niveau d'une technologie (true des vieilles sauvegardes = 1)
   const techCost = (id, L) => { const x = TECH.find(y => y.id === id); return x ? x.cost * L : Infinity; };
@@ -570,8 +630,14 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       trapL = trapR = null; sim.trapK = 0; trapT = 0; trapPhase = 0;
       if (G.trap) {                                                    // trappe : deux battants statiques qui glissent dans les murs
         const k = G.trap, hw = (k.x1 - k.x0) / 2;
+        if (k.vertical) {                                              // porte : deux battants qui rentrent dans le plafond et le sol
+          const hh = (k.y1 - k.y0) / 2;
+          trapL = Bodies.rectangle(k.x + k.w / 2, k.y0 + hh / 2, k.w, hh, solid);
+          trapR = Bodies.rectangle(k.x + k.w / 2, k.y1 - hh / 2, k.w, hh, solid);
+        } else {
         trapL = Bodies.rectangle(k.x0 + hw / 2, k.y + k.h / 2, hw, k.h, solid);
         trapR = Bodies.rectangle(k.x1 - hw / 2, k.y + k.h / 2, hw, k.h, solid);
+        }
         statics.push(trapL, trapR);
       }
       liftB = null; liftT = 0; liftPhase = 0;
@@ -715,10 +781,16 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     }
 
     /* --- le piston : va-et-vient, plateau en position rentrée pour laisser tomber la roche --- */
+    /* Bout de course de la tête : la technologie Piston Allongé la prolonge de 22 % par niveau (45 % de l'étagère -> 55, 65, 75 %),
+       sans jamais dépasser le bord de l'étagère (20 px de marge). */
+    function pistonExt() {
+      const x = G.xRet + (G.xExt - G.xRet) * (1 + .22 * techLv(state.tech, 'reach'));
+      return G.pdir > 0 ? Math.min(x, (G.shelfR || W) - 20) : Math.max(x, (G.shelfL || G.ledgeX) + 20);
+    }
     function pistonX(c, mv) {                                          // c : secondes écoulées dans le cycle
       const s = c < mv ? c / mv : c < mv + HOLD ? 1 : c < 2 * mv + HOLD ? 1 - (c - mv - HOLD) / mv : 0;
       const e = .5 - .5 * Math.cos(Math.PI * s);
-      return G.xRet + (G.xExt - G.xRet) * e;
+      return G.xRet + (pistonExt() - G.xRet) * e;
     }
 
     function addIncome(gain) {
@@ -918,13 +990,20 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         if (trapPhase === 0 && trapT >= trapShut(state.lv.trap, state.tech)) { trapPhase = 1; trapT = 0; }
         else if (trapPhase === 1 && trapT >= trapOpen(state.lv.trap)) {
           // on ne referme pas sur une roche : on attend que le passage soit libre (sinon les battants la coinceraient)
-          const busy = sim.rocks.some(r => { const q = r.body.position; return q.x > k.x0 - r.r && q.x < k.x1 + r.r && q.y > k.y - r.r - 2 && q.y < k.y + k.h + r.r + 2; });
+          const busy = sim.rocks.some(r => { const q = r.body.position; return k.vertical ? q.x > k.x - r.r - 2 && q.x < k.x + k.w + r.r + 2 && q.y > k.y0 - r.r && q.y < k.y1 + r.r
+            : q.x > k.x0 - r.r && q.x < k.x1 + r.r && q.y > k.y - r.r - 2 && q.y < k.y + k.h + r.r + 2; });
           if (!busy) { trapPhase = 0; trapT = 0; }
         }
         sim.trapK = Math.max(0, Math.min(1, sim.trapK + (trapPhase ? 1 : -1) * dt / TRAP_MOVE));
+        if (k.vertical) {
+          const hh = (k.y1 - k.y0) / 2, off = sim.trapK * hh;
+          Body.setPosition(trapL, { x: k.x + k.w / 2, y: k.y0 + hh / 2 - off });
+          Body.setPosition(trapR, { x: k.x + k.w / 2, y: k.y1 - hh / 2 + off });
+        } else {
         const off = sim.trapK * hw;
         Body.setPosition(trapL, { x: k.x0 + hw / 2 - off, y: k.y + k.h / 2 });
         Body.setPosition(trapR, { x: k.x1 - hw / 2 + off, y: k.y + k.h / 2 });
+        }
       }
       if (liftB) {
         const k = G.lift, mv = liftMove(state.lv.lift, state.tech), span = k.yBot - k.yTop, y0 = sim.liftY;
@@ -1007,6 +1086,11 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         const up = -fanSpeed(state.lv.fan, state.tech) / 60, T = up - 2 * GR;
         for (const rock of sim.rocks) {
           const p = rock.body.position, v = rock.body.velocity;
+          if (f.side) {                                                  // ventilateur couché : souffle à l'horizontale (f.side = 1 vers la droite)
+            if (p.x < f.x0 || p.x > f.x1 || p.y < f.y0 || p.y > f.y1 + rock.r) continue;
+            Body.setVelocity(rock.body, { x: v.x + (f.side * -up * 2.4 - v.x) * .2, y: v.y - GR * .6 });   // il porte les roches (60 % de la gravité) et les pousse : sans ça, le frottement les gardait au sol
+            continue;
+          }
           if (p.x < f.x0 || p.x > f.x1 || p.y < f.y0 - rock.r || p.y > f.y1) continue;
           let vx = v.x * .93;
           if (p.y < f.y0 + 55) vx += (.8 - vx) * .08;                    // sommet de la colonne : dérive vers la droite

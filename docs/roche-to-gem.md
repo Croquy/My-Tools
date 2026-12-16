@@ -347,3 +347,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Nouvelles : Atelier Préparé (chaque niveau commence avec Broyeur et Robots +1, max 3), Slime Apprivoisé (slime 20 % plus
   souvent, max 3), Visiteurs Fidèles (fée et champignon 10 % plus souvent, max 3). « Piston Renforcé » devient « Mécanique Huilée » :
   elle accélérait déjà toutes les machines, le libellé le dit maintenant.
+
+## 2.17.0 (en attente de validation) : niveaux 16 et 17, Piston Allongé
+- **Niveau 16 `serpentin`** : pas de piston. Deux tapis vers la droite (y 230 et 420) et deux toboggans vers la gauche s'enchaînent. Trappe sous les scies (y 618). Objectif `goalK .15` (environ 28 000, à peu près 25 min au robot).
+- **Niveau 17 `souffle`** : piston en haut. Ventilateur **horizontal** dans le couloir (`fan.side = 1`, souffle vers la gauche, compense 60 % de la gravité). Une **porte verticale** (`trap.vertical`) le coupe de temps en temps. Objectif `goalK .15` (environ 42 000, à peu près 24 min).
+- Techno **Piston Allongé** (`reach`, coût 4 × niveau, 3 niveaux max) : la course du piston grandit de 22 % par niveau. Elle s'arrête toujours à 20 px du bord de l'étagère (`pistonExt()`).
