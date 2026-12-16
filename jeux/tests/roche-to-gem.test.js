@@ -272,6 +272,9 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   g.state.done = true; g.nextLevel();                          // niveau 19 : portail et ventilateur couché
   assert.strictEqual(g.level.id, 'portail-souffle'); assert.ok(R.G.portal && R.G.fan.side === 1);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 20 : l'aiguillage (nouveau, automatique)
+  assert.strictEqual(g.level.id, 'aiguillage'); assert.ok(R.G.switch && R.G.cross && R.G.belts.length === 1 && R.G.slopes.length === 2);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; assert.strictEqual(g.nextLevel(), false, 'après le dernier niveau : pas de suite (d\'autres niveaux arrivent)');
   assert.strictEqual(g.state.stage, R.LEVELS.length);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
@@ -406,4 +409,15 @@ test('bonus « machines x2 » : 15 s de machines deux fois plus rapides, puis re
   for (let i = 0; i < 16 * 60; i++) got.step(1 / 60);
   assert.ok(Math.abs(R.beltSpeed(1, {}) - b1) < 1e-9, 'puis retour à la normale');
   assert.strictEqual(got.turbo, 0);
+});
+
+test('aiguillage : le clapet bascule à chaque roche, une à gauche, la suivante à droite', () => {
+  let a = 3; const rng = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; };
+  const g = R.createGame({ rng, state: { v: 2, stage: 20, stock: 12 } }); g.press();
+  const side = { L: 0, R: 0 };
+  for (let i = 0; i < 60 * 60; i++) {
+    g.step(1 / 60); g.state.done = false;
+    for (const k of g.rocks) { const p = k.body.position; if (!k.side && p.y > 300 && p.y < 440) { k.side = p.x < 150 ? 'L' : p.x > 210 ? 'R' : 0; if (k.side) side[k.side]++; } }
+  }
+  assert.ok(side.L >= 3 && side.R >= 3 && Math.abs(side.L - side.R) <= 3, JSON.stringify(side));
 });
