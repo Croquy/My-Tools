@@ -982,6 +982,16 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
            comme le jeu repose sur des roches qui s'entrechoquent, il en tombait encore moins. */
         const lostRock = p.x < -20 || p.x > W + 20 || p.y > H + 20 || p.y < 100;
         const behindHead = G.hasPiston && (G.pdir > 0 ? p.x < G.xRet - 12 : p.x > G.xRet + 12) && p.y > G.shelfY - 130 && p.y < G.shelfY + 5;
+        /* Roche posée sur la tige ou le support, derrière la tête (le tuyau lâche au-dessus du piston) : elle glisse doucement vers l'avant.
+           La tête, traversable au retour, la laisse retomber devant. Avant, elle restait coincée contre le mur puis était remise devant
+           d'un coup : on la voyait traverser le piston et revenir. */
+        if (G.hasPiston && !lostRock && sim.headX !== undefined) {
+          const f = G.pdir > 0 ? 1 : -1, rodTop = G.pistonY - G.pistonH / 2;
+          const behind = f < 0 ? p.x > sim.headX - G.headW / 2 : p.x < sim.headX + G.headW / 2;
+          const v = rock.body.velocity;
+          if (behind && p.y < rodTop + 4 && p.y > rodTop - 80 && Math.abs(v.y) < 1) {   // posée (pas en train de tomber du tuyau)
+            if (v.x * f < 1.1) Body.setVelocity(rock.body, { x: f * 1.1, y: v.y }); continue; }
+        }
         if (lostRock || behindHead) {
           const hx = sim.headX === undefined ? G.xRet : sim.headX;
           sim.relocated = (sim.relocated || 0) + 1; if (behindHead) sim.relocBehind = (sim.relocBehind || 0) + 1;
