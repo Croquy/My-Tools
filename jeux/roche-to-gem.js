@@ -371,6 +371,37 @@
       [[200, 560], [228, 600], [228, 640], [200, 640]],                // bord gauche de l'entonnoir
       [[344, 560], [344, 640], [316, 640], [316, 600]],                // bord droit de l'entonnoir
       [[272, 480], [294, 512], [272, 544], [250, 512]]]                // îlot
+
+  }, {
+    /* Niveau 15 : les deux chemins (rien de nouveau). Sous le tuyau, un pilier au toit pointu partage les roches : à gauche, elles descendent
+       une colonne et un tapis les ramène au centre ; à droite, la croix les freine et un toboggan les ramène au centre. Les deux chemins se
+       rejoignent dans un entonnoir, scies au milieu. Forge en bas à droite. */
+    id: 'deux-chemins', name: 'Les deux chemins',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 130, floorY: 690, rockK: .82, goalK: .5,
+      pipeX: 180, pipeW: 48, spawnY: 148, ringY: 184,
+      crushY: 612, rollerR: 21, sawX: [158, 202], nipX: 180,
+      furnaceX: 250, furnaceTop: 640, entryX: 240,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: 1, homeX: 40, homeStep: 30,
+      belts: [{ x0: 16, x1: 160, y: 430, dir: 1, k: 'belt' }],
+      slopes: [{ x0: 344, y0: 470, x1: 214, y1: 530 }],
+      cross: { x: 297, y: 335, r: 46, w: .7, dir: -1 },              // dans la colonne de droite (94), entre le pilier et le mur
+      btn: { ore: [0, 0], cross: [147, 322], belt: [24, 452], slope: [250, 540], crush: [24, 562], robot: [0, 0] }, info: [24, 492]
+    },
+    cavity: [[16, 140], [344, 140], [344, 470], [214, 530], [224, 600], [224, 640], [250, 640], [250, 690], [16, 690], [16, 640], [136, 640], [136, 600], [160, 500], [160, 430], [16, 430]],
+    holes: [[[180, 232], [110, 300], [110, 370], [250, 370], [250, 300]]],   // le pilier au toit pointu (sens inverse du contour)
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.wallL, 442, 160, 500],                                    // bloc du tapis (dessus à y 430)
+      [g.wallL, 600, 136, 640],
+      [224, 600, 400, 640],                                        // sous le toboggan
+      [g.furnaceX, g.furnaceTop, 400, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[180, 232], [250, 300], [250, 370], [110, 370], [110, 300]],   // pilier
+      [[16, 500], [160, 500], [136, 600], [16, 600]],                  // bord gauche de l'entonnoir
+      [[344, 470], [214, 530], [224, 600], [344, 600]]]                // bloc du toboggan, bord droit de l'entonnoir
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
