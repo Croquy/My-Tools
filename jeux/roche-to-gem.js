@@ -109,17 +109,17 @@
        porte vers la droite, les dépose sur une pente jusqu'aux scies (à droite). La forge est en bas à gauche. */
     id: 'croix-et-piston', name: 'La croix',
     G: {
-      wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 110, ledgeX: 214, floorY: 650,
+      wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 158, ledgeX: 214, floorY: 650,
       pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
       pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 207, rodX: 322,
       crushY: 540, rollerR: 30, sawX: [244, 314], nipX: 279,
       furnaceX: 112, furnaceTop: 580, entryX: 122,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 16, y0: 470, x1: 214, y1: 505 }],
-      cross: { x: 63, y: 360, r: 45, w: .7, dir: -1 },              // dir -1 : sens antihoraire
-      btn: { ore: [160, 136], piston: [276, 308], cross: [116, 306], slope: [22, 484], crush: [152, 540], robot: [14, 598] }, info: [20, 512]
+      cross: { x: 86, y: 360, r: 68, w: .7, dir: -1 },              // dir -1 : sens antihoraire ; grande croix (2 roches entre deux bras)
+      btn: { ore: [160, 136], piston: [276, 308], cross: [166, 308], slope: [22, 484], crush: [152, 540], robot: [14, 598] }, info: [20, 512]
     },
-    cavity: [[16, 170], [344, 170], [344, 300], [110, 300], [110, 350], [344, 350], [344, 650], [112, 650], [112, 580], [214, 580], [214, 505], [16, 470]],
+    cavity: [[16, 170], [344, 170], [344, 300], [158, 300], [158, 350], [344, 350], [344, 650], [112, 650], [112, 580], [214, 580], [214, 505], [16, 470]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
@@ -133,17 +133,17 @@
        (qui tourne dans l'autre sens), puis sur la pente qui descend vers la gauche jusqu'aux scies. La forge est à droite. */
     id: 'croix-et-tapis', name: 'La croix et le tapis',
     G: {
-      wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 16, shelfR: 250, ledgeX: 146, floorY: 650,
+      wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 16, shelfR: 202, ledgeX: 146, floorY: 650,
       pipeX: 110, pipeW: 48, spawnY: 178, ringY: 214,
       crushY: 540, rollerR: 30, sawX: [46, 116], nipX: 81,
       furnaceX: 248, furnaceTop: 580, entryX: 238,
       hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
-      belts: [{ x0: 16, x1: 250, y: 300, dir: 1, k: 'belt' }],
+      belts: [{ x0: 16, x1: 202, y: 300, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 470, x1: 146, y1: 505 }],
-      cross: { x: 297, y: 360, r: 45, w: .7, dir: 1 },
-      btn: { ore: [142, 136], belt: [24, 316], cross: [188, 314], slope: [152, 510], crush: [149, 546], robot: [262, 598] }, info: [228, 514]
+      cross: { x: 274, y: 360, r: 68, w: .7, dir: 1 },             // grande croix (2 roches entre deux bras)
+      btn: { ore: [142, 136], belt: [24, 316], cross: [116, 316], slope: [152, 510], crush: [149, 546], robot: [262, 598] }, info: [228, 514]
     },
-    cavity: [[344, 170], [16, 170], [16, 300], [250, 300], [250, 350], [16, 350], [16, 650], [248, 650], [248, 580], [146, 580], [146, 505], [344, 470]],
+    cavity: [[344, 170], [16, 170], [16, 300], [202, 300], [202, 350], [16, 350], [16, 650], [248, 650], [248, 580], [146, 580], [146, 505], [344, 470]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
@@ -159,7 +159,7 @@
        scies, et les robots portent les éclats à la fonderie. Roches, scies et boutons sont un peu plus petits (rockK). */
     id: 'circuit', name: 'Le circuit',
     G: {
-      wallL: 16, wallR: 344, ceil: 140, shelfY: 250, shelfL: 110, shelfR: 344, ledgeX: 136, floorY: 690, rockK: .9,
+      wallL: 16, wallR: 344, ceil: 140, shelfY: 250, shelfL: 158, shelfR: 344, ledgeX: 136, floorY: 690, rockK: .9,
       pipeX: 250, pipeW: 48, spawnY: 148, ringY: 184,
       pistonY: 230, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 207, rodX: 322,
       crushY: 600, rollerR: 26, sawX: [46, 106], nipX: 76,
@@ -167,10 +167,10 @@
       hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
       belts: [{ x0: 16, x1: 250, y: 420, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 545, x1: 136, y1: 580 }],
-      cross: { x: 63, y: 305, r: 45, w: .7, dir: -1 },               // remplit toute la largeur du puits (94) : porte tournante, aucun coin mort
-      btn: { ore: [158, 108], piston: [284, 256], cross: [122, 258], belt: [24, 436], slope: [270, 568], crush: [150, 600], robot: [268, 596] }, info: [226, 289]
+      cross: { x: 86, y: 305, r: 68, w: .7, dir: -1 },               // grande croix (2 roches entre deux bras), remplit le puits (142)
+      btn: { ore: [158, 108], piston: [284, 256], cross: [164, 258], belt: [24, 436], slope: [270, 568], crush: [150, 600], robot: [268, 596] }, info: [226, 300]
     },
-    cavity: [[16, 140], [344, 140], [344, 250], [110, 250], [110, 350], [344, 350], [344, 545], [136, 580], [136, 640], [200, 640], [200, 690], [16, 690], [16, 470], [250, 470], [250, 420], [16, 420]],
+    cavity: [[16, 140], [344, 140], [344, 250], [158, 250], [158, 350], [344, 350], [344, 545], [136, 580], [136, 640], [200, 640], [200, 690], [16, 690], [16, 470], [250, 470], [250, 420], [16, 420]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
@@ -214,25 +214,26 @@
        (toute la largeur, sens antihoraire : à contre-courant) les freine avant les scies. Forge en bas à gauche, sous le bloc du tapis. */
     id: 'grand-z', name: 'Le grand Z',
     G: {
-      wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 120, shelfR: 344, ledgeX: 240, floorY: 690, rockK: .9,
+      wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 120, shelfR: 344, ledgeX: 202, floorY: 690, rockK: .9,
       pipeX: 250, pipeW: 48, spawnY: 148, ringY: 184,
       pistonY: 224, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 212, rodX: 322,
       crushY: 610, rollerR: 24, sawX: [268, 316], nipX: 292,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
-      belts: [{ x0: 16, x1: 240, y: 420, dir: 1, k: 'belt' }],
-      cross: { x: 292, y: 482, r: 51, w: .7, dir: -1 },              // couvre toute la colonne (104) : aucun coin mort
-      btn: { ore: [158, 108], piston: [200, 262], belt: [24, 440], cross: [168, 466], crush: [168, 596], robot: [24, 592] }, info: [24, 488]
+      belts: [{ x0: 16, x1: 202, y: 420, dir: 1, k: 'belt' }],
+      cross: { x: 274, y: 482, r: 68, w: .7, dir: -1 },              // grande croix (2 roches entre deux bras), couvre la colonne (142)
+      btn: { ore: [158, 108], piston: [200, 262], belt: [24, 440], cross: [126, 440], crush: [126, 590], robot: [24, 592] }, info: [24, 488]
     },
-    cavity: [[16, 140], [344, 140], [344, 244], [120, 244], [120, 330], [344, 330], [344, 690], [110, 690], [110, 640], [240, 640], [240, 420], [16, 420]],
+    cavity: [[16, 140], [344, 140], [344, 244], [120, 244], [120, 330], [344, 330], [344, 690], [110, 690], [110, 640], [240, 640], [240, 580], [202, 555], [202, 420], [16, 420]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.shelfL, g.shelfY, g.wallR, 330],                          // bloc A : l'étagère du piston
-      [g.wallL, 432, 240, 640],                                    // bloc B : porte le tapis (dessus à y 420)
+      [g.wallL, 432, 202, 640],                                    // bloc B : porte le tapis (dessus à y 420)
       [-40, g.furnaceTop, g.furnaceX, 780],                        // forge
       [-40, g.floorY, 400, 780]
-    ]
+    ],
+    polys: () => [[[202, 555], [240, 580], [240, 640], [202, 640]]]   // sous la croix : rebord en biais qui ramène les roches sur les scies
   }, {
     /* Niveau 10 : la trappe. Le piston pousse les roches dans la colonne de gauche ; une trappe à deux battants la ferme et s'ouvre toute
        seule par moments : les roches s'entassent dessus puis tombent ensemble sur le toboggan, qui les mène aux scies (en bas à droite).
@@ -386,11 +387,11 @@
       hasPiston: false, compact: true, shaftSide: 1, fdir: 1, homeX: 40, homeStep: 30,
       belts: [{ x0: 16, x1: 160, y: 430, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 470, x1: 214, y1: 530 }],
-      cross: { x: 297, y: 335, r: 46, w: .7, dir: -1 },              // dans la colonne de droite (94), entre le pilier et le mur
-      btn: { ore: [0, 0], cross: [147, 322], belt: [24, 452], slope: [250, 540], crush: [24, 562], robot: [0, 0] }, info: [24, 492]
+      cross: { x: 274, y: 335, r: 68, w: .7, dir: -1 },              // grande croix (2 roches entre deux bras), entre le pilier et le mur
+      btn: { ore: [0, 0], cross: [118, 322], belt: [24, 452], slope: [250, 540], crush: [24, 562], robot: [0, 0] }, info: [24, 492]
     },
     cavity: [[16, 140], [344, 140], [344, 470], [214, 530], [224, 600], [224, 640], [250, 640], [250, 690], [16, 690], [16, 640], [136, 640], [136, 600], [160, 500], [160, 430], [16, 430]],
-    holes: [[[180, 232], [110, 300], [110, 370], [250, 370], [250, 300]]],   // le pilier au toit pointu (sens inverse du contour)
+    holes: [[[180, 232], [110, 300], [110, 370], [202, 370], [202, 254]]],   // le pilier au toit pointu (sens inverse du contour)
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
@@ -400,7 +401,7 @@
       [g.furnaceX, g.furnaceTop, 400, 780],
       [-40, g.floorY, 400, 780]
     ],
-    polys: () => [[[180, 232], [250, 300], [250, 370], [110, 370], [110, 300]],   // pilier
+    polys: () => [[[180, 232], [202, 254], [202, 370], [110, 370], [110, 300]],   // pilier (rogné à droite pour la grande croix)
       [[16, 500], [160, 500], [136, 600], [16, 600]],                  // bord gauche de l'entonnoir
       [[344, 470], [214, 530], [224, 600], [344, 600]]]                // bloc du toboggan, bord droit de l'entonnoir
   }, {
