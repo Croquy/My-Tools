@@ -46,7 +46,7 @@ Règle : une mécanique nouvelle tous les deux niveaux au plus ; entre les deux,
 | 4 | rien de nouveau | miroir du 3, pente à la place du tapis |
 | 5 | **Croix tournante** (continue, remonte les roches et les ralentit) | avec un piston |
 | 6 | Croix | avec un tapis, en miroir, avec des pentes |
-| 7 | **Portails** (cercles de fées, ouverts ~1 s puis fermés ~1 s, de A vers B ; si on rate, on prend le chemin long) | avec un tapis |
+| 18 (fait) | **Portails** (cercles de fées, ouverts ~1 s puis fermés ~1 s, de A vers B ; si on rate, on prend le chemin long) | avec un tapis |
 | 8 | Portails | avec un piston, en miroir |
 | 9 | **Champignon rebondissant** (piston qui remonte les roches depuis le bas) | avec un piston ou un tapis |
 | 10 | Finale | mélange de ce qui précède (4 à 6 éléments) |
