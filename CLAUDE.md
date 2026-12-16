@@ -26,7 +26,9 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs/<outil>.md`) et l'ajouter ici.
 
 ## Publier
-- L'utilisateur autorise le merge direct sur `main` : pas besoin d'attendre sa validation.
+- L'utilisateur autorise le merge direct sur `main` : **publier sans attendre sa validation** (corrections, réglages, nettoyage,
+  mécanismes communs…), **sauf pour une création de niveau** (ou un nouveau circuit) : d'abord lui montrer le schéma et une capture,
+  attendre son accord, puis publier (décidé le 16/12/2026).
 - Utiliser **`tools/publier.sh "Titre" [page] [patch|minor|major]`** : il monte la `VERSION` de la page (et les `?v=` de
   ses scripts), lance les tests, fait branche + pull request + fusion, attend le déploiement et vérifie la page en ligne.
   Mode d'emploi en tête du script. Mettre l'attribution de la session dans `PUBLIER_PIED`.
@@ -59,6 +61,12 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
   `icons/`, `tools/`, `mot-de-passe.html`, config Firebase).
 - Une page par catégorie de l'accueil : `enfant/`, `organisation/`, `jeux/`, `projet/`.
 - `docs/` : fiches des outils, feuilles de route, consignes d'images ; `archives/` : vieux brouillons non reliés.
+- `tools/` : `publier.sh`, `build-icons.js` (génère `icons.js`), et les scripts d'images de Roche to Gem
+  (`build-roche-to-gem-planche.py`, `-icones.py`, `-variantes.py`, mode d'emploi en tête de chacun ; ils lisent le dépôt privé
+  `croquy/assets-packs`).
+- Découper une planche d'images sur fond blanc (planches générées par l'utilisateur) en sprites détourés : snippet
+  `snippets/decoupe-planche.py` de `Ref_coding` (PNG séparés + `sprites.json` + atlas). Les sprites découpés vont dans
+  `croquy/assets-packs`, dossier `croquy-generes/`.
 - Une page dans un sous-dossier vise le socle avec `../`. Pas de pages de renvoi depuis les anciennes adresses
   (décidé le 13/12/2026) : on passe par l'accueil.
 - Tests : `node --test jeux/tests/*.test.js` ; robot d'équilibrage du Sable de Minuit : `jeux/tests/sim/robot.js`.

@@ -12,7 +12,7 @@
 <script src="../icons.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.8.0';
+const VERSION = '2.8.1';
 /* Double tap : Brave peut zoomer malgré le viewport. Deux tapes à moins de 350 ms hors d'un bouton : on annule le geste. */
 (function(){let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('button'))e.preventDefault();last=n},{passive:false});document.addEventListener('dblclick',e=>e.preventDefault())})();
 </script>
@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.8.0"></script>
+<script src="roche-to-gem.js?v=2.8.1"></script>
 <script>
 (function () {
 'use strict';
@@ -192,7 +192,25 @@ atlas.onload = function () {
 atlas.src = ATLAS.src;
 /* Quatre variantes par minerai (une au hasard par roche) et la fée du bonus : images faites pour le jeu, tirées de croquy/assets-packs/croquy-generes. */
 const VAR = { src: 'img/roche-to-gem/variantes.webp?v=2', cell: 112 };
-const varImg = new Image(); let varOk = false; varImg.onload = () => { varOk = true; }; varImg.src = VAR.src;
+const varImg = new Image(); let varOk = false; const VAR_K = [];
+varImg.onload = () => {
+  /* Taille du dessin de chaque variante, mesurée sur l'image : 90 % du rayon qui contient 95 % des pixels visibles tombe sur le bord du
+     corps physique. Mesuré au chargement, donc rien à recalibrer à la main quand on change les images. */
+  try {
+    const k = VAR.cell, c = document.createElement('canvas'); c.width = varImg.width; c.height = varImg.height;
+    const x = c.getContext('2d'); x.drawImage(varImg, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+    for (let t = 0; t < 10; t++) for (let v = 0; v < 4; v++) {
+      const h = new Uint32Array(80); let n = 0;
+      for (let yy = 0; yy < k; yy++) for (let xx = 0; xx < k; xx++) {
+        if (d[((t * k + yy) * c.width + v * k + xx) * 4 + 3] > 40) { h[Math.min(79, Math.floor(Math.hypot(xx + .5 - k / 2, yy + .5 - k / 2)))]++; n++; }
+      }
+      let acc = 0, r = 79; for (let i = 0; i < 80; i++) { acc += h[i]; if (acc >= n * .95) { r = i + 1; break; } }
+      VAR_K[t * 4 + v] = .9 * (k / 2) / r;
+    }
+  } catch (e) {}
+  varOk = true;
+};
+varImg.src = VAR.src;
 const feeImg = new Image(); let feeOk = false; feeImg.onload = () => { feeOk = true; }; feeImg.src = 'img/roche-to-gem/fee.webp?v=1';
 
 /* ---------- Mise à l'échelle ---------- */
@@ -283,7 +301,7 @@ function buildBg() {
   [[46, 292, 20, '#cdb8ff'], [308, 236, 16, '#ffc2dd'], [122, 548, 18, '#a8e6cf'], [38, 628, 15, '#ffd9a8'], [70, 410, 12, '#d9c6ff']].concat(G.crys || []).forEach(q => crystalBg(c, q[0], q[1], q[2], q[3]));
   c.restore();
   // ombre intérieure douce, trait de contour plum
-  const P = cavityPoly(); const path = () => { c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); };
+  const P = cavityPoly();
   // bordure de mousse menthe : petites bosses du côté mur, le long de tout le contour
   const mr = lcg(21);
   c.save(); c.beginPath(); c.rect(-50, -50, W + 100, H + 100); P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.clip('evenodd');   // la mousse reste sur le mur : rien ne dépasse dans le puits (bout des murs minces)
@@ -347,19 +365,19 @@ function gem(x, y, s, col) {                   // éclat de gemme à facettes
   ctx.beginPath(); ctx.moveTo(0, .1 * s); ctx.lineTo(s * .62, s * .85); ctx.lineTo(0, s * .85); ctx.closePath(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fill();
   ctx.restore();
 }
-/* Taille du dessin de chaque roche par rapport à sa forme de collision : mesurée sur la planche (rayon visible à 95 %), pour que l'image
-   ne dépasse plus du corps physique (avant : 40 % de plus, d'où des roches qui « rentraient dans le décor »). */
+/* Ancienne planche (secours, le temps que les variantes chargent) : taille du dessin par rapport à la forme de collision. */
 const ROCK_K = [1.12, .98, .92, .9, .89, 1, .99, .95, .88, .85];
-function rockSprite(tier, x, y, size, ang, v) {
+function rockSprite(tier, x, y, diam, ang, v) {                          // diam : diamètre du corps physique (ou de la place prévue)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  if (varOk && v !== undefined) ctx.drawImage(varImg, v * VAR.cell, tier * VAR.cell, VAR.cell, VAR.cell, -size / 2, -size / 2, size, size);
+  let size = diam * ROCK_K[tier];
+  if (varOk) { v = v || 0; size = diam * (VAR_K[tier * 4 + v] || 1); ctx.drawImage(varImg, v * VAR.cell, tier * VAR.cell, VAR.cell, VAR.cell, -size / 2, -size / 2, size, size); }
   else if (atlasOk) ctx.drawImage(atlas, (tier % 5) * ATLAS.cell, Math.floor(tier / 5) * ATLAS.cell, ATLAS.cell, ATLAS.cell, -size / 2, -size / 2, size, size);
   else { ctx.fillStyle = TIERS[tier].gem; ctx.beginPath(); ctx.arc(0, 0, size * .4, 0, 6.3); ctx.fill(); }
   ctx.restore();
 }
 
 /* ---------- Machines ---------- */
-let pipeKick = 0, pipeWobble = 0, tapped = false;
+let pipeKick = 0, tapped = false;
 try { tapped = localStorage.getItem('rocheToGemTapped') === '1'; } catch (e) {}
 function leaf(x, y, a, sz) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#7fd6a3'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sz * .6, -sz * .55, sz * 1.5, 0); ctx.quadraticCurveTo(sz * .6, sz * .55, 0, 0); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#3f8f68'; ctx.stroke(); ctx.restore(); }
 function ivy(x, y, d) {                          // lierre qui grimpe le long d'un bord (d = côté)
@@ -371,7 +389,7 @@ function drawPipe(t) {
   ctx.save(); ctx.translate(0, G.ceil - 170);                   // le tuyau est dessiné pour un plafond à 170 ; il suit le plafond du niveau
   const x = G.pipeX, w = G.pipeW, cap = RTG.pipeCap(S.lv.ore), stock = Math.max(0, S.stock || 0), n = Math.floor(stock + 1e-6), full = n >= cap;
   // recul / compression à chaque roche lâchée (ancré en haut), petit tremblement si on touche sans stock
-  ctx.save(); ctx.translate(x + Math.sin(pipeWobble * 38) * pipeWobble * 2.4, 96); ctx.scale(1 + .06 * pipeKick, 1 - .11 * pipeKick); ctx.translate(-x, -96);
+  ctx.save(); ctx.translate(x, 96); ctx.scale(1 + .06 * pipeKick, 1 - .11 * pipeKick); ctx.translate(-x, -96);
   ctx.fillStyle = vgrad(x - w / 2, 0, x + w / 2, 0, '#6a45b8', '#b793f0', '#52328f');
   ctx.fillRect(x - w / 2, 96, w, 76); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(x - w / 2, 96, w, 76);
   ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - w / 2 + 5, 98, 3, 72);       // reflet
@@ -394,7 +412,7 @@ function drawPipe(t) {
   }
   ctx.restore();
   ctx.lineWidth = 3; ctx.strokeStyle = full ? '#ffd66b' : SIL[1]; disc(x, gy, gr); ctx.stroke();
-  rockSprite(top, x, gy - 3, 19, 0);
+  rockSprite(top, x, gy - 3, 17, 0, 0);
   ctx.font = '900 10px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.strokeStyle = PLUM; ctx.fillStyle = '#fff';
   ctx.strokeText(n + '/' + cap, x, gy + 11); ctx.fillText(n + '/' + cap, x, gy + 11);
   ctx.restore();
@@ -540,7 +558,7 @@ function drawRocks(t) {
     const p = r.body.position, dmg = 1 - r.hp / r.hpMax;
     let jx = 0, jy = 0;
     if (dmg > 0 && p.y > G.crushY - 62) { jx = Math.sin(t * 90 + r.body.id) * dmg * 1.6; jy = Math.cos(t * 77) * dmg * 1.2; }
-    rockSprite(r.tier, p.x + jx, p.y + jy, r.r * 2 * ROCK_K[r.tier], r.body.angle, r.v);
+    rockSprite(r.tier, p.x + jx, p.y + jy, r.r * 2, r.body.angle, r.v);
     if (r.shiny) {                                                          // brillante : halo et étincelles, vaut 3 fois plus
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const hg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, r.r * 1.9);
       hg.addColorStop(0, 'rgba(255,245,200,.6)'); hg.addColorStop(1, 'rgba(255,220,120,0)'); ctx.fillStyle = hg; ctx.fillRect(p.x - r.r * 2, p.y - r.r * 2, r.r * 4, r.r * 4); ctx.restore();
@@ -606,7 +624,6 @@ function saw(x, y, ang, dir, hubCol, sh) {
   ctx.restore();
 }
 let sawShake = 0;
-function drawCrusherBack() {}                      // plus de fente sombre derrière les lames : on voit directement le fond du puits
 function drawCrusher() {
   game.rollers.forEach((r, i) => saw(r.x, G.crushY, r.ang, i % 2 ? -1 : 1, SAW_HUB[i % 2], sawShake));
 }
@@ -760,7 +777,7 @@ function drawRing(t) {                                                         /
 
 /* ---------- Particules et textes flottants ---------- */
 const parts = [], floats = [];
-let furnaceGlow = 0, shakeT = 0, lastFull = -9999;
+let furnaceGlow = 0, lastFull = -9999;
 function sparkle(x, y, col, o) {                  // étincelle mignonne : étoile qui scintille, halo de la couleur du cristal
   parts.push(Object.assign({ x, y, vx: (Math.random() - .5) * 150, vy: -50 - Math.random() * 130, life: .6 + Math.random() * .5, t: 0, col, s: 3 + Math.random() * 2.6, star: true, rot: Math.random() * 3, vr: (Math.random() - .5) * 9 }, o));
 }
@@ -947,12 +964,12 @@ function frame(now) {
   game.step(dt);
   for (const e of game.events.splice(0)) onEvent(e);
   sparks(dt);
-  furnaceGlow -= dt * 1.7; pipeKick = Math.max(0, pipeKick - dt * 6); pipeWobble = Math.max(0, pipeWobble - dt * 3);
+  furnaceGlow -= dt * 1.7; pipeKick = Math.max(0, pipeKick - dt * 6);
   ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawCrusherBack(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
+  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawVisitor(time); drawFx(dt);
   ctx.restore();
   updateUi();
   requestAnimationFrame(frame);
