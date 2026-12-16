@@ -377,3 +377,4 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - **Niveau 19 `portail-souffle`** : ventilateur couché sur l'étagère, qui souffle vers A. B au-dessus des scies (en bas à gauche). Fermé : chute au bout de l'étagère, tapis vers la gauche. Forge à droite.
 - Objectifs (`goalK .15`) : environ 64 000 et 95 000, atteints en 15 et 17 min par le robot de test. Stabilité : aucune roche échappée ni coincée.
 - 2.20.1 : grandes croix (rayon 45-51 -> 68 : deux roches tiennent entre deux bras) aux niveaux 5, 6, 7, 9 et 15. L'étagère, le bloc ou le pilier voisin est raccourci (5 et 7 : étagère à partir de x 158 ; 6 : tapis jusqu'à x 202 ; 9 : bloc du tapis jusqu'à x 202, avec un rebord en biais au-dessus des scies ; 15 : pilier rogné à x 202). Niveau 8 inchangé (colonne de 78 px). Débit égal ou meilleur en simulation (niveau 15 : 40 broyées sur 52 au lieu de 31).
+- 2.20.2 : niveau 9, croix remontée (y 482 -> 440) pour dégager les scies.
