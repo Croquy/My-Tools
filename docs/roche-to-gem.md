@@ -475,3 +475,7 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.25.2 : niveau 17, coin coupé
 - Le sol du couloir a son coin bas-droit coupé parallèlement au toboggan (de (290,415) à (223,450)). Simulation : 42/52 broyées, 0 échappée.
+
+## 2.25.3 : Plan de Minage utile
+- Pièces de départ = 25 × `levelMult(niveau)` × niveau de la techno (avant 25 fixes) : 25 au niveau 1, 140 au 5, 1 860 du 10 au 20 par niveau
+  de techno, soit 1 à 2 premières améliorations chacun.
