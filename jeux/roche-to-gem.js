@@ -455,18 +455,18 @@
       btn: { ore: [0, 0], piston: [196, 262], fan: [24, 412], trap: [176, 412], slope: [252, 560], crush: [24, 560], robot: [0, 0] }, info: [24, 462]
     },
     cavity: [[16, 140], [344, 140], [344, 244], [110, 244], [110, 320], [344, 320], [344, 466], [210, 536], [220, 640], [344, 640], [344, 690],
-      [110, 690], [110, 640], [120, 640], [150, 520], [150, 450], [290, 450], [290, 400], [16, 400]],
+      [110, 690], [110, 640], [120, 640], [150, 520], [150, 450], [223, 450], [290, 415], [290, 400], [16, 400]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.shelfL, g.shelfY, 400, 320],                              // étagère du piston (le plafond du couloir)
-      [g.wallL, 400, 290, 450],                                    // sol du couloir
       [g.wallL, 450, 150, 520],
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[16, 520], [150, 520], [120, 640], [16, 640]],      // bord gauche de l'entonnoir
-      [[344, 466], [210, 536], [220, 640], [344, 640]]]                // toboggan, bord droit de l'entonnoir
+      [[344, 466], [210, 536], [220, 640], [344, 640]],                // toboggan, bord droit de l'entonnoir
+      [[16, 400], [290, 400], [290, 415], [223, 450], [16, 450]]]      // sol du couloir, coin du bas coupé parallèle au toboggan (17/12)
   }, {
     /* Niveau 18 : le portail (nouveau). Le tapis du haut emmène les roches vers la gauche et passe dans le portail A. Ouvert, A les envoie
        en B, juste au-dessus des scies ; fermé, la roche continue : chute à gauche, toboggan vers la droite, puis les scies. Forge à gauche. */

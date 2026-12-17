@@ -472,3 +472,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - 3 s : toutes les cases de l'arbre à au moins 1 niveau (vers le niveau 6). 2 s : en plus, la case du bas de chaque branche au maximum
   (Réservoir Étendu, Piston Allongé, Atelier Préparé, Alchimie Pure, Slime Apprivoisé ; vers le niveau 19). 1 s : tout l'arbre au maximum (vers le 28).
   La case fermée affiche la condition du palier suivant.
+
+## 2.25.2 : niveau 17, coin coupé
+- Le sol du couloir a son coin bas-droit coupé parallèlement au toboggan (de (290,415) à (223,450)). Simulation : 42/52 broyées, 0 échappée.
