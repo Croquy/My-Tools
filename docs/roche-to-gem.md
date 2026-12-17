@@ -437,3 +437,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Robots : +1 robot aux niveaux 5, 10, 15… (6 au plus) ; les autres niveaux alternent +1 morceau porté (8 au plus) et +5 % de vitesse ;
   plafonds atteints : +5 % de vitesse à chaque niveau. Le texte d'achat dit ce qui a été gagné.
 - Panneau : la ligne « Machines » redevient « Vitesse robots » (les bonus des technologies se voient dans l'arbre).
+
+## 2.24.1 : robots, jusqu'à 10 morceaux portés
+- `robotCap` plafonne à 10 (avant 8), atteint au niveau 17 de Robots.

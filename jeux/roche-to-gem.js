@@ -651,10 +651,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const rockHp = t => 4 + .25 * t;                                // dureté : diamant 6,25 au lieu de 11,2 (16/12 : le broyeur peinait de plus en plus avec les niveaux)
   const shardsPer = O => Math.min(8, 3 + Math.floor(O / 3));          // +1 morceau par roche aux niveaux 3, 6, 9… de Minerai (8 au plus)
   /* Amélioration Robots (17/12/2026) : +1 robot aux niveaux 5, 10, 15… (6 au plus). Les autres niveaux alternent +1 morceau porté
-     (8 au plus) et +5 % de vitesse ; une fois les plafonds atteints, chaque niveau donne +5 % de vitesse. */
+     (10 au plus) et +5 % de vitesse ; une fois les plafonds atteints, chaque niveau donne +5 % de vitesse. */
   const robotCount = R => Math.min(6, 1 + Math.floor(R / 5));
   const robotOthers = R => R - 1 - Math.floor(R / 5);                  // niveaux achetés qui ne donnent pas de robot
-  const robotCap = R => 3 + Math.min(5, Math.ceil(robotOthers(R) / 2));   // morceaux portés par voyage : 3 au départ
+  const robotCap = R => 3 + Math.min(7, Math.ceil(robotOthers(R) / 2));   // morceaux portés par voyage : 3 au départ
   const robotSteps = R => robotOthers(R) - (robotCap(R) - 3) + Math.max(0, Math.floor(R / 5) - 5);   // paliers de +5 % de vitesse
   const robotSpeed = (R, t) => 40 * Math.pow(1.05, robotSteps(R)) * Math.pow(1.05, techLv(t, 'team'));
   /* Objectif d'argent gagné par niveau, réglé au robot d'équilibrage pour 10 à 15 minutes de jeu actif (docs/roche-to-gem.md). */
