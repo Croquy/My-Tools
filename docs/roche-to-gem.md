@@ -504,3 +504,11 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - 23 : portail A au bout de l'étagère du piston, B sous le toboggan au-dessus des scies ; une trappe (du mur gauche à la 2e dent)
   remplace la croix, qui faisait bouchon (15/52) ; 3e dent plus plate, la fiche d'infos va dans la place gagnée.
   Simulation : 30/52, aucune échappée ni roche bloquée.
+
+## 2.26.3 : niveau 18 refait, portails plus sages
+- 18 : en haut, un toboggan peu incliné vers la gauche, le portail à son bout ; fermé, la roche tombe sur un tapis lent qui la porte
+  aux scies ; ouvert, il l'envoie juste au-dessus des scies (vrai gain de temps). Simulation 3 min : 8 par le portail, 32 par le tapis.
+- Portails : ouverts 0,8 s (au lieu de 1 s), fermés 4 s (au lieu de 2 s) au niveau 1 ; l'amélioration les ouvre plus souvent et plus
+  longtemps. Plus de lettres A et B.
+- Moteur : plusieurs ventilateurs par niveau (`G.fans`), ventilateur couché vers la gauche (`side: -1`), coupé par moments (`pulse`),
+  portance réglable (`lift`). Pour les niveaux 24 et 25, en attente de validation.

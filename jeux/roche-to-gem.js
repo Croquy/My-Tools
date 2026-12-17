@@ -468,8 +468,9 @@
       [[344, 466], [210, 536], [220, 640], [344, 640]],                // toboggan, bord droit de l'entonnoir
       [[16, 400], [290, 400], [290, 415], [223, 450], [16, 450]]]      // sol du couloir, coin du bas coupé parallèle au toboggan (17/12)
   }, {
-    /* Niveau 18 : le portail (nouveau). Le tapis du haut emmène les roches vers la gauche et passe dans le portail A. Ouvert, A les envoie
-       en B, juste au-dessus des scies ; fermé, la roche continue : chute à gauche, toboggan vers la droite, puis les scies. Forge à gauche. */
+    /* Niveau 18 : le portail (nouveau ; refait le 17/12). Un toboggan doux emmène les roches vers la gauche ; à son bout, le portail. Ouvert,
+       il les envoie juste au-dessus des scies ; fermé, la roche tombe sur le tapis lent de l'étage du dessous, qui la porte vers la droite
+       jusqu'au puits des scies. Passer par le portail fait vraiment gagner du temps. Forge à gauche. */
     id: 'portail', name: 'Le portail',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 250, floorY: 690, rockK: .82, goalK: .15,
@@ -477,21 +478,21 @@
       crushY: 560, rollerR: 22, sawX: [275, 319], nipX: 297,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
-      belts: [{ x0: 60, x1: 344, y: 250, dir: -1, k: 'belt' }],
-      portal: { ax: 180, ay: 228, bx: 297, by: 330, r: 18 },
-      slopes: [{ x0: 16, y0: 370, x1: 250, y1: 430 }],
-      btn: { ore: [0, 0], portal: [198, 168], belt: [150, 290], crush: [168, 552], robot: [0, 0] }, info: [24, 474]
+      slopes: [{ x0: 344, y0: 240, x1: 90, y1: 278 }],
+      portal: { ax: 80, ay: 292, bx: 297, by: 350, r: 18 },
+      belts: [{ x0: 16, x1: 250, y: 410, dir: 1, k: 'belt' }],
+      btn: { ore: [0, 0], portal: [110, 428], belt: [30, 428], crush: [168, 552], robot: [0, 0] }, info: [24, 474]
     },
-    cavity: [[16, 140], [344, 140], [344, 262], [60, 262], [60, 282], [344, 282], [344, 690], [110, 690], [110, 640], [16, 640], [16, 600],
-      [250, 600], [250, 430], [16, 370]],
+    cavity: [[16, 140], [344, 140], [344, 240], [90, 278], [90, 296], [344, 256], [344, 690], [110, 690], [110, 640], [16, 640], [16, 600],
+      [250, 600], [250, 422], [16, 422]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
-      [60, 262, 344, 282],                                         // étagère du tapis (dessus à y 250), accrochée au mur de droite
+      [g.wallL, 422, 250, 600],                                    // bloc du tapis lent (dessus à y 410), bord gauche du puits des scies
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
     ],
-    polys: () => [[[16, 370], [250, 430], [250, 600], [16, 600]]]     // bloc sous le toboggan, bord gauche du puits des scies
+    polys: () => [[[344, 240], [90, 278], [90, 296], [344, 256]]]     // étagère du toboggan, peu inclinée
   }, {
     /* Niveau 19 : le portail et le ventilateur (rien de nouveau). Un ventilateur couché souffle les roches de l'étagère vers la droite, dans
        le portail A. Ouvert, A les envoie en B, au-dessus des scies (en bas à gauche) ; fermé, elles tombent au bout de l'étagère sur un
@@ -637,7 +638,7 @@
       [[344, 430], [190, 462], [170, 478], [190, 492], [344, 492]],             // 2e dent (toboggan)
       [[16, 590], [242, 628], [242, 640], [16, 640]],                            // 3e dent, plus plate (place du panneau), jusqu'à la scie
       [[344, 600], [328, 626], [328, 640], [344, 640]], [[306, 433], [304, 437], [300, 439], [296, 437], [294, 433], [296, 429], [300, 427], [304, 429]], [[261, 442], [259, 447], [255, 448], [251, 447], [249, 442], [251, 438], [255, 436], [259, 438]], [[221, 451], [219, 455], [215, 457], [211, 455], [209, 451], [211, 447], [215, 445], [219, 447]]]                   // picots du toboggan
-  }];
+    }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
   const inShaft = x => G.shaftSide < 0 ? x < G.ledgeX : x > G.ledgeX;   // le puits des scies est à gauche (niveau 1) ou à droite (niveau 2)
@@ -733,8 +734,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const SLOPE_BASE = 62;                                             // px/s au niveau 1 du toboggan : il aide la roche à glisser, +5 % par niveau
   const FAN_BASE = 30;                                                  // px/s : levitation douce, les roches flottent
   /* Portail : fermé portalShut s, puis ouvert portalOpen s. L'amélioration l'ouvre plus longtemps et plus souvent. */
-  const portalOpen = (L, t) => Math.min(3, Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')));
-  const portalShut = (L, t) => SLOW * Math.max(.4, 1 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
+  const portalOpen = (L, t) => Math.min(2, .8 * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')));   // ouvert moins longtemps (17/12) : tout passait par le portail
+  const portalShut = (L, t) => SLOW * Math.max(.6, 2 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
   const fanSpeed = (L, t) => FAN_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
   /* Trappe : fermée trapShut s, ouverte trapOpen s ; l'amélioration raccourcit l'attente et allonge l'ouverture. */
   const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
@@ -1346,14 +1347,17 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         }
       }
       /* Ventilateur : dans la colonne d'air, une roche monte doucement ; tout en haut le courant la pousse de côté vers le toboggan. */
-      if (G.fan) {
-        const f = G.fan, GR = engine.gravity.y * engine.gravity.scale * (1000 / 60) * (1000 / 60);   // gravité par pas : il faut la compenser pour que la roche monte
+      sim.fanT = (sim.fanT || 0) + dt; sim.fansOff = [];
+      for (const f of (G.fans || (G.fan ? [G.fan] : []))) {           // plusieurs ventilateurs possibles (niveau 24) ; f.pulse = [allumé, éteint] en secondes
+        const off = f.pulse ? sim.fanT % (f.pulse[0] + f.pulse[1]) > f.pulse[0] : false; sim.fansOff.push(off);
+        if (off) continue;
+        const GR = engine.gravity.y * engine.gravity.scale * (1000 / 60) * (1000 / 60);   // gravité par pas : il faut la compenser pour que la roche monte
         const up = -fanSpeed(state.lv.fan, state.tech) / 60, T = up - 2 * GR;
         for (const rock of sim.rocks) {
           const p = rock.body.position, v = rock.body.velocity;
           if (f.side) {                                                  // ventilateur couché : souffle à l'horizontale (f.side = 1 vers la droite)
             if (p.x < f.x0 || p.x > f.x1 || p.y < f.y0 || p.y > f.y1 + rock.r) continue;
-            Body.setVelocity(rock.body, { x: v.x + (f.side * -up * 2.4 - v.x) * .2, y: v.y - GR * .6 });   // il porte les roches (60 % de la gravité) et les pousse : sans ça, le frottement les gardait au sol
+            Body.setVelocity(rock.body, { x: v.x + (f.side * -up * 2.4 - v.x) * .2, y: v.y - GR * (f.lift || .6) });   // il porte les roches (60 % de la gravité) et les pousse : sans ça, le frottement les gardait au sol
             continue;
           }
           if (p.x < f.x0 || p.x > f.x1 || p.y < f.y0 - rock.r || p.y > f.y1) continue;
