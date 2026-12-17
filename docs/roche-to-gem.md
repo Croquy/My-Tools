@@ -456,3 +456,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 ## 2.24.6 : niveau 16, tapis 2 raccourci
 - Tapis 2 et son étagère s'arrêtent à x 200 (avant 250) : les grosses roches coinçaient entre leur bout et le second toboggan.
   Elles tombent maintenant directement vers les scies. Simulation : 46/52 broyées (20 avant), 0 échappée.
+
+## 2.24.7 : niveau 16, deux coins coupés
+- Coin bas-droit de l'étagère du tapis 1 et coin bas-gauche du premier toboggan coupés en biais : les roches entassées dessous ne s'y accrochent plus.
