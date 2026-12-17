@@ -525,3 +525,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - 22 : plus de croix (bouchon) : un tapis sur l'étagère du milieu ramène les roches à gauche ; la fiche d'infos monte sur cette étagère.
   45/52.
 - 23 : plus de picots sur le toboggan (ils bloquaient tout). 36/52, rien de bloqué.
+
+## 2.27.1 : boutons du niveau 19
+- Ventilateur et Portail posés sur l'étagère (ils flottaient dans le vide).
