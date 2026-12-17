@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.26.2';
+const VERSION = '2.26.3';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -195,7 +195,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.26.2"></script>
+<script src="roche-to-gem.js?v=2.26.3"></script>
 <script>
 (function () {
 'use strict';
@@ -527,14 +527,17 @@ function drawSlopes() {
 }
 /* Ventilateur : grille turquoise au pied de la colonne, rubans d'air qui montent à la vitesse réelle, petites étoiles dans le courant. */
 function drawFan(t) {
-  if (!G.fan) return;
-  if (G.fan.side) {                                                    // ventilateur couché : on dessine le ventilateur debout dans un repère tourné d'un quart de tour
-    const F = G.fan; ctx.save(); ctx.beginPath(); ctx.rect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0); ctx.clip();
-    ctx.transform(0, 1, -1, 0, F.x0, F.y0);                            // repère tourné : (u, v) -> (x0 - v, y0 + u) ; la bouche (v = 0) contre le mur gauche
-    drawFanBox(t, { x0: 0, x1: F.y1 - F.y0, y0: -(F.x1 - F.x0), y1: 0 });
-    ctx.restore(); return;
-  }
-  drawFanBox(t, G.fan);
+  (G.fans || (G.fan ? [G.fan] : [])).forEach((F, i) => {
+    const off = game.fansOff && game.fansOff[i];
+    ctx.save(); if (off) ctx.globalAlpha = .35;                        // ventilateur coupé (par intermittence) : estompé
+    if (F.side) {                                                      // ventilateur couché : on dessine le ventilateur debout dans un repère tourné d'un quart de tour
+      ctx.beginPath(); ctx.rect(F.x0, F.y0, F.x1 - F.x0, F.y1 - F.y0); ctx.clip();
+      if (F.side > 0) ctx.transform(0, 1, -1, 0, F.x0, F.y0);          // (u, v) -> (x0 - v, y0 + u) : la bouche contre le mur gauche
+      else ctx.transform(0, 1, 1, 0, F.x1, F.y0);                      // (u, v) -> (x1 + v, y0 + u) : la bouche contre le mur droit, souffle vers la gauche
+      drawFanBox(t, { x0: 0, x1: F.y1 - F.y0, y0: -(F.x1 - F.x0), y1: 0 });
+    } else drawFanBox(t, F);
+    ctx.restore();
+  });
 }
 function drawFanBox(t, f) {
   { const w = f.x1 - f.x0, sp = RTG.fanSpeed(S.lv.fan, S.tech), hy = f.y1 - 20;
@@ -617,7 +620,7 @@ function drawLift() {
 function drawPortal(t) {
   if (!G.portal) return;
   const k = G.portal, on = !!game.portalOn, gl = game.portalGlow || 0;
-  for (const [x, y, lab] of [[k.ax, k.ay, 'A'], [k.bx, k.by, 'B']]) {
+  for (const [x, y] of [[k.ax, k.ay], [k.bx, k.by]]) {          // plus de lettres A et B (17/12) : elles ne servaient à rien
     ctx.save(); ctx.translate(x, y);
     if (gl > 0) {
       ctx.globalCompositeOperation = 'lighter'; const hg = ctx.createRadialGradient(0, 0, 3, 0, 0, 30);
@@ -629,7 +632,6 @@ function drawPortal(t) {
     ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, 0, 14, 22, 0, 0, 6.3); ctx.stroke();
     ctx.strokeStyle = on ? '#e58cff' : '#b79ad8'; ctx.lineWidth = 3; ctx.stroke();
     ctx.fillStyle = '#ffe9a8'; for (let i = 0; i < 4; i++) { const a = i * 1.57 + t * (on ? 1.2 : .3); star(Math.cos(a) * 14, Math.sin(a) * 22, 2.6); }
-    ctx.fillStyle = INK; ctx.font = '900 9px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lab, 0, -26);
     ctx.restore();
   }
 }
