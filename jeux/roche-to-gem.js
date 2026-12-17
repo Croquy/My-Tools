@@ -547,6 +547,99 @@
     polys: () => [[[180, 250], [210, 280], [210, 440], [150, 440], [150, 280]],   // pilier au toit pointu
       [[16, 440], [146, 500], [146, 610], [16, 610]],                  // toboggan gauche
       [[344, 440], [214, 500], [214, 610], [344, 610]]]                // toboggan droit
+  }, {
+    /* Niveau 21 : le fer à cheval (rien de nouveau). Le tuyau lâche les roches dans la colonne de gauche, où le ventilateur les remonte
+       jusqu'à la croix (sens horaire), sous la voûte arrondie ; elle les fait passer par-dessus le pilier central, dans la colonne de droite
+       qui mène aux scies. Forge en bas à gauche, sous le pilier. */
+    id: 'fer-a-cheval', name: 'Le fer à cheval',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 260, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 100, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 470, rollerR: 20, sawX: [282, 322], nipX: 302,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      fan: { x0: 16, x1: 130, y0: 200, y1: 600 },
+      cross: { x: 170, y: 215, r: 58, w: .7, dir: 1 },
+      btn: { ore: [0, 0], fan: [24, 606], cross: [150, 104], crush: [166, 452], robot: [0, 0] }, info: [140, 360]
+    },
+    cavity: [[86, 140], [274, 140], [292, 142], [309, 149], [323, 161], [335, 175], [342, 192], [344, 210], [344, 690], [110, 690], [110, 640],
+      [260, 640], [260, 340], [130, 300], [130, 600], [16, 600], [16, 210], [18, 192], [25, 175], [37, 161], [51, 149], [68, 142]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.wallL, 600, 130, 640],                                    // fond de la colonne du ventilateur
+      [-40, g.furnaceTop, g.furnaceX, 780],                        // forge
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[130, 300], [260, 340], [260, 640], [130, 640]],   // pilier central, toit penché vers les scies
+      ...[[86, 140], [68, 142], [51, 149], [37, 161], [25, 175], [18, 192], [16, 210]].map((q, i, a) => i ? [[16, 140], a[i - 1], q] : null).filter(Boolean),   // voûte : coins arrondis (en triangles : un polygone creux ne passe pas)
+      ...[[274, 140], [292, 142], [309, 149], [323, 161], [335, 175], [342, 192], [344, 210]].map((q, i, a) => i ? [[344, 140], a[i - 1], q] : null).filter(Boolean)]
+  }, {
+    /* Niveau 22 : le grand S (rien de nouveau, sauf les petits champignons sauteurs). Le tapis du haut porte les roches à droite ; la croix
+       du coin (sens antihoraire) les renvoie à gauche ; elles tombent dans le couloir du bas, où le ventilateur couché les souffle vers les
+       scies, en bas à droite, par-dessus un petit champignon. Le sol descend jusqu'à la scie : pas de coin où se caler. Forge à gauche. */
+    id: 'grand-s', name: 'Le grand S',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 225, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 80, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 600, rollerR: 21, sawX: [264, 310], nipX: 287,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      belts: [{ x0: 16, x1: 240, y: 272, dir: 1, k: 'belt' }],
+      cross: { x: 296, y: 366, r: 44, w: .7, dir: -1 },
+      fan: { x0: 16, x1: 220, y0: 500, y1: 580, side: 1 },
+      bumpers: [{ x: 150, y: 600, r: 11, push: .5, v: 5 }],
+      btn: { ore: [0, 0], belt: [30, 288], cross: [150, 454], fan: [24, 604], crush: [150, 612], robot: [0, 0] }, info: [250, 494]
+    },
+    cavity: [[16, 140], [344, 140], [344, 420], [130, 456], [110, 470], [130, 486], [344, 486], [344, 560], [332, 600], [332, 640], [344, 640],
+      [344, 690], [110, 690], [110, 640], [246, 640], [246, 606], [16, 580], [16, 450], [50, 450], [16, 330], [16, 318], [240, 318], [260, 300],
+      [240, 282], [16, 282]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[16, 282], [240, 282], [260, 300], [240, 318], [16, 318]],   // bande du tapis, bout arrondi
+      [[16, 330], [50, 450], [16, 450]],                                          // mur gauche en biais
+      [[344, 420], [130, 456], [110, 470], [130, 486], [344, 486]],               // bande de la croix, penchée vers la gauche : rien ne reste dessus
+      [[16, 580], [246, 606], [246, 640], [16, 640]],                             // sol en pente jusqu'à la scie
+      [[344, 560], [332, 600], [332, 640], [344, 640]]]
+  }, {
+    /* Niveau 23 : les dents (rien de nouveau). Le piston pousse les roches hors de l'étagère sur le tapis de la 1re dent ; elles tombent sur
+       la 2e dent, un toboggan à picots qui les freine, puis sur la croix (sens antihoraire) au bout de la 3e dent, qui les mène aux scies.
+       Ouvert, le portail les envoie dans une réserve fermée par une trappe, au-dessus des scies : pas de raccourci gratuit. Forge à gauche. */
+    id: 'les-dents', name: 'Les dents',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, shelfY: 262, shelfL: 120, shelfR: 344, ledgeX: 215, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 290, pipeW: 46, spawnY: 148, ringY: 184,
+      pistonY: 242, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 200, rodX: 322,
+      crushY: 626, rollerR: 20, sawX: [262, 306], nipX: 284,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      belts: [{ x0: 16, x1: 220, y: 342, dir: 1, k: 'belt' }],
+      slopes: [{ x0: 344, y0: 430, x1: 150, y1: 470 }],
+      cross: { x: 110, y: 528, r: 34, w: .7, dir: -1 },
+      portal: { ax: 255, ay: 405, bx: 290, by: 545, r: 18 },
+      trap: { x0: 250, x1: 344, y: 586, h: 10 },
+      btn: { ore: [0, 0], piston: [200, 268], belt: [30, 358], slope: [160, 474], portal: [226, 474], trap: [286, 474], cross: [20, 568], crush: [150, 612], robot: [0, 0] }, info: [24, 190]
+    },
+    cavity: [[16, 140], [344, 140], [344, 262], [120, 262], [140, 300], [344, 300], [344, 430], [150, 470], [130, 490], [150, 505], [236, 505],
+      [236, 586], [250, 586], [250, 505], [344, 505], [344, 600], [328, 626], [328, 640], [344, 640], [344, 690], [110, 690], [110, 640],
+      [242, 640], [242, 628], [16, 540], [16, 388], [220, 388], [240, 370], [220, 352], [16, 352]],
+    holes: [[[306, 433], [304, 437], [300, 439], [296, 437], [294, 433], [296, 429], [300, 427], [304, 429]], [[256, 443], [254, 448], [250, 449], [246, 448], [244, 443], [246, 439], [250, 437], [254, 439]], [[206, 454], [204, 458], [200, 460], [196, 458], [194, 454], [196, 449], [200, 448], [204, 449]]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[120, 262], [344, 262], [344, 300], [140, 300]],   // étagère du piston
+      [[16, 352], [220, 352], [240, 370], [220, 388], [16, 388]],               // 1re dent (tapis)
+      [[344, 430], [150, 470], [130, 490], [150, 505], [344, 505]],             // 2e dent (toboggan)
+      [[236, 505], [250, 505], [250, 586], [236, 586]],                         // paroi de la réserve du portail
+      [[16, 540], [242, 628], [242, 640], [16, 640]],                            // 3e dent, jusqu'à la scie
+      [[344, 600], [328, 626], [328, 640], [344, 640]], [[306, 433], [304, 437], [300, 439], [296, 437], [294, 433], [296, 429], [300, 427], [304, 429]], [[256, 443], [254, 448], [250, 449], [246, 448], [244, 443], [246, 439], [250, 437], [254, 439]], [[206, 454], [204, 458], [200, 460], [196, 458], [194, 454], [196, 449], [200, 448], [204, 449]]]                   // picots du toboggan
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
@@ -777,6 +870,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         mushB = Bodies.rectangle((k.x0 + k.x1) / 2, k.y + 7, k.x1 - k.x0 - 4, 14, solid);
         statics.push(mushB);
       }
+      sim.bumpers = (G.bumpers || []).map(k => ({ k, squash: 0 }));   // petits champignons sauteurs : chapeaux fixes qui font rebondir les roches
+      for (const k of (G.bumpers || [])) statics.push(Bodies.circle(k.x, k.y, k.r, solid));
       rollers.length = 0;
       G.sawX.forEach((x, i) => { const b = Bodies.circle(x, G.crushY, G.rollerR, solid); rollers.push({ x, body: b, ang: i * .5 }); statics.push(b); });
       /* Tapis : un corps statique sans friction ; c'est le moteur qui donne leur vitesse aux roches posées dessus (voir tickBelts). */
@@ -1179,6 +1274,17 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
             for (const r of on) { const v = jump(r.body.position, k); Body.setVelocity(r.body, { x: v.x * (.97 + rng() * .06), y: v.y }); Body.setAngularVelocity(r.body, (rng() - .5) * .2); }
             mushT = 0; sim.mushSquash = 1; sim.events.push({ k: 'bounce', x: (k.x0 + k.x1) / 2, y: k.y });
           }
+        }
+      }
+      for (const b of sim.bumpers) {                                   // champignon sauteur : une roche qui tombe sur le chapeau repart en l'air
+        const k = b.k; b.squash = Math.max(0, b.squash - dt * 5);
+        for (const r of sim.rocks) {
+          const q = r.body.position, dx = q.x - k.x, dy = q.y - k.y, d = Math.hypot(dx, dy);
+          if (dy > -2 || d > k.r + r.r + 2 || d < 1) continue;
+          const v = r.body.velocity; if (v.x * dx + v.y * dy > 0) continue;   // déjà en train de repartir
+          const nx = dx / d + (k.push || 0), ny = dy / d, n = Math.hypot(nx, ny), sp = k.v || 5.5;
+          Body.setVelocity(r.body, { x: nx / n * sp, y: ny / n * sp }); b.squash = 1;
+          sim.events.push({ k: 'bounce', x: k.x, y: k.y - k.r });
         }
       }
       // rouleaux (rotation visuelle)
