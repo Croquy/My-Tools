@@ -638,7 +638,63 @@
       [[344, 430], [190, 462], [170, 478], [190, 492], [344, 492]],             // 2e dent (toboggan)
       [[16, 590], [242, 628], [242, 640], [16, 640]],                            // 3e dent, plus plate (place du panneau), jusqu'à la scie
       [[344, 600], [328, 626], [328, 640], [344, 640]], [[306, 433], [304, 437], [300, 439], [296, 437], [294, 433], [296, 429], [300, 427], [304, 429]], [[261, 442], [259, 447], [255, 448], [251, 447], [249, 442], [251, 438], [255, 436], [259, 438]], [[221, 451], [219, 455], [215, 457], [211, 455], [209, 451], [211, 447], [215, 445], [219, 447]]]                   // picots du toboggan
-    }];
+    }, {
+    /* Niveau 24 : le manège d'air (plusieurs ventilateurs). Trois courants font tourner les roches autour d'un îlot : vers la droite en haut
+       (dès la sortie du tuyau), on retombe à droite, vers la gauche en bas, on remonte à gauche. Dans le couloir du bas, une porte : fermée,
+       les roches butent dessus et tombent dans le trou des scies ; ouverte, elles survolent le trou et refont un tour. Le courant du bas se
+       coupe par moments : les roches qui passaient au-dessus du trou y tombent. Forge à gauche. */
+    id: 'manege-d-air', name: 'Le manège d\'air',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 130, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 50, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 520, rollerR: 18, sawX: [158, 192], nipX: 175,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      fans: [{ x0: 16, x1: 344, y0: 150, y1: 232, side: 1 },               // en haut, vers la droite : il prend les roches à la sortie du tuyau
+        { x0: 84, x1: 344, y0: 360, y1: 444, side: -1, pulse: [4, 1.5] },  // en bas, vers la gauche, coupé par moments
+        { x0: 16, x1: 84, y0: 150, y1: 444 }],                             // à gauche, vers le haut
+      trap: { vertical: true, x: 140, w: 10, y0: 356, y1: 444 },        // porte juste avant le trou
+      btn: { ore: [0, 0], fan: [24, 456], trap: [24, 496], crush: [226, 456], robot: [0, 0] }, info: [226, 540]
+    },
+    cavity: [[16, 140], [344, 140], [344, 444], [200, 444], [210, 520], [210, 640], [344, 640], [344, 690], [110, 690], [110, 640], [140, 640],
+      [140, 520], [150, 444], [16, 444]],
+    holes: [[[96, 236], [264, 236], [276, 248], [276, 344], [264, 356], [96, 356], [84, 344], [84, 248]]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[96, 236], [264, 236], [276, 248], [276, 344], [264, 356], [96, 356], [84, 344], [84, 248]],   // îlot central
+      [[16, 444], [150, 444], [140, 520], [16, 520]], [[344, 444], [200, 444], [210, 520], [344, 520]],   // sol en surplomb au-dessus des scies
+      [[16, 520], [140, 520], [140, 640], [16, 640]], [[210, 520], [344, 520], [344, 640], [210, 640]]]   // (en morceaux convexes : un polygone creux ne passe pas)
+  }, {
+    /* Niveau 25 : le ping-pong (tapis, trappe, champignon sauteur). Le tapis du haut porte les roches à droite ; elles tombent sur deux tapis
+       face à face, la trappe entre les deux. Trappe fermée, une roche passe sur l'autre tapis, qui la renvoie ; ouverte, elle tombe sur les
+       scies. Un champignon au bout à droite renvoie sur le tapis du haut celles qui arrivent trop loin. Forge à gauche. */
+    id: 'ping-pong', name: 'Le ping-pong',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 140, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 60, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 560, rollerR: 16, sawX: [166, 198], nipX: 182,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      belts: [{ x0: 16, x1: 250, y: 290, dir: 1, k: 'belt' }, { x0: 16, x1: 150, y: 442, dir: 1, k: 'belt2' }, { x0: 214, x1: 344, y: 442, dir: -1, k: 'belt2' }],
+      trap: { x0: 150, x1: 214, y: 452, h: 10 },
+      bumpers: [{ x: 322, y: 446, r: 12, push: -1.2, v: 9 }],          // au bout à droite : renvoie la roche en l'air, vers le tapis du haut
+      btn: { ore: [0, 0], belt: [30, 304], belt2: [24, 470], trap: [24, 520], crush: [240, 470], robot: [0, 0] }, info: [226, 540]
+    },
+    cavity: [[16, 140], [344, 140], [344, 452], [214, 452], [214, 640], [344, 640], [344, 690], [110, 690], [110, 640], [150, 640], [150, 452],
+      [16, 452], [16, 326], [250, 326], [266, 313], [250, 300], [16, 300]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.wallL, 454, 150, 640], [214, 454, g.wallR, 640],                // blocs des deux tapis (dessus à y 442) et puits des scies
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[16, 300], [250, 300], [266, 313], [250, 326], [16, 326]]]   // étage du tapis du haut
+}];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
   const inShaft = x => G.shaftSide < 0 ? x < G.ledgeX : x > G.ledgeX;   // le puits des scies est à gauche (niveau 1) ou à droite (niveau 2)
