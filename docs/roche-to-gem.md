@@ -442,4 +442,4 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - `robotCap` plafonne à 10 (avant 8), atteint au niveau 17 de Robots.
 
 ## 2.24.2 : réserve du tuyau bien affichée
-- Le compteur du tuyau oubliait la technologie « Grand Réservoir » (+1 roche) : il affichait par exemple 12/11 alors que le vrai maximum était 12.
+- Le compteur du tuyau oubliait la technologie « Réservoir Étendu » (+1 roche) : il affichait par exemple 12/11 alors que le vrai maximum était 12.
