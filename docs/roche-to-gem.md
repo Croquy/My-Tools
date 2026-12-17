@@ -512,3 +512,16 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
   longtemps. Plus de lettres A et B.
 - Moteur : plusieurs ventilateurs par niveau (`G.fans`), ventilateur couché vers la gauche (`side: -1`), coupé par moments (`pulse`),
   portance réglable (`lift`). Pour les niveaux 24 et 25, en attente de validation.
+
+## 2.27.0 : niveaux 24 et 25, retouches 20 à 23
+- 24 « le manège d'air » : trois ventilateurs en boucle autour d'un îlot (haut vers la droite dès la sortie du tuyau, bas vers la gauche,
+  coupé 1,5 s toutes les 4 s, gauche vers le haut). Porte verticale juste avant le trou des scies : fermée, les roches butent et tombent ;
+  ouverte, elles survolent le trou et refont un tour. Simulation 4 min : 39/52, des roches font vraiment le tour.
+- 25 « le ping-pong » : tapis du haut vers la droite, puis deux tapis face à face, la trappe entre les deux : trappe fermée, la roche
+  passe sur l'autre tapis qui la renvoie. Pas de champignon (retiré à la demande). Simulation : 46/52.
+- 20 : à droite, toboggan court en haut (le tapis coinçait), tapis à plat en bas ; pilier raccourci, coin coupé. 48/52 (27 avant).
+- 21 : le tuyau (à gauche) lâche sur un mini-tapis hors du courant, qui fait tomber les roches dans une colonne d'air étroite ; plus de
+  pile en haut à gauche. 47/52.
+- 22 : plus de croix (bouchon) : un tapis sur l'étagère du milieu ramène les roches à gauche ; la fiche d'infos monte sur cette étagère.
+  45/52.
+- 23 : plus de picots sur le toboggan (ils bloquaient tout). 36/52, rien de bloqué.

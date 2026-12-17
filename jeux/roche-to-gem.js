@@ -531,54 +531,56 @@
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       switch: { x: 180, y: 250, len: 44 },                          // clapet : pivot sur la pointe du pilier
       cross: { x: 80, y: 330, r: 56, w: .7, dir: -1 },
-      belts: [{ x0: 210, x1: 300, y: 330, dir: 1, k: 'belt' }],
-      slopes: [{ x0: 16, y0: 440, x1: 146, y1: 500 }, { x0: 344, y0: 440, x1: 214, y1: 500 }],
-      btn: { ore: [0, 0], cross: [24, 396], belt: [214, 368], crush: [240, 520], robot: [0, 0] }, info: [230, 562]
+      slopes: [{ x0: 16, y0: 440, x1: 146, y1: 500 }, { x0: 210, y0: 330, x1: 276, y1: 348 }],   // à droite (17/12) : toboggan court en haut, tapis à plat en bas
+      belts: [{ x0: 214, x1: 344, y: 470, dir: -1, k: 'belt' }],
+      btn: { ore: [0, 0], cross: [24, 396], belt: [222, 490], crush: [282, 490], robot: [0, 0] }, info: [230, 548]
     },
-    cavity: [[16, 140], [344, 140], [344, 440], [214, 500], [214, 610], [344, 610], [344, 690], [110, 690], [110, 640], [16, 640], [16, 610],
+    cavity: [[16, 140], [344, 140], [344, 482], [214, 482], [214, 610], [344, 610], [344, 690], [110, 690], [110, 640], [16, 640], [16, 610],
       [146, 610], [146, 500], [16, 440]],
-    holes: [[[150, 280], [150, 440], [210, 440], [210, 362], [300, 362], [300, 330], [210, 330], [210, 280], [180, 250]]],   // pilier + bloc du tapis (sens inverse)
+    holes: [[[150, 280], [150, 400], [190, 400], [210, 380], [210, 362], [276, 362], [276, 348], [210, 330], [210, 280], [180, 250]]],   // pilier (raccourci, coin coupé) + toboggan court
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
-      [210, 342, 300, 362],                                        // bloc du tapis (dessus à y 330)
       [-40, g.furnaceTop, g.furnaceX, 780],                        // forge
       [-40, g.floorY, 400, 780]
     ],
-    polys: () => [[[180, 250], [210, 280], [210, 440], [150, 440], [150, 280]],   // pilier au toit pointu
+    polys: () => [[[180, 250], [210, 280], [210, 380], [190, 400], [150, 400], [150, 280]],   // pilier au toit pointu, raccourci et coin coupé (17/12) : les roches du tapis ne s'y coincent plus
       [[16, 440], [146, 500], [146, 610], [16, 610]],                  // toboggan gauche
-      [[344, 440], [214, 500], [214, 610], [344, 610]]]                // toboggan droit
+      [[210, 330], [276, 348], [276, 362], [210, 362]],                // toboggan court, sous le clapet
+      [[344, 482], [214, 482], [214, 610], [344, 610]]]                // bloc du tapis à plat (dessus à y 470)
   }, {
-    /* Niveau 21 : le fer à cheval (rien de nouveau). Le tuyau lâche les roches dans la colonne de gauche, où le ventilateur les remonte
+    /* Niveau 21 : le fer à cheval (rien de nouveau). Le tuyau lâche les roches sur un mini-tapis, hors du courant, qui les fait tomber dans la colonne
+       de gauche, où le ventilateur les remonte
        jusqu'à la croix (sens horaire), sous la voûte arrondie ; elle les fait passer par-dessus le pilier central, dans la colonne de droite
        qui mène aux scies. Forge en bas à gauche, sous le pilier. */
     id: 'fer-a-cheval', name: 'Le fer à cheval',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 260, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 100, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 42, pipeW: 46, spawnY: 148, ringY: 184,
       crushY: 470, rollerR: 20, sawX: [282, 322], nipX: 302,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
-      fan: { x0: 16, x1: 130, y0: 200, y1: 600 },
+      belts: [{ x0: 16, x1: 72, y: 300, dir: 1, k: 'belt' }],          // mini-tapis sous le tuyau, hors du courant
+      fan: { x0: 70, x1: 130, y0: 150, y1: 600 },
       cross: { x: 170, y: 215, r: 58, w: .7, dir: 1 },
-      btn: { ore: [0, 0], fan: [24, 606], cross: [150, 104], crush: [166, 452], robot: [0, 0] }, info: [140, 360]
+      btn: { ore: [0, 0], belt: [12, 330], fan: [72, 606], cross: [150, 104], crush: [166, 452], robot: [0, 0] }, info: [140, 360]
     },
-    cavity: [[86, 140], [274, 140], [292, 142], [309, 149], [323, 161], [335, 175], [342, 192], [344, 210], [344, 690], [110, 690], [110, 640],
-      [260, 640], [260, 340], [130, 300], [130, 600], [16, 600], [16, 210], [18, 192], [25, 175], [37, 161], [51, 149], [68, 142]],
+    cavity: [[16, 140], [274, 140], [292, 142], [309, 149], [323, 161], [335, 175], [342, 192], [344, 210], [344, 690], [110, 690], [110, 640],
+      [260, 640], [260, 340], [130, 300], [130, 600], [70, 600], [70, 312], [16, 312]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.wallL, 600, 130, 640],                                    // fond de la colonne du ventilateur
+      [g.wallL, 312, 70, 600],                                     // bloc sous le mini-tapis : la colonne d'air est étroite
       [-40, g.furnaceTop, g.furnaceX, 780],                        // forge
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[130, 300], [260, 340], [260, 640], [130, 640]],   // pilier central, toit penché vers les scies
-      ...[[86, 140], [68, 142], [51, 149], [37, 161], [25, 175], [18, 192], [16, 210]].map((q, i, a) => i ? [[16, 140], a[i - 1], q] : null).filter(Boolean),   // voûte : coins arrondis (en triangles : un polygone creux ne passe pas)
       ...[[274, 140], [292, 142], [309, 149], [323, 161], [335, 175], [342, 192], [344, 210]].map((q, i, a) => i ? [[344, 140], a[i - 1], q] : null).filter(Boolean)]
   }, {
-    /* Niveau 22 : le grand S (rien de nouveau, sauf les petits champignons sauteurs). Le tapis du haut porte les roches à droite ; la croix
-       du coin (sens antihoraire) les renvoie à gauche ; elles tombent dans le couloir du bas, où le ventilateur couché les souffle vers les
-       scies, en bas à droite, par-dessus un petit champignon. Le sol descend jusqu'à la scie : pas de coin où se caler. Forge à gauche. */
+    /* Niveau 22 : le grand S (rien de nouveau, sauf les petits champignons sauteurs). Le tapis du haut porte les roches à droite ; elles
+       tombent sur le tapis de l'étagère du milieu, qui les ramène à gauche ; elles tombent dans le couloir du bas, où le ventilateur couché
+       les souffle vers les scies, en bas à droite, par-dessus les petits champignons. Forge à gauche. */
     id: 'grand-s', name: 'Le grand S',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 225, floorY: 690, rockK: .82, goalK: .15,
@@ -586,13 +588,12 @@
       crushY: 600, rollerR: 21, sawX: [264, 310], nipX: 287,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
-      belts: [{ x0: 16, x1: 240, y: 272, dir: 1, k: 'belt' }],
-      cross: { x: 300, y: 350, r: 42, w: .7, dir: -1 },
-      fan: { x0: 16, x1: 220, y0: 500, y1: 580, side: 1 },
+      belts: [{ x0: 16, x1: 240, y: 272, dir: 1, k: 'belt' }, { x0: 130, x1: 344, y: 430, dir: -1, k: 'belt2' }],   // la croix du coin faisait bouchon (17/12) : un tapis la remplace
+      fan: { x0: 16, x1: 220, y0: 510, y1: 580, side: 1 },
       bumpers: [{ x: 70, y: 589, r: 9, push: .5, v: 4.5 }, { x: 120, y: 595, r: 9, push: .5, v: 4.5 }, { x: 170, y: 600, r: 9, push: .5, v: 4.5 }, { x: 215, y: 605, r: 9, push: .5, v: 4.5 }],
-      btn: { ore: [0, 0], belt: [30, 288], cross: [150, 454], fan: [24, 604], crush: [150, 612], robot: [0, 0] }, info: [250, 494]
+      btn: { ore: [0, 0], belt: [30, 288], belt2: [140, 452], fan: [24, 604], crush: [150, 612], robot: [0, 0] }, info: [226, 446]   // infos sur l'étagère, plus sur le broyeur
     },
-    cavity: [[16, 140], [344, 140], [344, 372], [318, 424], [130, 456], [110, 470], [130, 486], [344, 486], [344, 560], [332, 600], [332, 640], [344, 640],
+    cavity: [[16, 140], [344, 140], [344, 442], [130, 442], [110, 470], [130, 506], [344, 506], [344, 560], [332, 600], [332, 640], [344, 640],
       [344, 690], [110, 690], [110, 640], [246, 640], [246, 606], [16, 580], [16, 450], [50, 450], [16, 330], [16, 318], [240, 318], [260, 300],
       [240, 282], [16, 282]],
     rects: g => [
@@ -603,12 +604,12 @@
     ],
     polys: () => [[[16, 282], [240, 282], [260, 300], [240, 318], [16, 318]],   // bande du tapis, bout arrondi
       [[16, 330], [50, 450], [16, 450]],                                          // mur gauche en biais
-      [[344, 420], [130, 456], [110, 470], [130, 486], [344, 486]], [[344, 372], [344, 421], [318, 425]],   // coin en biais : une roche ne se cale plus contre le mur               // bande de la croix, penchée vers la gauche : rien ne reste dessus
+      [[344, 442], [130, 442], [110, 470], [130, 506], [344, 506]],   // coin en biais : une roche ne se cale plus contre le mur               // bande de la croix, penchée vers la gauche : rien ne reste dessus
       [[16, 580], [246, 606], [246, 640], [16, 640]],                             // sol en pente jusqu'à la scie
       [[344, 560], [332, 600], [332, 640], [344, 640]]]
   }, {
     /* Niveau 23 : les dents (rien de nouveau). Le piston pousse les roches hors de l'étagère sur le tapis de la 1re dent ; elles tombent sur
-       la 2e dent, un toboggan à picots qui les freine, puis sur une trappe ; ouverte, elle les lâche sur la 3e dent qui mène aux scies.
+       la 2e dent, un toboggan, puis sur une trappe ; ouverte, elle les lâche sur la 3e dent qui mène aux scies.
        Ouvert, le portail (A au bout de l'étagère) les envoie en B, sous le toboggan, au-dessus des scies. Forge à gauche. */
     id: 'les-dents', name: 'Les dents',
     G: {
@@ -626,7 +627,6 @@
     },
     cavity: [[16, 140], [344, 140], [344, 262], [120, 262], [140, 300], [344, 300], [344, 430], [190, 462], [170, 478], [190, 492], [344, 492], [344, 600], [328, 626], [328, 640], [344, 640], [344, 690], [110, 690], [110, 640],
       [242, 640], [242, 628], [16, 590], [16, 388], [220, 388], [240, 370], [220, 352], [16, 352]],
-    holes: [[[306, 433], [304, 437], [300, 439], [296, 437], [294, 433], [296, 429], [300, 427], [304, 429]], [[261, 442], [259, 447], [255, 448], [251, 447], [249, 442], [251, 438], [255, 436], [259, 438]], [[221, 451], [219, 455], [215, 457], [211, 455], [209, 451], [211, 447], [215, 445], [219, 447]]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
@@ -637,7 +637,7 @@
       [[16, 352], [220, 352], [240, 370], [220, 388], [16, 388]],               // 1re dent (tapis)
       [[344, 430], [190, 462], [170, 478], [190, 492], [344, 492]],             // 2e dent (toboggan)
       [[16, 590], [242, 628], [242, 640], [16, 640]],                            // 3e dent, plus plate (place du panneau), jusqu'à la scie
-      [[344, 600], [328, 626], [328, 640], [344, 640]], [[306, 433], [304, 437], [300, 439], [296, 437], [294, 433], [296, 429], [300, 427], [304, 429]], [[261, 442], [259, 447], [255, 448], [251, 447], [249, 442], [251, 438], [255, 436], [259, 438]], [[221, 451], [219, 455], [215, 457], [211, 455], [209, 451], [211, 447], [215, 445], [219, 447]]]                   // picots du toboggan
+      [[344, 600], [328, 626], [328, 640], [344, 640]]]   // plus de picots (17/12) : ils bloquaient tout
     }, {
     /* Niveau 24 : le manège d'air (plusieurs ventilateurs). Trois courants font tourner les roches autour d'un îlot : vers la droite en haut
        (dès la sortie du tuyau), on retombe à droite, vers la gauche en bas, on remonte à gauche. Dans le couloir du bas, une porte : fermée,
@@ -671,7 +671,7 @@
   }, {
     /* Niveau 25 : le ping-pong (tapis, trappe, champignon sauteur). Le tapis du haut porte les roches à droite ; elles tombent sur deux tapis
        face à face, la trappe entre les deux. Trappe fermée, une roche passe sur l'autre tapis, qui la renvoie ; ouverte, elle tombe sur les
-       scies. Un champignon au bout à droite renvoie sur le tapis du haut celles qui arrivent trop loin. Forge à gauche. */
+       scies. Forge à gauche. */
     id: 'ping-pong', name: 'Le ping-pong',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 140, floorY: 690, rockK: .82, goalK: .15,
@@ -681,7 +681,6 @@
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 250, y: 290, dir: 1, k: 'belt' }, { x0: 16, x1: 150, y: 442, dir: 1, k: 'belt2' }, { x0: 214, x1: 344, y: 442, dir: -1, k: 'belt2' }],
       trap: { x0: 150, x1: 214, y: 452, h: 10 },
-      bumpers: [{ x: 322, y: 446, r: 12, push: -1.2, v: 9 }],          // au bout à droite : renvoie la roche en l'air, vers le tapis du haut
       btn: { ore: [0, 0], belt: [30, 304], belt2: [24, 470], trap: [24, 520], crush: [240, 470], robot: [0, 0] }, info: [226, 540]
     },
     cavity: [[16, 140], [344, 140], [344, 452], [214, 452], [214, 640], [344, 640], [344, 690], [110, 690], [110, 640], [150, 640], [150, 452],

@@ -296,8 +296,8 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   assert.strictEqual(g.level.id, 'manege-d-air'); assert.strictEqual(R.G.fans.length, 3); assert.ok(R.G.trap.vertical);
   for (let i = 0; i < 400; i++) g.step(1 / 60);
   assert.strictEqual(g.fansOff.length, 3);
-  g.state.done = true; g.nextLevel();                          // niveau 25 : le ping-pong (tapis face à face, trappe, champignon)
-  assert.strictEqual(g.level.id, 'ping-pong'); assert.strictEqual(R.G.belts.length, 3); assert.strictEqual(g.bumpers.length, 1);
+  g.state.done = true; g.nextLevel();                          // niveau 25 : le ping-pong (tapis face à face, trappe)
+  assert.strictEqual(g.level.id, 'ping-pong'); assert.strictEqual(R.G.belts.length, 3); assert.strictEqual(g.bumpers.length, 0);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; assert.strictEqual(g.nextLevel(), false, 'après le dernier niveau : pas de suite (d\'autres niveaux arrivent)');
   assert.strictEqual(g.state.stage, R.LEVELS.length);
