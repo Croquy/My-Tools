@@ -459,3 +459,11 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.24.7 : niveau 16, deux coins coupés
 - Coin bas-droit de l'étagère du tapis 1 et coin bas-gauche du premier toboggan coupés en biais : les roches entassées dessous ne s'y accrochent plus.
+
+## 2.25.0 : vrai arbre des technologies, Clic automatique
+- `TECH[].req` : une case s'ouvre quand celle du dessus a au moins 1 niveau (`techOpen`) ; celle du dessus reste achetable jusqu'à son max.
+  Racine Plan de Minage ; branches Réservoir Étendu ; Mécanique Huilée → Piston Allongé ; Équipe Agile → Atelier Préparé ;
+  Lames Enchantées → Alchimie Pure ; Visiteurs Fidèles → Slime Apprivoisé. Les achats déjà faits restent, même dans le désordre.
+- Clic automatique (`all: true`, 10/20/30 saphirs) : ouvert quand tout le reste est au max ; le tuyau lâche une roche toutes les
+  `AUTO_GAP` = 3, 2 puis 1 s s'il y a du stock. Arbre complet : 435 saphirs, vers le niveau 28.
+- Fenêtre : cases décalées selon la profondeur, 🔒 « Après … » sur les cases fermées, case finale dorée.

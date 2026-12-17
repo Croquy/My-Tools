@@ -349,6 +349,8 @@ test('slime gourmand : rare, attend qu\'on le touche, sinon repart ; touché, il
 
 test('technologies à niveaux : plafond, Atelier Préparé au niveau suivant, sauvegarde', () => {
   const g = R.createGame({ rng: rng(5) }); g.state.gems = 999;
+  assert.ok(!g.buyTech('start'), 'fermée tant qu\'Équipe Agile n\'a pas 1 niveau');
+  assert.ok(g.buyTech('plan') && g.buyTech('team'));
   for (let i = 0; i < 3; i++) assert.ok(g.buyTech('start'));
   assert.ok(!g.buyTech('start'), 'max 3'); assert.strictEqual(g.state.tech.start, 3);
   g.state.done = true; assert.ok(g.nextLevel());
@@ -428,4 +430,15 @@ test('aiguillage : le clapet bascule à chaque roche, une à gauche, la suivante
     for (const k of g.rocks) { const p = k.body.position; if (!k.side && p.y > 300 && p.y < 440) { k.side = p.x < 150 ? 'L' : p.x > 210 ? 'R' : 0; if (k.side) side[k.side]++; } }
   }
   assert.ok(side.L >= 3 && side.R >= 3 && Math.abs(side.L - side.R) <= 3, JSON.stringify(side));
+});
+
+test('arbre : une case s\'ouvre au niveau 1 de celle du dessus ; Clic automatique après tout l\'arbre au max', () => {
+  const g = R.createGame({ rng: rng(4) }); g.state.gems = 1e5;
+  assert.ok(!g.buyTech('pure') && !g.buyTech('auto'));
+  assert.ok(g.buyTech('plan') && g.buyTech('blades') && g.buyTech('pure'), 'Lames au niveau 1 suffit pour Alchimie');
+  assert.ok(g.buyTech('blades'), 'celle du dessus reste achetable');
+  for (const t of R.TECH) if (!t.all) while (g.buyTech(t.id));
+  assert.ok(g.buyTech('auto'), 'tout l\'arbre au max : le clic automatique s\'ouvre');
+  g.state.stock = 3; const n = g.spawned; for (let i = 0; i < 3.2 * 60; i++) g.step(1 / 60);
+  assert.strictEqual(g.spawned - n, 1, 'une roche lâchée toute seule en 3 s');
 });
