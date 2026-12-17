@@ -443,3 +443,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.24.2 : réserve du tuyau bien affichée
 - Le compteur du tuyau oubliait la technologie « Réservoir Étendu » (+1 roche) : il affichait par exemple 12/11 alors que le vrai maximum était 12.
+
+## 2.24.3 : 10 morceaux par roche, croix du niveau 15 en sens horaire
+- `shardsPer` plafonne à 10 (niveau 21 de Minerai). Croix du niveau 15 : `dir: 1` (horaire). Simulation : 47/52 broyées (40 avant), 0 échappée.

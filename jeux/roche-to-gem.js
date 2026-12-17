@@ -391,7 +391,7 @@
       hasPiston: false, compact: true, shaftSide: 1, fdir: 1, homeX: 40, homeStep: 30,
       belts: [{ x0: 16, x1: 160, y: 430, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 470, x1: 214, y1: 530 }],
-      cross: { x: 274, y: 335, r: 68, w: .7, dir: -1 },              // grande croix (2 roches entre deux bras), entre le pilier et le mur
+      cross: { x: 274, y: 335, r: 68, w: .7, dir: 1 },               // grande croix, sens horaire (17/12), entre le pilier et le mur
       btn: { ore: [0, 0], cross: [118, 322], belt: [24, 452], slope: [250, 540], crush: [24, 562], robot: [0, 0] }, info: [24, 492]
     },
     cavity: [[16, 140], [344, 140], [344, 470], [214, 530], [224, 600], [224, 640], [250, 640], [250, 690], [16, 690], [16, 640], [136, 640], [136, 600], [160, 500], [160, 430], [16, 430]],
@@ -649,7 +649,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
      Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
   const crushDps = C => 1.5 * Math.pow(1.05, C - 1) / SLOW * TURBO;       // ×1,5 (demande du 16/12 : le broyage était trop lent)
   const rockHp = t => 4 + .25 * t;                                // dureté : diamant 6,25 au lieu de 11,2 (16/12 : le broyeur peinait de plus en plus avec les niveaux)
-  const shardsPer = O => Math.min(8, 3 + Math.floor(O / 3));          // +1 morceau par roche aux niveaux 3, 6, 9… de Minerai (8 au plus)
+  const shardsPer = O => Math.min(10, 3 + Math.floor(O / 3));         // +1 morceau par roche aux niveaux 3, 6, 9… de Minerai (10 au plus)
   /* Amélioration Robots (17/12/2026) : +1 robot aux niveaux 5, 10, 15… (6 au plus). Les autres niveaux alternent +1 morceau porté
      (10 au plus) et +5 % de vitesse ; une fois les plafonds atteints, chaque niveau donne +5 % de vitesse. */
   const robotCount = R => Math.min(6, 1 + Math.floor(R / 5));
