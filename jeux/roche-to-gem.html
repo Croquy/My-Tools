@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.23.0';
+const VERSION = '2.23.1';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -193,7 +193,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.23.0"></script>
+<script src="roche-to-gem.js?v=2.23.1"></script>
 <script>
 (function () {
 'use strict';
@@ -1080,13 +1080,12 @@ function updateUi() {
   }
   const top = RTG.oreTier(S.stage);
   const nextTier = top < 9 ? 'Ensuite : ' + TIERS[top + 1].n : 'Dernier minerai atteint';
-  const val = RTG.shardValue(top, S.lv, S.tech), robotPct = Math.round((RTG.robotSpeed(S.lv.robot, S.tech) / RTG.robotSpeed(1) - 1) * 100);
   const per = RTG.pipeReload(S.lv.ore).toFixed(1).replace('.', ',') + ' s';
-  const html = '<div class="row"><span>Roche</span><b>' + TIERS[top].n + '</b></div>'
-    + (G.compact ? '' : '<div class="row"><span>Recharge</span><b>' + per + '</b></div>')   // panneau compact : 4 lignes, comme avant
-    + '<div class="row"><span>Valeur / roche</span><b>' + String(Math.round(val * RTG.shardsPer(S.lv.ore) * 10) / 10).replace('.', ',') + '</b></div>'
-    + '<div class="row"><span>Robots</span><b>' + RTG.robotCount(S.lv.robot) + ' × ' + RTG.robotCap(S.lv.robot) + '</b></div>'
-    + (robotPct ? '<div class="row"><span>Vitesse</span><b>+' + robotPct + ' %</b></div>' : '')
+  const machPct = Math.round((Math.pow(1.05, RTG.techLv(S.tech, 'piston')) - 1) * 100);   // bonus des technologies sur toutes les machines
+  const html = '<div class="row"><span>Roche</span><b>' + TIERS[top].n + '</b></div>'     // panneau (17/12) : ce que change le Minerai, plus la valeur ni les robots
+    + '<div class="row"><span>Recharge</span><b>' + per + '</b></div>'
+    + '<div class="row"><span>Morceaux</span><b>' + RTG.shardsPer(S.lv.ore) + '</b></div>'
+    + '<div class="row"><span>Machines</span><b>+' + machPct + ' %</b></div>'
     + (G.compact ? '' : '<div style="color:#8a94a5;font-size:11px;margin-top:2px">' + nextTier + '</div>');
   if (last.info !== html) { last.info = html; els.info.innerHTML = html; }
 }
