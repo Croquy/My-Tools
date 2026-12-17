@@ -693,6 +693,56 @@
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[16, 300], [250, 300], [266, 313], [250, 326], [16, 326]]]   // étage du tapis du haut
+  }, {
+    /* Niveau 26 : l'escalier (rien de nouveau). Quatre marches-tapis descendent en zigzag, chacune dans le sens inverse de la précédente ;
+       là où la roche atterrit sur les trois marches du bas, un petit champignon la fait sauter. Pas d'étagère sous les
+       marches, juste les tapis. Les marches 1 et 3 partagent le bouton Tapis, 2 et 4 le bouton Tapis 2. Scies en bas à gauche, forge à droite. */
+    id: 'escalier', name: 'L\'escalier',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 176, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 40, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 572, rollerR: 20, sawX: [110, 150], nipX: 130,
+      furnaceX: 250, furnaceTop: 640, entryX: 240,
+      hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
+      belts: [{ x0: 16, x1: 200, y: 250, dir: 1, k: 'belt' }, { x0: 140, x1: 344, y: 330, dir: -1, k: 'belt2' }, { x0: 16, x1: 220, y: 410, dir: 1, k: 'belt' }, { x0: 130, x1: 344, y: 490, dir: -1, k: 'belt2' }],
+      bumpers: [{ x: 214, y: 332, r: 9, push: -1.6, v: 4 }, { x: 128, y: 412, r: 9, push: 1.6, v: 4 }, { x: 234, y: 492, r: 9, push: -1.6, v: 4 }],   // là où la roche atterrit, pas au bout des marches (ils y faisaient mur)
+      btn: { ore: [0, 0], belt: [22, 580], belt2: [180, 584], crush: [250, 584], robot: [0, 0] }, info: [228, 150]   // marches sans étagère de briques (17/12) : plus d'air
+    },
+    cavity: [[16, 140], [344, 140], [344, 530], [172, 566], [172, 640], [250, 640], [250, 690], [16, 690], [16, 640], [88, 640], [88, 566], [16, 520]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.furnaceX, g.furnaceTop, 400, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[16, 520], [88, 566], [88, 640], [16, 640]], [[344, 530], [172, 566], [172, 640], [344, 640]]]   // fond en pente vers les scies
+  }, {
+    /* Niveau 27 : le pachinko (rien de nouveau). Sous le tuyau, deux petits tapis dos à dos répartissent les roches à gauche et à droite ;
+       elles tombent dans un champ de gros picots ronds très écartés, en quinconce pour qu'aucune roche ne tombe tout droit (pas de picot près des murs : les roches s'y coinçaient) ; deux toboggans les ramènent au centre, sur une trappe
+       au-dessus des scies. Forge à gauche. */
+    id: 'pachinko', name: 'Le pachinko',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 140, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 180, pipeW: 46, spawnY: 148, ringY: 184,
+      crushY: 604, rollerR: 20, sawX: [160, 200], nipX: 180,
+      furnaceX: 110, furnaceTop: 640, entryX: 120,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
+      belts: [{ x0: 96, x1: 180, y: 214, dir: -1, k: 'belt' }, { x0: 180, x1: 264, y: 214, dir: 1, k: 'belt2' }],   // dos à dos : la roche part d'un côté ou de l'autre
+      trap: { x0: 140, x1: 220, y: 556, h: 10 },
+      btn: { ore: [0, 0], belt: [40, 104], belt2: [262, 104], trap: [230, 560], crush: [230, 610], robot: [0, 0] }, info: [20, 556]
+    },
+    cavity: [[16, 140], [344, 140], [344, 500], [220, 548], [220, 640], [344, 640], [344, 690], [110, 690], [110, 640], [140, 640], [140, 548],
+      [16, 500]],
+    holes: [[[96, 226], [264, 226], [264, 240], [96, 240]], [[193, 290], [189, 299], [180, 303], [171, 299], [167, 290], [171, 281], [180, 277], [189, 281]], [[37, 350], [33, 359], [24, 363], [15, 359], [11, 350], [15, 341], [24, 337], [33, 341]], [[349, 350], [345, 359], [336, 363], [327, 359], [323, 350], [327, 341], [336, 337], [345, 341]], [[113, 430], [109, 439], [100, 443], [91, 439], [87, 430], [91, 421], [100, 417], [109, 421]], [[193, 430], [189, 439], [180, 443], [171, 439], [167, 430], [171, 421], [180, 417], [189, 421]], [[273, 430], [269, 439], [260, 443], [251, 439], [247, 430], [251, 421], [260, 417], [269, 421]], [[153, 490], [149, 499], [140, 503], [131, 499], [127, 490], [131, 481], [140, 477], [149, 481]], [[233, 490], [229, 499], [220, 503], [211, 499], [207, 490], [211, 481], [220, 477], [229, 481]]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [96, 226, 264, 240],                                         // support des deux tapis
+      [-40, g.furnaceTop, g.furnaceX, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[16, 500], [140, 548], [140, 640], [16, 640]], [[344, 500], [220, 548], [220, 640], [344, 640]],   // toboggans vers le centre
+      [[193, 290], [189, 299], [180, 303], [171, 299], [167, 290], [171, 281], [180, 277], [189, 281]], [[37, 350], [33, 359], [24, 363], [15, 359], [11, 350], [15, 341], [24, 337], [33, 341]], [[349, 350], [345, 359], [336, 363], [327, 359], [323, 350], [327, 341], [336, 337], [345, 341]], [[113, 430], [109, 439], [100, 443], [91, 439], [87, 430], [91, 421], [100, 417], [109, 421]], [[193, 430], [189, 439], [180, 443], [171, 439], [167, 430], [171, 421], [180, 417], [189, 421]], [[273, 430], [269, 439], [260, 443], [251, 439], [247, 430], [251, 421], [260, 417], [269, 421]], [[153, 490], [149, 499], [140, 503], [131, 499], [127, 490], [131, 481], [140, 477], [149, 481]], [[233, 490], [229, 499], [220, 503], [211, 499], [207, 490], [211, 481], [220, 477], [229, 481]]]
 }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);

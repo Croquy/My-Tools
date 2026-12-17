@@ -528,3 +528,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.27.1 : boutons du niveau 19
 - Ventilateur et Portail posés sur l'étagère (ils flottaient dans le vide).
+
+## 2.28.0 : niveaux 26 et 27
+- Niveau 26 « L'escalier » : quatre marches-tapis en zigzag, sans étagère dessous ; trois petits champignons sauteurs là où la roche atterrit (poussée ±1,6, vitesse 4). Scies en bas à gauche, forge à droite.
+- Niveau 27 « Le pachinko » : deux petits tapis dos à dos sous le tuyau répartissent les roches ; champ de gros picots (rayon 13) très écartés, symétriques, deux collés aux murs (un espace entre picot et mur coinçait les roches) ; toboggans vers une trappe au-dessus des scies. Forge à gauche.
+- Simulation 4 min : 26 → 47/52 broyées, 27 → 49/52, aucune coincée.
