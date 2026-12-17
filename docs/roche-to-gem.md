@@ -449,3 +449,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.24.4 : jauge du tuyau
 - La vague du remplissage s'arrêtait 4 px avant le bord droit et retombait en biais vers le fond : le liquide paraissait penché. Elle va maintenant d'un bord à l'autre.
+
+## 2.24.5 : recharge du Minerai −20 %
+- Chaque palier de recharge (niveaux 2, 5, 8…) retire 20 % au lieu de 10 % : 2,6 s au niveau 8, 1,3 s au niveau 17 (plancher 0,5 s).

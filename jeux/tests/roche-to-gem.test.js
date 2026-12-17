@@ -75,7 +75,7 @@ test('achat : débite, monte d\'un niveau, refuse sans argent', () => {
 test('réserve du tuyau : capacité +1 tous les 2 niveaux, rechargement plus rapide', () => {
   assert.strictEqual(R.pipeCap(1), 5); assert.strictEqual(R.pipeCap(3), 5); assert.strictEqual(R.pipeCap(4), 6); assert.strictEqual(R.pipeCap(10), 8);
   // cycle du Minerai : 2 recharge, 3 morceau, 4 réserve, 5 recharge…
-  assert.ok(Math.abs(R.pipeReload(2) - 4.5) < 1e-9 && R.pipeReload(3) === R.pipeReload(2) && Math.abs(R.pipeReload(5) - 4.05) < 1e-9);
+  assert.ok(Math.abs(R.pipeReload(2) - 4) < 1e-9 && R.pipeReload(3) === R.pipeReload(2) && Math.abs(R.pipeReload(5) - 3.2) < 1e-9);
   assert.strictEqual(R.shardsPer(2), 3); assert.strictEqual(R.shardsPer(3), 4); assert.strictEqual(R.shardsPer(16), 8); assert.strictEqual(R.shardsPer(22), 10);
   assert.strictEqual(R.oreMult(10), 1);
   assert.strictEqual(R.pipeReload(1), 5);
