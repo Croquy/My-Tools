@@ -592,7 +592,7 @@
      Le Clic automatique (all) s'ouvre par paliers : 3 s quand toutes les cases ont 1 niveau, 2 s quand la case du bas de chaque branche
      est au maximum, 1 s quand tout l'arbre est au maximum. L'ordre du tableau est celui de l'affichage. */
   const TECH = [
-    { id: 'plan',   n: 'Plan de Minage',     cost: 2, max: 5, d: 'Chaque niveau commence avec +25 pièces' },
+    { id: 'plan',   n: 'Plan de Minage',     cost: 2, max: 5, d: 'Chaque niveau commence avec des pièces, de quoi acheter 1 à 2 améliorations de plus par niveau de techno' },
     { id: 'tank',   n: 'Réservoir Étendu',   cost: 3, max: 3, req: 'plan',   d: '+1 roche en réserve dans le tuyau' },
     { id: 'piston', n: 'Mécanique Huilée',   cost: 4, max: 5, req: 'plan',   d: 'Toutes les machines +5 % de vitesse' },
     { id: 'reach',  n: 'Piston Allongé',     cost: 4, max: 3, req: 'piston', d: 'Le piston pousse plus loin sur son étagère' },
@@ -1344,7 +1344,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     /* Niveau suivant : tout repart de zéro (argent, améliorations, roches, robots), sauf saphirs et technologies. */
     function enterStage() {
       state.done = false; state.progress = 0; state.earned = 0; state.sapRocks = 0;
-      state.money = 25 * techLv(state.tech, 'plan');
+      state.money = Math.round(25 * levelMult(state.stage) * techLv(state.tech, 'plan'));   // suit les prix du niveau (17/12 : 25 pièces fixes ne servaient à rien)
       state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 }; state.stock = 2;
       const st0 = techLv(state.tech, 'start'); state.lv.crush += st0; state.lv.robot += st0;   // Atelier Préparé
       for (const r of sim.rocks) Composite.remove(world, r.body);

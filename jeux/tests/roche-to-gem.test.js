@@ -156,7 +156,7 @@ test('niveau suivant : argent, améliorations, roches et robots repartent de zé
   g.state.gems = 5; g.buyTech('plan'); g.buyTech('tank');
   g.state.lv = { ore: 6, piston: 5, belt: 3, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
   assert.ok(g.nextLevel());
-  assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, 25, 'Plan de Minage : +25 pièces');
+  assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, Math.round(25 * R.levelMult(4)), 'Plan de Minage : suit les prix du niveau');
   assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 });
   assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
   assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
@@ -316,7 +316,7 @@ test('trappe : l\'amélioration raccourcit l\'attente et allonge l\'ouverture', 
 test('rejouer un niveau : il repart de zéro, vise son objectif d\'origine et ne rapporte rien', () => {
   const g = R.createGame({ rng: rng(77), state: { v: 2, stage: 9, gems: 4, tech: { plan: true } } });
   g.replayStage(3);
-  assert.strictEqual(g.state.stage, 3); assert.strictEqual(g.level.id, R.LEVELS[2].id); assert.strictEqual(g.state.money, 25);
+  assert.strictEqual(g.state.stage, 3); assert.strictEqual(g.level.id, R.LEVELS[2].id); assert.strictEqual(g.state.money, Math.round(25 * R.levelMult(3)));
   g.state.progress = R.stageGoal(3) - 1; g.state.money = 0;
   g.events.length = 0;
   for (let i = 0; i < 60 * 240 && !g.state.done; i++) { if (i % 30 === 0) g.press(); g.step(1 / 60); g.release && g.release(); }
