@@ -492,3 +492,9 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
   à la vitesse `v`, penchée de `push` vers la droite. Dessinés par `drawBumpers()`. Pas un bouton, pas d'amélioration.
 - Coins arrondis : un polygone creux ne passe pas dans Matter (`fromVertices` sans poly-decomp) : on les découpe en triangles.
 - Simulation 240 s (broyeur niveau 1) : 21 → 49/52 broyées, 22 → 37/52, 23 → 38/52, aucune échappée.
+
+## 2.26.1 : retouches 22 et 23
+- 22 : croix remontée (300, 350), coin en biais contre le mur droit sous la croix (une roche s'y calait), 4 petits champignons sauteurs
+  sur le sol du ventilateur.
+- 23 : plus de croix ni de réserve à trappe (la trappe viendra sur un autre niveau). Portail A sous le bout de l'étagère, B à gauche
+  au-dessus de la 3e dent. Toboggan raccourci (bout à x 190). Simulation : 22 → 39/52, 23 → 34/52, aucune échappée ni roche bloquée.
