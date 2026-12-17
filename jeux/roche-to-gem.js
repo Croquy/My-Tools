@@ -650,9 +650,13 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const crushDps = C => 1.5 * Math.pow(1.05, C - 1) / SLOW * TURBO;       // ×1,5 (demande du 16/12 : le broyage était trop lent)
   const rockHp = t => 4 + .25 * t;                                // dureté : diamant 6,25 au lieu de 11,2 (16/12 : le broyeur peinait de plus en plus avec les niveaux)
   const shardsPer = O => Math.min(8, 3 + Math.floor(O / 3));          // +1 morceau par roche aux niveaux 3, 6, 9… de Minerai (8 au plus)
-  const robotCount = R => Math.min(6, 1 + Math.floor((R - 1) / 3));
-  const robotSpeed = (R, t) => 40 * Math.pow(1.05, R - 1) * Math.pow(1.05, techLv(t, 'team'));
-  const robotCap = R => Math.min(8, 3 + Math.floor((R - 1) / 3));   // morceaux portés par voyage : 3 au départ, +1 tous les 3 niveaux
+  /* Amélioration Robots (17/12/2026) : +1 robot aux niveaux 5, 10, 15… (6 au plus). Les autres niveaux alternent +1 morceau porté
+     (8 au plus) et +5 % de vitesse ; une fois les plafonds atteints, chaque niveau donne +5 % de vitesse. */
+  const robotCount = R => Math.min(6, 1 + Math.floor(R / 5));
+  const robotOthers = R => R - 1 - Math.floor(R / 5);                  // niveaux achetés qui ne donnent pas de robot
+  const robotCap = R => 3 + Math.min(5, Math.ceil(robotOthers(R) / 2));   // morceaux portés par voyage : 3 au départ
+  const robotSteps = R => robotOthers(R) - (robotCap(R) - 3) + Math.max(0, Math.floor(R / 5) - 5);   // paliers de +5 % de vitesse
+  const robotSpeed = (R, t) => 40 * Math.pow(1.05, robotSteps(R)) * Math.pow(1.05, techLv(t, 'team'));
   /* Objectif d'argent gagné par niveau, réglé au robot d'équilibrage pour 10 à 15 minutes de jeu actif (docs/roche-to-gem.md). */
   const GOAL1 = 2000;                                                 // objectif du niveau 1 (500, doublé deux fois le 16/12 : les niveaux finissaient trop vite)
   /* goalK (dans G) : réglage d'un niveau trop rapide ou trop lent pour le robot d'équilibrage (le niveau 8 se finissait en 8 minutes). */

@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.23.1';
+const VERSION = '2.24.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -70,7 +70,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 @keyframes pop{40%{scale:.9}}
 .info{position:absolute;left:176px;top:466px;width:132px;padding:5px 8px;border-radius:13px;background:rgba(255,248,240,.9);border:2px solid #fff;box-shadow:0 2px 0 rgba(90,45,82,.3);font-size:10px;line-height:1.35;color:#7a5a7a}
 .info.compact{width:112px;padding:4px 7px;font-size:9.5px;line-height:1.3;border-radius:12px}
-.info b{color:#5a2d52;white-space:nowrap}.info .row{display:flex;justify-content:space-between;gap:6px}
+.info span{white-space:nowrap}.info b{color:#5a2d52;white-space:nowrap}.info .row{display:flex;justify-content:space-between;gap:6px}
 .ver{position:absolute;right:8px;bottom:6px;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(90,45,82,.6)}
 .banner{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:34px;font-weight:900;pointer-events:none;opacity:0;transform:scale(.8);color:var(--gold)}
 .banner.show{animation:ban 2.2s ease-out}
@@ -193,7 +193,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.23.1"></script>
+<script src="roche-to-gem.js?v=2.24.0"></script>
 <script>
 (function () {
 'use strict';
@@ -1081,11 +1081,11 @@ function updateUi() {
   const top = RTG.oreTier(S.stage);
   const nextTier = top < 9 ? 'Ensuite : ' + TIERS[top + 1].n : 'Dernier minerai atteint';
   const per = RTG.pipeReload(S.lv.ore).toFixed(1).replace('.', ',') + ' s';
-  const machPct = Math.round((Math.pow(1.05, RTG.techLv(S.tech, 'piston')) - 1) * 100);   // bonus des technologies sur toutes les machines
-  const html = '<div class="row"><span>Roche</span><b>' + TIERS[top].n + '</b></div>'     // panneau (17/12) : ce que change le Minerai, plus la valeur ni les robots
+  const robotPct = Math.round((RTG.robotSpeed(S.lv.robot, S.tech) / RTG.robotSpeed(1) - 1) * 100);   // vitesse des robots : on ne la voit nulle part ailleurs
+  const html = '<div class="row"><span>Roche</span><b>' + TIERS[top].n + '</b></div>'     // panneau (17/12) : ce que changent Minerai et Robots
     + '<div class="row"><span>Recharge</span><b>' + per + '</b></div>'
     + '<div class="row"><span>Morceaux</span><b>' + RTG.shardsPer(S.lv.ore) + '</b></div>'
-    + '<div class="row"><span>Machines</span><b>+' + machPct + ' %</b></div>'
+    + '<div class="row"><span>Vitesse robots</span><b>+' + robotPct + ' %</b></div>'
     + (G.compact ? '' : '<div style="color:#8a94a5;font-size:11px;margin-top:2px">' + nextTier + '</div>');
   if (last.info !== html) { last.info = html; els.info.innerHTML = html; }
 }
