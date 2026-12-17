@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.24.1';
+const VERSION = '2.24.2';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -193,7 +193,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.24.1"></script>
+<script src="roche-to-gem.js?v=2.24.2"></script>
 <script>
 (function () {
 'use strict';
@@ -435,7 +435,7 @@ function ivy(x, y, d) {                          // lierre qui grimpe le long d'
 }
 function drawPipe(t) {
   ctx.save(); ctx.translate(0, G.ceil - 170);                   // le tuyau est dessiné pour un plafond à 170 ; il suit le plafond du niveau
-  const x = G.pipeX, w = G.pipeW, cap = RTG.pipeCap(S.lv.ore), stock = Math.max(0, S.stock || 0), n = Math.floor(stock + 1e-6), full = n >= cap;
+  const x = G.pipeX, w = G.pipeW, cap = RTG.pipeCap(S.lv.ore, S.tech), stock = Math.max(0, S.stock || 0), n = Math.floor(stock + 1e-6), full = n >= cap;
   // recul / compression à chaque roche lâchée (ancré en haut), petit tremblement si on touche sans stock
   ctx.save(); ctx.translate(x, 96); ctx.scale(1 + .06 * pipeKick, 1 - .11 * pipeKick); ctx.translate(-x, -96);
   ctx.fillStyle = vgrad(x - w / 2, 0, x + w / 2, 0, '#6a45b8', '#b793f0', '#52328f');
