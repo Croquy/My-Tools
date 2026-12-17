@@ -588,21 +588,30 @@
   /* Technologies permanentes : achetées avec des saphirs, conservées d'un niveau à l'autre. */
   /* Technologies (payées en saphirs, gardées d'un niveau à l'autre). Chacune a plusieurs niveaux (max) : le niveau L coûte cost × L.
      state.tech[id] = niveau acquis (0 ou absent : pas acquise ; les vieilles sauvegardes avec true valent 1). d : effet par niveau. */
+  /* Arbre (17/12/2026) : une case s'ouvre dès que celle du dessus (req) a au moins 1 niveau ; celle du dessus reste achetable jusqu'à son max.
+     Le Clic automatique (all) demande tout le reste de l'arbre au maximum. L'ordre du tableau est celui de l'affichage. */
   const TECH = [
     { id: 'plan',   n: 'Plan de Minage',     cost: 2, max: 5, d: 'Chaque niveau commence avec +25 pièces' },
-    { id: 'tank',   n: 'Réservoir Étendu',   cost: 3, max: 3, d: '+1 roche en réserve dans le tuyau' },
-    { id: 'team',   n: 'Équipe Agile',       cost: 3, max: 5, d: 'Robots +5 % de vitesse' },
-    { id: 'piston', n: 'Mécanique Huilée',   cost: 4, max: 5, d: 'Toutes les machines +5 % de vitesse' },
-    { id: 'blades', n: 'Lames Enchantées',   cost: 5, max: 3, d: '+10 % de chance d\'un morceau en plus au broyage' },
-    { id: 'pure',   n: 'Alchimie Pure',      cost: 6, max: 5, d: '+15 % de valeur sur tous les morceaux' },
-    { id: 'start',  n: 'Atelier Préparé',    cost: 6, max: 3, d: 'Chaque niveau commence avec le Broyeur et les Robots un niveau plus haut' },
-    { id: 'slime',  n: 'Slime Apprivoisé',   cost: 4, max: 3, d: 'Le slime gourmand passe 20 % plus souvent' },
-    { id: 'visits', n: 'Visiteurs Fidèles',  cost: 3, max: 3, d: 'La fée et le champignon passent 10 % plus souvent' },
-    { id: 'reach',  n: 'Piston Allongé',     cost: 4, max: 3, d: 'Le piston pousse plus loin sur son étagère' }
+    { id: 'tank',   n: 'Réservoir Étendu',   cost: 3, max: 3, req: 'plan',   d: '+1 roche en réserve dans le tuyau' },
+    { id: 'piston', n: 'Mécanique Huilée',   cost: 4, max: 5, req: 'plan',   d: 'Toutes les machines +5 % de vitesse' },
+    { id: 'reach',  n: 'Piston Allongé',     cost: 4, max: 3, req: 'piston', d: 'Le piston pousse plus loin sur son étagère' },
+    { id: 'team',   n: 'Équipe Agile',       cost: 3, max: 5, req: 'plan',   d: 'Robots +5 % de vitesse' },
+    { id: 'start',  n: 'Atelier Préparé',    cost: 6, max: 3, req: 'team',   d: 'Chaque niveau commence avec le Broyeur et les Robots un niveau plus haut' },
+    { id: 'blades', n: 'Lames Enchantées',   cost: 5, max: 3, req: 'plan',   d: '+10 % de chance d\'un morceau en plus au broyage' },
+    { id: 'pure',   n: 'Alchimie Pure',      cost: 6, max: 5, req: 'blades', d: '+15 % de valeur sur tous les morceaux' },
+    { id: 'visits', n: 'Visiteurs Fidèles',  cost: 3, max: 3, req: 'plan',   d: 'La fée et le champignon passent 10 % plus souvent' },
+    { id: 'slime',  n: 'Slime Apprivoisé',   cost: 4, max: 3, req: 'visits', d: 'Le slime gourmand passe 20 % plus souvent' },
+    { id: 'auto',   n: 'Clic automatique',   cost: 10, max: 3, all: true,    d: 'Le tuyau lâche une roche tout seul : toutes les 3 s, puis 2 s, puis 1 s' }
   ];
+  const AUTO_GAP = [3, 2, 1];
   const techLv = (t, id) => (t && +t[id]) || 0;                      // niveau d'une technologie (true des vieilles sauvegardes = 1)
   const techCost = (id, L) => { const x = TECH.find(y => y.id === id); return x ? x.cost * L : Infinity; };
   const TECH_IDS = TECH.map(x => x.id);
+  const techOpen = (t, id) => {                                       // la case est-elle ouverte ?
+    const x = TECH.find(y => y.id === id); if (!x) return false;
+    if (x.all) return TECH.every(y => y.all || techLv(t, y.id) >= y.max);
+    return !x.req || techLv(t, x.req) >= 1;
+  };
   const gemsFor = n => 3 + Math.floor(n / 2);                      // saphirs gagnés en finissant le niveau n : 3, 4, 4, 5, 5… (les technos coûtent de plus en plus)
   /* Cycle du piston : sortie (mv), pause sortie, retour (mv), repos fixe REST (la roche tombe pendant ce temps, piston rentré).
    L'amélioration ne raccourcit que le déplacement : à tout niveau, la roche a le temps de tomber devant la tête. */
@@ -1076,6 +1085,12 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       if (sim.test) state.stock = cap;                                   // mode test : la réserve est toujours pleine
       sim.cool = Math.max(0, sim.cool - dt);
       if (sim.hold && sim.cool <= 0) release();
+      const autoLv = techLv(state.tech, 'auto');                       // Clic automatique : lâche une roche toute seule à son rythme
+      if (autoLv > 0 && !state.done) {
+        sim.autoT = (sim.autoT || 0) + dt;
+        const gap = AUTO_GAP[Math.min(autoLv, AUTO_GAP.length) - 1];
+        if (sim.autoT >= gap && state.stock >= 1) { if (release()) sim.autoT = 0; else sim.autoT = gap - .25; }
+      }
       if (!G.hasPiston) {                                                // pas de piston : tête et tige rangées hors de la carte
         head.collisionFilter.mask = 0; rod.collisionFilter.mask = 0;
         Body.setPosition(head, { x: -300, y: -300 }); Body.setPosition(rod, { x: -300, y: -300 }); sim.headX = -300;
@@ -1351,7 +1366,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     sim.gotoStage = function (n) {
       sim.test = true; state.stage = Math.max(1, Math.floor(n)); enterStage(); state.money = 1e9;
     };
-    sim.canBuyTech = id => { const t = TECH.find(x => x.id === id), L = techLv(state.tech, id); return !!t && L < t.max && state.gems >= techCost(id, L + 1); };
+    sim.canBuyTech = id => { const t = TECH.find(x => x.id === id), L = techLv(state.tech, id); return !!t && L < t.max && techOpen(state.tech, id) && state.gems >= techCost(id, L + 1); };
     sim.buyTech = function (id) {
       if (!sim.canBuyTech(id)) return false;
       const L = techLv(state.tech, id) + 1; state.gems -= techCost(id, L); state.tech[id] = L;
@@ -1364,7 +1379,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, TURBO_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SAPH_SURE, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
     beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, pulseShut, pulseOpen, portalOpen, portalShut, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
-    stageGoal, shardValue, techLv, techCost, fmt, newState, sanitize, createGame
+    stageGoal, shardValue, techLv, techCost, techOpen, AUTO_GAP, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;
 })(this);
