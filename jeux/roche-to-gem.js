@@ -615,11 +615,11 @@ const REST = .6, HOLD = .05;
 const pistonMove = (L, t) => SLOW * Math.max(.35, 2.8 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;   // niveau 1 : 5,6 s pour sortir (cycle de 11,9 s)
 const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes pour un aller-retour du piston
   /* Réserve du tuyau : les roches s'accumulent toutes seules, le joueur les lâche au toucher (une toutes les DROP_GAP s en maintenant).
-     L'amélioration Minerai suit un cycle de 3 niveaux (17/12/2026) : recharge −10 %, puis +1 morceau par roche, puis +1 roche dans la réserve.
+     L'amélioration Minerai suit un cycle de 3 niveaux (17/12/2026) : recharge −20 %, puis +1 morceau par roche, puis +1 roche dans la réserve.
      Elle n'augmente plus la valeur des morceaux : elle donne surtout des roches. */
   const DROP_GAP = .25;
   const pipeCap = (L, t) => 5 + Math.floor((L - 1) / 3) + techLv(t, 'tank');   // niveaux 4, 7, 10…
-  const pipeReload = L => Math.max(.5, 5 * Math.pow(.9, Math.floor((L + 1) / 3)));   // secondes pour une roche prête : 5 s au départ, −10 % aux niveaux 2, 5, 8…
+  const pipeReload = L => Math.max(.5, 5 * Math.pow(.8, Math.floor((L + 1) / 3)));   // secondes pour une roche prête : 5 s au départ, −20 % aux niveaux 2, 5, 8…
   const oreTier = stage => Math.min(9, stage - 1);                   // minerai le plus précieux du niveau (les précédents tombent aussi)
   const oreMult = L => 1;                                           // le Minerai n'augmente plus la valeur (17/12/2026)
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
