@@ -1214,7 +1214,7 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawBumpers(); drawPortal(time); drawFan(time); drawPiston(); drawBelts(time); drawCross(); drawSwitch(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
+  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawPortal(time); drawFan(time); drawPiston(); drawBelts(time); drawBumpers(); drawCross(); drawSwitch(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
   ctx.restore();
   ctx = fxCtx; ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.clearRect(0, 0, W, H);   // visiteurs devant tout
   drawSlime(time); drawVisitor(time); ctx = mainCtx;
