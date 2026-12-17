@@ -452,3 +452,7 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.24.5 : recharge du Minerai −20 %
 - Chaque palier de recharge (niveaux 2, 5, 8…) retire 20 % au lieu de 10 % : 2,6 s au niveau 8, 1,3 s au niveau 17 (plancher 0,5 s).
+
+## 2.24.6 : niveau 16, tapis 2 raccourci
+- Tapis 2 et son étagère s'arrêtent à x 200 (avant 250) : les grosses roches coinçaient entre leur bout et le second toboggan.
+  Elles tombent maintenant directement vers les scies. Simulation : 46/52 broyées (20 avant), 0 échappée.
