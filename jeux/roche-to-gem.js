@@ -607,8 +607,8 @@
       [[344, 560], [332, 600], [332, 640], [344, 640]]]
   }, {
     /* Niveau 23 : les dents (rien de nouveau). Le piston pousse les roches hors de l'étagère sur le tapis de la 1re dent ; elles tombent sur
-       la 2e dent, un toboggan à picots qui les freine, puis sur la croix (sens antihoraire) et la 3e dent qui les mènent aux scies. Ouvert, le portail (A sous le bout de
-       l'étagère) les envoie en B, à gauche au-dessus de la 3e dent : il saute le tapis et le toboggan. Forge à gauche. */
+       la 2e dent, un toboggan à picots qui les freine, puis sur une trappe ; ouverte, elle les lâche sur la 3e dent qui mène aux scies.
+       Ouvert, le portail (A au bout de l'étagère) les envoie en B, sous le toboggan, au-dessus des scies. Forge à gauche. */
     id: 'les-dents', name: 'Les dents',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 262, shelfL: 120, shelfR: 344, ledgeX: 215, floorY: 690, rockK: .82, goalK: .15,
@@ -619,12 +619,12 @@
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 220, y: 342, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 430, x1: 190, y1: 462 }],
-      cross: { x: 130, y: 440, r: 44, w: .7, dir: 1 },              // remise et remontée (17/12) : au bout du toboggan
-      portal: { ax: 110, ay: 316, bx: 60, by: 500, r: 18 },          // A sous le bout de l'étagère, B à gauche au-dessus de la 3e dent
-      btn: { ore: [0, 0], piston: [200, 268], belt: [30, 358], portal: [100, 358], cross: [24, 580], crush: [150, 612], robot: [0, 0] }, info: [24, 190]
+      trap: { x0: 16, x1: 190, y: 494, h: 10 },                      // sous le bout du toboggan, du mur gauche à la 2e dent (la croix y faisait bouchon)
+      portal: { ax: 106, ay: 282, bx: 290, by: 535, r: 18 },          // A au bout de l'étagère du piston, B sous le toboggan, au-dessus des scies          // A sous le bout de l'étagère, B à gauche au-dessus de la 3e dent
+      btn: { ore: [0, 0], piston: [200, 268], belt: [30, 358], portal: [100, 358], trap: [230, 455], crush: [150, 612], robot: [0, 0] }, info: [24, 516]
     },
     cavity: [[16, 140], [344, 140], [344, 262], [120, 262], [140, 300], [344, 300], [344, 430], [190, 462], [170, 478], [190, 492], [344, 492], [344, 600], [328, 626], [328, 640], [344, 640], [344, 690], [110, 690], [110, 640],
-      [242, 640], [242, 628], [16, 540], [16, 388], [220, 388], [240, 370], [220, 352], [16, 352]],
+      [242, 640], [242, 628], [16, 590], [16, 388], [220, 388], [240, 370], [220, 352], [16, 352]],
     holes: [[[306, 433], [304, 437], [300, 439], [296, 437], [294, 433], [296, 429], [300, 427], [304, 429]], [[261, 442], [259, 447], [255, 448], [251, 447], [249, 442], [251, 438], [255, 436], [259, 438]], [[221, 451], [219, 455], [215, 457], [211, 455], [209, 451], [211, 447], [215, 445], [219, 447]]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
@@ -635,7 +635,7 @@
     polys: () => [[[120, 262], [344, 262], [344, 300], [140, 300]],   // étagère du piston
       [[16, 352], [220, 352], [240, 370], [220, 388], [16, 388]],               // 1re dent (tapis)
       [[344, 430], [190, 462], [170, 478], [190, 492], [344, 492]],             // 2e dent (toboggan)
-      [[16, 540], [242, 628], [242, 640], [16, 640]],                            // 3e dent, jusqu'à la scie
+      [[16, 590], [242, 628], [242, 640], [16, 640]],                            // 3e dent, plus plate (place du panneau), jusqu'à la scie
       [[344, 600], [328, 626], [328, 640], [344, 640]], [[306, 433], [304, 437], [300, 439], [296, 437], [294, 433], [296, 429], [300, 427], [304, 429]], [[261, 442], [259, 447], [255, 448], [251, 447], [249, 442], [251, 438], [255, 436], [259, 438]], [[221, 451], [219, 455], [215, 457], [211, 455], [209, 451], [211, 447], [215, 445], [219, 447]]]                   // picots du toboggan
   }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
