@@ -29,7 +29,11 @@ test('prix, objectifs et paliers de roche', () => {
   assert.strictEqual(R.shardsPer(1), 3);
   assert.strictEqual(R.shardsPer(1000), 8);
   assert.strictEqual(R.robotCount(1), 1);
-  assert.strictEqual(R.robotCount(4), 2);
+  assert.strictEqual(R.robotCount(4), 1); assert.strictEqual(R.robotCount(5), 2); assert.strictEqual(R.robotCount(10), 3);
+  // cycle des robots : 2 morceau, 3 vitesse, 4 morceau, 5 robot, 6 vitesse…
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 6].map(R.robotCap), [3, 4, 4, 5, 5, 5]);
+  assert.ok(Math.abs(R.robotSpeed(3) / R.robotSpeed(2) - 1.05) < 1e-9 && R.robotSpeed(5) === R.robotSpeed(4) && R.robotSpeed(2) === R.robotSpeed(1));
+  for (let L = 2; L < 60; L++) assert.ok(R.robotCount(L) > R.robotCount(L - 1) || R.robotCap(L) > R.robotCap(L - 1) || R.robotSpeed(L) > R.robotSpeed(L - 1), 'le niveau ' + L + ' donne quelque chose');
   assert.strictEqual(R.robotCount(1000), 6);
 });
 

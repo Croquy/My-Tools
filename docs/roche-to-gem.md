@@ -432,3 +432,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 ## 2.23.1 : panneau d'infos revu
 - Lignes : Roche, Recharge (une roche toutes les x s), Morceaux (par roche), Machines (bonus de « Mécanique Huilée », +5 % par niveau).
   Retirés : Valeur / roche et Robots (on voit les robots). L'ancienne ligne « Vitesse » était la vitesse des robots.
+
+## 2.24.0 : cycle des robots, panneau « Vitesse robots »
+- Robots : +1 robot aux niveaux 5, 10, 15… (6 au plus) ; les autres niveaux alternent +1 morceau porté (8 au plus) et +5 % de vitesse ;
+  plafonds atteints : +5 % de vitesse à chaque niveau. Le texte d'achat dit ce qui a été gagné.
+- Panneau : la ligne « Machines » redevient « Vitesse robots » (les bonus des technologies se voient dans l'arbre).
