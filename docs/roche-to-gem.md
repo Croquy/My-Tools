@@ -498,3 +498,9 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
   sur le sol du ventilateur.
 - 23 : plus de croix ni de réserve à trappe (la trappe viendra sur un autre niveau). Portail A sous le bout de l'étagère, B à gauche
   au-dessus de la 3e dent. Toboggan raccourci (bout à x 190). Simulation : 22 → 39/52, 23 → 34/52, aucune échappée ni roche bloquée.
+
+## 2.26.2 : toboggan sans amélioration, niveau 23 refait
+- Plus de bouton d'amélioration pour les toboggans (tous les niveaux) : la pente glisse seule, à sa vitesse de base (`lv.slope` reste à 1).
+- 23 : portail A au bout de l'étagère du piston, B sous le toboggan au-dessus des scies ; une trappe (du mur gauche à la 2e dent)
+  remplace la croix, qui faisait bouchon (15/52) ; 3e dent plus plate, la fiche d'infos va dans la place gagnée.
+  Simulation : 30/52, aucune échappée ni roche bloquée.
