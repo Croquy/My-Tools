@@ -93,7 +93,7 @@
       furnaceX: 248, furnaceTop: 580, entryX: 238,
       hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
       slopes: [{ x0: 344, y0: 412, x1: 148, y1: 455 }],
-      btn: { ore: [142, 136], piston: [24, 308], slope: [262, 448], crush: [156, 478], robot: [262, 598] }, info: [156, 520]
+      btn: { ore: [142, 136], piston: [24, 308], crush: [156, 478], robot: [262, 598] }, info: [156, 520]
     },
     cavity: [[344, 170], [16, 170], [16, 300], [250, 300], [250, 350], [16, 350], [16, 650], [248, 650], [248, 580], [148, 580], [148, 455], [344, 412]],
     rects: g => [
@@ -117,7 +117,7 @@
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 16, y0: 470, x1: 214, y1: 505 }],
       cross: { x: 86, y: 360, r: 68, w: .7, dir: -1 },              // dir -1 : sens antihoraire ; grande croix (2 roches entre deux bras)
-      btn: { ore: [160, 136], piston: [276, 308], cross: [166, 308], slope: [22, 484], crush: [152, 540], robot: [14, 598] }, info: [20, 512]
+      btn: { ore: [160, 136], piston: [276, 308], cross: [166, 308], crush: [152, 540], robot: [14, 598] }, info: [20, 512]
     },
     cavity: [[16, 170], [344, 170], [344, 300], [158, 300], [158, 350], [344, 350], [344, 650], [112, 650], [112, 580], [214, 580], [214, 505], [16, 470]],
     rects: g => [
@@ -141,7 +141,7 @@
       belts: [{ x0: 16, x1: 202, y: 300, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 470, x1: 146, y1: 505 }],
       cross: { x: 274, y: 360, r: 68, w: .7, dir: 1 },             // grande croix (2 roches entre deux bras)
-      btn: { ore: [142, 136], belt: [24, 316], cross: [116, 316], slope: [152, 510], crush: [149, 546], robot: [262, 598] }, info: [228, 514]
+      btn: { ore: [142, 136], belt: [24, 316], cross: [116, 316], crush: [149, 546], robot: [262, 598] }, info: [228, 514]
     },
     cavity: [[344, 170], [16, 170], [16, 300], [202, 300], [202, 350], [16, 350], [16, 650], [248, 650], [248, 580], [146, 580], [146, 505], [344, 470]],
     rects: g => [
@@ -168,7 +168,7 @@
       belts: [{ x0: 16, x1: 250, y: 420, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 545, x1: 136, y1: 580 }],
       cross: { x: 86, y: 305, r: 68, w: .7, dir: -1 },               // grande croix (2 roches entre deux bras), remplit le puits (142)
-      btn: { ore: [158, 108], piston: [284, 256], cross: [164, 258], belt: [24, 436], slope: [270, 568], crush: [150, 600], robot: [268, 596] }, info: [226, 300]
+      btn: { ore: [158, 108], piston: [284, 256], cross: [164, 258], belt: [24, 436], crush: [150, 600], robot: [268, 596] }, info: [226, 300]
     },
     cavity: [[16, 140], [344, 140], [344, 250], [158, 250], [158, 350], [344, 350], [344, 545], [136, 580], [136, 640], [200, 640], [200, 690], [16, 690], [16, 470], [250, 470], [250, 420], [16, 420]],
     rects: g => [
@@ -248,7 +248,7 @@
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 16, y0: 480, x1: 240, y1: 580 }],
       trap: { x0: 16, x1: 150, y: 372, h: 10, pulse: true },        // trappe à coups : brève ouverture toutes les 1,2 s
-      btn: { ore: [158, 108], piston: [200, 262], trap: [214, 404], slope: [64, 566], crush: [168, 598], robot: [24, 592] }, info: [184, 322]
+      btn: { ore: [158, 108], piston: [200, 262], trap: [214, 404], crush: [168, 598], robot: [24, 592] }, info: [184, 322]
     },
     cavity: [[16, 140], [344, 140], [344, 244], [150, 244], [150, 330], [120, 372], [150, 372], [150, 400], [220, 470], [344, 470], [344, 690], [110, 690], [110, 640], [240, 640], [240, 580], [16, 480], [16, 372], [40, 372], [16, 340]],
     rects: g => [
@@ -360,7 +360,7 @@
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 344, y0: 250, x1: 130, y1: 300 }],
       lift: { x0: 16, x1: 130, yBot: 596, yTop: 430, dir: 1 },      // surface du plateau : en bas 596, en haut 430 (au-dessus de la marche, 440)
-      btn: { ore: [0, 0], slope: [150, 302], lift: [132, 584], crush: [134, 500], robot: [0, 0] }, info: [234, 288]
+      btn: { ore: [0, 0], lift: [132, 584], crush: [134, 500], robot: [0, 0] }, info: [234, 288]
     },
     cavity: [[16, 140], [344, 140], [344, 250], [130, 300], [130, 362], [344, 332], [344, 560], [316, 600], [316, 640], [344, 640], [344, 690], [110, 690], [110, 640],
       [228, 640], [228, 600], [200, 560], [200, 466], [130, 440], [130, 612], [16, 612]],
@@ -392,7 +392,7 @@
       belts: [{ x0: 16, x1: 160, y: 430, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 470, x1: 214, y1: 530 }],
       cross: { x: 274, y: 335, r: 68, w: .7, dir: 1 },               // grande croix, sens horaire (17/12), entre le pilier et le mur
-      btn: { ore: [0, 0], cross: [118, 322], belt: [24, 452], slope: [250, 540], crush: [24, 562], robot: [0, 0] }, info: [24, 492]
+      btn: { ore: [0, 0], cross: [118, 322], belt: [24, 452], crush: [24, 562], robot: [0, 0] }, info: [24, 492]
     },
     cavity: [[16, 140], [344, 140], [344, 470], [214, 530], [224, 600], [224, 640], [250, 640], [250, 690], [16, 690], [16, 640], [136, 640], [136, 600], [160, 500], [160, 430], [16, 430]],
     holes: [[[180, 232], [110, 300], [110, 370], [202, 370], [202, 254]]],   // le pilier au toit pointu (sens inverse du contour)
@@ -422,7 +422,7 @@
       belts: [{ x0: 16, x1: 250, y: 230, dir: 1, k: 'belt' }, { x0: 16, x1: 200, y: 420, dir: 1, k: 'belt2' }],   // tapis 2 raccourci (17/12) : les grosses roches coinçaient entre son bout et le toboggan
       slopes: [{ x0: 344, y0: 290, x1: 100, y1: 335 }, { x0: 344, y0: 458, x1: 230, y1: 496 }],
       trap: { x0: 150, x1: 230, y: 618, h: 10 },
-      btn: { ore: [0, 0], belt: [150, 268], slope: [250, 336], belt2: [24, 458], trap: [24, 600], crush: [250, 520], robot: [0, 0] }, info: [24, 512]
+      btn: { ore: [0, 0], belt: [150, 268], belt2: [24, 458], trap: [24, 600], crush: [250, 520], robot: [0, 0] }, info: [24, 512]
     },
     cavity: [[16, 140], [344, 140], [344, 290], [100, 335], [140, 358], [344, 320], [344, 458], [230, 496], [230, 640], [344, 640], [344, 690],
       [110, 690], [110, 640], [150, 640], [150, 452], [200, 452], [200, 432], [16, 432], [16, 262], [220, 262], [250, 242], [16, 242]],
@@ -452,7 +452,7 @@
       fan: { x0: 16, x1: 290, y0: 330, y1: 400, side: 1 },
       trap: { vertical: true, x: 200, w: 12, y0: 320, y1: 400 },
       slopes: [{ x0: 344, y0: 466, x1: 210, y1: 536 }],
-      btn: { ore: [0, 0], piston: [196, 262], fan: [24, 412], trap: [176, 412], slope: [252, 560], crush: [24, 560], robot: [0, 0] }, info: [24, 462]
+      btn: { ore: [0, 0], piston: [196, 262], fan: [24, 412], trap: [176, 412], crush: [24, 560], robot: [0, 0] }, info: [24, 462]
     },
     cavity: [[16, 140], [344, 140], [344, 244], [110, 244], [110, 320], [344, 320], [344, 466], [210, 536], [220, 640], [344, 640], [344, 690],
       [110, 690], [110, 640], [120, 640], [150, 520], [150, 450], [223, 450], [290, 415], [290, 400], [16, 400]],
@@ -480,7 +480,7 @@
       belts: [{ x0: 60, x1: 344, y: 250, dir: -1, k: 'belt' }],
       portal: { ax: 180, ay: 228, bx: 297, by: 330, r: 18 },
       slopes: [{ x0: 16, y0: 370, x1: 250, y1: 430 }],
-      btn: { ore: [0, 0], portal: [198, 168], belt: [150, 290], slope: [24, 420], crush: [168, 552], robot: [0, 0] }, info: [24, 474]
+      btn: { ore: [0, 0], portal: [198, 168], belt: [150, 290], crush: [168, 552], robot: [0, 0] }, info: [24, 474]
     },
     cavity: [[16, 140], [344, 140], [344, 262], [60, 262], [60, 282], [344, 282], [344, 690], [110, 690], [110, 640], [16, 640], [16, 600],
       [250, 600], [250, 430], [16, 370]],
@@ -532,7 +532,7 @@
       cross: { x: 80, y: 330, r: 56, w: .7, dir: -1 },
       belts: [{ x0: 210, x1: 300, y: 330, dir: 1, k: 'belt' }],
       slopes: [{ x0: 16, y0: 440, x1: 146, y1: 500 }, { x0: 344, y0: 440, x1: 214, y1: 500 }],
-      btn: { ore: [0, 0], cross: [24, 396], belt: [214, 368], slope: [40, 520], crush: [240, 520], robot: [0, 0] }, info: [230, 562]
+      btn: { ore: [0, 0], cross: [24, 396], belt: [214, 368], crush: [240, 520], robot: [0, 0] }, info: [230, 562]
     },
     cavity: [[16, 140], [344, 140], [344, 440], [214, 500], [214, 610], [344, 610], [344, 690], [110, 690], [110, 640], [16, 640], [16, 610],
       [146, 610], [146, 500], [16, 440]],
@@ -607,7 +607,7 @@
       [[344, 560], [332, 600], [332, 640], [344, 640]]]
   }, {
     /* Niveau 23 : les dents (rien de nouveau). Le piston pousse les roches hors de l'étagère sur le tapis de la 1re dent ; elles tombent sur
-       la 2e dent, un toboggan à picots qui les freine, puis sur la 3e dent qui les mène aux scies. Ouvert, le portail (A sous le bout de
+       la 2e dent, un toboggan à picots qui les freine, puis sur la croix (sens antihoraire) et la 3e dent qui les mènent aux scies. Ouvert, le portail (A sous le bout de
        l'étagère) les envoie en B, à gauche au-dessus de la 3e dent : il saute le tapis et le toboggan. Forge à gauche. */
     id: 'les-dents', name: 'Les dents',
     G: {
@@ -619,8 +619,9 @@
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 220, y: 342, dir: 1, k: 'belt' }],
       slopes: [{ x0: 344, y0: 430, x1: 190, y1: 462 }],
-      portal: { ax: 110, ay: 316, bx: 70, by: 498, r: 18 },          // A sous le bout de l'étagère, B à gauche au-dessus de la 3e dent
-      btn: { ore: [0, 0], piston: [200, 268], belt: [30, 358], portal: [100, 358], slope: [230, 455], crush: [150, 612], robot: [0, 0] }, info: [24, 190]
+      cross: { x: 130, y: 440, r: 44, w: .7, dir: 1 },              // remise et remontée (17/12) : au bout du toboggan
+      portal: { ax: 110, ay: 316, bx: 60, by: 500, r: 18 },          // A sous le bout de l'étagère, B à gauche au-dessus de la 3e dent
+      btn: { ore: [0, 0], piston: [200, 268], belt: [30, 358], portal: [100, 358], cross: [24, 580], crush: [150, 612], robot: [0, 0] }, info: [24, 190]
     },
     cavity: [[16, 140], [344, 140], [344, 262], [120, 262], [140, 300], [344, 300], [344, 430], [190, 462], [170, 478], [190, 492], [344, 492], [344, 600], [328, 626], [328, 640], [344, 640], [344, 690], [110, 690], [110, 640],
       [242, 640], [242, 628], [16, 540], [16, 388], [220, 388], [240, 370], [220, 352], [16, 352]],
