@@ -479,3 +479,16 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 ## 2.25.3 : Plan de Minage utile
 - Pièces de départ = 25 × `levelMult(niveau)` × niveau de la techno (avant 25 fixes) : 25 au niveau 1, 140 au 5, 1 860 du 10 au 20 par niveau
   de techno, soit 1 à 2 premières améliorations chacun.
+
+## 2.26.0 : niveaux 21, 22, 23 et petits champignons sauteurs
+- Niveau 21 « le fer à cheval » : voûte arrondie, pilier central. Le tuyau lâche dans la colonne de gauche, le ventilateur remonte les
+  roches jusqu'à la croix (sens horaire) qui les passe par-dessus le pilier, dans la colonne des scies. Version simple validée : tuyau au
+  plafond et robots en bas (le schéma d'origine les mettait à mi-hauteur, ce que le moteur ne sait pas faire).
+- Niveau 22 « le grand S » : tapis, croix de coin (antihoraire), ventilateur couché. Sol en pente jusqu'à la scie, sans coin.
+  Bande de la croix penchée vers la gauche pour que rien n'y reste.
+- Niveau 23 « les dents » : piston, tapis, toboggan à picots, croix au bout de la 3e dent ; le portail mène à une réserve fermée par
+  une trappe au-dessus des scies (pas de raccourci gratuit).
+- `G.bumpers: [{ x, y, r, push, v }]` : petits champignons sauteurs fixes (chapeau = cercle statique) ; une roche qui tombe dessus repart
+  à la vitesse `v`, penchée de `push` vers la droite. Dessinés par `drawBumpers()`. Pas un bouton, pas d'amélioration.
+- Coins arrondis : un polygone creux ne passe pas dans Matter (`fromVertices` sans poly-decomp) : on les découpe en triangles.
+- Simulation 240 s (broyeur niveau 1) : 21 → 49/52 broyées, 22 → 37/52, 23 → 38/52, aucune échappée.

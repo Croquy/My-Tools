@@ -283,6 +283,15 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   g.state.done = true; g.nextLevel();                          // niveau 20 : l'aiguillage (nouveau, automatique)
   assert.strictEqual(g.level.id, 'aiguillage'); assert.ok(R.G.switch && R.G.cross && R.G.belts.length === 1 && R.G.slopes.length === 2);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 21 : le fer à cheval
+  assert.strictEqual(g.level.id, 'fer-a-cheval'); assert.ok(R.G.fan && R.G.cross && !R.G.hasPiston);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 22 : le grand S, avec un champignon sauteur
+  assert.strictEqual(g.level.id, 'grand-s'); assert.strictEqual(R.G.bumpers.length, 1); assert.strictEqual(g.bumpers.length, 1);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
+  g.state.done = true; g.nextLevel();                          // niveau 23 : les dents
+  assert.strictEqual(g.level.id, 'les-dents'); assert.ok(R.G.hasPiston && R.G.portal && R.G.trap && R.G.cross);
+  for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; assert.strictEqual(g.nextLevel(), false, 'après le dernier niveau : pas de suite (d\'autres niveaux arrivent)');
   assert.strictEqual(g.state.stage, R.LEVELS.length);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
