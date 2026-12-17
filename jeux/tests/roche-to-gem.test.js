@@ -437,8 +437,14 @@ test('arbre : une case s\'ouvre au niveau 1 de celle du dessus ; Clic automatiqu
   assert.ok(!g.buyTech('pure') && !g.buyTech('auto'));
   assert.ok(g.buyTech('plan') && g.buyTech('blades') && g.buyTech('pure'), 'Lames au niveau 1 suffit pour Alchimie');
   assert.ok(g.buyTech('blades'), 'celle du dessus reste achetable');
+  for (const t of R.TECH) if (!t.all && !g.state.tech[t.id]) g.buyTech(t.id);
+  assert.ok(g.buyTech('auto'), 'toutes les cases débloquées : clic à 3 s');
+  assert.ok(!g.buyTech('auto'), 'palier 2 : il faut le bas de chaque branche au max');
+  for (const id of ['tank', 'reach', 'start', 'pure', 'slime']) while (g.buyTech(id));
+  assert.ok(g.buyTech('auto') && !g.buyTech('auto'), 'palier 2 ouvert, palier 3 fermé');
   for (const t of R.TECH) if (!t.all) while (g.buyTech(t.id));
-  assert.ok(g.buyTech('auto'), 'tout l\'arbre au max : le clic automatique s\'ouvre');
+  assert.ok(g.buyTech('auto'), 'tout l\'arbre au max : clic à 1 s');
+  g.state.tech.auto = 1;                                   // le rythme de 3 s
   g.state.stock = 3; const n = g.spawned; for (let i = 0; i < 3.2 * 60; i++) g.step(1 / 60);
   assert.strictEqual(g.spawned - n, 1, 'une roche lâchée toute seule en 3 s');
 });

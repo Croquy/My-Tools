@@ -467,3 +467,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Clic automatique (`all: true`, 10/20/30 saphirs) : ouvert quand tout le reste est au max ; le tuyau lâche une roche toutes les
   `AUTO_GAP` = 3, 2 puis 1 s s'il y a du stock. Arbre complet : 435 saphirs, vers le niveau 28.
 - Fenêtre : cases décalées selon la profondeur, 🔒 « Après … » sur les cases fermées, case finale dorée.
+
+## 2.25.1 : Clic automatique par paliers
+- 3 s : toutes les cases de l'arbre à au moins 1 niveau (vers le niveau 6). 2 s : en plus, la case du bas de chaque branche au maximum
+  (Réservoir Étendu, Piston Allongé, Atelier Préparé, Alchimie Pure, Slime Apprivoisé ; vers le niveau 19). 1 s : tout l'arbre au maximum (vers le 28).
+  La case fermée affiche la condition du palier suivant.

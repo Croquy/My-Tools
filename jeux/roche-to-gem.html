@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.25.0';
+const VERSION = '2.25.1';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -195,7 +195,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.25.0"></script>
+<script src="roche-to-gem.js?v=2.25.1"></script>
 <script>
 (function () {
 'use strict';
@@ -1104,7 +1104,7 @@ function drawTech() {
     const head = '<div><b>' + t.n + ' <em class="tl">' + L + '/' + t.max + '</em></b><small>' + t.d + '</small></div>';
     if (L >= t.max) return '<div class="' + cls + ' got">' + head + '<span>Max</span></div>';
     if (!open) {
-      const why = t.all ? 'Tout l\'arbre au max' : 'Après ' + RTG.TECH.find(y => y.id === t.req).n;
+      const why = t.all ? ['Toutes les cases débloquées', 'Bas de chaque branche au max', 'Tout l\'arbre au max'][L] : 'Après ' + RTG.TECH.find(y => y.id === t.req).n;
       return '<div class="' + cls + ' lock">' + head + '<span class="why">🔒 ' + why + '</span></div>';
     }
     return '<div class="' + cls + (L ? ' some' : '') + '">' + head + '<button data-t="' + t.id + '"' + (game.canBuyTech(t.id) ? '' : ' disabled') + '>' + RTG.techCost(t.id, L + 1) + ' <i class="sap" style="--s:16px"></i></button></div>';

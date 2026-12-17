@@ -589,7 +589,8 @@
   /* Technologies (payées en saphirs, gardées d'un niveau à l'autre). Chacune a plusieurs niveaux (max) : le niveau L coûte cost × L.
      state.tech[id] = niveau acquis (0 ou absent : pas acquise ; les vieilles sauvegardes avec true valent 1). d : effet par niveau. */
   /* Arbre (17/12/2026) : une case s'ouvre dès que celle du dessus (req) a au moins 1 niveau ; celle du dessus reste achetable jusqu'à son max.
-     Le Clic automatique (all) demande tout le reste de l'arbre au maximum. L'ordre du tableau est celui de l'affichage. */
+     Le Clic automatique (all) s'ouvre par paliers : 3 s quand toutes les cases ont 1 niveau, 2 s quand la case du bas de chaque branche
+     est au maximum, 1 s quand tout l'arbre est au maximum. L'ordre du tableau est celui de l'affichage. */
   const TECH = [
     { id: 'plan',   n: 'Plan de Minage',     cost: 2, max: 5, d: 'Chaque niveau commence avec +25 pièces' },
     { id: 'tank',   n: 'Réservoir Étendu',   cost: 3, max: 3, req: 'plan',   d: '+1 roche en réserve dans le tuyau' },
@@ -609,7 +610,13 @@
   const TECH_IDS = TECH.map(x => x.id);
   const techOpen = (t, id) => {                                       // la case est-elle ouverte ?
     const x = TECH.find(y => y.id === id); if (!x) return false;
-    if (x.all) return TECH.every(y => y.all || techLv(t, y.id) >= y.max);
+    if (x.all) {
+      const L = techLv(t, id), rest = TECH.filter(y => !y.all);
+      const leaves = rest.filter(y => !rest.some(z => z.req === y.id));        // case du bas de chaque branche
+      if (L === 0) return rest.every(y => techLv(t, y.id) >= 1);
+      if (L === 1) return rest.every(y => techLv(t, y.id) >= 1) && leaves.every(y => techLv(t, y.id) >= y.max);
+      return rest.every(y => techLv(t, y.id) >= y.max);
+    }
     return !x.req || techLv(t, x.req) >= 1;
   };
   const gemsFor = n => 3 + Math.floor(n / 2);                      // saphirs gagnés en finissant le niveau n : 3, 4, 4, 5, 5… (les technos coûtent de plus en plus)
