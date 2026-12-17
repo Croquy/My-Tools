@@ -615,12 +615,13 @@ const REST = .6, HOLD = .05;
 const pistonMove = (L, t) => SLOW * Math.max(.35, 2.8 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;   // niveau 1 : 5,6 s pour sortir (cycle de 11,9 s)
 const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes pour un aller-retour du piston
   /* Réserve du tuyau : les roches s'accumulent toutes seules, le joueur les lâche au toucher (une toutes les DROP_GAP s en maintenant).
-     L'amélioration Minerai agrandit la réserve (+1 tous les 2 niveaux) et accélère le rechargement. */
+     L'amélioration Minerai suit un cycle de 3 niveaux (17/12/2026) : recharge −10 %, puis +1 morceau par roche, puis +1 roche dans la réserve.
+     Elle n'augmente plus la valeur des morceaux : elle donne surtout des roches. */
   const DROP_GAP = .25;
-  const pipeCap = (L, t) => 5 + Math.floor((L - 1) / 2) + techLv(t, 'tank');
-  const pipeReload = L => Math.max(.5, 5 * Math.pow(.96, L - 1));   // secondes pour une roche prête : 5 s au départ (16/12/2026)
+  const pipeCap = (L, t) => 5 + Math.floor((L - 1) / 3) + techLv(t, 'tank');   // niveaux 4, 7, 10…
+  const pipeReload = L => Math.max(.5, 5 * Math.pow(.9, Math.floor((L + 1) / 3)));   // secondes pour une roche prête : 5 s au départ, −10 % aux niveaux 2, 5, 8…
   const oreTier = stage => Math.min(9, stage - 1);                   // minerai le plus précieux du niveau (les précédents tombent aussi)
-  const oreMult = L => 1 + .2 * (L - 1);
+  const oreMult = L => 1;                                           // le Minerai n'augmente plus la valeur (17/12/2026)
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
   const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
   const SLOPE_BASE = 62;                                             // px/s au niveau 1 du toboggan : il aide la roche à glisser, +5 % par niveau
@@ -648,7 +649,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
      Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
   const crushDps = C => 1.5 * Math.pow(1.05, C - 1) / SLOW * TURBO;       // ×1,5 (demande du 16/12 : le broyage était trop lent)
   const rockHp = t => 4 + .25 * t;                                // dureté : diamant 6,25 au lieu de 11,2 (16/12 : le broyeur peinait de plus en plus avec les niveaux)
-  const shardsPer = O => Math.min(8, 3 + Math.floor((O - 1) / 4));    // +1 gemme par roche tous les 4 niveaux de Minerai
+  const shardsPer = O => Math.min(8, 3 + Math.floor(O / 3));          // +1 morceau par roche aux niveaux 3, 6, 9… de Minerai (8 au plus)
   const robotCount = R => Math.min(6, 1 + Math.floor((R - 1) / 3));
   const robotSpeed = (R, t) => 40 * Math.pow(1.05, R - 1) * Math.pow(1.05, techLv(t, 'team'));
   const robotCap = R => Math.min(8, 3 + Math.floor((R - 1) / 3));   // morceaux portés par voyage : 3 au départ, +1 tous les 3 niveaux

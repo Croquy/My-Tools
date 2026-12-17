@@ -423,3 +423,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.22.8 : objectifs encore doublés
 - `GOAL1 = 2000` (500 au départ, puis 1000) : tous les objectifs de niveau doublent encore.
+
+## 2.23.0 : le Minerai donne des roches, plus de la valeur
+- Cycle de 3 niveaux : recharge −10 % (niveaux 2, 5, 8…), +1 morceau par roche (3, 6, 9…, 8 au plus), +1 roche en réserve (4, 7, 10…).
+- Plus de bonus de valeur (`oreMult` vaut toujours 1). Niveau 22 de Minerai : 25 roches/min (12 au départ), argent ×5,6.
+- Texte d'achat : « Recharge −10 % », « +1 morceau / roche » ou « +1 roche en réserve ».
