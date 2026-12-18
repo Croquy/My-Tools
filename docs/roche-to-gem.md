@@ -571,3 +571,13 @@ Le mini-tapis passe de y 300 à y 560, juste au-dessus du ventilateur : la roche
 
 ## 2.32.2 : niveau 21 remonté
 Tapis, base du ventilateur et bas du pilier remontés de 30 px : le couloir de la forge est plus haut, les robots ne passent plus sur le mur.
+
+## 2.33.0 : corrections des niveaux 24, 25, 26, 28
+- 24 : plafond arrondi en haut à droite ; sol de droite en pente douce vers le trou (ventilateur coupé, les roches s'arrêtaient) ;
+  trou élargi (225 au lieu de 200) ; scies baissées (y 600) ; boutons Porte sur l'îlot, Broyeur près des scies. Simulation : 48/52.
+- 25 : tuyau à x 90 et aiguillage dessous : une roche sur le tapis du haut, la suivante droit sur le tapis du bas à gauche (passage le
+  long du mur). Boutons Trappe et Broyeur près de leur machine. Simulation : 49/52.
+- 26 : plus de champignons ; un bouton par marche (nouveaux boutons `belt3`, `belt4`, « Tapis 3 » et « Tapis 4 ») sur des petits blocs
+  côté mur ; scies au plus bas (y 612). Simulation : 45/52.
+- 28 : sauteurs bien plus forts (poussée .6, vitesse 10) : les roches volent. Simulation : 51/52.
+- Règle (18/12) : scies toujours le plus bas possible, la place va au-dessus (voir `roche-to-gem-niveaux.md`).
