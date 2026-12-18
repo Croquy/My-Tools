@@ -614,3 +614,6 @@ Six couleurs dans l'ordre d'arrivée : rose, violet, bleu clair, puis pêche, me
 
 ## 2.36.2 : croix de fermeture
 Croix en haut à droite de la fenêtre des technologies (collante si la fenêtre défile), en plus du bouton Retour.
+
+## 2.36.3 : niveau 23
+Toboggan sur la 3e dent, plus pentue (les roches s'y arrêtaient). Boutons replacés selon le croquis : Piston à droite de l'étagère, Portail à gauche de l'étagère, Broyeur sous le toboggan à droite de la forge ; fiche en haut à gauche.
