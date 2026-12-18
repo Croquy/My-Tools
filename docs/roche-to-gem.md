@@ -624,3 +624,6 @@ La pastille dorée des boutons compte les améliorations achetées : 0 au dépar
 ## 2.37.0 : compteurs des bonus
 Pastille dorée (sablier + secondes restantes) sous les pièces pendant un bonus à durée : « Machines x2 » (turbo) et « Portique x2 ». Du côté opposé au tuyau, comme les pièces.
 Essai en cours (non activé, `window.statsOn`) : vitesses des machines écrites en fond, à la place du panneau d'infos (`drawStats`).
+
+## 2.37.1 : vitesses en fond (essai activé)
+`SHOW_STATS = true` : les vitesses sont écrites en fond près de chaque machine (tuyau à côté de sa sortie, robots en clair sur la brique sous le couloir, avec les morceaux portés). Le panneau d'infos est masqué mais son code reste : `SHOW_STATS = false` le remet. En test chez l'utilisateur.
