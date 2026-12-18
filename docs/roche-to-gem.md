@@ -630,3 +630,6 @@ Essai en cours (non activé, `window.statsOn`) : vitesses des machines écrites 
 
 ## 2.37.2 : niveau 24
 Porte surtout ouverte (`trap.swap` : fermée `trapOpen`, ouverte `trapShut`), le trou ne s'ouvre que brièvement ; ventilateur de gauche raccourci (y0 236) : il renvoyait les roches dans le tuyau.
+
+## 2.37.3 : niveau 24
+Porte (swap) fermée de force au bout de 1,5 s d'attente : le flot de roches la gardait ouverte et le trou ne s'ouvrait plus. Ventilateur de gauche remonté à y0 214.
