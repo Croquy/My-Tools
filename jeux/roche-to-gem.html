@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.37.1';
+const VERSION = '2.37.2';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -204,7 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.37.1"></script>
+<script src="roche-to-gem.js?v=2.37.2"></script>
 <script>
 (function () {
 'use strict';
@@ -598,7 +598,7 @@ function drawStats() {
   if (G.portal) w(G.portal.ax, G.portal.ay - G.portal.r - 12, m('portal'));
   if (G.mush) w((G.mush.x0 + G.mush.x1) / 2, G.mush.y - 26, m('mush'));
   if (G.lift) w((G.lift.x0 + G.lift.x1) / 2, G.lift.yTop - 12, m('lift'));
-  if (G.trap) { const k = G.trap, o = k.pulse ? RTG.pulseOpen(L.trap) : RTG.trapOpen(L.trap), c = k.pulse ? RTG.pulseShut(L.trap, t) : RTG.trapShut(L.trap, t);
+  if (G.trap) { const k = G.trap, o = k.swap ? RTG.trapShut(L.trap, t) : k.pulse ? RTG.pulseOpen(L.trap) : RTG.trapOpen(L.trap), c = k.swap ? RTG.trapOpen(L.trap) : k.pulse ? RTG.pulseShut(L.trap, t) : RTG.trapShut(L.trap, t);
     w(k.vertical ? k.x : (k.x0 + k.x1) / 2, (k.vertical ? k.y0 : k.y) - 12, 'ouverte ' + f(o) + ' s · fermée ' + f(c) + ' s'); }
   w(G.nipX, G.crushY - G.rollerR - 16, '+' + Math.round((Math.pow(1.08, L.crush - 1) - 1) * 100) + ' %');
   ctx.fillStyle = 'rgba(255,255,255,.85)';                          // robots : sur la brique sous le couloir, en clair (on ne le voyait pas derrière eux)

@@ -654,8 +654,8 @@
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       fans: [{ x0: 16, x1: 344, y0: 150, y1: 232, side: 1 },               // en haut, vers la droite : il prend les roches à la sortie du tuyau
         { x0: 84, x1: 344, y0: 360, y1: 444, side: -1, pulse: [4, 1.5] },  // en bas, vers la gauche, coupé par moments
-        { x0: 16, x1: 84, y0: 150, y1: 444 }],                             // à gauche, vers le haut
-      trap: { vertical: true, x: 140, w: 10, y0: 356, y1: 444,          // porte juste avant le trou
+        { x0: 16, x1: 84, y0: 236, y1: 444 }],                             // à gauche, vers le haut ; s'arrête sous le courant du haut (18/12 : il renvoyait les roches dans le tuyau)
+      trap: { vertical: true, x: 140, w: 10, y0: 356, y1: 444, swap: true,   // porte juste avant le trou ; swap (18/12) : ouverte longtemps, le trou s'ouvre peu
         twin: { x0: 145, x1: 225, y: 444, h: 10 } },                    // trappe sur le trou, inverse de la porte (18/12 : tout tombait dans le trou)
       btn: { ore: [0, 0], fan: [24, 456], trap: [110, 286], crush: [222, 592], robot: [0, 0] }, info: [226, 466]
     },
@@ -1453,9 +1453,11 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         const k = G.trap, hw = (k.x1 - k.x0) / 2;
         trapT += dt;
         const inH = (t, r, q) => q.x > t.x0 - r.r && q.x < t.x1 + r.r && q.y > t.y - r.r - 2 && q.y < t.y + t.h + r.r + 2;
-        if (trapPhase === 0 && trapT >= (k.pulse ? pulseShut : trapShut)(state.lv.trap, state.tech)
+        const tShut = k.swap ? trapOpen(state.lv.trap) : (k.pulse ? pulseShut : trapShut)(state.lv.trap, state.tech);   // swap : la porte reste surtout ouverte (niveau 24)
+        const tOpen = k.swap ? trapShut(state.lv.trap, state.tech) : (k.pulse ? pulseOpen : trapOpen)(state.lv.trap);
+        if (trapPhase === 0 && trapT >= tShut
           && !(k.twin && sim.rocks.some(r => inH(k.twin, r, r.body.position)))) { trapPhase = 1; trapT = 0; }   // la jumelle va se fermer : pas sur une roche
-        else if (trapPhase === 1 && trapT >= (k.pulse ? pulseOpen : trapOpen)(state.lv.trap)) {
+        else if (trapPhase === 1 && trapT >= tOpen) {
           // on ne referme pas sur une roche : on attend que le passage soit libre (sinon les battants la coinceraient)
           const busy = sim.rocks.some(r => { const q = r.body.position; return k.vertical ? q.x > k.x - r.r - 2 && q.x < k.x + k.w + r.r + 2 && q.y > k.y0 - r.r && q.y < k.y1 + r.r
             : q.x > k.x0 - r.r && q.x < k.x1 + r.r && q.y > k.y - r.r - 2 && q.y < k.y + k.h + r.r + 2; });
