@@ -625,7 +625,7 @@
       slopes: [{ x0: 344, y0: 430, x1: 190, y1: 462 }, { x0: 18, y0: 568, x1: 240, y1: 626 }],   // 2e toboggan sur la 3e dent (18/12 : les roches s'y arrêtaient)
       trap: { x0: 16, x1: 190, y: 494, h: 10 },                      // sous le bout du toboggan, du mur gauche à la 2e dent (la croix y faisait bouchon)
       portal: { ax: 106, ay: 282, bx: 290, by: 535, r: 18 },          // A au bout de l'étagère du piston, B sous le toboggan, au-dessus des scies          // A sous le bout de l'étagère, B à gauche au-dessus de la 3e dent
-      btn: { ore: [0, 0], piston: [200, 268], belt: [30, 358], portal: [100, 358], trap: [230, 455], crush: [20, 590], robot: [0, 0] }, info: [24, 508]
+      btn: { ore: [0, 0], piston: [276, 268], belt: [30, 358], portal: [138, 268], trap: [230, 455], crush: [100, 616], robot: [0, 0] }, info: [24, 152]   // placés selon le croquis du 18/12
     },
     cavity: [[16, 140], [344, 140], [344, 262], [120, 262], [140, 300], [344, 300], [344, 430], [190, 462], [170, 478], [190, 492], [344, 492], [344, 600], [328, 626], [328, 640], [344, 640], [344, 690], [110, 690], [110, 640],
       [242, 640], [242, 628], [16, 570], [16, 388], [220, 388], [240, 370], [220, 352], [16, 352]],
