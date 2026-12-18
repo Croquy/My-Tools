@@ -587,3 +587,9 @@ Tapis du haut remonté de 60 px (le plateau du monte-charge, en haut, coinçait 
 
 ## 2.34.0 : scies baissées
 Niveaux 1, 2, 3, 4, 8, 18, 19, 21 et 25 : scies au plus bas, juste au-dessus du couloir de la forge (la place va au-dessus), boutons Broyeur et fiches recalés. Simulation 4 min : 41 à 48/52 selon le niveau, aucune roche coincée. Le 16 garde ses scies : sa trappe est en dessous.
+
+## 2.35.0 : flipper et boutons
+- Niveau 27 « Le flipper » remplace le pachinko : 6 champignons-rebonds symétriques, deux tapis qui ramènent vers une trappe au-dessus des scies.
+- Niveau 1 : fiche d'infos descendue (elle cachait le bouton Piston).
+- Niveau 16 : bouton Tapis 1 sur un petit bloc contre le mur de gauche.
+- Niveau 20 : bouton Croix sur le pilier du milieu.
