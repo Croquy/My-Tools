@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.35.0';
+const VERSION = '2.35.1';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -197,7 +197,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.35.0"></script>
+<script src="roche-to-gem.js?v=2.35.1"></script>
 <script>
 (function () {
 'use strict';
@@ -588,9 +588,13 @@ function drawTrap() {
     }
     ctx.restore();
     for (const y of [k.y0, k.y1]) { ctx.fillStyle = SIL[1]; rrect(k.x - 3, y - 4, k.w + 6, 8, 3); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke(); }
+    if (k.twin) drawHTrap(k.twin, 1 - (game.trapK || 0));             // trappe jumelle : ouverte quand la porte est fermée
     return;
   }
-  const k = G.trap, hw = (k.x1 - k.x0) / 2, off = (game.trapK || 0) * hw, y = k.y;
+  drawHTrap(G.trap, game.trapK || 0);
+}
+function drawHTrap(k, open) {
+  const hw = (k.x1 - k.x0) / 2, off = open * hw, y = k.y;
   ctx.save(); ctx.beginPath(); ctx.rect(k.x0, y - 10, k.x1 - k.x0, k.h + 20); ctx.clip();
   for (const sd of [-1, 1]) {
     const x = sd < 0 ? k.x0 - off : k.x1 - hw + off;
