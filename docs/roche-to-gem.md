@@ -556,3 +556,12 @@ La taille des roches montait avec le palier (14 + 0,9 × palier) : les minerais 
 - 20 minerais après le diamant (paliers 10 à 29) : les 14 de la planche du 18/12 et 6 inutilisés de la première (topaze, émeraude, grenat,
   aigue-marine, tourmaline, fer noir ; zinc, plomb, nickel et saphir laissés de côté). Un nouveau par niveau jusqu'au 30.
 - Plus de filon à 3 minerais : comme avant le niveau 11, le nouveau tombe 55 % du temps, le reste au hasard parmi tous les débloqués.
+
+## 2.32.0 : niveaux 28 et 29
+- Niveau 28 « L'escalier qui monte » : aiguillage sous le tuyau ; à droite, tapis (arrêté à 44 px du mur) puis trappe au-dessus des scies ;
+  à gauche, toboggan (arrêté avant le mur) vers le pied de trois marches qui montent : un sauteur par marche (poussée .8, vitesse 6) fait
+  monter la roche. Forge à gauche. Simulation 4 min : 44/52, aucune coincée.
+- Niveau 29 « L'ascenseur » : tapis du haut vers le puits du monte-charge ; il remonte les roches sur une étagère en pente au-dessus des scies,
+  qui les verse sur le champignon ; saut bas (apex 466) sous l'étagère et par-dessus le muret (500). Simulation : 39/52, aucune coincée ;
+  le monte-charge est le goulot au départ.
+- Usage des machines au 18/12 : monte-charge et aiguillage 1 niveau chacun avant ceux-ci, champignon et sauteurs 2, portail 3.
