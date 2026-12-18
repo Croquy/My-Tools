@@ -893,19 +893,19 @@
      Le Clic automatique (all) s'ouvre par paliers : 3 s quand toutes les cases ont 1 niveau, 2 s quand la case du bas de chaque branche
      est au maximum, 1 s quand tout l'arbre est au maximum. L'ordre du tableau est celui de l'affichage. */
   const TECH = [
-    { id: 'plan',   n: 'Plan de Minage',     cost: 2, max: 5, d: 'Chaque niveau commence avec des pièces, de quoi acheter 1 à 2 améliorations de plus par niveau de techno' },
-    { id: 'tank',   n: 'Réservoir Étendu',   cost: 3, max: 3, req: 'plan',   d: '+1 roche en réserve dans le tuyau' },
-    { id: 'startP', n: 'Tuyau Préparé',      cost: 6, max: 3, req: 'tank',   d: 'Chaque niveau commence avec le Minerai un niveau plus haut' },
-    { id: 'piston', n: 'Mécanique Huilée',   cost: 4, max: 5, req: 'plan',   d: 'Toutes les machines +5 % de vitesse' },
-    { id: 'reach',  n: 'Piston Allongé',     cost: 4, max: 3, req: 'piston', d: 'Le piston pousse plus loin sur son étagère' },
-    { id: 'team',   n: 'Équipe Agile',       cost: 3, max: 5, req: 'plan',   d: 'Robots +5 % de vitesse' },
-    { id: 'start',  n: 'Forge Préparée',     cost: 6, max: 3, req: 'team',   d: 'Chaque niveau commence avec les Robots un niveau plus haut' },   // 18/12 : l'Atelier Préparé coupé en trois
-    { id: 'blades', n: 'Lames Enchantées',   cost: 5, max: 3, req: 'plan',   d: '+10 % de chance d\'un morceau en plus au broyage' },
-    { id: 'startC', n: 'Broyeur Préparé',    cost: 6, max: 3, req: 'blades', d: 'Chaque niveau commence avec le Broyeur un niveau plus haut' },
-    { id: 'pure',   n: 'Alchimie Pure',      cost: 6, max: 5, req: 'blades', d: '+15 % de valeur sur tous les morceaux' },
-    { id: 'visits', n: 'Visiteurs Fidèles',  cost: 3, max: 3, req: 'plan',   d: 'La fée et le champignon passent 10 % plus souvent' },
-    { id: 'slime',  n: 'Slime Apprivoisé',   cost: 4, max: 3, req: 'visits', d: 'Le slime gourmand passe 20 % plus souvent' },
-    { id: 'auto',   n: 'Clic automatique',   cost: 10, max: 3, all: true,    d: 'Le tuyau lâche une roche tout seul : toutes les 3 s, puis 2 s, puis 1 s' }
+    { id: 'plan',   n: 'Plan de Minage',     cost: 2, max: 5, s: 'Pièces au départ de chaque niveau', d: 'Chaque niveau commence avec des pièces, de quoi acheter 1 à 2 améliorations de plus par niveau de techno' },
+    { id: 'tank',   n: 'Réservoir Étendu',   cost: 3, max: 3, req: 'plan',   s: '+1 roche en réserve dans le tuyau', d: '+1 roche en réserve dans le tuyau' },
+    { id: 'startP', n: 'Tuyau Préparé',      cost: 6, max: 3, req: 'tank',   s: 'Minerai +1 au départ', d: 'Chaque niveau commence avec le Minerai un niveau plus haut' },
+    { id: 'piston', n: 'Mécanique Huilée',   cost: 4, max: 5, req: 'plan',   s: 'Machines +5 % de vitesse', d: 'Toutes les machines +5 % de vitesse' },
+    { id: 'reach',  n: 'Piston Allongé',     cost: 4, max: 3, req: 'piston', s: 'Piston plus long', d: 'Le piston pousse plus loin sur son étagère' },
+    { id: 'team',   n: 'Équipe Agile',       cost: 3, max: 5, req: 'plan',   s: 'Robots +5 % de vitesse', d: 'Robots +5 % de vitesse' },
+    { id: 'start',  n: 'Forge Préparée',     cost: 6, max: 3, req: 'team',   s: 'Robots +1 au départ', d: 'Chaque niveau commence avec les Robots un niveau plus haut' },   // 18/12 : l'Atelier Préparé coupé en trois
+    { id: 'blades', n: 'Lames Enchantées',   cost: 5, max: 3, req: 'plan',   s: '+10 % de morceaux en plus', d: '+10 % de chance d\'un morceau en plus au broyage' },
+    { id: 'startC', n: 'Broyeur Préparé',    cost: 6, max: 3, req: 'blades', s: 'Broyeur +1 au départ', d: 'Chaque niveau commence avec le Broyeur un niveau plus haut' },
+    { id: 'pure',   n: 'Alchimie Pure',      cost: 6, max: 5, req: 'blades', s: '+15 % de valeur des morceaux', d: '+15 % de valeur sur tous les morceaux' },
+    { id: 'visits', n: 'Visiteurs Fidèles',  cost: 3, max: 3, req: 'plan',   s: 'Fée, champignon +10 %', d: 'La fée et le champignon passent 10 % plus souvent' },
+    { id: 'slime',  n: 'Slime Apprivoisé',   cost: 4, max: 3, req: 'visits', s: 'Slime +20 %', d: 'Le slime gourmand passe 20 % plus souvent' },
+    { id: 'auto',   n: 'Clic automatique',   cost: 10, max: 3, all: true,    s: 'Le tuyau lâche tout seul : 3 s, 2 s, 1 s', d: 'Le tuyau lâche une roche tout seul : toutes les 3 s, puis 2 s, puis 1 s' }
   ];
   const AUTO_GAP = [3, 2, 1];
   const techLv = (t, id) => (t && +t[id]) || 0;                      // niveau d'une technologie (true des vieilles sauvegardes = 1)
@@ -1246,6 +1246,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       }
       if (!state.done && state.progress >= stageGoal(state.stage)) {
         state.done = true; const g = gemsFor(state.stage); state.gems += g;
+        for (const r of sim.rocks) if (r.sap) {                        // roches-saphirs pas encore broyées : données tout de suite (18/12 : on les perdait au niveau suivant)
+          r.sap = false; state.gems += 1; const q = r.body.position;
+          sim.events.push({ k: 'float', x: q.x, y: q.y - 20, text: '+1 saphir', gain: 0, blue: true });
+        }
         sim.events.push({ k: 'levelDone', stage: state.stage, gems: g });
       }
     }

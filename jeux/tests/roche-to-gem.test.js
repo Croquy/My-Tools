@@ -144,9 +144,10 @@ test('fin de niveau : saphirs, gel, niveau suivant remet tout à zéro sauf les 
   g.state.stock = 5; g.press(); g.unpress();
   g.state.progress = R.stageGoal(1);                       // le niveau est gagné au prochain dépôt d'un robot
   g.robots[0].carry = [{ v: 5, tier: 0, body: null }]; g.robots[0].st = 'drop'; g.robots[0].t = 1;
+  const saps = g.rocks.filter(r => r.sap).length;          // roches-saphirs encore là : données à la fin du niveau
   g.step(1 / 30);
   assert.ok(g.state.done, 'niveau terminé');
-  assert.strictEqual(g.state.gems, R.gemsFor(1));
+  assert.strictEqual(g.state.gems, R.gemsFor(1) + saps);
   assert.ok(g.events.some(e => e.k === 'levelDone'));
   const t0 = g.time; g.step(1); assert.strictEqual(g.time, t0, 'tout est figé');
   assert.ok(!g.nextLevel() === false);
@@ -399,6 +400,18 @@ test('Piston Allongé : la tête va plus loin à chaque niveau, sans dépasser l
   });
   assert.ok(ends[1] < ends[0] - 5 && ends[2] < ends[1] - 5, 'plus loin : ' + ends.map(Math.round));
   assert.ok(ends[3] >= R.G.ledgeX + 19, 'reste sur l\'étagère : ' + Math.round(ends[3]));
+});
+
+test('roche-saphir pas encore broyée à la fin du niveau : le saphir est donné quand même', () => {
+  const g = R.createGame({ rng: rng(9) }); g.state.stock = 5; g.state.lv.crush = 30;
+  g.press(); for (let i = 0; i < 60 && g.rocks.length < 2; i++) g.step(1 / 60); g.unpress();
+  const sap = g.rocks[g.rocks.length - 1]; sap.sap = true;
+  const M = require('../lib/matter/matter.min.js'); M.Body.setStatic(sap.body, true);   // elle reste en haut, loin des scies
+  M.Body.setPosition(g.rocks[0].body, { x: R.G.nipX, y: R.G.crushY - 50 }); M.Body.setVelocity(g.rocks[0].body, { x: 0, y: 0 });   // l'autre va aux scies
+  g.state.progress = R.stageGoal(1) - 1; const before = g.state.gems;
+  for (let i = 0; i < 60 * 120 && !g.state.done; i++) g.step(1 / 60);
+  assert.ok(g.state.done, 'niveau fini'); assert.ok(!sap.sap, 'plus une roche-saphir');
+  assert.strictEqual(g.state.gems, before + R.gemsFor(1) + 1);
 });
 
 test('roche-saphir : +1 saphir une fois broyée, et les visiteurs n\'en donnent plus', () => {
