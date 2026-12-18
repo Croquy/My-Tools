@@ -384,8 +384,12 @@ test('technologies à niveaux : plafond, Atelier Préparé au niveau suivant, sa
   for (let i = 0; i < 3; i++) assert.ok(g.buyTech('start'));
   assert.ok(!g.buyTech('start'), 'max 3'); assert.strictEqual(g.state.tech.start, 3);
   g.state.done = true; assert.ok(g.nextLevel());
-  assert.strictEqual(g.state.lv.crush, 4); assert.strictEqual(g.state.lv.robot, 4); assert.strictEqual(g.state.lv.ore, 1);
-  assert.deepStrictEqual(R.sanitize({ v: 2, tech: { start: 9, pure: 2, x: 4 } }).tech, { start: 3, pure: 2 });
+  assert.strictEqual(g.state.lv.crush, 1); assert.strictEqual(g.state.lv.robot, 4); assert.strictEqual(g.state.lv.ore, 1);
+  assert.ok(g.buyTech('blades') && g.buyTech('startC') && g.buyTech('tank') && g.buyTech('startP') && g.buyTech('startP'));
+  g.state.done = true; assert.ok(g.nextLevel());
+  assert.strictEqual(g.state.lv.crush, 2); assert.strictEqual(g.state.lv.robot, 4); assert.strictEqual(g.state.lv.ore, 3);
+  assert.deepStrictEqual(R.sanitize({ v: 2, tech: { start: 9, pure: 2, x: 4 } }).tech, { start: 3, pure: 2, startC: 3 }, 'ancien Atelier : Broyeur aussi');
+  g.state.tech = {};
 });
 
 test('Piston Allongé : la tête va plus loin à chaque niveau, sans dépasser le bord de l\'étagère', () => {
@@ -470,7 +474,7 @@ test('arbre : une case s\'ouvre au niveau 1 de celle du dessus ; Clic automatiqu
   for (const t of R.TECH) if (!t.all && !g.state.tech[t.id]) g.buyTech(t.id);
   assert.ok(g.buyTech('auto'), 'toutes les cases débloquées : clic à 3 s');
   assert.ok(!g.buyTech('auto'), 'palier 2 : il faut le bas de chaque branche au max');
-  for (const id of ['tank', 'reach', 'start', 'pure', 'slime']) while (g.buyTech(id));
+  for (const id of ['startP', 'reach', 'start', 'startC', 'pure', 'slime']) while (g.buyTech(id));
   assert.ok(g.buyTech('auto') && !g.buyTech('auto'), 'palier 2 ouvert, palier 3 fermé');
   for (const t of R.TECH) if (!t.all) while (g.buyTech(t.id));
   assert.ok(g.buyTech('auto'), 'tout l\'arbre au max : clic à 1 s');
