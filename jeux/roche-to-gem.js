@@ -769,21 +769,28 @@
     { n: 'Améthyste', v: 41,  gem: '#a45ce0' },
     { n: 'Opale',     v: 70, gem: '#7fe8d6' },
     { n: 'Diamant',   v: 120, gem: '#d9f7ff' },
-    /* Après le diamant (18/12/2026, planche de l'utilisateur) : un nouveau minerai vedette par niveau, du 11 au 24. */
+    /* Après le diamant (18/12/2026) : un nouveau minerai par niveau du 11 au 30 (planches de l'utilisateur ; zinc, plomb, nickel et saphir
+       de la première planche laissés de côté : ternes, ou confondu avec le saphir des technologies). */
     { n: 'Quartz rose', v: 150, gem: '#f4a3b5' },
-    { n: 'Agate',       v: 190, gem: '#e8c9a8' },
-    { n: 'Turquoise',   v: 240, gem: '#3fc9b8' },
-    { n: 'Citrine',     v: 300, gem: '#f5a623' },
-    { n: 'Pierre de venin', v: 370, gem: '#7ddc3a' },
-    { n: 'Pépite',      v: 460, gem: '#f2c230' },
-    { n: 'Spinelle',    v: 570, gem: '#b0203f' },
-    { n: 'Labradorite', v: 700, gem: '#3a9ad0' },
-    { n: 'Cristal de glace', v: 860, gem: '#8fd0ff' },
-    { n: 'Géode',       v: 1050, gem: '#8a4fe0' },
-    { n: 'Obsidienne',  v: 1300, gem: '#5a3a8a' },
-    { n: 'Pierre de lune', v: 1600, gem: '#e6e0ff' },
-    { n: 'Magma',       v: 2000, gem: '#ff6a1a' },
-    { n: 'Prisme',      v: 2500, gem: '#c9b8ff' }
+    { n: 'Topaze', v: 180, gem: '#f7b84a' },
+    { n: 'Agate', v: 220, gem: '#e8c9a8' },
+    { n: 'Émeraude', v: 270, gem: '#2fbf71' },
+    { n: 'Turquoise', v: 330, gem: '#3fc9b8' },
+    { n: 'Citrine', v: 400, gem: '#f5a623' },
+    { n: 'Grenat', v: 490, gem: '#9e1b32' },
+    { n: 'Pierre de venin', v: 600, gem: '#7ddc3a' },
+    { n: 'Pépite', v: 730, gem: '#f2c230' },
+    { n: 'Aigue-marine', v: 890, gem: '#6fd3e8' },
+    { n: 'Spinelle', v: 1090, gem: '#b0203f' },
+    { n: 'Labradorite', v: 1330, gem: '#3a9ad0' },
+    { n: 'Tourmaline', v: 1620, gem: '#e0508a' },
+    { n: 'Cristal de glace', v: 1980, gem: '#8fd0ff' },
+    { n: 'Géode', v: 2420, gem: '#8a4fe0' },
+    { n: 'Fer noir', v: 2950, gem: '#4a4a5a' },
+    { n: 'Obsidienne', v: 3600, gem: '#5a3a8a' },
+    { n: 'Pierre de lune', v: 4390, gem: '#e6e0ff' },
+    { n: 'Magma', v: 5360, gem: '#ff6a1a' },
+    { n: 'Prisme', v: 6540, gem: '#c9b8ff' }
   ];
 
   /* ---------- Économie (formules pures, testées) ---------- */
@@ -793,20 +800,14 @@
   const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, lift: 1.16, portal: 1.16, crush: 1.16, robot: 1.14 };
   const PISTON_MAX = 30;                                           // au-delà, le déplacement n'accélère plus
   /* Chaque niveau a des roches plus précieuses : prix et objectif suivent la valeur moyenne d'une roche du niveau, sinon on achèterait tout en 2 minutes. */
-  /* Filons (18/12/2026) : à partir du niveau 11, chaque niveau a 3 minerais : un nouveau, « vedette » (une roche sur deux), et deux
-     anciens tirés au hasard mais toujours les mêmes pour ce niveau (une sur quatre chacun). Après le dernier, les vedettes reprennent
-     en boucle. Jusqu'au niveau 10 : le nouveau minerai du niveau (55 %) et, au hasard, tous ceux d'avant. */
-  const NEW_ORES = TIERS.length - 10;
+  /* Minerais d'un niveau : le nouveau (55 %) et, au hasard, n'importe lequel des minerais déjà débloqués (18/12/2026 : avant le niveau 11,
+     c'était déjà comme ça ; au-delà du dernier minerai, c'est le dernier qui reste le nouveau). */
   const oreMix = n => {
-    if (n >= 11) {
-      const top = 10 + (n - 11) % NEW_ORES, h = k => { const x = Math.sin(n * 91.7 + k * 12.3) * 43758.5453; return x - Math.floor(x); }, a = Math.floor(h(1) * top); let b = Math.floor(h(2) * top); if (b === a) b = (b + 1) % top;
-      return [[top, .5], [a, .25], [b, .25]];
-    }
-    const top = Math.min(9, n - 1); if (top === 0) return [[0, 1]];
+    const top = Math.min(TIERS.length - 1, n - 1); if (top === 0) return [[0, 1]];
     return [[top, .55]].concat(Array.from({ length: top }, (_, i) => [i, .45 / top]));
   };
   const mixValue = n => oreMix(n).reduce((a, [t, w]) => a + w * TIERS[t].v, 0);   // valeur moyenne d'un morceau du niveau
-  /* Prix et objectifs gardent leur courbe (celle du diamant après le niveau 10) ; dans un filon, chaque morceau est payé valueK fois
+  /* Prix et objectifs gardent leur courbe (celle du diamant après le niveau 10) ; après le niveau 10, chaque morceau est payé valueK fois
      sa valeur de base pour que la moyenne reste la même : sinon l'objectif ferait le yo-yo (22 k au 16 après 238 k au 15). */
   const levelMult = n => mixValue(Math.min(n, 10));
   const valueK = n => n >= 11 ? levelMult(n) / mixValue(n) : 1;
@@ -863,7 +864,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const DROP_GAP = .25;
   const pipeCap = (L, t) => 5 + Math.floor((L - 1) / 3) + techLv(t, 'tank');   // niveaux 4, 7, 10…
   const pipeReload = L => Math.max(.5, 5 * Math.pow(.8, Math.floor((L + 1) / 3)));   // secondes pour une roche prête : 5 s au départ, −20 % aux niveaux 2, 5, 8…
-  const oreTier = stage => oreMix(stage)[0][0];                     // minerai vedette du niveau (le nouveau jusqu'au 10, puis celui du filon)
+  const oreTier = stage => oreMix(stage)[0][0];                     // nouveau minerai du niveau (les précédents tombent aussi)
   const oreMult = L => 1;                                           // le Minerai n'augmente plus la valeur (17/12/2026)
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
   const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
