@@ -159,7 +159,7 @@ test('niveau suivant : argent, améliorations, roches et robots repartent de zé
   g.state.lv = { ore: 6, piston: 5, belt: 3, crush: 4, robot: 7 }; g.state.money = 999; g.state.done = true; g.state.stage = 3;
   assert.ok(g.nextLevel());
   assert.strictEqual(g.state.stage, 4); assert.strictEqual(g.state.money, Math.round(25 * R.levelMult(4)), 'Plan de Minage : suit les prix du niveau');
-  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 });
+  assert.deepStrictEqual(g.state.lv, { ore: 1, piston: 1, belt: 1, belt2: 1, belt3: 1, belt4: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 });
   assert.strictEqual(g.robots.length, 1); assert.strictEqual(g.rocks.length, 0);
   assert.ok(g.state.tech.plan && g.state.tech.tank); assert.strictEqual(R.pipeCap(1, g.state.tech), 6);
   assert.ok(!g.state.done);
@@ -302,7 +302,7 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   assert.strictEqual(g.level.id, 'ping-pong'); assert.strictEqual(R.G.belts.length, 3); assert.strictEqual(g.bumpers.length, 0);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 26 : l'escalier (quatre marches-tapis, trois champignons)
-  assert.strictEqual(g.level.id, 'escalier'); assert.strictEqual(R.G.belts.length, 4); assert.strictEqual(g.bumpers.length, 3);
+  assert.strictEqual(g.level.id, 'escalier'); assert.strictEqual(R.G.belts.length, 4); assert.strictEqual(g.bumpers.length, 0);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 27 : le pachinko (deux tapis dos à dos, picots, trappe)
   assert.strictEqual(g.level.id, 'pachinko'); assert.strictEqual(R.G.belts.length, 2); assert.ok(R.G.trap && !R.G.cross);

@@ -64,6 +64,7 @@ Les niveaux 1 à 10 se ressemblent trop (murs droits, étagère + colonne + scie
 - pistons qui ne sont pas horizontaux (en biais, vers le haut : voir le champignon), et pas forcément dès le départ du circuit ;
 - départ du tuyau ailleurs, circuits qui remontent, plusieurs chemins qui se rejoignent.
 Toujours : schéma + capture avant de publier, murs fermés, rien ne passe sans les scies.
+Scies toujours le plus bas possible, juste au-dessus du couloir de la forge : la place va au-dessus des scies, où les roches s'entassent en attendant (demande du 18/12/2026). Boutons sur une brique à côté de leur machine. Les corrections de niveau aussi : capture avant de publier.
 
 ## Idée : ventilateur à l'horizontale (16/12/2026)
 Vu dans le jeu modèle (stage 6) : un ventilateur posé contre un mur souffle de côté et pousse les roches vers le broyeur.
