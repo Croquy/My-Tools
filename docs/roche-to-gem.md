@@ -600,3 +600,10 @@ Niveaux 1, 2, 3, 4, 8, 18, 19, 21 et 25 : scies au plus bas, juste au-dessus du 
 
 ## 2.35.2 : couleurs des robots
 Six couleurs dans l'ordre d'arrivée : rose, violet, bleu clair, puis pêche, menthe, ciel (`ROBOT_COL`, `hue` = numéro du robot).
+
+## 2.36.0 : Atelier Préparé coupé en trois
+- Forge Préparée (`start`, sous Équipe Agile) : Robots +1 niveau au départ de chaque niveau, par niveau de techno.
+- Broyeur Préparé (`startC`, sous Lames Enchantées) : Broyeur +1.
+- Tuyau Préparé (`startP`, sous Réservoir Étendu) : Minerai +1.
+- 6 saphirs par niveau, max 3 chacune. Vieille sauvegarde : l'ancien Atelier Préparé donne aussi le même niveau de Broyeur Préparé.
+- Le palier 2 du clic automatique (bas de chaque branche au max) compte ces nouvelles cases.

@@ -895,11 +895,13 @@
   const TECH = [
     { id: 'plan',   n: 'Plan de Minage',     cost: 2, max: 5, d: 'Chaque niveau commence avec des pièces, de quoi acheter 1 à 2 améliorations de plus par niveau de techno' },
     { id: 'tank',   n: 'Réservoir Étendu',   cost: 3, max: 3, req: 'plan',   d: '+1 roche en réserve dans le tuyau' },
+    { id: 'startP', n: 'Tuyau Préparé',      cost: 6, max: 3, req: 'tank',   d: 'Chaque niveau commence avec le Minerai un niveau plus haut' },
     { id: 'piston', n: 'Mécanique Huilée',   cost: 4, max: 5, req: 'plan',   d: 'Toutes les machines +5 % de vitesse' },
     { id: 'reach',  n: 'Piston Allongé',     cost: 4, max: 3, req: 'piston', d: 'Le piston pousse plus loin sur son étagère' },
     { id: 'team',   n: 'Équipe Agile',       cost: 3, max: 5, req: 'plan',   d: 'Robots +5 % de vitesse' },
-    { id: 'start',  n: 'Atelier Préparé',    cost: 6, max: 3, req: 'team',   d: 'Chaque niveau commence avec le Broyeur et les Robots un niveau plus haut' },
+    { id: 'start',  n: 'Forge Préparée',     cost: 6, max: 3, req: 'team',   d: 'Chaque niveau commence avec les Robots un niveau plus haut' },   // 18/12 : l'Atelier Préparé coupé en trois
     { id: 'blades', n: 'Lames Enchantées',   cost: 5, max: 3, req: 'plan',   d: '+10 % de chance d\'un morceau en plus au broyage' },
+    { id: 'startC', n: 'Broyeur Préparé',    cost: 6, max: 3, req: 'blades', d: 'Chaque niveau commence avec le Broyeur un niveau plus haut' },
     { id: 'pure',   n: 'Alchimie Pure',      cost: 6, max: 5, req: 'blades', d: '+15 % de valeur sur tous les morceaux' },
     { id: 'visits', n: 'Visiteurs Fidèles',  cost: 3, max: 3, req: 'plan',   d: 'La fée et le champignon passent 10 % plus souvent' },
     { id: 'slime',  n: 'Slime Apprivoisé',   cost: 4, max: 3, req: 'visits', d: 'Le slime gourmand passe 20 % plus souvent' },
@@ -1005,6 +1007,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     for (const k of Object.keys(s.lv)) s.lv[k] = Math.max(1, Math.floor(num(d.lv && d.lv[k], 1)));
     s.lv.piston = Math.min(s.lv.piston, PISTON_MAX);
     for (const t of TECH) { const v = d.tech && d.tech[t.id]; const L = v === true ? 1 : Math.floor(num(v, 0)); if (L > 0) s.tech[t.id] = Math.min(t.max, L); }
+    if (s.tech.start && !(d.tech && 'startC' in d.tech)) s.tech.startC = s.tech.start;   // l'ancien Atelier Préparé montait aussi le Broyeur (18/12)
     s.stock = Math.min(num(d.stock, s.stock), pipeCap(s.lv.ore, s.tech));
     return s;
   }
@@ -1679,7 +1682,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       state.done = false; state.progress = 0; state.earned = 0; state.sapRocks = 0;
       state.money = Math.round(25 * levelMult(state.stage) * techLv(state.tech, 'plan'));   // suit les prix du niveau (17/12 : 25 pièces fixes ne servaient à rien)
       state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, belt3: 1, belt4: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 }; state.stock = 2;
-      const st0 = techLv(state.tech, 'start'); state.lv.crush += st0; state.lv.robot += st0;   // Atelier Préparé
+      state.lv.robot += techLv(state.tech, 'start'); state.lv.crush += techLv(state.tech, 'startC'); state.lv.ore += techLv(state.tech, 'startP');   // ... Préparé(e)
       for (const r of sim.rocks) Composite.remove(world, r.body);
       for (const x of sim.shards) Composite.remove(world, x.body);
       sim.rocks.length = 0; sim.shards.length = 0; sim.robots.length = 0; sim.bites.length = 0;
