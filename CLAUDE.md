@@ -27,7 +27,7 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
 
 ## Publier
 - L'utilisateur autorise le merge direct sur `main` : **publier sans attendre sa validation** (corrections, réglages, nettoyage,
-  mécanismes communs…), **sauf pour une création de niveau** (ou un nouveau circuit) : d'abord lui montrer le schéma et une capture,
+  mécanismes communs…), **sauf pour une création ou une correction de niveau** (ou un nouveau circuit ; correction ajoutée le 18/12/2026) : d'abord lui montrer le schéma (pour une création) et une capture,
   attendre son accord, puis publier (décidé le 16/12/2026).
 - Utiliser **`tools/publier.sh "Titre" [page] [patch|minor|major]`** : il monte la `VERSION` de la page (et les `?v=` de
   ses scripts), lance les tests, fait branche + pull request + fusion, attend le déploiement et vérifie la page en ligne.
