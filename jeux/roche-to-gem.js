@@ -422,13 +422,14 @@
       belts: [{ x0: 16, x1: 250, y: 230, dir: 1, k: 'belt' }, { x0: 16, x1: 200, y: 420, dir: 1, k: 'belt2' }],   // tapis 2 raccourci (17/12) : les grosses roches coinçaient entre son bout et le toboggan
       slopes: [{ x0: 344, y0: 290, x1: 100, y1: 335 }, { x0: 344, y0: 458, x1: 230, y1: 496 }],
       trap: { x0: 150, x1: 230, y: 618, h: 10 },
-      btn: { ore: [0, 0], belt: [150, 268], belt2: [24, 458], trap: [24, 600], crush: [250, 520], robot: [0, 0] }, info: [24, 512]
+      btn: { ore: [0, 0], belt: [18, 266], belt2: [24, 458], trap: [24, 600], crush: [250, 520], robot: [0, 0] }, info: [24, 512]
     },
     cavity: [[16, 140], [344, 140], [344, 290], [100, 335], [140, 358], [344, 320], [344, 458], [230, 496], [230, 640], [344, 640], [344, 690],
-      [110, 690], [110, 640], [150, 640], [150, 452], [200, 452], [200, 432], [16, 432], [16, 262], [220, 262], [250, 242], [16, 242]],
+      [110, 690], [110, 640], [150, 640], [150, 452], [200, 452], [200, 432], [16, 432], [16, 290], [86, 290], [86, 262], [220, 262], [250, 242], [16, 242]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.wallL, 262, 86, 290],                                     // petit bloc contre le mur sous le tapis 1 : son bouton (18/12)
       [g.wallL, 432, 200, 452],                                    // étagère du tapis 2
       [g.wallL, 452, 150, 640],                                    // bloc de gauche, bord gauche du puits des scies
       [-40, g.furnaceTop, g.furnaceX, 780],
