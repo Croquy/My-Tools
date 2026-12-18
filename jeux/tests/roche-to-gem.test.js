@@ -304,8 +304,8 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   g.state.done = true; g.nextLevel();                          // niveau 26 : l'escalier (quatre marches-tapis, trois champignons)
   assert.strictEqual(g.level.id, 'escalier'); assert.strictEqual(R.G.belts.length, 4); assert.strictEqual(g.bumpers.length, 0);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
-  g.state.done = true; g.nextLevel();                          // niveau 27 : le pachinko (deux tapis dos à dos, picots, trappe)
-  assert.strictEqual(g.level.id, 'pachinko'); assert.strictEqual(R.G.belts.length, 2); assert.ok(R.G.trap && !R.G.cross);
+  g.state.done = true; g.nextLevel();                          // niveau 27 : le flipper (sauteurs, deux tapis, trappe)
+  assert.strictEqual(g.level.id, 'flipper'); assert.strictEqual(R.G.belts.length, 2); assert.ok(R.G.trap && !R.G.cross); assert.strictEqual(g.bumpers.length, 6);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 28 : l'escalier qui monte (aiguillage, sauteurs, trappe)
   assert.strictEqual(g.level.id, 'escalier-monte'); assert.ok(R.G.switch && R.G.trap); assert.strictEqual(g.bumpers.length, 3);
