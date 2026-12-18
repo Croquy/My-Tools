@@ -611,3 +611,6 @@ Six couleurs dans l'ordre d'arrivée : rose, violet, bleu clair, puis pêche, me
 ## 2.36.1 : arbre sur un écran, saphirs de fin de niveau
 - Arbre des technologies : textes courts (champ `s` de `TECH`, `d` garde la version longue), lignes resserrées, cadenas seul sur les cases fermées (le clic automatique affiche sa condition) : tout tient dans la fenêtre sur un téléphone.
 - Roche-saphir pas encore broyée quand le niveau se termine : le saphir est donné tout de suite (avant, la roche disparaissait au niveau suivant).
+
+## 2.36.2 : croix de fermeture
+Croix en haut à droite de la fenêtre des technologies (collante si la fenêtre défile), en plus du bouton Retour.
