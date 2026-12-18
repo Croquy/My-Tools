@@ -633,3 +633,6 @@ Porte surtout ouverte (`trap.swap` : fermée `trapOpen`, ouverte `trapShut`), le
 
 ## 2.37.3 : niveau 24
 Porte (swap) fermée de force au bout de 1,5 s d'attente : le flot de roches la gardait ouverte et le trou ne s'ouvrait plus. Ventilateur de gauche remonté à y0 214.
+
+## 2.37.4 : texte d'achat du broyeur
+« +8 % broyage » (le broyeur gagne 8 % par niveau ; le texte disait 5 %).
