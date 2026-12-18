@@ -87,6 +87,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .card.wide{width:300px;max-height:640px;overflow:auto}
 .tech{display:flex;align-items:center;gap:6px;text-align:left;margin-top:3px;padding:2px 7px;min-height:33px;border-radius:11px;background:#fff;border:2px solid #f0e3f5}
 .tech b{display:block;font-size:12px;color:#5a2d52;line-height:1.2}.tech small{display:block;font-size:10.5px;color:#8a6a8a;line-height:1.2}
+.card button.cardX{position:sticky;top:0;float:right;z-index:2;width:30px;height:30px;margin:-4px -4px 0 0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:16px}   /* croix : fermer sans descendre jusqu'à Retour (18/12) */
 #mTech .card{padding-top:12px;padding-bottom:12px}#mTech h2{margin:0 0 2px}#mTech p{margin:0 0 4px;font-size:12px}#mTech #tClose{margin-top:8px}
 .tech div{flex:1}
 .tech button{width:auto!important;margin:0!important;padding:4px 8px!important;font-size:12px;display:flex;align-items:center;gap:3px}
@@ -149,6 +150,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   </div>
   <div class="modal" id="mTech">
     <div class="card wide">
+      <button class="cardX" id="tX" aria-label="Fermer"><i data-ic="x"></i></button>
       <h2>Technologies</h2>
       <p>Gardées d'un niveau à l'autre. Tu as <b id="tGems">0</b> <i class="sap" style="--s:16px;vertical-align:-3px"></i></p>
       <div id="tList"></div>
@@ -1137,6 +1139,7 @@ $('tList').addEventListener('click', e => { const b = e.target.closest('button[d
 $('bTech').addEventListener('click', () => { drawTech(); $('mTech').classList.add('on'); });
 $('dTech').addEventListener('click', () => { $('mDone').classList.remove('on'); drawTech(); $('mTech').classList.add('on'); });
 $('tClose').addEventListener('click', () => { $('mTech').classList.remove('on'); if (S.done) showDone(); });
+$('tX').addEventListener('click', () => $('tClose').click());
 $('dNext').addEventListener('click', () => { $('mDone').classList.remove('on'); game.nextLevel(); save(); });
 
 /* Toucher = lâcher une roche ; garder le doigt = une toutes les 0,25 s. Son synthétisé (pas de fichier), coupable dans les réglages. */
