@@ -607,3 +607,7 @@ Six couleurs dans l'ordre d'arrivée : rose, violet, bleu clair, puis pêche, me
 - Tuyau Préparé (`startP`, sous Réservoir Étendu) : Minerai +1.
 - 6 saphirs par niveau, max 3 chacune. Vieille sauvegarde : l'ancien Atelier Préparé donne aussi le même niveau de Broyeur Préparé.
 - Le palier 2 du clic automatique (bas de chaque branche au max) compte ces nouvelles cases.
+
+## 2.36.1 : arbre sur un écran, saphirs de fin de niveau
+- Arbre des technologies : textes courts (champ `s` de `TECH`, `d` garde la version longue), lignes resserrées, cadenas seul sur les cases fermées (le clic automatique affiche sa condition) : tout tient dans la fenêtre sur un téléphone.
+- Roche-saphir pas encore broyée quand le niveau se termine : le saphir est donné tout de suite (avant, la roche disparaissait au niveau suivant).
