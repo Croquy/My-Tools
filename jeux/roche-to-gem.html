@@ -1099,7 +1099,7 @@ function updateUi() {
   for (const k in buttons) {
     const b = buttons[k], mx = RTG.maxed(k, S.lv[k]);
     setText(b.p, 'p' + k, mx ? 'MAX' : RTG.fmt(RTG.cost(k, S.lv[k], S.stage)));
-    setText(b.lv, 'l' + k, S.lv[k]);
+    setText(b.lv, 'l' + k, S.lv[k] - 1);                            // améliorations achetées : 0 au départ (18/12)
     const st = mx ? 'max' : game.canBuy(k) ? 'ok' : 'no';
     if (last['s' + k] !== st) { last['s' + k] = st; b.el.className = 'upg ' + st; }
     if (st === 'no') { const f = Math.floor(Math.min(1, S.money / RTG.cost(k, S.lv[k], S.stage)) * 50) / 50; if (last['f' + k] !== f) { last['f' + k] = f; b.el.style.setProperty('--f', f); } }
