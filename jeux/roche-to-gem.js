@@ -648,17 +648,17 @@
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 130, floorY: 690, rockK: .82, goalK: .15,
       pipeX: 50, pipeW: 46, spawnY: 148, ringY: 184,
-      crushY: 520, rollerR: 18, sawX: [158, 192], nipX: 175,
+      crushY: 600, rollerR: 18, sawX: [158, 192], nipX: 175,     // scies baissées (18/12) : plus de place pour les roches au-dessus
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       fans: [{ x0: 16, x1: 344, y0: 150, y1: 232, side: 1 },               // en haut, vers la droite : il prend les roches à la sortie du tuyau
         { x0: 84, x1: 344, y0: 360, y1: 444, side: -1, pulse: [4, 1.5] },  // en bas, vers la gauche, coupé par moments
         { x0: 16, x1: 84, y0: 150, y1: 444 }],                             // à gauche, vers le haut
       trap: { vertical: true, x: 140, w: 10, y0: 356, y1: 444 },        // porte juste avant le trou
-      btn: { ore: [0, 0], fan: [24, 456], trap: [24, 496], crush: [226, 456], robot: [0, 0] }, info: [226, 540]
+      btn: { ore: [0, 0], fan: [24, 456], trap: [110, 286], crush: [222, 592], robot: [0, 0] }, info: [226, 466]
     },
-    cavity: [[16, 140], [344, 140], [344, 444], [200, 444], [210, 520], [210, 640], [344, 640], [344, 690], [110, 690], [110, 640], [140, 640],
-      [140, 520], [150, 444], [16, 444]],
+    cavity: [[16, 140], [304, 140], [314, 141], [324, 145], [332, 152], [339, 160], [343, 170], [344, 180], [344, 434], [225, 444], [210, 500], [210, 640], [344, 640], [344, 690], [110, 690], [110, 640], [140, 640],
+      [140, 520], [145, 444], [16, 444]],
     holes: [[[96, 236], [264, 236], [276, 248], [276, 344], [264, 356], [96, 356], [84, 344], [84, 248]]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
@@ -667,7 +667,8 @@
       [-40, g.floorY, 400, 780]
     ],
     polys: () => [[[96, 236], [264, 236], [276, 248], [276, 344], [264, 356], [96, 356], [84, 344], [84, 248]],   // îlot central
-      [[16, 444], [150, 444], [140, 520], [16, 520]], [[344, 444], [200, 444], [210, 520], [344, 520]],   // sol en surplomb au-dessus des scies
+      [[16, 444], [145, 444], [140, 520], [16, 520]], [[344, 434], [225, 444], [210, 500], [210, 520], [344, 520]],   // sol au-dessus des scies ; à droite, en pente douce vers le trou (18/12 : ventilateur coupé, les roches s'arrêtaient), trou élargi (225 au lieu de 200 : ça bouchait)
+      ...[[304, 140], [314, 141], [324, 145], [332, 152], [339, 160], [343, 170], [344, 180]].map((q, i, a) => i ? [[344, 140], a[i - 1], q] : null).filter(Boolean),   // plafond arrondi en haut à droite (les roches se coinçaient dans l'angle)
       [[16, 520], [140, 520], [140, 640], [16, 640]], [[210, 520], [344, 520], [344, 640], [210, 640]]]   // (en morceaux convexes : un polygone creux ne passe pas)
   }, {
     /* Niveau 25 : le ping-pong (tapis, trappe, champignon sauteur). Le tapis du haut porte les roches à droite ; elles tombent sur deux tapis
@@ -676,16 +677,18 @@
     id: 'ping-pong', name: 'Le ping-pong',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 140, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 60, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 90, pipeW: 46, spawnY: 148, ringY: 184,
       crushY: 560, rollerR: 16, sawX: [166, 198], nipX: 182,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
-      belts: [{ x0: 16, x1: 250, y: 290, dir: 1, k: 'belt' }, { x0: 16, x1: 150, y: 442, dir: 1, k: 'belt2' }, { x0: 214, x1: 344, y: 442, dir: -1, k: 'belt2' }],
+      switch: { x: 90, y: 232, len: 44 },                           // 18/12 : une roche sur le tapis du haut, la suivante droit sur le tapis du bas à gauche
+      belts: [{ x0: 74, x1: 250, y: 290, dir: 1, k: 'belt' }, { x0: 16, x1: 150, y: 442, dir: 1, k: 'belt2' }, { x0: 214, x1: 344, y: 442, dir: -1, k: 'belt2' }],
       trap: { x0: 150, x1: 214, y: 452, h: 10 },
-      btn: { ore: [0, 0], belt: [30, 304], belt2: [24, 470], trap: [24, 520], crush: [240, 470], robot: [0, 0] }, info: [226, 540]
+      btn: { ore: [0, 0], belt: [110, 306], belt2: [18, 500], trap: [86, 462], crush: [222, 540], robot: [0, 0] }, info: [24, 560]
     },
     cavity: [[16, 140], [344, 140], [344, 452], [214, 452], [214, 640], [344, 640], [344, 690], [110, 690], [110, 640], [150, 640], [150, 452],
-      [16, 452], [16, 326], [250, 326], [266, 313], [250, 300], [16, 300]],
+      [16, 452]],
+    holes: [[[90, 244], [74, 262], [74, 326], [250, 326], [266, 313], [250, 300], [106, 300], [106, 262]]],   // pilier de l'aiguillage et étage du tapis du haut
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
@@ -693,7 +696,8 @@
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
     ],
-    polys: () => [[[16, 300], [250, 300], [266, 313], [250, 326], [16, 326]]]   // étage du tapis du haut
+    polys: () => [[[74, 300], [250, 300], [266, 313], [250, 326], [74, 326]],   // étage du tapis du haut (il ne touche plus le mur : passage à gauche)
+      [[90, 244], [106, 262], [106, 300], [74, 300], [74, 262]]]       // pilier de l'aiguillage
   }, {
     /* Niveau 26 : l'escalier (rien de nouveau). Quatre marches-tapis descendent en zigzag, chacune dans le sens inverse de la précédente ;
        là où la roche atterrit sur les trois marches du bas, un petit champignon la fait sauter. Pas d'étagère sous les
@@ -705,13 +709,13 @@
       crushY: 572, rollerR: 20, sawX: [110, 150], nipX: 130,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
-      belts: [{ x0: 16, x1: 200, y: 250, dir: 1, k: 'belt' }, { x0: 140, x1: 344, y: 330, dir: -1, k: 'belt2' }, { x0: 16, x1: 220, y: 410, dir: 1, k: 'belt' }, { x0: 130, x1: 344, y: 490, dir: -1, k: 'belt2' }],
-      bumpers: [{ x: 214, y: 332, r: 9, push: -1.6, v: 4 }, { x: 128, y: 412, r: 9, push: 1.6, v: 4 }, { x: 234, y: 492, r: 9, push: -1.6, v: 4 }],   // là où la roche atterrit, pas au bout des marches (ils y faisaient mur)
-      btn: { ore: [0, 0], belt: [22, 580], belt2: [180, 584], crush: [250, 584], robot: [0, 0] }, info: [228, 150]   // marches sans étagère de briques (17/12) : plus d'air
+      belts: [{ x0: 16, x1: 200, y: 250, dir: 1, k: 'belt' }, { x0: 140, x1: 344, y: 330, dir: -1, k: 'belt2' }, { x0: 16, x1: 220, y: 410, dir: 1, k: 'belt3' }, { x0: 130, x1: 344, y: 490, dir: -1, k: 'belt4' }],
+      btn: { ore: [0, 0], belt: [18, 266], belt2: [278, 346], belt3: [18, 426], belt4: [278, 506], crush: [250, 584], robot: [0, 0] }, info: [228, 150]   // un bouton par marche (18/12), sur un petit bloc côté mur ; plus de champignons (ils n'apportaient rien)
     },
-    cavity: [[16, 140], [344, 140], [344, 530], [172, 566], [172, 640], [250, 640], [250, 690], [16, 690], [16, 640], [88, 640], [88, 566], [16, 520]],
+    cavity: [[16, 140], [344, 140], [344, 342], [274, 342], [274, 370], [344, 370], [344, 502], [274, 502], [274, 545], [172, 566], [172, 640], [250, 640], [250, 690], [16, 690], [16, 640], [88, 640], [88, 566], [16, 520], [16, 450], [86, 450], [86, 422], [16, 422], [16, 290], [86, 290], [86, 262], [16, 262]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [16, 262, 86, 290], [274, 342, 344, 370], [16, 422, 86, 450], [274, 502, 344, 530],   // petits blocs sous les marches, côté mur : les boutons
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.furnaceX, g.furnaceTop, 400, 780],
       [-40, g.floorY, 400, 780]
@@ -860,8 +864,8 @@
   /* ---------- Économie (formules pures, testées) ---------- */
   /* Un niveau = une partie complète : tout repart de zéro à chaque niveau, seules les technologies (payées en saphirs) restent.
      Les courbes viennent de la demande : coût ×1,16 par niveau d'amélioration, +5 % de vitesse, +20 % de valeur. */
-  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, slope: 15, fan: 15, cross: 15, trap: 15, mush: 15, lift: 15, portal: 15, crush: 18, robot: 15 };
-  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, lift: 1.16, portal: 1.16, crush: 1.16, robot: 1.14 };
+  const BASE = { ore: 20, piston: 15, belt: 15, belt2: 15, belt3: 15, belt4: 15, slope: 15, fan: 15, cross: 15, trap: 15, mush: 15, lift: 15, portal: 15, crush: 18, robot: 15 };
+  const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, belt3: 1.16, belt4: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, lift: 1.16, portal: 1.16, crush: 1.16, robot: 1.14 };
   const PISTON_MAX = 30;                                           // au-delà, le déplacement n'accélère plus
   /* Chaque niveau a des roches plus précieuses : prix et objectif suivent la valeur moyenne d'une roche du niveau, sinon on achèterait tout en 2 minutes. */
   /* Minerais d'un niveau : le nouveau (55 %) et, au hasard, n'importe lequel des minerais déjà débloqués (18/12/2026 : avant le niveau 11,
@@ -983,7 +987,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   }
 
   function newState() {
-    return { v: 2, money: 0, stage: 1, progress: 0, sapRocks: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
+    return { v: 2, money: 0, stage: 1, progress: 0, sapRocks: 0, lv: { ore: 1, piston: 1, belt: 1, belt2: 1, belt3: 1, belt4: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 }, earned: 0, stock: 2, gems: 0, tech: {}, done: false };
   }
   function sanitize(d) {
     const s = newState();
@@ -1656,7 +1660,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function enterStage() {
       state.done = false; state.progress = 0; state.earned = 0; state.sapRocks = 0;
       state.money = Math.round(25 * levelMult(state.stage) * techLv(state.tech, 'plan'));   // suit les prix du niveau (17/12 : 25 pièces fixes ne servaient à rien)
-      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 }; state.stock = 2;
+      state.lv = { ore: 1, piston: 1, belt: 1, belt2: 1, belt3: 1, belt4: 1, slope: 1, fan: 1, cross: 1, trap: 1, mush: 1, lift: 1, portal: 1, crush: 1, robot: 1 }; state.stock = 2;
       const st0 = techLv(state.tech, 'start'); state.lv.crush += st0; state.lv.robot += st0;   // Atelier Préparé
       for (const r of sim.rocks) Composite.remove(world, r.body);
       for (const x of sim.shards) Composite.remove(world, x.body);

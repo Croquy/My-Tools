@@ -118,6 +118,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <button class="upg" data-k="piston" style="left:270px;top:308px"><span class="nm">Piston</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="belt" style="left:232px;top:312px;display:none"><span class="nm">Tapis</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="belt2" style="left:22px;top:448px;display:none"><span class="nm">Tapis</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
+  <button class="upg" data-k="belt3" style="left:22px;top:448px;display:none"><span class="nm">Tapis</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
+  <button class="upg" data-k="belt4" style="left:22px;top:448px;display:none"><span class="nm">Tapis</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="cross" style="left:22px;top:484px;display:none"><span class="nm">Croix</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="slope" style="left:22px;top:484px;display:none"><span class="nm">Toboggan</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="fan" style="left:92px;top:574px;display:none"><span class="nm">Ventilateur</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
@@ -1073,6 +1075,8 @@ function placeLayout() {
   const two = !!(G.belts && G.belts.length > 1);                                       // deux tapis : un bouton chacun
   buttons.belt.el.querySelector('.nm').textContent = two ? 'Tapis 1' : 'Tapis';
   buttons.belt2.el.querySelector('.nm').textContent = 'Tapis 2';
+  buttons.belt3.el.querySelector('.nm').textContent = 'Tapis 3';
+  buttons.belt4.el.querySelector('.nm').textContent = 'Tapis 4';
   buttons.trap.el.querySelector('.nm').textContent = G.trap && G.trap.vertical ? 'Porte' : 'Trappe';
   for (const k in buttons) buttons[k].el.style.display = (G.btn && G.btn[k]) ? '' : 'none';     // un bouton n'existe que si le niveau a la machine
 }
