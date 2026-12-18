@@ -622,13 +622,13 @@
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 220, y: 342, dir: 1, k: 'belt' }],
-      slopes: [{ x0: 344, y0: 430, x1: 190, y1: 462 }],
+      slopes: [{ x0: 344, y0: 430, x1: 190, y1: 462 }, { x0: 18, y0: 568, x1: 240, y1: 626 }],   // 2e toboggan sur la 3e dent (18/12 : les roches s'y arrêtaient)
       trap: { x0: 16, x1: 190, y: 494, h: 10 },                      // sous le bout du toboggan, du mur gauche à la 2e dent (la croix y faisait bouchon)
       portal: { ax: 106, ay: 282, bx: 290, by: 535, r: 18 },          // A au bout de l'étagère du piston, B sous le toboggan, au-dessus des scies          // A sous le bout de l'étagère, B à gauche au-dessus de la 3e dent
-      btn: { ore: [0, 0], piston: [200, 268], belt: [30, 358], portal: [100, 358], trap: [230, 455], crush: [150, 612], robot: [0, 0] }, info: [24, 516]
+      btn: { ore: [0, 0], piston: [276, 268], belt: [30, 358], portal: [138, 268], trap: [230, 455], crush: [100, 616], robot: [0, 0] }, info: [24, 152]   // placés selon le croquis du 18/12
     },
     cavity: [[16, 140], [344, 140], [344, 262], [120, 262], [140, 300], [344, 300], [344, 430], [190, 462], [170, 478], [190, 492], [344, 492], [344, 600], [328, 626], [328, 640], [344, 640], [344, 690], [110, 690], [110, 640],
-      [242, 640], [242, 628], [16, 590], [16, 388], [220, 388], [240, 370], [220, 352], [16, 352]],
+      [242, 640], [242, 628], [16, 570], [16, 388], [220, 388], [240, 370], [220, 352], [16, 352]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
@@ -638,7 +638,7 @@
     polys: () => [[[120, 262], [344, 262], [344, 300], [140, 300]],   // étagère du piston
       [[16, 352], [220, 352], [240, 370], [220, 388], [16, 388]],               // 1re dent (tapis)
       [[344, 430], [190, 462], [170, 478], [190, 492], [344, 492]],             // 2e dent (toboggan)
-      [[16, 590], [242, 628], [242, 640], [16, 640]],                            // 3e dent, plus plate (place du panneau), jusqu'à la scie
+      [[16, 570], [242, 628], [242, 640], [16, 640]],                            // 3e dent, plus pentue (18/12), jusqu'à la scie ; bouton Broyeur sous son bout gauche
       [[344, 600], [328, 626], [328, 640], [344, 640]]]   // plus de picots (17/12) : ils bloquaient tout
     }, {
     /* Niveau 24 : le manège d'air (plusieurs ventilateurs). Trois courants font tourner les roches autour d'un îlot : vers la droite en haut
