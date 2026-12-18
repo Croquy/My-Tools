@@ -541,3 +541,10 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Filons : à partir du niveau 11, `oreMix(n)` donne 3 minerais (vedette 50 %, deux autres 25 %), en boucle sur `MIXES`. Prix et objectifs
   gardent leur courbe : chaque morceau est payé `valueK(n)` fois sa valeur pour garder la même moyenne. Bannière « Filon : … ».
 - Niveau 20 : croix agrandie de 2 px (r 58), des roches passaient au bout des bras.
+
+## 2.30.0 : 14 nouveaux minerais
+- Planche de l'utilisateur (18/12) découpée en 56 sprites (assets-packs, `croquy-generes/minerais/21-…` à `34-…`) ; `variantes.webp`
+  passe à 24 lignes (`tools/build-roche-to-gem-variantes.py`).
+- Paliers 10 à 23 après le diamant : quartz rose, agate, turquoise, citrine, pierre de venin, pépite, spinelle, labradorite,
+  cristal de glace, géode, obsidienne, pierre de lune, magma, prisme. Un nouveau minerai vedette par niveau du 11 au 24 (puis en boucle),
+  avec deux anciens tirés au hasard, fixes pour le niveau. Bannière « Nouveau minerai : X (avec A et B) ».
