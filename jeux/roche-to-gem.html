@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.36.4';
+const VERSION = '2.37.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -38,6 +38,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 @keyframes tw{50%{filter:drop-shadow(0 0 7px rgba(170,225,255,1)) brightness(1.25)}}
 /* en-tête condensé : rangée 1 = recharger, niveau, réglages ; rangée 2 = avancée ; rangée 3 = pièces, saphirs, technologies */
 .hud .row3{position:absolute;left:8px;top:68px;display:flex;align-items:center;gap:7px}
+.hud .timers{position:absolute;top:102px;display:flex;gap:5px;pointer-events:none}   /* bonus en cours : sablier et secondes restantes (18/12) */
+.hud .timers span{display:none;align-items:center;gap:3px;height:22px;padding:0 7px 0 4px;border-radius:11px;background:linear-gradient(#fff6d6,#ffd66b);border:2px solid #fff;box-shadow:0 2px 0 rgba(122,74,18,.35);color:#7a4a12;font-size:11px;font-weight:900}
+.hud .timers span.on{display:flex}.hud .timers i{font-size:15px;display:flex}.hud .timers b{min-width:22px;text-align:right}
 .hud .gems{min-width:60px;height:28px;padding:0 9px 0 5px;border-radius:14px;background:linear-gradient(#f2f8ff,#cfe3ff);border:3px solid #fff;box-shadow:0 3px 0 rgba(40,80,150,.4);display:flex;align-items:center;justify-content:flex-end;gap:4px;font-weight:900;font-size:14px;color:#27508f}
 .hud button.sq{position:absolute;top:4px;width:32px;height:32px;border-radius:11px;background:linear-gradient(#ffc2cf,#ff8aa3 52%,#ff6f90);border:3px solid #fff;box-shadow:0 3px 0 rgba(90,45,82,.5);display:flex;align-items:center;justify-content:center;color:#fff}
 .hud button.sq.l{left:8px}.hud button.sq.r{right:8px}.hud .row3 button.sq{position:static;width:30px;height:28px;border-radius:10px;background:linear-gradient(#cdbdf5,#9a86d8)}
@@ -115,6 +118,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <div class="gems"><i class="sap" style="--s:20px"></i><span id="gems">0</span></div>
       <button class="sq" id="bTech" aria-label="Technologies"><i data-ic="star"></i></button>
     </div>
+    <div class="timers" id="timers"><span id="tmTurbo"><i data-ic="hourglass"></i>Machines x2 <b></b></span><span id="tmRing"><i data-ic="hourglass"></i>Portique x2 <b></b></span></div>
   </div>
   <button class="upg" data-k="ore" style="left:160px;top:136px"><span class="nm">Minerai</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">20</span></span><span class="bar"></span><span class="lv">1</span></button>
   <button class="upg" data-k="piston" style="left:270px;top:308px"><span class="nm">Piston</span><span class="pr"><i class="sp" style="--c:0;--r:0"></i><span class="p">15</span></span><span class="bar"></span><span class="lv">1</span></button>
@@ -200,7 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.36.4"></script>
+<script src="roche-to-gem.js?v=2.37.0"></script>
 <script>
 (function () {
 'use strict';
@@ -575,6 +579,26 @@ function drawFanBox(t, f) {
   }
   ctx.fillStyle = '#fff3a8'; star(bx + bw / 2, by + bh - 1, 3.2); ctx.lineWidth = 1; ctx.stroke();
   ctx.restore(); }
+}
+/* Vitesses des machines écrites en fond (18/12, essai) : texte pâle, sans bulle, sous les machines et les roches. */
+function drawStats() {
+  const L = S.lv, t = S.tech, f = x => x.toFixed(1).replace('.', ','), m = k => '+' + Math.round((Math.pow(1.05, L[k] - 1) * Math.pow(1.05, RTG.techLv(t, 'piston')) - 1) * 100) + ' %';
+  ctx.save(); ctx.font = '900 12px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(90,45,82,.26)';
+  const w = (x, y, s) => { const h = ctx.measureText(s).width / 2 + 4; ctx.fillText(s, Math.max(G.wallL + h, Math.min(G.wallR - h, x)), y); };   // jamais coupé par un mur
+  w(G.pipeX, G.ceil + 30, f(RTG.pipeReload(L.ore)) + ' s · ' + RTG.shardsPer(L.ore) + ' morceaux');
+  if (G.hasPiston) w((G.xExt + G.xRet) / 2, G.pistonY - 10, m('piston'));
+  for (const b of G.belts || []) w((b.x0 + b.x1) / 2, b.y - 14, m(b.k || 'belt'));
+  for (const q of G.fans || []) w((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, m('fan'));
+  if (G.cross) w(G.cross.x, G.cross.y - G.cross.r - 10, m('cross'));
+  if (G.portal) w(G.portal.ax, G.portal.ay - G.portal.r - 12, m('portal'));
+  if (G.mush) w((G.mush.x0 + G.mush.x1) / 2, G.mush.y - 26, m('mush'));
+  if (G.lift) w((G.lift.x0 + G.lift.x1) / 2, G.lift.yTop - 12, m('lift'));
+  if (G.trap) { const k = G.trap, o = k.pulse ? RTG.pulseOpen(L.trap) : RTG.trapOpen(L.trap), c = k.pulse ? RTG.pulseShut(L.trap, t) : RTG.trapShut(L.trap, t);
+    w(k.vertical ? k.x : (k.x0 + k.x1) / 2, (k.vertical ? k.y0 : k.y) - 12, 'ouverte ' + f(o) + ' s · fermée ' + f(c) + ' s'); }
+  w(G.nipX, G.crushY - G.rollerR - 16, '+' + Math.round((Math.pow(1.08, L.crush - 1) - 1) * 100) + ' %');
+  ctx.fillStyle = 'rgba(255,255,255,.85)';                          // robots : sur la brique sous le couloir, en clair (on ne le voyait pas derrière eux)
+  w((G.furnaceX + G.wallR) / 2, G.floorY + 15, 'robots +' + Math.round((RTG.robotSpeed(L.robot, t) / RTG.robotSpeed(1) - 1) * 100) + ' % · ' + RTG.robotCap(L.robot) + ' morceaux');
+  ctx.restore();
 }
 /* Croix tournante : deux barres violettes aux bouts d'argent, moyeu doré avec une étoile. */
 /* Trappe : deux battants violets qui glissent dans les murs (on ne voit que la partie dans le puits), étoile dorée au bout de chacun. */
@@ -1071,6 +1095,7 @@ function placeLayout() {
   for (const k in buttons) { const pos = G.btn && G.btn[k]; if (pos) { buttons[k].el.style.left = pos[0] + 'px'; buttons[k].el.style.top = pos[1] + 'px'; } }
   const r3 = $('row3'), mid = G.pipeX > 130 && G.pipeX < 230;                // tuyau au milieu : pièces à gauche, saphirs et technologies à droite
   r3.style.left = mid || G.pipeX >= 180 ? '8px' : 'auto'; r3.style.right = mid || G.pipeX < 180 ? '8px' : 'auto';   // sinon tout passe du côté opposé au tuyau
+  const tm = $('timers'); tm.style.left = mid || G.pipeX >= 180 ? '8px' : 'auto'; tm.style.right = !mid && G.pipeX < 180 ? '8px' : 'auto';   // compteurs des bonus : du même côté
   if (r3.firstElementChild) r3.firstElementChild.style.marginRight = mid ? 'auto' : '';
   if (buttons.ore) { buttons.ore.el.style.left = (G.pipeX - 29.5) + 'px'; buttons.ore.el.style.top = (G.ceil - 33) + 'px'; }      // le bouton Minerai est posé sur le tuyau
   if (buttons.robot) {                                                                  // le bouton Robots est centré sur le corps de la forge (hors de la porte)
@@ -1093,6 +1118,10 @@ function updateUi() {
   setText(els.title, 'title', (game.test ? 'TEST ' : game.replay ? 'Rejoué : ' : '') + 'Niveau ' + S.stage);
   const goal = RTG.stageGoal(S.stage);
   setText(els.txt, 'bar', RTG.fmt(S.progress) + '/' + RTG.fmt(goal));
+  for (const [id, v] of [['tmTurbo', game.turbo], ['tmRing', game.ring]]) {          // bonus en cours : secondes restantes
+    const el = $(id), on = v > 0; if (el.classList.contains('on') !== on) el.classList.toggle('on', on);
+    if (on) setText(el.querySelector('b'), id, Math.ceil(v) + ' s');
+  }
   const w = Math.min(100, S.progress / goal * 100).toFixed(1) + '%'; if (last.w !== w) { last.w = w; els.fill.style.width = w; }
   setText(els.money, 'money', RTG.fmt(S.money));
   setText($('gems'), 'gems', String(S.gems));
@@ -1228,7 +1257,7 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawPortal(time); drawFan(time); drawPiston(); drawBelts(time); drawBumpers(); drawCross(); drawSwitch(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
+  drawDust(time, dt); if (window.statsOn) drawStats(); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawPortal(time); drawFan(time); drawPiston(); drawBelts(time); drawBumpers(); drawCross(); drawSwitch(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
   ctx.restore();
   ctx = fxCtx; ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.clearRect(0, 0, W, H);   // visiteurs devant tout
   drawSlime(time); drawVisitor(time); ctx = mainCtx;

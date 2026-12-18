@@ -620,3 +620,7 @@ Toboggan sur la 3e dent, plus pentue (les roches s'y arrêtaient). Boutons repla
 
 ## 2.36.4 : pastille des améliorations
 La pastille dorée des boutons compte les améliorations achetées : 0 au départ (avant, elle montrait le niveau, 1 au départ).
+
+## 2.37.0 : compteurs des bonus
+Pastille dorée (sablier + secondes restantes) sous les pièces pendant un bonus à durée : « Machines x2 » (turbo) et « Portique x2 ». Du côté opposé au tuyau, comme les pièces.
+Essai en cours (non activé, `window.statsOn`) : vitesses des machines écrites en fond, à la place du panneau d'infos (`drawStats`).
