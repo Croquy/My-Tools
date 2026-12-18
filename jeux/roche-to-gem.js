@@ -743,6 +743,36 @@
     ],
     polys: () => [[[16, 500], [140, 548], [140, 640], [16, 640]], [[344, 500], [220, 548], [220, 640], [344, 640]],   // toboggans vers le centre
       [[193, 290], [189, 299], [180, 303], [171, 299], [167, 290], [171, 281], [180, 277], [189, 281]], [[37, 350], [33, 359], [24, 363], [15, 359], [11, 350], [15, 341], [24, 337], [33, 341]], [[349, 350], [345, 359], [336, 363], [327, 359], [323, 350], [327, 341], [336, 337], [345, 341]], [[113, 430], [109, 439], [100, 443], [91, 439], [87, 430], [91, 421], [100, 417], [109, 421]], [[193, 430], [189, 439], [180, 443], [171, 439], [167, 430], [171, 421], [180, 417], [189, 421]], [[273, 430], [269, 439], [260, 443], [251, 439], [247, 430], [251, 421], [260, 417], [269, 421]], [[153, 490], [149, 499], [140, 503], [131, 499], [127, 490], [131, 481], [140, 477], [149, 481]], [[233, 490], [229, 499], [220, 503], [211, 499], [207, 490], [211, 481], [220, 477], [229, 481]]]
+  }, {
+    /* Niveau 29 : l'ascenseur (rien de nouveau). Le tuyau, à droite, lâche sur un toboggan qui mène au puits du monte-charge (à gauche) ;
+       il remonte les roches sur une étagère en pente qui passe au-dessus des scies et les verse dans le puits du champignon (en bas à
+       droite) ; le champignon les renvoie par-dessus le muret, dans les scies. Forge en bas à droite. */
+    id: 'ascenseur', name: 'L\'ascenseur',
+    G: {
+      wallL: 16, wallR: 344, ceil: 140, ledgeX: 150, floorY: 690, rockK: .82, goalK: .15,
+      pipeX: 290, pipeW: 48, spawnY: 148, ringY: 184,
+      crushY: 604, rollerR: 20, sawX: [173, 213], nipX: 193,
+      furnaceX: 250, furnaceTop: 640, entryX: 240,
+      hasPiston: false, compact: true, shaftSide: 1, fdir: 1, homeX: 40, homeStep: 30,
+      slopes: [{ x0: 344, y0: 250, x1: 130, y1: 300 }],
+      lift: { x0: 16, x1: 130, yBot: 596, yTop: 368, dir: 1 },      // en haut, le plateau dépasse le départ de l'étagère (380)
+      mush: { x0: 250, x1: 344, y: 560, tx: 193, ty: 540, apex: 466 },   // saut bas : il passe sous l'étagère (442) et au-dessus du muret (500)
+      btn: { ore: [0, 0], lift: [18, 614], crush: [82, 614], mush: [262, 584], robot: [0, 0] }, info: [24, 160]
+    },
+    cavity: [[16, 140], [344, 140], [344, 250], [130, 300], [130, 316], [344, 290], [344, 572], [250, 572], [250, 500], [236, 500], [236, 640], [250, 640],
+      [250, 690], [16, 690], [16, 640], [150, 640], [150, 404], [250, 442], [250, 430], [130, 380], [130, 612], [16, 612]],
+    rects: g => [
+      [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
+      [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
+      [g.wallL, 612, 150, 640],                                    // fond du puits du monte-charge
+      [130, 397, 150, 640],                                        // paroi entre le monte-charge et les scies
+      [236, 500, 250, 640],                                        // muret entre les scies et le champignon
+      [250, 572, g.wallR, 640],                                    // fond du puits du champignon
+      [g.furnaceX, g.furnaceTop, 400, 780],
+      [-40, g.floorY, 400, 780]
+    ],
+    polys: () => [[[130, 300], [344, 250], [344, 290], [130, 316]],    // bloc du toboggan
+      [[130, 380], [250, 430], [250, 442], [130, 397]]]                // étagère en pente au-dessus des scies
 }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];
   const G = Object.assign({}, LEVELS[0].G);
