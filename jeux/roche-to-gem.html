@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.37.0';
+const VERSION = '2.37.1';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -204,7 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.37.0"></script>
+<script src="roche-to-gem.js?v=2.37.1"></script>
 <script>
 (function () {
 'use strict';
@@ -580,12 +580,17 @@ function drawFanBox(t, f) {
   ctx.fillStyle = '#fff3a8'; star(bx + bw / 2, by + bh - 1, 3.2); ctx.lineWidth = 1; ctx.stroke();
   ctx.restore(); }
 }
-/* Vitesses des machines écrites en fond (18/12, essai) : texte pâle, sans bulle, sous les machines et les roches. */
+/* Vitesses des machines écrites en fond (18/12, essai) : texte pâle, sans bulle, sous les machines et les roches.
+   SHOW_STATS = false remet le panneau d'infos (gardé tant que l'utilisateur teste). */
+const SHOW_STATS = true;
+if (SHOW_STATS) document.getElementById('info').style.display = 'none';
 function drawStats() {
   const L = S.lv, t = S.tech, f = x => x.toFixed(1).replace('.', ','), m = k => '+' + Math.round((Math.pow(1.05, L[k] - 1) * Math.pow(1.05, RTG.techLv(t, 'piston')) - 1) * 100) + ' %';
   ctx.save(); ctx.font = '900 12px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(90,45,82,.26)';
   const w = (x, y, s) => { const h = ctx.measureText(s).width / 2 + 4; ctx.fillText(s, Math.max(G.wallL + h, Math.min(G.wallR - h, x)), y); };   // jamais coupé par un mur
-  w(G.pipeX, G.ceil + 30, f(RTG.pipeReload(L.ore)) + ' s · ' + RTG.shardsPer(L.ore) + ' morceaux');
+  const side = (x, y, s, right) => { ctx.textAlign = right ? 'left' : 'right'; ctx.fillText(s, x, y); ctx.textAlign = 'center'; };   // calé contre une machine
+  { const r = G.pipeX < 180, x = G.pipeX + (r ? 1 : -1) * (G.pipeW / 2 + 8);              // tuyau : à côté de sa sortie, du côté où il y a de la place
+    side(x, G.ceil + 14, f(RTG.pipeReload(L.ore)) + ' s · ' + RTG.shardsPer(L.ore) + ' morceaux', r); }
   if (G.hasPiston) w((G.xExt + G.xRet) / 2, G.pistonY - 10, m('piston'));
   for (const b of G.belts || []) w((b.x0 + b.x1) / 2, b.y - 14, m(b.k || 'belt'));
   for (const q of G.fans || []) w((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, m('fan'));
@@ -597,7 +602,7 @@ function drawStats() {
     w(k.vertical ? k.x : (k.x0 + k.x1) / 2, (k.vertical ? k.y0 : k.y) - 12, 'ouverte ' + f(o) + ' s · fermée ' + f(c) + ' s'); }
   w(G.nipX, G.crushY - G.rollerR - 16, '+' + Math.round((Math.pow(1.08, L.crush - 1) - 1) * 100) + ' %');
   ctx.fillStyle = 'rgba(255,255,255,.85)';                          // robots : sur la brique sous le couloir, en clair (on ne le voyait pas derrière eux)
-  w((G.furnaceX + G.wallR) / 2, G.floorY + 15, 'robots +' + Math.round((RTG.robotSpeed(L.robot, t) / RTG.robotSpeed(1) - 1) * 100) + ' % · ' + RTG.robotCap(L.robot) + ' morceaux');
+  side(G.fdir < 0 ? G.furnaceX + 16 : G.furnaceX - 16, G.floorY + 15, 'robots +' + Math.round((RTG.robotSpeed(L.robot, t) / RTG.robotSpeed(1) - 1) * 100) + ' % · ' + RTG.robotCap(L.robot) + ' morceaux', G.fdir < 0);
   ctx.restore();
 }
 /* Croix tournante : deux barres violettes aux bouts d'argent, moyeu doré avec une étoile. */
@@ -1257,7 +1262,7 @@ function frame(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   if (bg) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore(); }
-  drawDust(time, dt); if (window.statsOn) drawStats(); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawPortal(time); drawFan(time); drawPiston(); drawBelts(time); drawBumpers(); drawCross(); drawSwitch(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
+  drawDust(time, dt); if (SHOW_STATS) drawStats(); drawPipe(time); drawRing(time); drawSlopes(); drawTrap(); drawLift(); drawMush(); drawPortal(time); drawFan(time); drawPiston(); drawBelts(time); drawBumpers(); drawCross(); drawSwitch(); drawRocks(time); drawCrusher(); drawShards(); drawFurnace(time); drawRobots(time); drawFx(dt);
   ctx.restore();
   ctx = fxCtx; ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.clearRect(0, 0, W, H);   // visiteurs devant tout
   drawSlime(time); drawVisitor(time); ctx = mainCtx;
