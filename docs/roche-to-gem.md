@@ -565,3 +565,6 @@ La taille des roches montait avec le palier (14 + 0,9 × palier) : les minerais 
   qui les verse sur le champignon ; saut bas (apex 466) sous l'étagère et par-dessus le muret (500). Simulation : 39/52, aucune coincée ;
   le monte-charge est le goulot au départ.
 - Usage des machines au 18/12 : monte-charge et aiguillage 1 niveau chacun avant ceux-ci, champignon et sauteurs 2, portail 3.
+
+## 2.32.1 : niveau 21, mini-tapis en bas
+Le mini-tapis passe de y 300 à y 560, juste au-dessus du ventilateur : la roche descend toute la colonne avant que le courant la remonte (avant, elle remontait tout de suite). Pas de cloison entre la chute et le courant : elle coinçait les roches au coin. Simulation : 44/52, aucune coincée.
