@@ -534,7 +534,7 @@
       cross: { x: 80, y: 330, r: 58, w: .7, dir: -1 },     // +2 px (18/12) : des roches passaient entre le bout des bras et le mur
       slopes: [{ x0: 16, y0: 440, x1: 146, y1: 500 }, { x0: 210, y0: 330, x1: 276, y1: 348 }],   // à droite (17/12) : toboggan court en haut, tapis à plat en bas
       belts: [{ x0: 214, x1: 344, y: 470, dir: -1, k: 'belt' }],
-      btn: { ore: [0, 0], cross: [24, 396], belt: [222, 490], crush: [282, 490], robot: [0, 0] }, info: [230, 548]
+      btn: { ore: [0, 0], cross: [151, 292], belt: [222, 490], crush: [282, 490], robot: [0, 0] }, info: [230, 548]
     },
     cavity: [[16, 140], [344, 140], [344, 482], [214, 482], [214, 610], [344, 610], [344, 690], [110, 690], [110, 640], [16, 640], [16, 610],
       [146, 610], [146, 500], [16, 440]],
