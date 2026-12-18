@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.35.1';
+const VERSION = '2.35.2';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -197,7 +197,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.35.1"></script>
+<script src="roche-to-gem.js?v=2.35.2"></script>
 <script>
 (function () {
 'use strict';
@@ -808,7 +808,8 @@ function drawShards() {
     if (parts.length < 200 && Math.random() < .012) sparkle(p.x, p.y, shade(TIERS[s.tier].gem, .55), { vx: (Math.random() - .5) * 20, vy: -10 - Math.random() * 20, life: .45, s: 2 + Math.random() * 1.2 });
   }
 }
-const ROBOT_COL = [['#ffc2ad', '#e8836a'], ['#9fe6c8', '#52b892'], ['#a9d2ff', '#5f98e6']];   // pêche, menthe, ciel
+const ROBOT_COL = [['#ffb8d9', '#e66aa6'], ['#d2b8ff', '#9a6ae6'], ['#c2f3ff', '#6cc6e0'],   // rose, violet, bleu clair (18/12)
+  ['#ffc2ad', '#e8836a'], ['#9fe6c8', '#52b892'], ['#a9d2ff', '#5f98e6']];   // pêche, menthe, ciel
 function robotWheel(x, y, ang, rad) {
   const g = ctx.createRadialGradient(x - 1, y - 1, .5, x, y, rad); g.addColorStop(0, '#f3f0fb'); g.addColorStop(1, '#8f88ae');
   ctx.fillStyle = g; disc(x, y, rad); ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = INK; ctx.stroke();
@@ -826,7 +827,7 @@ function drawRobots(t) {
   for (const r of game.robots) {
     const moving = r.st === 'go' || r.st === 'deliver', carrying = r.carry.length > 0;
     r.lift = (r.lift || 0) + ((carrying ? 1 : 0) - (r.lift || 0)) * .16;        // le bras monte quand une gemme est prise
-    const x = r.x, by = G.floorY - 1, c = ROBOT_COL[r.hue], bob = moving ? Math.sin(t * 16 + r.i * 2) * .7 : 0, ink = INK;
+    const x = r.x, by = G.floorY - 1, c = ROBOT_COL[r.hue % ROBOT_COL.length], bob = moving ? Math.sin(t * 16 + r.i * 2) * .7 : 0, ink = INK;
     ctx.fillStyle = 'rgba(90,45,82,.28)'; ctx.beginPath(); ctx.ellipse(x, by + .5, 15, 3, 0, 0, 6.3); ctx.fill();
     // chenilles : boîtier, maillons qui défilent avec le déplacement réel, roues qui tournent
     const tw = 27, th = 9, ty = by - th;
