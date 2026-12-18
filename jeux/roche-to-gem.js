@@ -19,7 +19,7 @@
       crushY: 544, rollerR: 30, sawX: [48, 118], nipX: 83,   // deux scies côte à côte ; nipX : milieu, là où elles se rejoignent
       furnaceX: 232, furnaceTop: 580, entryX: 222,
       hasPiston: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,   // le broyeur est à gauche, la fonderie à droite
-      btn: { ore: [160, 136], piston: [276, 308], crush: [176, 530], robot: [262, 598] }, info: [176, 330]
+      btn: { ore: [160, 136], piston: [276, 308], crush: [176, 530], robot: [262, 598] }, info: [176, 384]
     },
     cavity: [[16, 170], [344, 170], [344, 300], [150, 300], [150, 580], [344, 580], [344, 650], [16, 650]],
     rects: g => [
