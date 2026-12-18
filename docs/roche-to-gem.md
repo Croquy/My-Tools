@@ -568,3 +568,6 @@ La taille des roches montait avec le palier (14 + 0,9 × palier) : les minerais 
 
 ## 2.32.1 : niveau 21, mini-tapis en bas
 Le mini-tapis passe de y 300 à y 560, juste au-dessus du ventilateur : la roche descend toute la colonne avant que le courant la remonte (avant, elle remontait tout de suite). Pas de cloison entre la chute et le courant : elle coinçait les roches au coin. Simulation : 44/52, aucune coincée.
+
+## 2.32.2 : niveau 21 remonté
+Tapis, base du ventilateur et bas du pilier remontés de 30 px : le couloir de la forge est plus haut, les robots ne passent plus sur le mur.
