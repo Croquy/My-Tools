@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.30.1';
+const VERSION = '2.31.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -195,7 +195,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.30.1"></script>
+<script src="roche-to-gem.js?v=2.31.0"></script>
 <script>
 (function () {
 'use strict';
@@ -222,7 +222,7 @@ atlas.onload = function () {
 };
 atlas.src = ATLAS.src;
 /* Quatre variantes par minerai (une au hasard par roche) et la fée du bonus : images faites pour le jeu, tirées de croquy/assets-packs/croquy-generes. */
-const VAR = { src: 'img/roche-to-gem/variantes.webp?v=3', cell: 112 };   // une ligne par minerai (24), quatre variantes
+const VAR = { src: 'img/roche-to-gem/variantes.webp?v=4', cell: 112 };   // une ligne par minerai (30), quatre variantes
 const varImg = new Image(); let varOk = false; const VAR_K = [];
 varImg.onload = () => {
   /* Taille du dessin de chaque variante, mesurée sur l'image : 90 % du rayon qui contient 95 % des pixels visibles tombe sur le bord du
@@ -990,7 +990,7 @@ function onEvent(e) {
   }
   else if (e.k === 'replayDone') { setTimeout(() => { $('rTitle').textContent = 'Niveau ' + e.stage + ' refait !'; $('mReplay').classList.add('on'); }, 700); }
   else if (e.k === 'levelDone') { save(); setTimeout(showDone, 700); for (let i = 0; i < 14; i++) sparkle(30 + Math.random() * 300, 300 + Math.random() * 300, i % 2 ? '#bfe3ff' : '#ffffff'); }
-  else if (e.k === 'level') { showBanner('Niveau ' + e.stage, e.stage >= 11 ? 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n + ' (avec ' + RTG.oreMix(e.stage).slice(1).map(m => TIERS[m[0]].n).join(' et ') + ')' : 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n); save(); }
+  else if (e.k === 'level') { showBanner('Niveau ' + e.stage, 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n); save(); }
   else if (e.k === 'tech') save();
   else if (e.k === 'layout') { buildBg(); placeLayout(); }                                  // nouveau circuit : on refait le décor
   else if (e.k === 'portal') { for (let i = 0; i < 5; i++) { sparkle(e.ax + (Math.random() - .5) * 20, e.ay + (Math.random() - .5) * 30, '#f0c4ff'); sparkle(e.bx + (Math.random() - .5) * 20, e.by + (Math.random() - .5) * 30, '#f0c4ff'); } }

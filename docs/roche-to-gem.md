@@ -551,3 +551,8 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 
 ## 2.30.1 : taille des nouveaux minerais
 La taille des roches montait avec le palier (14 + 0,9 × palier) : les minerais d'après le diamant étaient bien plus gros. Plafonnée au diamant.
+
+## 2.31.0 : un nouveau minerai par niveau, mélange de tous les débloqués
+- 20 minerais après le diamant (paliers 10 à 29) : les 14 de la planche du 18/12 et 6 inutilisés de la première (topaze, émeraude, grenat,
+  aigue-marine, tourmaline, fer noir ; zinc, plomb, nickel et saphir laissés de côté). Un nouveau par niveau jusqu'au 30.
+- Plus de filon à 3 minerais : comme avant le niveau 11, le nouveau tombe 55 % du temps, le reste au hasard parmi tous les débloqués.

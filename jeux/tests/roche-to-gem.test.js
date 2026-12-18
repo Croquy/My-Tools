@@ -26,7 +26,8 @@ test('prix, objectifs et paliers de roche', () => {
   assert.strictEqual(R.oreTier(1), 0);
   assert.strictEqual(R.oreTier(2), 1);
   assert.strictEqual(R.oreTier(10), 9);
-  assert.strictEqual(R.oreMix(12).length, 3);                // filons : 3 minerais par niveau à partir du 11
+  assert.strictEqual(R.oreTier(12), 11);                     // un nouveau minerai par niveau après le diamant
+  assert.strictEqual(R.oreMix(12).length, 12);               // et tous ceux déjà débloqués
   assert.strictEqual(R.shardsPer(1), 3);
   assert.strictEqual(R.shardsPer(1000), 10);
   assert.strictEqual(R.robotCount(1), 1);
