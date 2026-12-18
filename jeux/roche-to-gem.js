@@ -655,7 +655,8 @@
       fans: [{ x0: 16, x1: 344, y0: 150, y1: 232, side: 1 },               // en haut, vers la droite : il prend les roches à la sortie du tuyau
         { x0: 84, x1: 344, y0: 360, y1: 444, side: -1, pulse: [4, 1.5] },  // en bas, vers la gauche, coupé par moments
         { x0: 16, x1: 84, y0: 150, y1: 444 }],                             // à gauche, vers le haut
-      trap: { vertical: true, x: 140, w: 10, y0: 356, y1: 444 },        // porte juste avant le trou
+      trap: { vertical: true, x: 140, w: 10, y0: 356, y1: 444,          // porte juste avant le trou
+        twin: { x0: 145, x1: 225, y: 444, h: 10 } },                    // trappe sur le trou, inverse de la porte (18/12 : tout tombait dans le trou)
       btn: { ore: [0, 0], fan: [24, 456], trap: [110, 286], crush: [222, 592], robot: [0, 0] }, info: [226, 466]
     },
     cavity: [[16, 140], [304, 140], [314, 141], [324, 145], [332, 152], [339, 160], [343, 170], [344, 180], [344, 434], [225, 444], [210, 500], [210, 640], [344, 640], [344, 690], [110, 690], [110, 640], [140, 640],
@@ -1028,7 +1029,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     let statics = [], curLevel = null;
     let crossBody = null, crossAng = 0;
     let swBody = null, swAng = 0;                                       // aiguillage : clapet et son angle
-    let trapL = null, trapR = null, trapT = 0, trapPhase = 0;
+    let trapL = null, trapR = null, twinL = null, twinR = null, trapT = 0, trapPhase = 0;
     let liftB = null, liftT = 0, liftPhase = 0;                         // piston vertical : 0 attente en bas, 1 montée, 2 en haut, 3 descente
     let mushB = null, mushT = 0;                                        // champignon : temps depuis le dernier saut          // trappe : phase 0 fermée, 1 ouverte ; sim.trapK = ouverture (0 à 1)
     function applyLevel(level) {                                      // charge la géométrie d'un niveau : murs, scies ; l'ancienne est retirée
@@ -1054,7 +1055,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         Body.setAngle(swBody, swAng); Body.setPosition(swBody, { x: k.x + Math.cos(swAng) * k.len / 2, y: k.y + Math.sin(swAng) * k.len / 2 });
         statics.push(swBody); sim.swAng = swAng;
       }
-      trapL = trapR = null; sim.trapK = 0; trapT = 0; trapPhase = 0;
+      trapL = trapR = twinL = twinR = null; sim.trapK = 0; trapT = 0; trapPhase = 0;
       if (G.trap) {                                                    // trappe : deux battants statiques qui glissent dans les murs
         const k = G.trap, hw = (k.x1 - k.x0) / 2;
         if (k.vertical) {                                              // porte : deux battants qui rentrent dans le plafond et le sol
@@ -1066,6 +1067,12 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         trapR = Bodies.rectangle(k.x1 - hw / 2, k.y + k.h / 2, hw, k.h, solid);
         }
         statics.push(trapL, trapR);
+        if (k.twin) {                                                  // trappe jumelle (niveau 24, 18/12) : ouverte quand la porte est fermée, et inversement
+          const t = k.twin, tw = (t.x1 - t.x0) / 2;
+          twinL = Bodies.rectangle(t.x0 - tw / 2, t.y + t.h / 2, tw, t.h, solid);   // au départ la porte est fermée : la jumelle est ouverte (rentrée dans les murs)
+          twinR = Bodies.rectangle(t.x1 + tw / 2, t.y + t.h / 2, tw, t.h, solid);
+          statics.push(twinL, twinR);
+        }
       }
       liftB = null; liftT = 0; liftPhase = 0;
       if (G.lift) {                                                    // piston vertical : plateau statique penché vers la sortie, déplacé à la main
@@ -1438,7 +1445,9 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       if (trapL) {
         const k = G.trap, hw = (k.x1 - k.x0) / 2;
         trapT += dt;
-        if (trapPhase === 0 && trapT >= (k.pulse ? pulseShut : trapShut)(state.lv.trap, state.tech)) { trapPhase = 1; trapT = 0; }
+        const inH = (t, r, q) => q.x > t.x0 - r.r && q.x < t.x1 + r.r && q.y > t.y - r.r - 2 && q.y < t.y + t.h + r.r + 2;
+        if (trapPhase === 0 && trapT >= (k.pulse ? pulseShut : trapShut)(state.lv.trap, state.tech)
+          && !(k.twin && sim.rocks.some(r => inH(k.twin, r, r.body.position)))) { trapPhase = 1; trapT = 0; }   // la jumelle va se fermer : pas sur une roche
         else if (trapPhase === 1 && trapT >= (k.pulse ? pulseOpen : trapOpen)(state.lv.trap)) {
           // on ne referme pas sur une roche : on attend que le passage soit libre (sinon les battants la coinceraient)
           const busy = sim.rocks.some(r => { const q = r.body.position; return k.vertical ? q.x > k.x - r.r - 2 && q.x < k.x + k.w + r.r + 2 && q.y > k.y0 - r.r && q.y < k.y1 + r.r
@@ -1454,6 +1463,11 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         const off = sim.trapK * hw;
         Body.setPosition(trapL, { x: k.x0 + hw / 2 - off, y: k.y + k.h / 2 });
         Body.setPosition(trapR, { x: k.x1 - hw / 2 + off, y: k.y + k.h / 2 });
+        }
+        if (twinL) {
+          const t = k.twin, tw = (t.x1 - t.x0) / 2, off = (1 - sim.trapK) * tw;
+          Body.setPosition(twinL, { x: t.x0 + tw / 2 - off, y: t.y + t.h / 2 });
+          Body.setPosition(twinR, { x: t.x1 - tw / 2 + off, y: t.y + t.h / 2 });
         }
       }
       if (liftB) {
