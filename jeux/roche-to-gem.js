@@ -1073,7 +1073,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       return { x: (k.tx - p.x) / Math.max(1, S), y: lo };
     }
     function makeRock(tier, x, y, shiny) {
-      const r = (14 + tier * .9) * 1.1 * (G.rockK || 1);   // un peu plus grosses qu'avant : le dessin est maintenant calé sur la forme, il paraissait trop petit sinon
+      const r = (14 + Math.min(tier, 9) * .9) * 1.1 * (G.rockK || 1);   // un peu plus grosses qu'avant : le dessin est maintenant calé sur la forme, il paraissait trop petit sinon ; plafonnée à la taille du diamant (18/12 : les minerais d'après grossissaient encore)
       const body = Bodies.polygon(x, y, 7, r, {
         friction: .7, frictionStatic: 1, restitution: .15, density: .002, frictionAir: .008,
         collisionFilter: { category: CAT.ROCK, mask: CAT.STATIC | CAT.ROCK | CAT.PISTON }
