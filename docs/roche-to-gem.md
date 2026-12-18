@@ -627,3 +627,6 @@ Essai en cours (non activé, `window.statsOn`) : vitesses des machines écrites 
 
 ## 2.37.1 : vitesses en fond (essai activé)
 `SHOW_STATS = true` : les vitesses sont écrites en fond près de chaque machine (tuyau à côté de sa sortie, robots en clair sur la brique sous le couloir, avec les morceaux portés). Le panneau d'infos est masqué mais son code reste : `SHOW_STATS = false` le remet. En test chez l'utilisateur.
+
+## 2.37.2 : niveau 24
+Porte surtout ouverte (`trap.swap` : fermée `trapOpen`, ouverte `trapShut`), le trou ne s'ouvre que brièvement ; ventilateur de gauche raccourci (y0 236) : il renvoyait les roches dans le tuyau.
