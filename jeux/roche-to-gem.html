@@ -85,13 +85,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .card button.danger{background:linear-gradient(#ffc2cf,#ff7f9a)}.card button.danger.sure{background:linear-gradient(#ff8f8f,#e04a5a)}
 .visitor{position:absolute;left:0;top:0;width:64px;height:64px;padding:0;border:0;background:transparent;display:none;z-index:6;-webkit-tap-highlight-color:transparent}
 .card.wide{width:300px;max-height:640px;overflow:auto}
-.tech{display:flex;align-items:center;gap:8px;text-align:left;margin-top:8px;padding:7px 9px;border-radius:14px;background:#fff;border:2px solid #f0e3f5}
-.tech b{display:block;font-size:13px;color:#5a2d52}.tech small{display:block;font-size:11px;color:#8a6a8a;line-height:1.25}
+.tech{display:flex;align-items:center;gap:6px;text-align:left;margin-top:3px;padding:2px 7px;min-height:33px;border-radius:11px;background:#fff;border:2px solid #f0e3f5}
+.tech b{display:block;font-size:12px;color:#5a2d52;line-height:1.2}.tech small{display:block;font-size:10.5px;color:#8a6a8a;line-height:1.2}
+#mTech .card{padding-top:12px;padding-bottom:12px}#mTech h2{margin:0 0 2px}#mTech p{margin:0 0 4px;font-size:12px}#mTech #tClose{margin-top:8px}
 .tech div{flex:1}
-.tech button{width:auto!important;margin:0!important;padding:6px 9px!important;font-size:13px;display:flex;align-items:center;gap:3px}
+.tech button{width:auto!important;margin:0!important;padding:4px 8px!important;font-size:12px;display:flex;align-items:center;gap:3px}
 .tech button:disabled{filter:grayscale(.7);opacity:.6}
-.tech.sub{margin-left:18px;position:relative}.tech.sub::before{content:'';position:absolute;left:-12px;top:-10px;width:9px;height:28px;border-left:2px solid #e3cfe8;border-bottom:2px solid #e3cfe8;border-bottom-left-radius:8px}
-.tech.sub2{margin-left:36px}.tech.fin{border-color:#ffd66b;background:#fff8dc}.tech.lock{opacity:.6}.tech .why{font-size:11px;color:#8a6a8a;max-width:90px;text-align:right;line-height:1.2}
+.tech.sub{margin-left:14px;position:relative}.tech.sub::before{content:'';position:absolute;left:-10px;top:-8px;width:7px;height:24px;border-left:2px solid #e3cfe8;border-bottom:2px solid #e3cfe8;border-bottom-left-radius:8px}
+.tech.sub2{margin-left:28px}.tech.fin{border-color:#ffd66b;background:#fff8dc}.tech.lock{opacity:.6}.tech .why{font-size:10px;color:#8a6a8a;max-width:84px;text-align:right;line-height:1.15}
 .tech .tl{font-style:normal;font-size:11px;color:#9a86d8;margin-left:3px}.tech.got{background:#e7fbf1;border-color:#a8e6cf}.tech.got span{font-weight:900;color:#1c8f66;font-size:12px}
 .gain{display:flex;align-items:center;justify-content:center;gap:6px;font-size:22px;font-weight:900;color:#27508f;margin:8px 0}.gain .sap{--s:34px}
 .lvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.card .lvgrid button{margin-top:0;padding:9px 0;font-size:13px}.card .lvgrid button.cur{background:linear-gradient(#ffeeb0,#ffc94d);color:#7a4a12}
@@ -149,7 +150,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
   <div class="modal" id="mTech">
     <div class="card wide">
       <h2>Technologies</h2>
-      <p>Permanentes : elles restent à chaque nouveau niveau. Tu as <b id="tGems">0</b> <i class="sap" style="--s:16px;vertical-align:-3px"></i></p>
+      <p>Gardées d'un niveau à l'autre. Tu as <b id="tGems">0</b> <i class="sap" style="--s:16px;vertical-align:-3px"></i></p>
       <div id="tList"></div>
       <button class="main" id="tClose">Retour</button>
     </div>
@@ -1122,11 +1123,12 @@ function drawTech() {
   $('tGems').textContent = S.gems;
   $('tList').innerHTML = RTG.TECH.map(t => {                         // arbre : les cases du dessous sont décalées ; fermées tant que celle du dessus n'a pas 1 niveau
     const L = RTG.techLv(S.tech, t.id), open = RTG.techOpen(S.tech, t.id), cls = 'tech' + (t.req ? ' sub' : '') + (t.req && t.req !== 'plan' ? ' sub2' : '') + (t.all ? ' fin' : '');
-    const head = '<div><b>' + t.n + ' <em class="tl">' + L + '/' + t.max + '</em></b><small>' + t.d + '</small></div>';
+    const head = '<div><b>' + t.n + ' <em class="tl">' + L + '/' + t.max + '</em></b><small>' + (t.s || t.d) + '</small></div>';   // texte court : tout l'arbre tient dans la fenêtre (18/12)
     if (L >= t.max) return '<div class="' + cls + ' got">' + head + '<span>Max</span></div>';
     if (!open) {
-      const why = t.all ? ['Toutes les cases débloquées', 'Bas de chaque branche au max', 'Tout l\'arbre au max'][L] : 'Après ' + RTG.TECH.find(y => y.id === t.req).n;
-      return '<div class="' + cls + ' lock">' + head + '<span class="why">🔒 ' + why + '</span></div>';
+      const why = t.all ? ['toutes les cases débloquées', 'le bas de chaque branche au max', 'tout l\'arbre au max'][L] : 'Après ' + RTG.TECH.find(y => y.id === t.req).n;
+      const h2 = t.all ? '<div><b>' + t.n + ' <em class="tl">' + L + '/' + t.max + '</em></b><small>Il faut : ' + why + '</small></div>' : head;   // le clic : sa condition à la place du texte
+      return '<div class="' + cls + ' lock">' + h2 + '<span class="why" title="' + why + '">🔒</span></div>';   // juste le cadenas : la ligne de l'arbre dit déjà après quoi
     }
     return '<div class="' + cls + (L ? ' some' : '') + '">' + head + '<button data-t="' + t.id + '"' + (game.canBuyTech(t.id) ? '' : ' disabled') + '>' + RTG.techCost(t.id, L + 1) + ' <i class="sap" style="--s:16px"></i></button></div>';
   }).join('');
