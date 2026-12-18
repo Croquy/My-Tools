@@ -792,24 +792,24 @@
       crushY: 604, rollerR: 20, sawX: [173, 213], nipX: 193,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: false, compact: true, shaftSide: 1, fdir: 1, homeX: 40, homeStep: 30,
-      belts: [{ x0: 130, x1: 344, y: 290, dir: -1, k: 'belt' }],
+      belts: [{ x0: 130, x1: 344, y: 230, dir: -1, k: 'belt' }],     // remonté (18/12) : le plateau du monte-charge, en haut, coinçait les roches dessous
       lift: { x0: 16, x1: 130, yBot: 596, yTop: 368, dir: 1 },      // en haut, le plateau dépasse le départ de l'étagère (380)
-      mush: { x0: 250, x1: 344, y: 560, tx: 193, ty: 540, apex: 466 },   // saut bas : il passe sous l'étagère (442) et au-dessus du muret (500)
-      btn: { ore: [0, 0], belt: [270, 304], lift: [18, 614], crush: [82, 614], mush: [262, 584], robot: [0, 0] }, info: [24, 160]
+      mush: { x0: 250, x1: 344, y: 560, tx: 193, ty: 560, apex: 470 },   // saut bas : il passe sous l'étagère (442) et au-dessus du muret (abaissé à 540 le 18/12)
+      btn: { ore: [0, 0], belt: [270, 244], lift: [18, 614], crush: [82, 614], mush: [262, 584], robot: [0, 0] }, info: [226, 296]
     },
-    cavity: [[16, 140], [344, 140], [344, 300], [130, 300], [130, 330], [344, 330], [344, 572], [250, 572], [250, 500], [236, 500], [236, 640], [250, 640],
+    cavity: [[16, 140], [344, 140], [344, 240], [130, 240], [130, 270], [344, 270], [344, 572], [250, 572], [250, 540], [236, 540], [236, 640], [250, 640],
       [250, 690], [16, 690], [16, 640], [150, 640], [150, 404], [250, 442], [250, 430], [130, 380], [130, 612], [16, 612]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.wallL, 612, 150, 640],                                    // fond du puits du monte-charge
       [130, 397, 150, 640],                                        // paroi entre le monte-charge et les scies
-      [236, 500, 250, 640],                                        // muret entre les scies et le champignon
+      [236, 540, 250, 640],                                        // muret entre les scies et le champignon
       [250, 572, g.wallR, 640],                                    // fond du puits du champignon
       [g.furnaceX, g.furnaceTop, 400, 780],
       [-40, g.floorY, 400, 780]
     ],
-    polys: () => [[[130, 300], [344, 300], [344, 330], [130, 330]],    // bloc du tapis du haut (dessus à y 300)
+    polys: () => [[[130, 240], [344, 240], [344, 270], [130, 270]],    // bloc du tapis du haut (dessus à y 240)
       [[130, 380], [250, 430], [250, 442], [130, 397]]]                // étagère en pente au-dessus des scies
 }];
   const levelOf = stage => LEVELS[(stage - 1) % LEVELS.length];

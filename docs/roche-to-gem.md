@@ -581,3 +581,6 @@ Tapis, base du ventilateur et bas du pilier remontés de 30 px : le couloir de l
   côté mur ; scies au plus bas (y 612). Simulation : 45/52.
 - 28 : sauteurs bien plus forts (poussée .6, vitesse 10) : les roches volent. Simulation : 51/52.
 - Règle (18/12) : scies toujours le plus bas possible, la place va au-dessus (voir `roche-to-gem-niveaux.md`).
+
+## 2.33.1 : niveau 29
+Tapis du haut remonté de 60 px (le plateau du monte-charge, en haut, coinçait les roches dessous), muret du champignon abaissé à 540, saut visé plus bas (560), fiche d'infos à droite sous le tapis. Simulation : 46/52.
