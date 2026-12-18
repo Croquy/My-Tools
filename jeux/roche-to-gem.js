@@ -763,7 +763,7 @@
       slopes: [{ x0: 164, y0: 330, x1: 62, y1: 372 }],                // s'arrête à 46 px du mur : la roche tombe le long du mur
       belts: [{ x0: 196, x1: 300, y: 380, dir: 1, k: 'belt' }],     // s'arrête à 44 px du mur : la roche tombe sans se coincer
       trap: { x0: 196, x1: 276, y: 520, h: 10 },
-      bumpers: [{ x: 40, y: 612, r: 9, push: .8, v: 6 }, { x: 95, y: 572, r: 9, push: .8, v: 6 }, { x: 150, y: 532, r: 9, push: .8, v: 6 }],
+      bumpers: [{ x: 40, y: 612, r: 9, push: .6, v: 10 }, { x: 95, y: 572, r: 9, push: .6, v: 10 }, { x: 150, y: 532, r: 9, push: .6, v: 10 }],   // forts (18/12) : ils font voler les roches
       btn: { ore: [0, 0], belt: [206, 396], trap: [282, 538], crush: [282, 600], robot: [0, 0] }, info: [24, 160]
     },
     cavity: [[16, 140], [344, 140], [344, 470], [290, 500], [276, 520], [276, 640], [344, 640], [344, 690], [110, 690], [110, 640], [196, 640], [196, 540],
