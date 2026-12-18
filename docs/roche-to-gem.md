@@ -548,3 +548,6 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Paliers 10 à 23 après le diamant : quartz rose, agate, turquoise, citrine, pierre de venin, pépite, spinelle, labradorite,
   cristal de glace, géode, obsidienne, pierre de lune, magma, prisme. Un nouveau minerai vedette par niveau du 11 au 24 (puis en boucle),
   avec deux anciens tirés au hasard, fixes pour le niveau. Bannière « Nouveau minerai : X (avec A et B) ».
+
+## 2.30.1 : taille des nouveaux minerais
+La taille des roches montait avec le palier (14 + 0,9 × palier) : les minerais d'après le diamant étaient bien plus gros. Plafonnée au diamant.
