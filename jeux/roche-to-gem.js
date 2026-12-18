@@ -768,7 +768,22 @@
     { n: 'Rubis',     v: 24,  gem: '#e8334f' },
     { n: 'Améthyste', v: 41,  gem: '#a45ce0' },
     { n: 'Opale',     v: 70, gem: '#7fe8d6' },
-    { n: 'Diamant',   v: 120, gem: '#d9f7ff' }
+    { n: 'Diamant',   v: 120, gem: '#d9f7ff' },
+    /* Après le diamant (18/12/2026, planche de l'utilisateur) : un nouveau minerai vedette par niveau, du 11 au 24. */
+    { n: 'Quartz rose', v: 150, gem: '#f4a3b5' },
+    { n: 'Agate',       v: 190, gem: '#e8c9a8' },
+    { n: 'Turquoise',   v: 240, gem: '#3fc9b8' },
+    { n: 'Citrine',     v: 300, gem: '#f5a623' },
+    { n: 'Pierre de venin', v: 370, gem: '#7ddc3a' },
+    { n: 'Pépite',      v: 460, gem: '#f2c230' },
+    { n: 'Spinelle',    v: 570, gem: '#b0203f' },
+    { n: 'Labradorite', v: 700, gem: '#3a9ad0' },
+    { n: 'Cristal de glace', v: 860, gem: '#8fd0ff' },
+    { n: 'Géode',       v: 1050, gem: '#8a4fe0' },
+    { n: 'Obsidienne',  v: 1300, gem: '#5a3a8a' },
+    { n: 'Pierre de lune', v: 1600, gem: '#e6e0ff' },
+    { n: 'Magma',       v: 2000, gem: '#ff6a1a' },
+    { n: 'Prisme',      v: 2500, gem: '#c9b8ff' }
   ];
 
   /* ---------- Économie (formules pures, testées) ---------- */
@@ -778,12 +793,15 @@
   const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, lift: 1.16, portal: 1.16, crush: 1.16, robot: 1.14 };
   const PISTON_MAX = 30;                                           // au-delà, le déplacement n'accélère plus
   /* Chaque niveau a des roches plus précieuses : prix et objectif suivent la valeur moyenne d'une roche du niveau, sinon on achèterait tout en 2 minutes. */
-  /* Filons (18/12/2026) : à partir du niveau 11, chaque niveau a son mélange de 3 minerais (le premier, « vedette », tombe une fois sur
-     deux, les deux autres une fois sur quatre), pour varier : avant, du niveau 10 à la fin, c'était toujours 55 % de diamants.
-     Jusqu'au niveau 10 : le nouveau minerai du niveau (55 %) et, au hasard, tous ceux d'avant. */
-  const MIXES = [[6, 8, 0], [7, 4, 1], [9, 5, 2], [8, 3, 6], [9, 7, 0], [6, 4, 2], [7, 5, 9], [8, 1, 3]];
+  /* Filons (18/12/2026) : à partir du niveau 11, chaque niveau a 3 minerais : un nouveau, « vedette » (une roche sur deux), et deux
+     anciens tirés au hasard mais toujours les mêmes pour ce niveau (une sur quatre chacun). Après le dernier, les vedettes reprennent
+     en boucle. Jusqu'au niveau 10 : le nouveau minerai du niveau (55 %) et, au hasard, tous ceux d'avant. */
+  const NEW_ORES = TIERS.length - 10;
   const oreMix = n => {
-    if (n >= 11) { const m = MIXES[(n - 11) % MIXES.length]; return m.map((t, i) => [t, i ? .25 : .5]); }
+    if (n >= 11) {
+      const top = 10 + (n - 11) % NEW_ORES, h = k => { const x = Math.sin(n * 91.7 + k * 12.3) * 43758.5453; return x - Math.floor(x); }, a = Math.floor(h(1) * top); let b = Math.floor(h(2) * top); if (b === a) b = (b + 1) % top;
+      return [[top, .5], [a, .25], [b, .25]];
+    }
     const top = Math.min(9, n - 1); if (top === 0) return [[0, 1]];
     return [[top, .55]].concat(Array.from({ length: top }, (_, i) => [i, .45 / top]));
   };
@@ -1215,7 +1233,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         addIncome(gain); res.gain = gain;
         sim.events.push({ k: 'float', x: 180, y: 300, text: '+$' + fmt(gain), gain });
       } else if (pick === 1) {
-        const up = Math.min(9, top + 1), n = rng() < .5 ? 1 : 2;      // 3 grosses roches : 1 ou 2 d'un palier de plus que le niveau
+        const up = Math.min(TIERS.length - 1, top + 1), n = rng() < .5 ? 1 : 2;      // 3 grosses roches : 1 ou 2 d'un palier de plus que le niveau
         const tiers = [up, n === 2 ? up : top, top]; if (up === top) tiers.fill(top);
         tiers.forEach((tr, i) => sim.queue.push({ t: i * .3, tier: tr }));
         sim.events.push({ k: 'float', x: 180, y: 300, text: '3 grosses roches !', gain: 0 });

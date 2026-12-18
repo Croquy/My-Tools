@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.29.0';
+const VERSION = '2.30.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -195,7 +195,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.29.0"></script>
+<script src="roche-to-gem.js?v=2.30.0"></script>
 <script>
 (function () {
 'use strict';
@@ -222,7 +222,7 @@ atlas.onload = function () {
 };
 atlas.src = ATLAS.src;
 /* Quatre variantes par minerai (une au hasard par roche) et la fée du bonus : images faites pour le jeu, tirées de croquy/assets-packs/croquy-generes. */
-const VAR = { src: 'img/roche-to-gem/variantes.webp?v=2', cell: 112 };
+const VAR = { src: 'img/roche-to-gem/variantes.webp?v=3', cell: 112 };   // une ligne par minerai (24), quatre variantes
 const varImg = new Image(); let varOk = false; const VAR_K = [];
 varImg.onload = () => {
   /* Taille du dessin de chaque variante, mesurée sur l'image : 90 % du rayon qui contient 95 % des pixels visibles tombe sur le bord du
@@ -230,7 +230,7 @@ varImg.onload = () => {
   try {
     const k = VAR.cell, c = document.createElement('canvas'); c.width = varImg.width; c.height = varImg.height;
     const x = c.getContext('2d'); x.drawImage(varImg, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
-    for (let t = 0; t < 10; t++) for (let v = 0; v < 4; v++) {
+    for (let t = 0; t < varImg.height / k; t++) for (let v = 0; v < 4; v++) {
       const h = new Uint32Array(80); let n = 0;
       for (let yy = 0; yy < k; yy++) for (let xx = 0; xx < k; xx++) {
         if (d[((t * k + yy) * c.width + v * k + xx) * 4 + 3] > 40) { h[Math.min(79, Math.floor(Math.hypot(xx + .5 - k / 2, yy + .5 - k / 2)))]++; n++; }
@@ -419,9 +419,9 @@ function shardBit(x, y, z, ang, tier, rv, sd) {
 const ROCK_K = [1.12, .98, .92, .9, .89, 1, .99, .95, .88, .85];
 function rockSprite(tier, x, y, diam, ang, v) {                          // diam : diamètre du corps physique (ou de la place prévue)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-  let size = diam * ROCK_K[tier];
+  let size = diam * (ROCK_K[tier] || 1);
   if (varOk) { v = v || 0; size = diam * (VAR_K[tier * 4 + v] || 1); ctx.drawImage(varImg, v * VAR.cell, tier * VAR.cell, VAR.cell, VAR.cell, -size / 2, -size / 2, size, size); }
-  else if (atlasOk) ctx.drawImage(atlas, (tier % 5) * ATLAS.cell, Math.floor(tier / 5) * ATLAS.cell, ATLAS.cell, ATLAS.cell, -size / 2, -size / 2, size, size);
+  else if (atlasOk && tier < 10) ctx.drawImage(atlas, (tier % 5) * ATLAS.cell, Math.floor(tier / 5) * ATLAS.cell, ATLAS.cell, ATLAS.cell, -size / 2, -size / 2, size, size);
   else { ctx.fillStyle = TIERS[tier].gem; ctx.beginPath(); ctx.arc(0, 0, size * .4, 0, 6.3); ctx.fill(); }
   ctx.restore();
 }
@@ -990,7 +990,7 @@ function onEvent(e) {
   }
   else if (e.k === 'replayDone') { setTimeout(() => { $('rTitle').textContent = 'Niveau ' + e.stage + ' refait !'; $('mReplay').classList.add('on'); }, 700); }
   else if (e.k === 'levelDone') { save(); setTimeout(showDone, 700); for (let i = 0; i < 14; i++) sparkle(30 + Math.random() * 300, 300 + Math.random() * 300, i % 2 ? '#bfe3ff' : '#ffffff'); }
-  else if (e.k === 'level') { showBanner('Niveau ' + e.stage, e.stage >= 11 ? 'Filon : ' + RTG.oreMix(e.stage).map(m => TIERS[m[0]].n).join(', ') : 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n); save(); }
+  else if (e.k === 'level') { showBanner('Niveau ' + e.stage, e.stage >= 11 ? 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n + ' (avec ' + RTG.oreMix(e.stage).slice(1).map(m => TIERS[m[0]].n).join(' et ') + ')' : 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n); save(); }
   else if (e.k === 'tech') save();
   else if (e.k === 'layout') { buildBg(); placeLayout(); }                                  // nouveau circuit : on refait le décor
   else if (e.k === 'portal') { for (let i = 0; i < 5; i++) { sparkle(e.ax + (Math.random() - .5) * 20, e.ay + (Math.random() - .5) * 30, '#f0c4ff'); sparkle(e.bx + (Math.random() - .5) * 20, e.by + (Math.random() - .5) * 30, '#f0c4ff'); } }
@@ -1093,7 +1093,7 @@ function updateUi() {
     if (st === 'no') { const f = Math.floor(Math.min(1, S.money / RTG.cost(k, S.lv[k], S.stage)) * 50) / 50; if (last['f' + k] !== f) { last['f' + k] = f; b.el.style.setProperty('--f', f); } }
   }
   const top = RTG.oreTier(S.stage);
-  const nextTier = top < 9 ? 'Ensuite : ' + TIERS[top + 1].n : 'Dernier minerai atteint';
+  const nextTier = top < TIERS.length - 1 ? 'Ensuite : ' + TIERS[top + 1].n : 'Dernier minerai atteint';
   const per = RTG.pipeReload(S.lv.ore).toFixed(1).replace('.', ',') + ' s';
   const robotPct = Math.round((RTG.robotSpeed(S.lv.robot, S.tech) / RTG.robotSpeed(1) - 1) * 100);   // vitesse des robots : on ne la voit nulle part ailleurs
   const html = '<div class="row"><span>Roche</span><b>' + TIERS[top].n + '</b></div>'     // panneau (17/12) : ce que changent Minerai et Robots
