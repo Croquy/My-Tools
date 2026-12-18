@@ -654,7 +654,7 @@
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       fans: [{ x0: 16, x1: 344, y0: 150, y1: 232, side: 1 },               // en haut, vers la droite : il prend les roches à la sortie du tuyau
         { x0: 84, x1: 344, y0: 360, y1: 444, side: -1, pulse: [4, 1.5] },  // en bas, vers la gauche, coupé par moments
-        { x0: 16, x1: 84, y0: 236, y1: 444 }],                             // à gauche, vers le haut ; s'arrête sous le courant du haut (18/12 : il renvoyait les roches dans le tuyau)
+        { x0: 16, x1: 84, y0: 214, y1: 444 }],                             // à gauche, vers le haut ; s'arrête juste sous la sortie du tuyau (18/12 : il renvoyait les roches dedans ; remonté d'une demi-brique)
       trap: { vertical: true, x: 140, w: 10, y0: 356, y1: 444, swap: true,   // porte juste avant le trou ; swap (18/12) : ouverte longtemps, le trou s'ouvre peu
         twin: { x0: 145, x1: 225, y: 444, h: 10 } },                    // trappe sur le trou, inverse de la porte (18/12 : tout tombait dans le trou)
       btn: { ore: [0, 0], fan: [24, 456], trap: [110, 286], crush: [222, 592], robot: [0, 0] }, info: [226, 466]
@@ -1461,7 +1461,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
           // on ne referme pas sur une roche : on attend que le passage soit libre (sinon les battants la coinceraient)
           const busy = sim.rocks.some(r => { const q = r.body.position; return k.vertical ? q.x > k.x - r.r - 2 && q.x < k.x + k.w + r.r + 2 && q.y > k.y0 - r.r && q.y < k.y1 + r.r
             : q.x > k.x0 - r.r && q.x < k.x1 + r.r && q.y > k.y - r.r - 2 && q.y < k.y + k.h + r.r + 2; });
-          if (!busy) { trapPhase = 0; trapT = 0; }
+          if (!busy || (k.swap && trapT >= tOpen + 1.5)) { trapPhase = 0; trapT = 0; }   // swap : au bout de 1,5 s on ferme quand même (18/12 : le flot de roches la bloquait ouverte)
         }
         sim.trapK = Math.max(0, Math.min(1, sim.trapK + (trapPhase ? 1 : -1) * dt / (k.pulse ? TRAP_MOVE / 2 : TRAP_MOVE)));
         if (k.vertical) {
