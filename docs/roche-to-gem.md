@@ -593,3 +593,7 @@ Niveaux 1, 2, 3, 4, 8, 18, 19, 21 et 25 : scies au plus bas, juste au-dessus du 
 - Niveau 1 : fiche d'infos descendue (elle cachait le bouton Piston).
 - Niveau 16 : bouton Tapis 1 sur un petit bloc contre le mur de gauche.
 - Niveau 20 : bouton Croix sur le pilier du milieu.
+
+## 2.35.1 : trappes des niveaux 24 et 25
+- Niveau 24 : trappe jumelle sur le trou des scies (`trap.twin`), toujours dans l'état inverse de la porte : porte ouverte, trou fermé ; porte fermée, trou ouvert. Elle ne se referme pas sur une roche.
+- Niveau 25 : trappe élargie de 64 à 92 px (les roches s'y coinçaient), puits et scies élargis d'autant (rollerR 22), boutons Trappe et Broyeur décalés.
