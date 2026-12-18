@@ -680,21 +680,21 @@
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 140, floorY: 690, rockK: .82, goalK: .15,
       pipeX: 90, pipeW: 46, spawnY: 148, ringY: 184,
-      crushY: 612, rollerR: 16, sawX: [166, 198], nipX: 182,
+      crushY: 612, rollerR: 22, sawX: [159, 205], nipX: 182,     // trou élargi (18/12) : scies plus grosses
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       switch: { x: 90, y: 232, len: 44 },                           // 18/12 : une roche sur le tapis du haut, la suivante droit sur le tapis du bas à gauche
-      belts: [{ x0: 74, x1: 250, y: 290, dir: 1, k: 'belt' }, { x0: 16, x1: 150, y: 442, dir: 1, k: 'belt2' }, { x0: 214, x1: 344, y: 442, dir: -1, k: 'belt2' }],
-      trap: { x0: 150, x1: 214, y: 452, h: 10 },
-      btn: { ore: [0, 0], belt: [110, 306], belt2: [18, 500], trap: [86, 462], crush: [222, 596], robot: [0, 0] }, info: [24, 560]
+      belts: [{ x0: 74, x1: 250, y: 290, dir: 1, k: 'belt' }, { x0: 16, x1: 136, y: 442, dir: 1, k: 'belt2' }, { x0: 228, x1: 344, y: 442, dir: -1, k: 'belt2' }],
+      trap: { x0: 136, x1: 228, y: 452, h: 10 },                    // élargie (18/12) : les roches s'y coinçaient
+      btn: { ore: [0, 0], belt: [110, 306], belt2: [18, 500], trap: [74, 462], crush: [232, 596], robot: [0, 0] }, info: [24, 560]
     },
-    cavity: [[16, 140], [344, 140], [344, 452], [214, 452], [214, 640], [344, 640], [344, 690], [110, 690], [110, 640], [150, 640], [150, 452],
+    cavity: [[16, 140], [344, 140], [344, 452], [228, 452], [228, 640], [344, 640], [344, 690], [110, 690], [110, 640], [136, 640], [136, 452],
       [16, 452]],
     holes: [[[90, 244], [74, 262], [74, 326], [250, 326], [266, 313], [250, 300], [106, 300], [106, 262]]],   // pilier de l'aiguillage et étage du tapis du haut
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
-      [g.wallL, 454, 150, 640], [214, 454, g.wallR, 640],                // blocs des deux tapis (dessus à y 442) et puits des scies
+      [g.wallL, 454, 136, 640], [228, 454, g.wallR, 640],                // blocs des deux tapis (dessus à y 442) et puits des scies
       [-40, g.furnaceTop, g.furnaceX, 780],
       [-40, g.floorY, 400, 780]
     ],
