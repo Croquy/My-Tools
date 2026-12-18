@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.37.3';
+const VERSION = '2.37.4';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -204,7 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.37.3"></script>
+<script src="roche-to-gem.js?v=2.37.4"></script>
 <script>
 (function () {
 'use strict';
@@ -1089,7 +1089,7 @@ function buyText(k) {
   const L = S.lv[k];
   if (k === 'robot') return RTG.robotCount(L) > RTG.robotCount(L - 1) ? '+1 robot !' : RTG.robotCap(L) > RTG.robotCap(L - 1) ? '+1 morceau porté' : '+5 % vitesse';
   if (k === 'ore') return RTG.shardsPer(L) > RTG.shardsPer(L - 1) ? '+1 morceau / roche' : RTG.pipeCap(L) > RTG.pipeCap(L - 1) ? '+1 roche en réserve' : 'Recharge −20 %';
-  if (k === 'crush') return '+5 % broyage';
+  if (k === 'crush') return '+8 % broyage';                        // crushDps : ×1,08 par niveau (le texte disait 5 %, 18/12)
   if (k === 'trap') return 'Ouverte plus souvent';
   if (k === 'mush') return 'Saute plus souvent';
   if (k === 'portal') return 'Ouvert plus longtemps';
