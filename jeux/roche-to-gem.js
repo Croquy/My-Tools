@@ -1132,7 +1132,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       const n = robotCount(state.lv.robot);
       while (sim.robots.length < n) {
         const i = sim.robots.length;
-        sim.robots.push({ i, x: G.homeX + G.homeStep * i, st: 'idle', target: null, carry: [], t: 0, face: G.fdir, hue: i % 3 });
+        sim.robots.push({ i, x: G.homeX + G.homeStep * i, st: 'idle', target: null, carry: [], t: 0, face: G.fdir, hue: i });
       }
     }
     refreshRobots();

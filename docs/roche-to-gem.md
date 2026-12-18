@@ -597,3 +597,6 @@ Niveaux 1, 2, 3, 4, 8, 18, 19, 21 et 25 : scies au plus bas, juste au-dessus du 
 ## 2.35.1 : trappes des niveaux 24 et 25
 - Niveau 24 : trappe jumelle sur le trou des scies (`trap.twin`), toujours dans l'état inverse de la porte : porte ouverte, trou fermé ; porte fermée, trou ouvert. Elle ne se referme pas sur une roche.
 - Niveau 25 : trappe élargie de 64 à 92 px (les roches s'y coinçaient), puits et scies élargis d'autant (rollerR 22), boutons Trappe et Broyeur décalés.
+
+## 2.35.2 : couleurs des robots
+Six couleurs dans l'ordre d'arrivée : rose, violet, bleu clair, puis pêche, menthe, ciel (`ROBOT_COL`, `hue` = numéro du robot).
