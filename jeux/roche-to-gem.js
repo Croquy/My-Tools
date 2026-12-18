@@ -560,18 +560,18 @@
       crushY: 470, rollerR: 20, sawX: [282, 322], nipX: 302,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
-      belts: [{ x0: 16, x1: 72, y: 300, dir: 1, k: 'belt' }],          // mini-tapis sous le tuyau, hors du courant
-      fan: { x0: 70, x1: 130, y0: 150, y1: 600 },
+      belts: [{ x0: 16, x1: 72, y: 560, dir: 1, k: 'belt' }],          // mini-tapis tout en bas (18/12) : la roche descend toute la colonne avant que le courant la reprenne
+      fan: { x0: 72, x1: 130, y0: 150, y1: 600 },
       cross: { x: 170, y: 215, r: 58, w: .7, dir: 1 },
-      btn: { ore: [0, 0], belt: [12, 330], fan: [72, 606], cross: [150, 104], crush: [166, 452], robot: [0, 0] }, info: [140, 360]
+      btn: { ore: [0, 0], belt: [10, 606], fan: [78, 606], cross: [150, 104], crush: [166, 452], robot: [0, 0] }, info: [140, 360]
     },
     cavity: [[16, 140], [274, 140], [292, 142], [309, 149], [323, 161], [335, 175], [342, 192], [344, 210], [344, 690], [110, 690], [110, 640],
-      [260, 640], [260, 340], [130, 300], [130, 600], [70, 600], [70, 312], [16, 312]],
+      [260, 640], [260, 340], [130, 300], [130, 600], [70, 600], [70, 572], [16, 572]],
     rects: g => [
       [-40, 100, g.wallL, 780], [g.wallR, 100, 400, 780],
       [-40, 100, g.pipeX - g.pipeW / 2, g.ceil], [g.pipeX + g.pipeW / 2, 100, 400, g.ceil],
       [g.wallL, 600, 130, 640],                                    // fond de la colonne du ventilateur
-      [g.wallL, 312, 70, 600],                                     // bloc sous le mini-tapis : la colonne d'air est étroite
+      [g.wallL, 572, 70, 600],                                     // bloc sous le mini-tapis
       [-40, g.furnaceTop, g.furnaceX, 780],                        // forge
       [-40, g.floorY, 400, 780]
     ],
