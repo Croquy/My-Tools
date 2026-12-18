@@ -530,7 +530,7 @@
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       switch: { x: 180, y: 250, len: 44 },                          // clapet : pivot sur la pointe du pilier
-      cross: { x: 80, y: 330, r: 56, w: .7, dir: -1 },
+      cross: { x: 80, y: 330, r: 58, w: .7, dir: -1 },     // +2 px (18/12) : des roches passaient entre le bout des bras et le mur
       slopes: [{ x0: 16, y0: 440, x1: 146, y1: 500 }, { x0: 210, y0: 330, x1: 276, y1: 348 }],   // à droite (17/12) : toboggan court en haut, tapis à plat en bas
       belts: [{ x0: 214, x1: 344, y: 470, dir: -1, k: 'belt' }],
       btn: { ore: [0, 0], cross: [24, 396], belt: [222, 490], crush: [282, 490], robot: [0, 0] }, info: [230, 548]
@@ -778,7 +778,20 @@
   const GROW = { ore: 1.16, piston: 1.16, belt: 1.16, belt2: 1.16, slope: 1.16, fan: 1.16, cross: 1.16, trap: 1.16, mush: 1.16, lift: 1.16, portal: 1.16, crush: 1.16, robot: 1.14 };
   const PISTON_MAX = 30;                                           // au-delà, le déplacement n'accélère plus
   /* Chaque niveau a des roches plus précieuses : prix et objectif suivent la valeur moyenne d'une roche du niveau, sinon on achèterait tout en 2 minutes. */
-  const levelMult = n => { const top = Math.min(9, n - 1); if (top === 0) return 1; let sum = 0; for (let i = 0; i < top; i++) sum += TIERS[i].v; return .55 * TIERS[top].v + .45 * sum / top; };
+  /* Filons (18/12/2026) : à partir du niveau 11, chaque niveau a son mélange de 3 minerais (le premier, « vedette », tombe une fois sur
+     deux, les deux autres une fois sur quatre), pour varier : avant, du niveau 10 à la fin, c'était toujours 55 % de diamants.
+     Jusqu'au niveau 10 : le nouveau minerai du niveau (55 %) et, au hasard, tous ceux d'avant. */
+  const MIXES = [[6, 8, 0], [7, 4, 1], [9, 5, 2], [8, 3, 6], [9, 7, 0], [6, 4, 2], [7, 5, 9], [8, 1, 3]];
+  const oreMix = n => {
+    if (n >= 11) { const m = MIXES[(n - 11) % MIXES.length]; return m.map((t, i) => [t, i ? .25 : .5]); }
+    const top = Math.min(9, n - 1); if (top === 0) return [[0, 1]];
+    return [[top, .55]].concat(Array.from({ length: top }, (_, i) => [i, .45 / top]));
+  };
+  const mixValue = n => oreMix(n).reduce((a, [t, w]) => a + w * TIERS[t].v, 0);   // valeur moyenne d'un morceau du niveau
+  /* Prix et objectifs gardent leur courbe (celle du diamant après le niveau 10) ; dans un filon, chaque morceau est payé valueK fois
+     sa valeur de base pour que la moyenne reste la même : sinon l'objectif ferait le yo-yo (22 k au 16 après 238 k au 15). */
+  const levelMult = n => mixValue(Math.min(n, 10));
+  const valueK = n => n >= 11 ? levelMult(n) / mixValue(n) : 1;
   const cost = (kind, lvl, stage) => Math.floor(BASE[kind] * levelMult(stage || 1) * Math.pow(GROW[kind], lvl - 1));
   const maxed = (kind, lvl) => kind === 'piston' && lvl >= PISTON_MAX;
   /* Technologies permanentes : achetées avec des saphirs, conservées d'un niveau à l'autre. */
@@ -832,7 +845,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const DROP_GAP = .25;
   const pipeCap = (L, t) => 5 + Math.floor((L - 1) / 3) + techLv(t, 'tank');   // niveaux 4, 7, 10…
   const pipeReload = L => Math.max(.5, 5 * Math.pow(.8, Math.floor((L + 1) / 3)));   // secondes pour une roche prête : 5 s au départ, −20 % aux niveaux 2, 5, 8…
-  const oreTier = stage => Math.min(9, stage - 1);                   // minerai le plus précieux du niveau (les précédents tombent aussi)
+  const oreTier = stage => oreMix(stage)[0][0];                     // minerai vedette du niveau (le nouveau jusqu'au 10, puis celui du filon)
   const oreMult = L => 1;                                           // le Minerai n'augmente plus la valeur (17/12/2026)
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
   const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
@@ -859,8 +872,11 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const mushCharge = (L, t) => SLOW * Math.max(.35, 2 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;                                         // secondes pour que les battants s'ouvrent ou se ferment
   const slopeSpeed = (L, t) => SLOPE_BASE *   // pas ralenti par SLOW : à moitié, il glissait moins vite que la gravité seule et l'amélioration ne servait plus à rien
      Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
-  const crushDps = C => 1.5 * Math.pow(1.05, C - 1) / SLOW * TURBO;       // ×1,5 (demande du 16/12 : le broyage était trop lent)
-  const rockHp = t => 4 + .25 * t;                                // dureté : diamant 6,25 au lieu de 11,2 (16/12 : le broyeur peinait de plus en plus avec les niveaux)
+  /* Broyeur (18/12/2026) : il suit le tuyau. Niveau 1 : une roche en 4 s (le tuyau en donne une toutes les 5 s), +8 % par niveau
+     (le tuyau gagne ~7,7 % par niveau). Avant, il cassait deux fois moins vite que le tuyau ne lâchait : tout s'entassait devant les
+     scies et seules ses améliorations servaient, jamais celles des tapis ou de la croix. */
+  const crushDps = C => 2 * Math.pow(1.08, C - 1) / SLOW * TURBO;
+  const rockHp = t => 4;                                          // même dureté pour tous les minerais (18/12 : le diamant bloquait le broyeur)
   const shardsPer = O => Math.min(10, 3 + Math.floor(O / 3));         // +1 morceau par roche aux niveaux 3, 6, 9… de Minerai (10 au plus)
   /* Amélioration Robots (17/12/2026) : +1 robot aux niveaux 5, 10, 15… (6 au plus). Les autres niveaux alternent +1 morceau porté
      (10 au plus) et +5 % de vitesse ; une fois les plafonds atteints, chaque niveau donne +5 % de vitesse. */
@@ -873,7 +889,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const GOAL1 = 2000;                                                 // objectif du niveau 1 (500, doublé deux fois le 16/12 : les niveaux finissaient trop vite)
   /* goalK (dans G) : réglage d'un niveau trop rapide ou trop lent pour le robot d'équilibrage (le niveau 8 se finissait en 8 minutes). */
   const stageGoal = n => Math.round(GOAL1 * levelMult(Math.min(n, 12)) * (n > 12 ? Math.pow(1.5, n - 12) : 1) * (levelOf(n).G.goalK || 1) / 10) * 10;
-  const shardValue = (tier, lv, t) => Math.max(.5, Math.round(TIERS[tier].v * oreMult(lv.ore) * (1 + .15 * techLv(t, 'pure')) * 10) / 10);
+  const shardValue = (tier, lv, t, stage) => Math.max(.5, Math.round(TIERS[tier].v * valueK(stage || 1) * oreMult(lv.ore) * (1 + .15 * techLv(t, 'pure')) * 10) / 10);
 
   function fmt(n) {
     n = Math.floor(n);
@@ -1052,7 +1068,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       sim.spawned++;
       return rk;
     }
-    function pickTier() { const top = oreTier(state.stage); return (top === 0 || rng() < .55) ? top : Math.floor(rng() * top); }
+    function pickTier() { let x = rng(); for (const [t, w] of oreMix(state.stage)) { if ((x -= w) < 0) return t; } return oreTier(state.stage); }
     function trySpawn() {
       if (sim.rocks.length >= ROCK_CAP) return false;
       const rk = makeRock(pickTier(), G.pipeX + (rng() - .5) * 14, G.spawnY, rng() < SHINY_P);
@@ -1093,7 +1109,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     function crush(rock) {
       const p = rock.body.position;
       const n = shardsPer(state.lv.ore) + (rng() < .1 * techLv(state.tech, 'blades') ? 1 : 0);
-      const val = shardValue(rock.tier, state.lv, state.tech) * (rock.shiny ? SHINY_MULT : 1);
+      const val = shardValue(rock.tier, state.lv, state.tech, state.stage) * (rock.shiny ? SHINY_MULT : 1);
       for (let k = 0; k < n; k++) {
         const s = addShard(G.nipX + (rng() - .5) * 14, G.crushY + G.rollerR + 5 + rng() * 4, rock.tier, val, 1, rock.v);
         Body.setVelocity(s.body, { x: (rng() - .5) * 2.4, y: .5 + rng() * 1.2 });
@@ -1195,7 +1211,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       const kind = sim.visit.kind; sim.visit = null; sim.nextVisit = (VISIT_GAP[0] + rng() * (VISIT_GAP[1] - VISIT_GAP[0])) / (1 + .1 * techLv(state.tech, 'visits'));
       const pick = Math.floor(rng() * 4), top = oreTier(state.stage), res = { kind, bonus: ['coins', 'rocks', 'ring', 'turbo'][pick] };
       if (pick === 0) {
-        const gain = Math.round(COIN_GEMS * shardValue(top, state.lv, state.tech) * 10) / 10;
+        const gain = Math.round(COIN_GEMS * shardValue(top, state.lv, state.tech, state.stage) * 10) / 10;
         addIncome(gain); res.gain = gain;
         sim.events.push({ k: 'float', x: 180, y: 300, text: '+$' + fmt(gain), gain });
       } else if (pick === 1) {
@@ -1597,7 +1613,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
 
   const API = {
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, TURBO_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SAPH_SURE, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
-    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, pulseShut, pulseOpen, portalOpen, portalShut, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
+    beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, pulseShut, pulseOpen, portalOpen, portalShut, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMix, oreMix, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, techLv, techCost, techOpen, AUTO_GAP, fmt, newState, sanitize, createGame
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.RTG = API;

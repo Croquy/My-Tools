@@ -533,3 +533,11 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Niveau 26 « L'escalier » : quatre marches-tapis en zigzag, sans étagère dessous ; trois petits champignons sauteurs là où la roche atterrit (poussée ±1,6, vitesse 4). Scies en bas à gauche, forge à droite.
 - Niveau 27 « Le pachinko » : deux petits tapis dos à dos sous le tuyau répartissent les roches ; champ de gros picots (rayon 13) très écartés, symétriques, deux collés aux murs (un espace entre picot et mur coinçait les roches) ; toboggans vers une trappe au-dessus des scies. Forge à gauche.
 - Simulation 4 min : 26 → 47/52 broyées, 27 → 49/52, aucune coincée.
+
+## 2.29.0 : broyeur, dureté, filons
+- Diagnostic : le broyeur cassait deux fois moins vite que le tuyau ne lâchait (niveau 10 d'amélioration : une roche / 2,6 s contre 5,4 s
+  pour casser un diamant). Tout s'entassait devant les scies : seules ses améliorations servaient, jamais tapis ni croix.
+- `rockHp` = 4 pour tous les minerais ; `crushDps` = 2 × 1,08^(C−1) / SLOW (une roche en 4 s au niveau 1, +8 % par niveau, le tuyau gagne ~7,7 %).
+- Filons : à partir du niveau 11, `oreMix(n)` donne 3 minerais (vedette 50 %, deux autres 25 %), en boucle sur `MIXES`. Prix et objectifs
+  gardent leur courbe : chaque morceau est payé `valueK(n)` fois sa valeur pour garder la même moyenne. Bannière « Filon : … ».
+- Niveau 20 : croix agrandie de 2 px (r 58), des roches passaient au bout des bras.

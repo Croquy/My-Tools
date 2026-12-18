@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.28.0';
+const VERSION = '2.29.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -195,7 +195,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.28.0"></script>
+<script src="roche-to-gem.js?v=2.29.0"></script>
 <script>
 (function () {
 'use strict';
@@ -990,7 +990,7 @@ function onEvent(e) {
   }
   else if (e.k === 'replayDone') { setTimeout(() => { $('rTitle').textContent = 'Niveau ' + e.stage + ' refait !'; $('mReplay').classList.add('on'); }, 700); }
   else if (e.k === 'levelDone') { save(); setTimeout(showDone, 700); for (let i = 0; i < 14; i++) sparkle(30 + Math.random() * 300, 300 + Math.random() * 300, i % 2 ? '#bfe3ff' : '#ffffff'); }
-  else if (e.k === 'level') { showBanner('Niveau ' + e.stage, 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n); save(); }
+  else if (e.k === 'level') { showBanner('Niveau ' + e.stage, e.stage >= 11 ? 'Filon : ' + RTG.oreMix(e.stage).map(m => TIERS[m[0]].n).join(', ') : 'Nouveau minerai : ' + TIERS[RTG.oreTier(e.stage)].n); save(); }
   else if (e.k === 'tech') save();
   else if (e.k === 'layout') { buildBg(); placeLayout(); }                                  // nouveau circuit : on refait le décor
   else if (e.k === 'portal') { for (let i = 0; i < 5; i++) { sparkle(e.ax + (Math.random() - .5) * 20, e.ay + (Math.random() - .5) * 30, '#f0c4ff'); sparkle(e.bx + (Math.random() - .5) * 20, e.by + (Math.random() - .5) * 30, '#f0c4ff'); } }
