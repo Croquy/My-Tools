@@ -1246,6 +1246,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       }
       if (!state.done && state.progress >= stageGoal(state.stage)) {
         state.done = true; const g = gemsFor(state.stage); state.gems += g;
+        for (const r of sim.rocks) if (r.sap) {                        // roches-saphirs pas encore broyées : données tout de suite (18/12 : on les perdait au niveau suivant)
+          r.sap = false; state.gems += 1; const q = r.body.position;
+          sim.events.push({ k: 'float', x: q.x, y: q.y - 20, text: '+1 saphir', gain: 0, blue: true });
+        }
         sim.events.push({ k: 'levelDone', stage: state.stage, gems: g });
       }
     }
