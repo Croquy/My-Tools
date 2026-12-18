@@ -16,10 +16,10 @@
       wallL: 16, wallR: 344, ceil: 170, shelfY: 300, ledgeX: 150, floorY: 650,
       pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
       pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 225, rodX: 322,    // course courte : la tête s'arrête à 45 % de l'étagère, les roches suivantes poussent celles de devant
-      crushY: 430, rollerR: 30, sawX: [48, 118], nipX: 83,   // deux scies côte à côte ; nipX : milieu, là où elles se rejoignent
+      crushY: 544, rollerR: 30, sawX: [48, 118], nipX: 83,   // deux scies côte à côte ; nipX : milieu, là où elles se rejoignent
       furnaceX: 232, furnaceTop: 580, entryX: 222,
       hasPiston: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,   // le broyeur est à gauche, la fonderie à droite
-      btn: { ore: [160, 136], piston: [276, 308], crush: [176, 420], robot: [262, 598] }, info: [176, 466]
+      btn: { ore: [160, 136], piston: [276, 308], crush: [176, 530], robot: [262, 598] }, info: [176, 330]
     },
     cavity: [[16, 170], [344, 170], [344, 300], [150, 300], [150, 580], [344, 580], [344, 650], [16, 650]],
     rects: g => [
@@ -39,11 +39,11 @@
     G: {
       wallL: 16, wallR: 344, ceil: 170, ledgeX: 212, floorY: 650,
       pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
-      crushY: 500, rollerR: 30, sawX: [244, 314], nipX: 279,
+      crushY: 544, rollerR: 30, sawX: [244, 314], nipX: 279,
       furnaceX: 112, furnaceTop: 580, entryX: 122,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 110, x1: 344, y: 300, dir: -1, k: 'belt' }, { x0: 16, x1: 212, y: 430, dir: 1, k: 'belt2' }],
-      btn: { ore: [160, 136], belt: [276, 318], belt2: [22, 448], crush: [284, 540], robot: [14, 598] }, info: [20, 512]
+      btn: { ore: [160, 136], belt: [276, 318], belt2: [22, 448], crush: [140, 540], robot: [14, 598] }, info: [20, 512]
     },
     cavity: [[16, 170], [344, 170], [344, 300], [110, 300], [110, 350], [344, 350], [344, 650], [112, 650], [112, 580], [212, 580], [212, 430], [16, 430]],
     rects: g => [
@@ -64,11 +64,11 @@
       wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 110, ledgeX: 212, floorY: 650,
       pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
       pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 207, rodX: 322,   // étagère de 110 à 344 : la tête s'arrête à 45 % de sa longueur
-      crushY: 500, rollerR: 30, sawX: [244, 314], nipX: 279,
+      crushY: 544, rollerR: 30, sawX: [244, 314], nipX: 279,
       furnaceX: 112, furnaceTop: 580, entryX: 122,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 212, y: 430, dir: 1 }],
-      btn: { ore: [160, 136], piston: [276, 308], belt: [22, 448], crush: [284, 540], robot: [14, 598] }, info: [20, 512]
+      btn: { ore: [160, 136], piston: [276, 308], belt: [22, 448], crush: [140, 540], robot: [14, 598] }, info: [20, 512]
     },
     cavity: [[16, 170], [344, 170], [344, 300], [110, 300], [110, 350], [344, 350], [344, 650], [112, 650], [112, 580], [212, 580], [212, 430], [16, 430]],
     rects: g => [
@@ -89,11 +89,11 @@
       wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 16, shelfR: 250, ledgeX: 148, floorY: 650,
       pipeX: 110, pipeW: 48, spawnY: 178, ringY: 214,
       pdir: 1, pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 48, xExt: 153, rodX: 38,   // piston collé au mur gauche : même course (45 % de l'étagère), dans l'autre sens
-      crushY: 510, rollerR: 30, sawX: [46, 116], nipX: 81,
+      crushY: 544, rollerR: 30, sawX: [46, 116], nipX: 81,
       furnaceX: 248, furnaceTop: 580, entryX: 238,
       hasPiston: true, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
       slopes: [{ x0: 344, y0: 412, x1: 148, y1: 455 }],
-      btn: { ore: [142, 136], piston: [24, 308], crush: [156, 478], robot: [262, 598] }, info: [156, 520]
+      btn: { ore: [142, 136], piston: [24, 308], crush: [156, 530], robot: [262, 598] }, info: [156, 460]
     },
     cavity: [[344, 170], [16, 170], [16, 300], [250, 300], [250, 350], [16, 350], [16, 650], [248, 650], [248, 580], [148, 580], [148, 455], [344, 412]],
     rects: g => [
@@ -188,14 +188,14 @@
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 172, shelfR: 344, ledgeX: 262, floorY: 690, rockK: .82, goalK: 1.6,
       pipeX: 40, pipeW: 46, spawnY: 148, ringY: 184,
-      crushY: 500, rollerR: 20, sawX: [282, 322], nipX: 302,     // les scies restent dans le couloir, sans toucher les murs
+      crushY: 610, rollerR: 20, sawX: [282, 322], nipX: 302,     // les scies restent dans le couloir, sans toucher les murs
       furnaceX: 260, furnaceW: 112, furnaceTop: 640, entryX: 270,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 94, y: 562, dir: 1, k: 'belt' }],
       // pas de toboggan (retiré le 16/12 : les roches roulaient seules, l'améliorer ne servait à rien) ; le mur en pente reste
       cross: { x: 147, y: 193, r: 51, w: .7, dir: 1 },                // plus grande, remontée et décalée à droite (16/12) : elle frôle le pilier, le plafond et le coin du toboggan
       fan: { x0: 94, x1: 172, y0: 238, y1: 562 },                      // la colonne d'air : les roches y montent doucement
-      btn: { ore: [158, 108], belt: [20, 574], fan: [96, 574], cross: [100, 98], crush: [188, 482], robot: [268, 596] }, info: [26, 612]
+      btn: { ore: [158, 108], belt: [20, 574], fan: [96, 574], cross: [100, 98], crush: [188, 590], robot: [268, 596] }, info: [26, 612]
     },
     cavity: [[16, 140], [64, 140], [64, 500], [94, 500], [94, 140], [344, 140], [344, 690], [260, 690], [260, 322], [172, 244], [172, 562], [16, 562]],
     rects: g => [
@@ -475,13 +475,13 @@
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 250, floorY: 690, rockK: .82, goalK: .15,
       pipeX: 300, pipeW: 46, spawnY: 148, ringY: 184,
-      crushY: 560, rollerR: 22, sawX: [275, 319], nipX: 297,
+      crushY: 612, rollerR: 22, sawX: [275, 319], nipX: 297,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       slopes: [{ x0: 344, y0: 240, x1: 90, y1: 278 }],
       portal: { ax: 80, ay: 292, bx: 297, by: 350, r: 18 },
       belts: [{ x0: 16, x1: 250, y: 410, dir: 1, k: 'belt' }],
-      btn: { ore: [0, 0], portal: [110, 428], belt: [30, 428], crush: [168, 552], robot: [0, 0] }, info: [24, 474]
+      btn: { ore: [0, 0], portal: [110, 428], belt: [30, 428], crush: [168, 576], robot: [0, 0] }, info: [24, 474]
     },
     cavity: [[16, 140], [344, 140], [344, 240], [90, 278], [90, 296], [344, 256], [344, 690], [110, 690], [110, 640], [16, 640], [16, 600],
       [250, 600], [250, 422], [16, 422]],
@@ -501,13 +501,13 @@
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 100, floorY: 690, rockK: .82, goalK: .15,
       pipeX: 100, pipeW: 46, spawnY: 148, ringY: 184,
-      crushY: 560, rollerR: 20, sawX: [38, 78], nipX: 58,
+      crushY: 596, rollerR: 20, sawX: [38, 78], nipX: 58,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
       fan: { x0: 16, x1: 250, y0: 240, y1: 298, side: 1 },
       portal: { ax: 205, ay: 278, bx: 58, by: 390, r: 18 },
       belts: [{ x0: 100, x1: 344, y: 430, dir: -1, k: 'belt' }],
-      btn: { ore: [0, 0], fan: [24, 306], portal: [180, 306], belt: [180, 470], crush: [110, 544], robot: [0, 0] }, info: [190, 516]
+      btn: { ore: [0, 0], fan: [24, 306], portal: [180, 306], belt: [180, 470], crush: [110, 570], robot: [0, 0] }, info: [190, 516]
     },
     cavity: [[16, 140], [344, 140], [344, 442], [100, 442], [100, 600], [344, 600], [344, 640], [250, 640], [250, 690], [16, 690], [16, 340],
       [250, 340], [250, 300], [16, 300]],
@@ -557,13 +557,13 @@
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 260, floorY: 690, rockK: .82, goalK: .15,
       pipeX: 42, pipeW: 46, spawnY: 148, ringY: 184,
-      crushY: 470, rollerR: 20, sawX: [282, 322], nipX: 302,
+      crushY: 590, rollerR: 20, sawX: [282, 322], nipX: 302,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 72, y: 530, dir: 1, k: 'belt' }],          // mini-tapis tout en bas (18/12) : la roche descend toute la colonne avant que le courant la reprenne
       fan: { x0: 72, x1: 130, y0: 150, y1: 570 },
       cross: { x: 170, y: 215, r: 58, w: .7, dir: 1 },
-      btn: { ore: [0, 0], belt: [10, 576], fan: [78, 576], cross: [150, 104], crush: [166, 452], robot: [0, 0] }, info: [140, 360]
+      btn: { ore: [0, 0], belt: [10, 576], fan: [78, 576], cross: [150, 104], crush: [190, 566], robot: [0, 0] }, info: [140, 360]
     },
     cavity: [[16, 140], [274, 140], [292, 142], [309, 149], [323, 161], [335, 175], [342, 192], [344, 210], [344, 690], [110, 690], [110, 610],
       [260, 610], [260, 340], [130, 300], [130, 570], [70, 570], [70, 542], [16, 542]],
@@ -678,13 +678,13 @@
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 140, floorY: 690, rockK: .82, goalK: .15,
       pipeX: 90, pipeW: 46, spawnY: 148, ringY: 184,
-      crushY: 560, rollerR: 16, sawX: [166, 198], nipX: 182,
+      crushY: 612, rollerR: 16, sawX: [166, 198], nipX: 182,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       switch: { x: 90, y: 232, len: 44 },                           // 18/12 : une roche sur le tapis du haut, la suivante droit sur le tapis du bas à gauche
       belts: [{ x0: 74, x1: 250, y: 290, dir: 1, k: 'belt' }, { x0: 16, x1: 150, y: 442, dir: 1, k: 'belt2' }, { x0: 214, x1: 344, y: 442, dir: -1, k: 'belt2' }],
       trap: { x0: 150, x1: 214, y: 452, h: 10 },
-      btn: { ore: [0, 0], belt: [110, 306], belt2: [18, 500], trap: [86, 462], crush: [222, 540], robot: [0, 0] }, info: [24, 560]
+      btn: { ore: [0, 0], belt: [110, 306], belt2: [18, 500], trap: [86, 462], crush: [222, 596], robot: [0, 0] }, info: [24, 560]
     },
     cavity: [[16, 140], [344, 140], [344, 452], [214, 452], [214, 640], [344, 640], [344, 690], [110, 690], [110, 640], [150, 640], [150, 452],
       [16, 452]],

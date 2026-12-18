@@ -584,3 +584,6 @@ Tapis, base du ventilateur et bas du pilier remontés de 30 px : le couloir de l
 
 ## 2.33.1 : niveau 29
 Tapis du haut remonté de 60 px (le plateau du monte-charge, en haut, coinçait les roches dessous), muret du champignon abaissé à 540, saut visé plus bas (560), fiche d'infos à droite sous le tapis. Simulation : 46/52.
+
+## 2.34.0 : scies baissées
+Niveaux 1, 2, 3, 4, 8, 18, 19, 21 et 25 : scies au plus bas, juste au-dessus du couloir de la forge (la place va au-dessus), boutons Broyeur et fiches recalés. Simulation 4 min : 41 à 48/52 selon le niveau, aucune roche coincée. Le 16 garde ses scies : sa trappe est en dessous.

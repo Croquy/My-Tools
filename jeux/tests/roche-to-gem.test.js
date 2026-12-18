@@ -230,7 +230,7 @@ test('niveaux en données : changer de niveau recharge la géométrie, les murs,
   assert.strictEqual(g.level.id, 'puits-fleuri'); assert.strictEqual(R.G.hasPiston, true); assert.strictEqual(R.G.belts, undefined);
   assert.ok(g.nextLevel());                                    // niveau 2 : les tapis
   assert.strictEqual(g.level.id, 'tapis-lucioles'); assert.strictEqual(R.G.hasPiston, false);
-  assert.strictEqual(R.G.crushY, 500); assert.strictEqual(g.rollers[0].x, 244); assert.strictEqual(R.G.belts.length, 2);
+  assert.strictEqual(R.G.crushY, 544); assert.strictEqual(g.rollers[0].x, 244); assert.strictEqual(R.G.belts.length, 2);
   for (let i = 0; i < 300; i++) g.step(1 / 60);
   g.state.done = true; g.nextLevel();                          // niveau 3 : piston en haut, tapis en bas
   assert.strictEqual(g.level.id, 'poussoir-et-tapis'); assert.strictEqual(R.G.hasPiston, true); assert.strictEqual(R.G.belts.length, 1);
