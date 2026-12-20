@@ -17,5 +17,5 @@ Demandé par l'utilisateur le 20/12.
    - trappe normale ;
    - trappe à coups (`pulse`, niveau 10) ;
    - porte inversée du niveau 24 (`swap`, plus la trappe jumelle `twin`) ;
-   - attente quand une roche est dans le passage ; pour le `swap`, fermeture forcée au bout de 1,5 s.
+   - attente quand une roche est dans le passage ; fermeture forcée au bout de 1,5 s, pour toutes les trappes depuis 2.37.6.
 3. **Mieux placer les infos écrites en fond.** Jamais à moitié sur un mur et à moitié sur le fond : soit entièrement dans la zone de jeu claire, soit entièrement sur la brique. Passer les 29 niveaux en capture.
