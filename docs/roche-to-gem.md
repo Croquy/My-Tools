@@ -646,3 +646,6 @@ Toutes les trappes et portes (et la trappe jumelle du 24) attendent au plus `TRA
 ## 2.38.0 : trappe toujours ouverte au bout, Max du Minerai
 - Trappe : temps fermé = (4 s / 1,05^(niveau−1) / 1,05^Mécanique − 0,04 × (niveau−1)) × 2 ; sous 0,1 s il vaut 0 : la trappe reste ouverte pour de bon (vers le niveau 27 sans techno), et le bouton passe à « Max ». La porte du 24 (inversée) finit toujours fermée, donc le trou toujours ouvert. La trappe à coups du 10 ne change pas. Texte en fond : « toujours ouverte ».
 - Minerai : « Max » au niveau 32 (`ORE_MAX`) : recharge au plancher de 0,5 s et 10 morceaux, la réserve ne grandit plus au-delà.
+
+## 2.38.1 : robots aux achats 5, 10, 15
+Un robot de plus au 5e, 10e, 15e… achat (la pastille compte les achats) ; il arrivait au 4e, 9e, 14e depuis que la pastille part de 0.
