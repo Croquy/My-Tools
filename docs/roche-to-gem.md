@@ -639,3 +639,6 @@ Porte (swap) fermée de force au bout de 1,5 s d'attente : le flot de roches la 
 
 ## 2.37.5 : objectifs après le niveau 20
 Objectif ×1,5 par niveau du 13 au 20, puis ×1,2 (au lieu de ×1,5 jusqu'au bout) : la valeur des morceaux et les prix ne montent plus après le 10, l'objectif du 25 (4,34 M) était hors de portée. Nouveaux objectifs : 21 → 686 k, 25 → 1,42 M, 29 → 2,95 M (niveaux 1 à 20 inchangés).
+
+## 2.37.6 : toutes les trappes se ferment de force
+Toutes les trappes et portes (et la trappe jumelle du 24) attendent au plus `TRAP_FORCE` = 1,5 s qu'aucune roche ne soit dans le passage ; ensuite elles se ferment quand même, en poussant les roches du passage du côté où elles sont déjà (dessous ou dessus, gauche ou droite). Avant, le flot de roches pouvait les garder ouvertes.
