@@ -885,7 +885,8 @@
   const levelMult = n => mixValue(Math.min(n, 10));
   const valueK = n => n >= 11 ? levelMult(n) / mixValue(n) : 1;
   const cost = (kind, lvl, stage) => Math.floor(BASE[kind] * levelMult(stage || 1) * Math.pow(GROW[kind], lvl - 1));
-  const maxed = (kind, lvl) => kind === 'piston' && lvl >= PISTON_MAX;
+  const maxed = (kind, lvl, t) => (kind === 'piston' && lvl >= PISTON_MAX) || (kind === 'trap' && !(G.trap && G.trap.pulse) && trapShutRaw(lvl, t) < .1)
+    || (kind === 'ore' && lvl >= ORE_MAX);   // Minerai : recharge à 0,5 s et 10 morceaux, il ne reste plus rien à gagner (20/12)   // trappe toujours ouverte : plus rien à acheter
   /* Technologies permanentes : achetées avec des saphirs, conservées d'un niveau à l'autre. */
   /* Technologies (payées en saphirs, gardées d'un niveau à l'autre). Chacune a plusieurs niveaux (max) : le niveau L coûte cost × L.
      state.tech[id] = niveau acquis (0 ou absent : pas acquise ; les vieilles sauvegardes avec true valent 1). d : effet par niveau. */
@@ -937,7 +938,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
      L'amélioration Minerai suit un cycle de 3 niveaux (17/12/2026) : recharge −20 %, puis +1 morceau par roche, puis +1 roche dans la réserve.
      Elle n'augmente plus la valeur des morceaux : elle donne surtout des roches. */
   const DROP_GAP = .25;
-  const pipeCap = (L, t) => 5 + Math.floor((L - 1) / 3) + techLv(t, 'tank');   // niveaux 4, 7, 10…
+  const ORE_MAX = 32;                                                  // recharge au plancher (0,5 s) et 10 morceaux : le Minerai s'arrête là
+  const pipeCap = (L, t) => 5 + Math.floor((Math.min(L, ORE_MAX) - 1) / 3) + techLv(t, 'tank');   // niveaux 4, 7, 10…
   const pipeReload = L => Math.max(.5, 5 * Math.pow(.8, Math.floor((L + 1) / 3)));   // secondes pour une roche prête : 5 s au départ, −20 % aux niveaux 2, 5, 8…
   const oreTier = stage => oreMix(stage)[0][0];                     // nouveau minerai du niveau (les précédents tombent aussi)
   const oreMult = L => 1;                                           // le Minerai n'augmente plus la valeur (17/12/2026)
@@ -950,7 +952,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   const portalShut = (L, t) => SLOW * Math.max(.6, 2 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
   const fanSpeed = (L, t) => FAN_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
   /* Trappe : fermée trapShut s, ouverte trapOpen s ; l'amélioration raccourcit l'attente et allonge l'ouverture. */
-  const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
+  /* Fermée : −5 % par niveau (et par Mécanique Huilée) et −0,04 s par niveau ; à 0, la trappe reste ouverte pour de bon (20/12 : à force
+     d'améliorer, elle doit finir toujours ouverte ; avant, plancher à 2,4 s et achats inutiles au-delà du niveau 26). */
+  const trapShutRaw = (L, t) => 4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston')) - .04 * (L - 1);
+  const trapShut = (L, t) => { const v = trapShutRaw(L, t); return v < .1 ? 0 : SLOW * v / TURBO; };
   const trapOpen = L => SLOW * Math.min(2.5, .9 * Math.pow(1.04, L - 1));
   const TRAP_MOVE = .3, TRAP_FORCE = 1.5;                            // TRAP_FORCE : attente maximale avant de fermer une trappe sur des roches (en les poussant)
   /* Trappe « à coups » (trap.pulse, niveau 10, demande du 16/12) : elle s'ouvre brièvement (0,3 s) toutes les 3 s environ (bien plus souvent fermée qu'ouverte) ;
@@ -1464,10 +1469,10 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
           if (vert) Body.setPosition(r.body, { x: q.x < t.x + t.w / 2 ? t.x - r.r - 1 : t.x + t.w + r.r + 1, y: q.y });
           else Body.setPosition(r.body, { x: q.x, y: q.y > t.y + t.h / 2 ? t.y + t.h + r.r + 1 : t.y - r.r - 1 });
         } };
-        if (trapPhase === 0 && trapT >= tShut) {
+        if (trapPhase === 0 && trapT >= tShut && tOpen > 0) {                // tOpen 0 (porte du 24 au bout) : reste dans cet état
           const busy = k.twin && sim.rocks.some(r => inH(k.twin, r, r.body.position));   // la jumelle va se fermer
           if (!busy || trapT >= tShut + TRAP_FORCE) { if (busy) shove(k.twin, false); trapPhase = 1; trapT = 0; }
-        } else if (trapPhase === 1 && trapT >= tOpen) {
+        } else if (trapPhase === 1 && trapT >= tOpen && tShut > 0) {        // tShut 0 : améliorée au bout, elle reste ouverte
           const busy = sim.rocks.some(r => k.vertical ? inV(r, r.body.position) : inH(k, r, r.body.position));
           if (!busy || trapT >= tOpen + TRAP_FORCE) { if (busy) shove(k, k.vertical); trapPhase = 0; trapT = 0; }
         }
@@ -1682,7 +1687,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     };
 
     /* Achats. Le prix suit le niveau actuel ; renvoie false si impossible. */
-    sim.canBuy = kind => !maxed(kind, state.lv[kind]) && state.money >= cost(kind, state.lv[kind], state.stage);
+    sim.canBuy = kind => !maxed(kind, state.lv[kind], state.tech) && state.money >= cost(kind, state.lv[kind], state.stage);
     sim.buy = function (kind) {
       if (!sim.canBuy(kind)) return false;
       state.money -= cost(kind, state.lv[kind], state.stage);

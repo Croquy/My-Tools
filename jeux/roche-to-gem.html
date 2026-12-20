@@ -599,7 +599,7 @@ function drawStats() {
   if (G.mush) w((G.mush.x0 + G.mush.x1) / 2, G.mush.y - 26, m('mush'));
   if (G.lift) w((G.lift.x0 + G.lift.x1) / 2, G.lift.yTop - 12, m('lift'));
   if (G.trap) { const k = G.trap, o = k.swap ? RTG.trapShut(L.trap, t) : k.pulse ? RTG.pulseOpen(L.trap) : RTG.trapOpen(L.trap), c = k.swap ? RTG.trapOpen(L.trap) : k.pulse ? RTG.pulseShut(L.trap, t) : RTG.trapShut(L.trap, t);
-    w(k.vertical ? k.x : (k.x0 + k.x1) / 2, (k.vertical ? k.y0 : k.y) - 12, 'ouverte ' + f(o) + ' s · fermée ' + f(c) + ' s'); }
+    w(k.vertical ? k.x : (k.x0 + k.x1) / 2, (k.vertical ? k.y0 : k.y) - 12, !c ? 'toujours ouverte' : !o ? 'toujours fermée' : 'ouverte ' + f(o) + ' s · fermée ' + f(c) + ' s'); }
   w(G.nipX, G.crushY - G.rollerR - 16, '+' + Math.round((Math.pow(1.08, L.crush - 1) - 1) * 100) + ' %');
   ctx.fillStyle = 'rgba(255,255,255,.85)';                          // robots : sur la brique sous le couloir, en clair (on ne le voyait pas derrière eux)
   side(G.fdir < 0 ? G.furnaceX + 16 : G.furnaceX - 16, G.floorY + 15, 'robots +' + Math.round((RTG.robotSpeed(L.robot, t) / RTG.robotSpeed(1) - 1) * 100) + ' % · ' + RTG.robotCap(L.robot) + ' morceaux', G.fdir < 0);
@@ -1131,7 +1131,7 @@ function updateUi() {
   setText(els.money, 'money', RTG.fmt(S.money));
   setText($('gems'), 'gems', String(S.gems));
   for (const k in buttons) {
-    const b = buttons[k], mx = RTG.maxed(k, S.lv[k]);
+    const b = buttons[k], mx = RTG.maxed(k, S.lv[k], S.tech);
     setText(b.p, 'p' + k, mx ? 'MAX' : RTG.fmt(RTG.cost(k, S.lv[k], S.stage)));
     setText(b.lv, 'l' + k, S.lv[k] - 1);                            // améliorations achetées : 0 au départ (18/12)
     const st = mx ? 'max' : game.canBuy(k) ? 'ok' : 'no';
