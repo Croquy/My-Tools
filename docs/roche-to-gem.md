@@ -642,3 +642,7 @@ Objectif ×1,5 par niveau du 13 au 20, puis ×1,2 (au lieu de ×1,5 jusqu'au bou
 
 ## 2.37.6 : toutes les trappes se ferment de force
 Toutes les trappes et portes (et la trappe jumelle du 24) attendent au plus `TRAP_FORCE` = 1,5 s qu'aucune roche ne soit dans le passage ; ensuite elles se ferment quand même, en poussant les roches du passage du côté où elles sont déjà (dessous ou dessus, gauche ou droite). Avant, le flot de roches pouvait les garder ouvertes.
+
+## 2.38.0 : trappe toujours ouverte au bout, Max du Minerai
+- Trappe : temps fermé = (4 s / 1,05^(niveau−1) / 1,05^Mécanique − 0,04 × (niveau−1)) × 2 ; sous 0,1 s il vaut 0 : la trappe reste ouverte pour de bon (vers le niveau 27 sans techno), et le bouton passe à « Max ». La porte du 24 (inversée) finit toujours fermée, donc le trou toujours ouvert. La trappe à coups du 10 ne change pas. Texte en fond : « toujours ouverte ».
+- Minerai : « Max » au niveau 32 (`ORE_MAX`) : recharge au plancher de 0,5 s et 10 morceaux, la réserve ne grandit plus au-delà.
