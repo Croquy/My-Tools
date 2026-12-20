@@ -982,7 +982,8 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   /* Objectif d'argent gagné par niveau, réglé au robot d'équilibrage pour 10 à 15 minutes de jeu actif (docs/roche-to-gem.md). */
   const GOAL1 = 2000;                                                 // objectif du niveau 1 (500, doublé deux fois le 16/12 : les niveaux finissaient trop vite)
   /* goalK (dans G) : réglage d'un niveau trop rapide ou trop lent pour le robot d'équilibrage (le niveau 8 se finissait en 8 minutes). */
-  const stageGoal = n => Math.round(GOAL1 * levelMult(Math.min(n, 12)) * (n > 12 ? Math.pow(1.5, n - 12) : 1) * (levelOf(n).G.goalK || 1) / 10) * 10;
+  /* ×1,5 par niveau du 13 au 20, puis ×1,2 seulement (20/12 : la valeur des morceaux ne monte plus après le 10, l'objectif du 25 était inatteignable). */
+  const stageGoal = n => Math.round(GOAL1 * levelMult(Math.min(n, 12)) * Math.pow(1.5, Math.max(0, Math.min(n, 20) - 12)) * Math.pow(1.2, Math.max(0, n - 20)) * (levelOf(n).G.goalK || 1) / 10) * 10;
   const shardValue = (tier, lv, t, stage) => Math.max(.5, Math.round(TIERS[tier].v * valueK(stage || 1) * oreMult(lv.ore) * (1 + .15 * techLv(t, 'pure')) * 10) / 10);
 
   function fmt(n) {
