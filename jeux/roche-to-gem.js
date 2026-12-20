@@ -952,7 +952,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
   /* Trappe : fermée trapShut s, ouverte trapOpen s ; l'amélioration raccourcit l'attente et allonge l'ouverture. */
   const trapShut = (L, t) => SLOW * Math.max(1.2, 4 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
   const trapOpen = L => SLOW * Math.min(2.5, .9 * Math.pow(1.04, L - 1));
-  const TRAP_MOVE = .3;
+  const TRAP_MOVE = .3, TRAP_FORCE = 1.5;                            // TRAP_FORCE : attente maximale avant de fermer une trappe sur des roches (en les poussant)
   /* Trappe « à coups » (trap.pulse, niveau 10, demande du 16/12) : elle s'ouvre brièvement (0,3 s) toutes les 3 s environ (bien plus souvent fermée qu'ouverte) ;
      l'amélioration rapproche les coups et les allonge un peu. Les battants bougent deux fois plus vite. */
   const pulseShut = (L, t) => Math.max(1.2, 3 / Math.pow(1.05, L - 1) / Math.pow(1.05, techLv(t, 'piston'))) / TURBO;
@@ -1456,13 +1456,20 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
         const inH = (t, r, q) => q.x > t.x0 - r.r && q.x < t.x1 + r.r && q.y > t.y - r.r - 2 && q.y < t.y + t.h + r.r + 2;
         const tShut = k.swap ? trapOpen(state.lv.trap) : (k.pulse ? pulseShut : trapShut)(state.lv.trap, state.tech);   // swap : la porte reste surtout ouverte (niveau 24)
         const tOpen = k.swap ? trapShut(state.lv.trap, state.tech) : (k.pulse ? pulseOpen : trapOpen)(state.lv.trap);
-        if (trapPhase === 0 && trapT >= tShut
-          && !(k.twin && sim.rocks.some(r => inH(k.twin, r, r.body.position)))) { trapPhase = 1; trapT = 0; }   // la jumelle va se fermer : pas sur une roche
-        else if (trapPhase === 1 && trapT >= tOpen) {
-          // on ne referme pas sur une roche : on attend que le passage soit libre (sinon les battants la coinceraient)
-          const busy = sim.rocks.some(r => { const q = r.body.position; return k.vertical ? q.x > k.x - r.r - 2 && q.x < k.x + k.w + r.r + 2 && q.y > k.y0 - r.r && q.y < k.y1 + r.r
-            : q.x > k.x0 - r.r && q.x < k.x1 + r.r && q.y > k.y - r.r - 2 && q.y < k.y + k.h + r.r + 2; });
-          if (!busy || (k.swap && trapT >= tOpen + 1.5)) { trapPhase = 0; trapT = 0; }   // swap : au bout de 1,5 s on ferme quand même (18/12 : le flot de roches la bloquait ouverte)
+        // on ne referme pas sur une roche : on attend que le passage soit libre ; au bout de TRAP_FORCE s, on ferme quand même en poussant
+        // les roches du passage du côté où elles sont déjà (20/12 : le flot de roches bloquait les trappes ouvertes)
+        const inV = (r, q) => q.x > k.x - r.r - 2 && q.x < k.x + k.w + r.r + 2 && q.y > k.y0 - r.r && q.y < k.y1 + r.r;
+        const shove = (t, vert) => { for (const r of sim.rocks) { const q = r.body.position;
+          if (vert ? !inV(r, q) : !inH(t, r, q)) continue;
+          if (vert) Body.setPosition(r.body, { x: q.x < t.x + t.w / 2 ? t.x - r.r - 1 : t.x + t.w + r.r + 1, y: q.y });
+          else Body.setPosition(r.body, { x: q.x, y: q.y > t.y + t.h / 2 ? t.y + t.h + r.r + 1 : t.y - r.r - 1 });
+        } };
+        if (trapPhase === 0 && trapT >= tShut) {
+          const busy = k.twin && sim.rocks.some(r => inH(k.twin, r, r.body.position));   // la jumelle va se fermer
+          if (!busy || trapT >= tShut + TRAP_FORCE) { if (busy) shove(k.twin, false); trapPhase = 1; trapT = 0; }
+        } else if (trapPhase === 1 && trapT >= tOpen) {
+          const busy = sim.rocks.some(r => k.vertical ? inV(r, r.body.position) : inH(k, r, r.body.position));
+          if (!busy || trapT >= tOpen + TRAP_FORCE) { if (busy) shove(k, k.vertical); trapPhase = 0; trapT = 0; }
         }
         sim.trapK = Math.max(0, Math.min(1, sim.trapK + (trapPhase ? 1 : -1) * dt / (k.pulse ? TRAP_MOVE / 2 : TRAP_MOVE)));
         if (k.vertical) {
