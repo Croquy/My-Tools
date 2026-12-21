@@ -938,11 +938,11 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
      L'amélioration Minerai suit un cycle de 3 niveaux (17/12/2026) : recharge −20 %, puis +1 morceau par roche, puis +1 roche dans la réserve.
      Elle n'augmente plus la valeur des morceaux : elle donne surtout des roches. */
   const DROP_GAP = .25;
-  const ORE_MAX = 32;                                                  // recharge au plancher (0,5 s) et 10 morceaux : le Minerai s'arrête là
+  const ORE_MAX = 31;                                                  // achat 30 : le Minerai s'arrête là (0,5 s, 10 morceaux, +20 % de valeur)
   const pipeCap = (L, t) => 5 + Math.floor((Math.min(L, ORE_MAX) - 1) / 3) + techLv(t, 'tank');   // niveaux 4, 7, 10…
-  const pipeReload = L => Math.max(.5, 5 * Math.pow(.8, Math.floor((L + 1) / 3)));   // secondes pour une roche prête : 5 s au départ, −20 % aux niveaux 2, 5, 8…
+  const pipeReload = L => L >= 29 ? .5 : Math.max(.5, 5 * Math.pow(.8, Math.floor((L + 1) / 3)));   // 0,5 s pile dès l'achat 28 (21/12 : 0,54 s affiché « 0,5 »)   // secondes pour une roche prête : 5 s au départ, −20 % aux niveaux 2, 5, 8…
   const oreTier = stage => oreMix(stage)[0][0];                     // nouveau minerai du niveau (les précédents tombent aussi)
-  const oreMult = L => 1;                                           // le Minerai n'augmente plus la valeur (17/12/2026)
+  const oreMult = L => 1 + .1 * Math.max(0, Math.min(L, ORE_MAX) - 29);   // une fois à 0,5 s et 10 morceaux, les derniers achats (29 et 30) : +10 % de valeur chacun (21/12)
   const BELT_BASE = 36;                                              // px/s au niveau 1 du tapis ; +5 % par niveau comme les autres machines
   const beltSpeed = (L, t) => BELT_BASE / SLOW * Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston')) * TURBO;
   const SLOPE_BASE = 62;                                             // px/s au niveau 1 du toboggan : il aide la roche à glisser, +5 % par niveau

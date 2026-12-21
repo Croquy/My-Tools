@@ -649,3 +649,6 @@ Toutes les trappes et portes (et la trappe jumelle du 24) attendent au plus `TRA
 
 ## 2.38.1 : robots aux achats 5, 10, 15
 Un robot de plus au 5e, 10e, 15e… achat (la pastille compte les achats) ; il arrivait au 4e, 9e, 14e depuis que la pastille part de 0.
+
+## 2.38.2 : fin du Minerai
+Recharge à 0,5 s pile dès l'achat 28 (avant : 0,54 s affiché « 0,5 », plancher atteint seulement à l'achat 31). Ensuite, achats 29 et 30 : +10 % de valeur des morceaux chacun (`oreMult`), puis « Max » (`ORE_MAX` = 31, soit 30 achats). Texte en fond : « … · +20 % valeur ».
