@@ -652,3 +652,6 @@ Un robot de plus au 5e, 10e, 15e… achat (la pastille compte les achats) ; il a
 
 ## 2.38.2 : fin du Minerai
 Recharge à 0,5 s pile dès l'achat 28 (avant : 0,54 s affiché « 0,5 », plancher atteint seulement à l'achat 31). Ensuite, achats 29 et 30 : +10 % de valeur des morceaux chacun (`oreMult`), puis « Max » (`ORE_MAX` = 31, soit 30 achats). Texte en fond : « … · +20 % valeur ».
+
+## 2.38.3 : slime du niveau 8
+Le slime arrive du bout du couloir, à l'opposé de l'entrée de la forge (`fdir`), et non plus du côté opposé à la forge sur l'écran : au niveau 8 (forge au milieu), il sortait du mur de gauche. Seul le niveau 8 change.
