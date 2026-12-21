@@ -590,7 +590,7 @@ function drawStats() {
   const w = (x, y, s) => { const h = ctx.measureText(s).width / 2 + 4; ctx.fillText(s, Math.max(G.wallL + h, Math.min(G.wallR - h, x)), y); };   // jamais coupé par un mur
   const side = (x, y, s, right) => { ctx.textAlign = right ? 'left' : 'right'; ctx.fillText(s, x, y); ctx.textAlign = 'center'; };   // calé contre une machine
   { const r = G.pipeX < 180, x = G.pipeX + (r ? 1 : -1) * (G.pipeW / 2 + 8);              // tuyau : à côté de sa sortie, du côté où il y a de la place
-    side(x, G.ceil + 14, f(RTG.pipeReload(L.ore)) + ' s · ' + RTG.shardsPer(L.ore) + ' morceaux', r); }
+    side(x, G.ceil + 14, f(RTG.pipeReload(L.ore)) + ' s · ' + RTG.shardsPer(L.ore) + ' morceaux' + (RTG.oreMult(L.ore) > 1 ? ' · +' + Math.round((RTG.oreMult(L.ore) - 1) * 100) + ' % valeur' : ''), r); }
   if (G.hasPiston) w((G.xExt + G.xRet) / 2, G.pistonY - 10, m('piston'));
   for (const b of G.belts || []) w((b.x0 + b.x1) / 2, b.y - 14, m(b.k || 'belt'));
   for (const q of G.fans || []) w((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, m('fan'));
@@ -1088,6 +1088,7 @@ let last = {};
 function buyText(k) {
   const L = S.lv[k];
   if (k === 'robot') return RTG.robotCount(L) > RTG.robotCount(L - 1) ? '+1 robot !' : RTG.robotCap(L) > RTG.robotCap(L - 1) ? '+1 morceau porté' : '+5 % vitesse';
+  if (k === 'ore' && RTG.oreMult(L) > RTG.oreMult(L - 1)) return '+10 % valeur';
   if (k === 'ore') return RTG.shardsPer(L) > RTG.shardsPer(L - 1) ? '+1 morceau / roche' : RTG.pipeCap(L) > RTG.pipeCap(L - 1) ? '+1 roche en réserve' : 'Recharge −20 %';
   if (k === 'crush') return '+8 % broyage';                        // crushDps : ×1,08 par niveau (le texte disait 5 %, 18/12)
   if (k === 'trap') return 'Ouverte plus souvent';
