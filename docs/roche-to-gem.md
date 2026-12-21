@@ -655,3 +655,6 @@ Recharge à 0,5 s pile dès l'achat 28 (avant : 0,54 s affiché « 0,5 », planc
 
 ## 2.38.3 : slime du niveau 8
 Le slime arrive du bout du couloir, à l'opposé de l'entrée de la forge (`fdir`), et non plus du côté opposé à la forge sur l'écran : au niveau 8 (forge au milieu), il sortait du mur de gauche. Seul le niveau 8 change.
+
+## 2.38.4 : texte du tuyau centré
+Le texte en fond du tuyau est centré sous sa sortie et ne sort jamais des murs du niveau (il sortait de l'écran au 25 une fois « +20 % valeur » ajouté). Reste à faire (mardi) : niveaux à colonne étroite comme le 8, où il déborde sur la brique.
