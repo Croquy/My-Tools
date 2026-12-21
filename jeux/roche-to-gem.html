@@ -588,9 +588,10 @@ function drawStats() {
   const L = S.lv, t = S.tech, f = x => x.toFixed(1).replace('.', ','), m = k => '+' + Math.round((Math.pow(1.05, L[k] - 1) * Math.pow(1.05, RTG.techLv(t, 'piston')) - 1) * 100) + ' %';
   ctx.save(); ctx.font = '900 12px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(90,45,82,.26)';
   const w = (x, y, s) => { const h = ctx.measureText(s).width / 2 + 4; ctx.fillText(s, Math.max(G.wallL + h, Math.min(G.wallR - h, x)), y); };   // jamais coupé par un mur
-  const side = (x, y, s, right) => { ctx.textAlign = right ? 'left' : 'right'; ctx.fillText(s, x, y); ctx.textAlign = 'center'; };   // calé contre une machine
-  { const r = G.pipeX < 180, x = G.pipeX + (r ? 1 : -1) * (G.pipeW / 2 + 8);              // tuyau : à côté de sa sortie, du côté où il y a de la place
-    side(x, G.ceil + 14, f(RTG.pipeReload(L.ore)) + ' s · ' + RTG.shardsPer(L.ore) + ' morceaux' + (RTG.oreMult(L.ore) > 1 ? ' · +' + Math.round((RTG.oreMult(L.ore) - 1) * 100) + ' % valeur' : ''), r); }
+  const side = (x, y, s, right) => { const h = ctx.measureText(s).width; ctx.textAlign = right ? 'left' : 'right';   // calé contre une machine, jamais hors des murs
+    ctx.fillText(s, right ? Math.max(G.wallL + 4, Math.min(G.wallR - 4 - h, x)) : Math.max(G.wallL + 4 + h, Math.min(G.wallR - 4, x)), y); ctx.textAlign = 'center'; };
+  { const r = G.pipeX < 180;                                        // tuyau : centré sous sa sortie, jamais hors des murs (21/12)
+    w(G.pipeX, G.ceil + 26, f(RTG.pipeReload(L.ore)) + ' s · ' + RTG.shardsPer(L.ore) + ' morceaux' + (RTG.oreMult(L.ore) > 1 ? ' · +' + Math.round((RTG.oreMult(L.ore) - 1) * 100) + ' % valeur' : '')); }
   if (G.hasPiston) w((G.xExt + G.xRet) / 2, G.pistonY - 10, m('piston'));
   for (const b of G.belts || []) w((b.x0 + b.x1) / 2, b.y - 14, m(b.k || 'belt'));
   for (const q of G.fans || []) w((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, m('fan'));
