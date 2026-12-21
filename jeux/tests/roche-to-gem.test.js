@@ -343,7 +343,8 @@ test('trappe : l\'amélioration raccourcit l\'attente et allonge l\'ouverture', 
   assert.ok(R.trapShut(5) < R.trapShut(1) && R.trapShut(1) <= 8 && R.trapShut(200) === 0, 'au bout : toujours ouverte');
   assert.ok(R.trapOpen(5) > R.trapOpen(1) && R.trapOpen(200) <= 5);
   assert.ok(!R.maxed('trap', 20, {}) && R.maxed('trap', 27, {}), 'Max dès qu\'elle reste ouverte');
-  assert.ok(!R.maxed('ore', 31, {}) && R.maxed('ore', 32, {}), 'Minerai : Max quand recharge et morceaux sont au bout');
+  assert.ok(!R.maxed('ore', 30, {}) && R.maxed('ore', 31, {}), 'Minerai : Max à l\'achat 30');
+  assert.ok(R.pipeReload(29) === .5 && R.oreMult(29) === 1 && Math.abs(R.oreMult(31) - 1.2) < 1e-9, 'après 0,5 s : +10 % de valeur par achat');
 });
 
 test('rejouer un niveau : il repart de zéro, vise son objectif d\'origine et ne rapporte rien', () => {
