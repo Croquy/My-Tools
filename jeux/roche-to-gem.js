@@ -1282,7 +1282,7 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
       const sl = sim.slime;
       if (!sl) {
         if (!state.done && (sim.nextSlime -= dt) <= 0) {
-          const fromRight = G.entryX < W / 2;                            // il arrive du côté opposé à la forge
+          const fromRight = G.fdir < 0;                                  // il arrive du bout du couloir, à l'opposé de l'entrée de la forge (21/12 : au niveau 8, forge au milieu, il sortait du mur)
           sim.slime = { st: 'wait', t: 0, x: fromRight ? G.wallR - 24 : G.wallL + 24, dir: fromRight ? -1 : 1, iris: rng() < SLIME_IRIS_P, eaten: 0, value: 0 };
           sim.events.push({ k: 'slime', iris: sim.slime.iris });
         }
