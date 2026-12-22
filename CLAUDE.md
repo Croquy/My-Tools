@@ -77,6 +77,9 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
 - Tests physiques de Roche to Gem (simulation des niveaux, lents) : `node --test jeux/tests/physique/*.test.js`, **pas** lancés à la
   publication (décidé le 16/12/2026). Les lancer à la main seulement quand on touche à la physique (moteur, collisions, vitesses,
   machines), en filtrant les niveaux concernés (`--test-name-pattern`), et quand on crée un niveau. Un simple réglage ou un libellé : rien.
+- Outils de mise au point des niveaux de Roche to Gem : `jeux/tests/outils/` (mode d'emploi en tête de chacun, jamais lancés à la publication) :
+  `simuler.js 12` (roches coincées, débit, champignon), `placement.js` (boutons et chiffres de fond), `captures.js 12` (écran en jeu).
+  Les réutiliser et les compléter au lieu de réécrire des scripts jetables.
 - Robot d'équilibrage du Sable de Minuit : `jeux/tests/sim/robot.js`.
 
 ## Règles communes des pages
