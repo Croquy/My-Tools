@@ -1739,7 +1739,23 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
     return sim;
   }
 
+  /* Chiffres affichés (22/12/2026) : tirés des vraies formules, hors bonus « machines x2 », pour que l'écran dise ce que fait le moteur
+     (avant, l'écran comptait +5 % par niveau même là où la machine plafonnait : piston, monte-charge, champignon, portail). */
+  const gain = (k, L, t) => { const keep = TURBO; TURBO = 1; let r;
+    if (k === 'piston') r = pistonMove(1) / pistonMove(L, t);
+    else if (k === 'lift') r = liftMove(1) / liftMove(L, t);
+    else if (k === 'mush') r = mushCharge(1) / mushCharge(L, t);
+    else if (k === 'crush') r = crushDps(L) / crushDps(1);
+    else r = Math.pow(1.05, L - 1) * Math.pow(1.05, techLv(t, 'piston'));      // tapis, ventilateurs, croix : +5 % par niveau sans plafond
+    TURBO = keep; return Math.round((r - 1) * 100); };
+  const times = (k, L, t) => { const keep = TURBO; TURBO = 1; let r;          // [ouvert, fermé] en secondes
+    if (k === 'portal') r = [portalOpen(L, t), portalShut(L, t)];
+    else if (k === 'pulse') r = [pulseOpen(L), pulseShut(L, t)];
+    else if (k === 'swap') r = [trapShut(L, t), trapOpen(L)];
+    else r = [trapOpen(L), trapShut(L, t)];
+    TURBO = keep; return r; };
   const API = {
+    gain, times,
     W, H, G, LEVELS, levelOf, TIERS, TECH, BASE, GROW, GOAL1, levelMult, PISTON_MAX, SHINY_P, SHINY_MULT, VISIT_LIFE, RING_LIFE, TURBO_LIFE, COIN_GEMS, SLIME_EAT, SLIME_WAIT, SLIME_GAP, SLIME_FIRST, SAPH_P, SAPH_SURE, SLIME_IRIS_MULT, PAUSE, gemsFor, SHARD_MAX, SHARD_R,
     beltSpeed, slopeSpeed, fanSpeed, trapShut, trapOpen, pulseShut, pulseOpen, portalOpen, portalShut, mushCharge, liftMove, cost, maxed, pistonPeriod, pistonMove, REST, DROP_GAP, pipeCap, pipeReload, oreTier, oreMix, oreMix, oreMult, crushDps, rockHp, shardsPer, robotCount, robotSpeed, robotCap,
     stageGoal, shardValue, techLv, techCost, techOpen, AUTO_GAP, fmt, newState, sanitize, createGame
