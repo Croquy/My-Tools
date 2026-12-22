@@ -211,7 +211,7 @@
   }, {
     /* Niveau 9 : le grand Z, sans machine nouvelle. Le piston pousse les roches vers la gauche hors de l'étagère, elles tombent dans la
        colonne de gauche sur un tapis qui les emmène à droite sous l'étagère ; au bout, elles tombent dans la colonne de droite, où la croix
-       (toute la largeur, sens antihoraire : à contre-courant) les freine avant les scies. Forge en bas à gauche, sous le bloc du tapis. */
+       (toute la largeur, sens horaire depuis le 22/12 : elle accompagne les roches) les fait passer vers les scies. Forge en bas à gauche, sous le bloc du tapis. */
     id: 'grand-z', name: 'Le grand Z',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 120, shelfR: 344, ledgeX: 202, floorY: 690, rockK: .9,
@@ -221,7 +221,7 @@
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: true, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
       belts: [{ x0: 16, x1: 202, y: 420, dir: 1, k: 'belt' }],
-      cross: { x: 274, y: 440, r: 68, w: .7, dir: -1 },              // grande croix (2 roches entre deux bras), couvre la colonne (142) ; remontée le 16/12 pour dégager les scies
+      cross: { x: 274, y: 440, r: 68, w: .7, dir: 1 },              // grande croix (2 roches entre deux bras), couvre la colonne (142) ; remontée le 16/12 pour dégager les scies
       btn: { ore: [158, 108], piston: [200, 262], belt: [24, 440], cross: [126, 440], crush: [126, 590], robot: [24, 592] }, info: [24, 488]
     },
     cavity: [[16, 140], [344, 140], [344, 244], [120, 244], [120, 330], [344, 330], [344, 690], [110, 690], [110, 640], [240, 640], [240, 580], [202, 555], [202, 420], [16, 420]],

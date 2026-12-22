@@ -279,7 +279,7 @@ La croix du niveau 5 est recentrée sur le passage (x 63, y 360, r 45) : elle to
 - Le bouton Croix est au plafond, juste au-dessus de la croix (à côté de Minerai) ; Toboggan remonté sous le toboggan.
 
 ## 2.9.0 : niveaux 9 et 10
-- **Niveau 9 « Le grand Z »** (`grand-z`) : piston sur l'étagère, colonne de gauche, tapis vers la droite sous l'étagère, colonne de droite avec la croix (toute la largeur, sens antihoraire), scies (rayon 24) en bas, forge en bas à gauche. Rien de nouveau.
+- **Niveau 9 « Le grand Z »** (`grand-z`) : piston sur l'étagère, colonne de gauche, tapis vers la droite sous l'étagère, colonne de droite avec la croix (toute la largeur, sens horaire depuis 2.39.2), scies (rayon 24) en bas, forge en bas à gauche. Rien de nouveau.
 - **Niveau 10 « La trappe »** (`trappe`) : nouvelle machine `trap` (`G.trap = {x0, x1, y, h}`). Deux battants statiques glissent dans les murs : fermée `trapShut(L)` s (4 s au niveau 1, ÷1,05 par niveau, mini 1,2 s), ouverte `trapOpen(L)` s (0,9 s, ×1,04, maxi 2,5 s), mouvement 0,3 s ; elle attend qu'aucune roche ne soit dans le passage pour se refermer. `sim.trapK` = ouverture (0 à 1) pour le dessin. Puis toboggan vers les scies, forge en bas à gauche.
 - Le tableau des niveaux boucle maintenant après le 10.
 - `goalK` (facultatif, dans `G`) multiplie l'objectif d'un niveau : le niveau 8 se finissait en 8 minutes au robot d'équilibrage, il a `goalK: 1.6` (11 minutes). Robot : niveaux 1, 5, 7, 9, 10 en 11, 13, 12, 14 et 15 minutes.
@@ -673,3 +673,6 @@ Chaque roche du tas visait le même point : elles se rentraient dedans en l'air 
 niveau 13 très amélioré : 0 %, 60 roches entassées). `mush.lip: [x, y]` et `glide` (facultatifs) : tout le tas monte droit à la même vitesse,
 puis chaque roche file de côté (`glide` px/pas) dès qu'elle dépasse `lip[1]`. Simulation : 12 = 93 % au départ, 13 = 100 %, aucune coincée.
 Le niveau 29 garde l'ancien saut (il passait déjà bien).
+
+## 2.39.2 : niveau 9, croix inversée
+`cross.dir` passe de -1 à 1 (demande du 22/12) : la croix tourne dans le sens où arrivent les roches.
