@@ -303,7 +303,7 @@
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       belts: [{ x0: 140, x1: 344, y: 228, dir: -1, k: 'belt' }],     // toute l'étagère : vers la gauche, les roches tombent au bout dans le puits
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
-      mush: { x0: 16, x1: 140, y: 560, tx: 262, ty: 445, apex: 352 },   // chapeau fixe (surface à y 560) : il renvoie les roches en cloche, sous l'étagère, vers la colonne des scies
+      mush: { x0: 16, x1: 140, y: 560, tx: 262, ty: 445, apex: 352, lip: [140, 430], glide: 3 },   // chapeau fixe (surface à y 560) : il renvoie les roches en cloche, sous l'étagère, vers la colonne des scies
       trap: { x0: 16, x1: 140, y: 285, h: 10 },                     // en haut du puits de gauche (déplacée le 16/12) : retient les roches, les lâche sur le champignon
       btn: { ore: [0, 0], belt: [216, 256], mush: [152, 548], trap: [150, 250], crush: [152, 586], robot: [0, 0] }, info: [12, 578]   // trappe et tapis sur l'étagère, infos sur le socle du champignon
     },
@@ -329,7 +329,7 @@
       crushY: 600, rollerR: 20, sawX: [38, 78], nipX: 58,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
-      mush: { x0: 262, x1: 344, y: 520, tx: 150, ty: 340, apex: 322, chargeK: .5 },  // chapeau fixe : il renvoie les roches en cloche sur le tapis, sous le plateau
+      mush: { x0: 262, x1: 344, y: 520, tx: 150, ty: 340, apex: 310, chargeK: .5, lip: [200, 420], glide: 4.5 },  // chapeau fixe : il renvoie les roches en cloche sur le tapis, sous le plateau
       belts: [{ x0: 16, x1: 250, y: 238, dir: 1, k: 'belt' },        // sur le plateau, à la place du piston (16/12) : vers la droite, jusque dans le puits
         { x0: 100, x1: 200, y: 360, dir: -1, k: 'belt2' }],
       btn: { ore: [0, 0], belt: [110, 260], mush: [250, 584], belt2: [116, 380], crush: [116, 586], robot: [0, 0] }, info: [104, 470]
@@ -1518,9 +1518,21 @@ const pistonPeriod = (L, t) => REST + HOLD + 2 * pistonMove(L, t);   // secondes
           const inPit = r => { const q = r.body.position; return q.x > k.x0 && q.x < k.x1 && q.y < k.y && q.y > k.apex; };
           const on = sim.rocks.some(r => inPit(r) && r.body.position.y + r.r > k.y - 8) ? sim.rocks.filter(inPit) : [];   // tout le tas saute d'un coup
           if (on.length) {
-            for (const r of on) { const v = jump(r.body.position, k); Body.setVelocity(r.body, { x: v.x * (.97 + rng() * .06), y: v.y }); Body.setAngularVelocity(r.body, (rng() - .5) * .2); }
+            /* lip (22/12) : tout le tas monte droit, à la même vitesse (en visant toutes le même point, les roches se rentraient dedans en
+               l'air et retombaient : 19 % passaient), puis chaque roche file de côté dès qu'elle dépasse le bord du mur (voir plus bas). */
+            if (k.lip) { const vy = jump({ x: k.tx, y: k.y - 14 }, k).y; for (const r of on) { r.fly = 1.6; Body.setVelocity(r.body, { x: 0, y: vy }); Body.setAngularVelocity(r.body, (rng() - .5) * .1); } }
+            else for (const r of on) { const v = jump(r.body.position, k); Body.setVelocity(r.body, { x: v.x * (.97 + rng() * .06), y: v.y }); Body.setAngularVelocity(r.body, (rng() - .5) * .2); }
             mushT = 0; sim.mushSquash = 1; sim.events.push({ k: 'bounce', x: (k.x0 + k.x1) / 2, y: k.y });
           }
+        }
+      }
+      if (mushB && G.mush.lip) {
+        const k = G.mush, dir = Math.sign(k.tx - (k.x0 + k.x1) / 2);
+        for (const r of sim.rocks) {
+          if (!(r.fly > 0)) continue;
+          r.fly -= dt; const q = r.body.position, v = r.body.velocity;
+          if ((q.x - k.lip[0]) * dir > r.r || (v.y > 0 && q.y > k.lip[1])) { r.fly = 0; continue; }   // passée, ou retombée dans le puits
+          Body.setVelocity(r.body, { x: q.y < k.lip[1] - r.r * .8 ? v.x + (dir * k.glide - v.x) * .25 : v.x * .8, y: v.y });
         }
       }
       for (const b of sim.bumpers) {                                   // champignon sauteur : une roche qui tombe sur le chapeau repart en l'air
