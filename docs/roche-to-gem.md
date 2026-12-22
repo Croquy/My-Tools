@@ -658,3 +658,12 @@ Le slime arrive du bout du couloir, à l'opposé de l'entrée de la forge (`fdir
 
 ## 2.38.4 : texte du tuyau centré
 Le texte en fond du tuyau est centré sous sa sortie et ne sort jamais des murs du niveau (il sortait de l'écran au 25 une fois « +20 % valeur » ajouté). Reste à faire (mardi) : niveaux à colonne étroite comme le 8, où il déborde sur la brique.
+
+## 2.39.0 : placement automatique des boutons et des chiffres de fond
+- `layGrid()` (html) : grille de 2 px puits / brique, tirée de `cavity` et `holes`. `layOpen(rect)` donne la part du rectangle dans le puits.
+- `autoButtons()` : chaque bouton entièrement sur la brique, au plus près de `machineAnchor(k)`, sans chevauchement, sous le bandeau du haut.
+  Rien à moins de 190 px : on garde `G.btn[k]` (cas des tapis 1 et 2 du niveau 26, et du tapis, du monte-charge et du broyeur du niveau 29).
+  `G.btn` reste donc nécessaire : il dit quelles machines ont un bouton et sert de secours. Minerai et Robots gardent leur calcul à part.
+- `layStats()` : chaque chiffre entièrement dans le puits, hors des machines (`machineBoxes()`) et des autres chiffres ; sur plusieurs lignes si le puits est étroit.
+  Nouvelle machine : l'ajouter dans `machineAnchor`, `machineBoxes` et `statTexts`.
+- Chiffres : `RTG.gain(k, L, t)` et `RTG.times(kind, L, t)` viennent des formules du moteur, plafonds compris, hors bonus x2.

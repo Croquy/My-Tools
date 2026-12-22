@@ -672,15 +672,19 @@ function statTexts() {                                                 // [x vis
   return T;
 }
 function layStats(T) {                                                 // place chaque chiffre dans le puits, au plus près de son point visé
-  const boxes = machineBoxes(), out = [], HH = 14;
+  const boxes = machineBoxes(), out = [];
   for (const [ax, ay, s] of T) {
-    const w = ctx.measureText(s).width + 8; let best = null, bd = 1e9;
+    let best = null, bd = 1e9;
+    for (const ln of [[s], s.split(s.includes(' · ') ? ' · ' : s.includes('%') ? '|' : ' ')]) {   // puits trop étroit pour une ligne : on empile les morceaux
+    if (best && bd < 45) break;                                        // une ligne trop loin de sa machine (colonne d'à côté) : on essaie empilé, plus près
+    const w = Math.max(...ln.map(q => ctx.measureText(q).width)) + 2, HH = 14 * ln.length;
     for (let dy = -90; dy <= 90; dy += 2) for (let dx = -150; dx <= 150; dx += 3) {
       const d = Math.hypot(dx, dy * 1.4); if (d >= bd) continue;
       const x = ax + dx, y = ay + dy, r = [x - w / 2, y - HH / 2, x + w / 2, y + HH / 2];
       if (layOpen(r[0] - 2, r[1] - 2, r[2] + 2, r[3] + 2) !== 1) continue;    // tout dans le puits, jamais à moitié sur un mur
       if (boxes.some(q => hit(q, r)) || out.some(q => hit(q.r, r, 3))) continue;
-      best = { x, y, r, s }; bd = d;
+      best = { x, y, r, s, ln }; bd = d;
+    }
     }
     if (best) out.push(best);                                          // pas de place : on n'écrit pas plutôt que de chevaucher
   }
@@ -693,12 +697,12 @@ function drawStats() {
   const T = statTexts(), key = T.map(q => q[2]).join('|');
   if (LAY.key !== key) { LAY.key = key; LAY.pos = layStats(T); }          // on ne recalcule qu'au changement d'un chiffre
   ctx.fillStyle = 'rgba(90,45,82,.26)';
-  for (const q of LAY.pos) ctx.fillText(q.s, q.x, q.y);
+  for (const q of LAY.pos) q.ln.forEach((l, i) => ctx.fillText(l, q.x, q.y + (i - (q.ln.length - 1) / 2) * 14));
   ctx.fillStyle = 'rgba(255,255,255,.85)';                          // robots : sur la brique sous le couloir, en clair (on ne le voyait pas derrière eux)
   const rs = 'robots +' + Math.round((RTG.robotSpeed(L.robot, t) / RTG.robotSpeed(1) - 1) * 100) + ' % · ×' + RTG.robotCap(L.robot);
   const x = G.fdir < 0 ? G.furnaceX + 16 : G.furnaceX - 16, h = ctx.measureText(rs).width, right = G.fdir < 0;
   ctx.textAlign = right ? 'left' : 'right';
-  ctx.fillText(rs, right ? Math.max(G.wallL + 4, Math.min(G.wallR - 4 - h, x)) : Math.max(G.wallL + 4 + h, Math.min(G.wallR - 4, x)), G.floorY + 15);
+  ctx.fillText(rs, right ? Math.max(G.wallL + 4, Math.min(G.wallR - 36 - h, x)) : Math.max(G.wallL + 4 + h, Math.min(G.wallR - 36, x)), G.floorY + 15);
   ctx.restore();
 }
 /* Croix tournante : deux barres violettes aux bouts d'argent, moyeu doré avec une étoile. */

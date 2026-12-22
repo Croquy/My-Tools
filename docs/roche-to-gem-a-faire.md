@@ -19,3 +19,5 @@ Demandé par l'utilisateur le 20/12.
    - porte inversée du niveau 24 (`swap`, plus la trappe jumelle `twin`) ;
    - attente quand une roche est dans le passage ; fermeture forcée au bout de 1,5 s, pour toutes les trappes depuis 2.37.6.
 3. **Mieux placer les infos écrites en fond.** Jamais à moitié sur un mur et à moitié sur le fond : soit entièrement dans la zone de jeu claire, soit entièrement sur la brique. Passer les 29 niveaux en capture.
+
+**Fait le 22/12/2026 (2.39.0)** : chiffres tirés du moteur, durées des portes et trappes affichées hors bonus, placement automatique.
