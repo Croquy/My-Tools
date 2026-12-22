@@ -667,3 +667,9 @@ Le texte en fond du tuyau est centré sous sa sortie et ne sort jamais des murs 
 - `layStats()` : chaque chiffre entièrement dans le puits, hors des machines (`machineBoxes()`) et des autres chiffres ; sur plusieurs lignes si le puits est étroit.
   Nouvelle machine : l'ajouter dans `machineAnchor`, `machineBoxes` et `statTexts`.
 - Chiffres : `RTG.gain(k, L, t)` et `RTG.times(kind, L, t)` viennent des formules du moteur, plafonds compris, hors bonus x2.
+
+## 2.39.1 : le champignon des niveaux 12 et 13 fait vraiment passer les roches
+Chaque roche du tas visait le même point : elles se rentraient dedans en l'air et retombaient (niveau 12 : 20 % de passées par saut ;
+niveau 13 très amélioré : 0 %, 60 roches entassées). `mush.lip: [x, y]` et `glide` (facultatifs) : tout le tas monte droit à la même vitesse,
+puis chaque roche file de côté (`glide` px/pas) dès qu'elle dépasse `lip[1]`. Simulation : 12 = 93 % au départ, 13 = 100 %, aucune coincée.
+Le niveau 29 garde l'ancien saut (il passait déjà bien).
