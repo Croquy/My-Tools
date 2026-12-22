@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.38.4';
+const VERSION = '2.39.0';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -204,7 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.38.4"></script>
+<script src="roche-to-gem.js?v=2.39.0"></script>
 <script>
 (function () {
 'use strict';
@@ -584,26 +584,125 @@ function drawFanBox(t, f) {
    SHOW_STATS = false remet le panneau d'infos (gardé tant que l'utilisateur teste). */
 const SHOW_STATS = true;
 if (SHOW_STATS) document.getElementById('info').style.display = 'none';
+/* Placement automatique (22/12/2026) : plus de coordonnées réglées à la main par niveau.
+   Une grille de 2 px dit, pour chaque point de l'écran, s'il est dans le puits ou sur la brique (contour + îlots du niveau).
+   - Boutons : sur la brique, entièrement, au plus près de leur machine, sans se chevaucher ni toucher le haut de l'écran.
+     S'il n'y a vraiment pas de place, on garde la position écrite dans le niveau (G.btn).
+   - Chiffres de fond : entièrement dans le puits, jamais sur une machine ni sur un autre chiffre, au plus près au-dessus de leur machine. */
+const LAY = { C: 2 };
+function layGrid() {
+  const C = LAY.C, NX = W / C, NY = H / C, path = new Path2D();
+  for (const R of [cavityPoly()].concat(game.level.holes || [])) { R.forEach((p, i) => i ? path.lineTo(p[0], p[1]) : path.moveTo(p[0], p[1])); path.closePath(); }
+  const oc = document.createElement('canvas').getContext('2d'), sat = new Int32Array((NX + 1) * (NY + 1));
+  for (let j = 0; j < NY; j++) { let row = 0; for (let i = 0; i < NX; i++) {
+    row += oc.isPointInPath(path, i * C + C / 2, j * C + C / 2, 'evenodd') ? 1 : 0;
+    sat[(j + 1) * (NX + 1) + i + 1] = sat[j * (NX + 1) + i + 1] + row; } }
+  LAY.NX = NX; LAY.NY = NY; LAY.sat = sat; LAY.key = '';
+}
+function layOpen(x0, y0, x1, y1) {                                     // part du rectangle qui est dans le puits (0 : tout sur la brique, 1 : tout dans le puits)
+  const C = LAY.C, NX = LAY.NX, i0 = Math.floor(x0 / C), j0 = Math.floor(y0 / C), i1 = Math.ceil(x1 / C), j1 = Math.ceil(y1 / C);
+  if (i0 < 0 || j0 < 0 || i1 > NX || j1 > LAY.NY) return -1;
+  const S = LAY.sat, n = S[j1 * (NX + 1) + i1] - S[j0 * (NX + 1) + i1] - S[j1 * (NX + 1) + i0] + S[j0 * (NX + 1) + i0];
+  return n / ((i1 - i0) * (j1 - j0));
+}
+const fanList = () => G.fans || (G.fan ? [G.fan] : []);
+const hit = (a, b, m = 0) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m;
+function machineBoxes() {                                              // ce qu'un chiffre ne doit pas recouvrir
+  const B = [], add = (x0, y0, x1, y1) => B.push([Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]);
+  add(G.pipeX - (G.pipeW || 40) / 2 - 6, 0, G.pipeX + (G.pipeW || 40) / 2 + 6, G.ceil + 14);
+  if (G.hasPiston) add(Math.min(G.xRet, G.xExt) - (G.headW || 20), G.pistonY - (G.pistonH || 30) / 2 - 4, Math.max(G.xRet, G.xExt) + (G.headW || 20), G.pistonY + (G.pistonH || 30) / 2 + 4);
+  for (const b of G.belts || []) add(b.x0 - 4, b.y - 12, b.x1 + 4, b.y + 12);
+  for (const q of fanList()) { if (q.side > 0) add(q.x0, q.y0, q.x0 + 34, q.y1); else if (q.side < 0) add(q.x1 - 34, q.y0, q.x1, q.y1); else add(q.x0, q.y1 - 34, q.x1, q.y1); }
+  if (G.cross) add(G.cross.x - G.cross.r - 4, G.cross.y - G.cross.r - 4, G.cross.x + G.cross.r + 4, G.cross.y + G.cross.r + 4);
+  if (G.portal) for (const [x, y] of [[G.portal.ax, G.portal.ay], [G.portal.bx, G.portal.by]]) add(x - G.portal.r - 6, y - G.portal.r - 6, x + G.portal.r + 6, y + G.portal.r + 6);
+  if (G.mush) add(G.mush.x0, G.mush.y - 22, G.mush.x1, G.mush.y + 6);
+  if (G.lift) add(G.lift.x0, Math.min(G.lift.yTop, G.lift.yBot) - 8, G.lift.x1, Math.max(G.lift.yTop, G.lift.yBot) + 10);
+  if (G.trap) { const k = G.trap; if (k.vertical) add(k.x - 6, k.y0, k.x + k.w + 6, k.y1); else add(k.x0 - 6, k.y - 6, k.x1 + 6, k.y + (k.h || 10) + 6);
+    if (k.twin) add(k.twin.x0 - 6, k.twin.y - 6, k.twin.x1 + 6, k.twin.y + (k.twin.h || 10) + 6); }
+  for (const x of G.sawX || [G.nipX]) add(x - G.rollerR - 4, G.crushY - G.rollerR - 4, x + G.rollerR + 4, G.crushY + G.rollerR + 4);
+  { const fL = G.fdir > 0 ? G.furnaceX : (G.furnaceW ? G.furnaceX - G.furnaceW : G.wallL), fR = G.fdir > 0 ? (G.furnaceW ? G.furnaceX + G.furnaceW : G.wallR) : G.furnaceX; add(fL, G.furnaceTop - 6, fR, G.floorY); }
+  return B;
+}
+function machineAnchor(k) {                                           // point visé par le bouton d'une machine
+  const bl = (G.belts || []).find(b => (b.k || 'belt') === k);
+  if (bl) return [(bl.x0 + bl.x1) / 2, bl.y];
+  if (k === 'piston') return [(G.xRet + G.xExt) / 2, G.pistonY];
+  if (k === 'fan') { const q = fanList()[0]; if (!q) return null; return q.side > 0 ? [q.x0, (q.y0 + q.y1) / 2] : q.side < 0 ? [q.x1, (q.y0 + q.y1) / 2] : [(q.x0 + q.x1) / 2, q.y1]; }
+  if (k === 'cross') return [G.cross.x, G.cross.y];
+  if (k === 'portal') return [G.portal.ax, G.portal.ay];
+  if (k === 'mush') return [(G.mush.x0 + G.mush.x1) / 2, G.mush.y];
+  if (k === 'lift') return [(G.lift.x0 + G.lift.x1) / 2, (G.lift.yTop + G.lift.yBot) / 2];
+  if (k === 'trap') { const t = G.trap; return t.vertical ? [t.x + t.w / 2, (t.y0 + t.y1) / 2] : [(t.x0 + t.x1) / 2, t.y]; }
+  if (k === 'crush') return [G.nipX, G.crushY];
+  return null;
+}
+function autoButtons() {
+  const BW = 59.5, BH = 30, taken = [];                                // taille à l'écran (le bouton CSS de 76 × 38 est réduit)
+  const box = (x, y) => [x - 3, y - 11, x + BW + 9, y + BH + 4];       // pastille du niveau en haut à droite, ombre en bas
+  for (const k of ['ore', 'robot']) if (buttons[k] && G.btn && G.btn[k]) { const e = buttons[k].el; taken.push(box(parseFloat(e.style.left), parseFloat(e.style.top))); }
+  const keys = Object.keys(G.btn || {}).filter(k => k !== 'ore' && k !== 'robot' && buttons[k] && machineAnchor(k));
+  keys.sort((a, b) => machineAnchor(a)[1] - machineAnchor(b)[1]);
+  for (const k of keys) {
+    const [ax, ay] = machineAnchor(k); let best = null, bd = 1e9;
+    for (let y = G.ceil + 14; y <= H - BH - 4; y += 2) for (let x = 0; x <= W - BW; x += 2) {
+      const d = Math.hypot(x + BW / 2 - ax, y + BH / 2 - ay); if (d >= bd || d > 190) continue;   // trop loin : on garde la place écrite dans le niveau
+      if (layOpen(x - 1, y - 1, x + BW + 1, y + BH + 1) !== 0) continue;   // tout sur la brique
+      const r = box(x, y); if (taken.some(q => hit(q, r))) continue;
+      best = [x, y]; bd = d;
+    }
+    const pos = best || G.btn[k];
+    buttons[k].el.style.left = pos[0] + 'px'; buttons[k].el.style.top = pos[1] + 'px'; taken.push(box(pos[0], pos[1]));
+  }
+}
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, '').replace('.', ',');   // 2,5 · 8 (pas 8,0)
+function statTexts() {                                                 // [x visé, y visé, texte] de chaque chiffre de fond
+  const L = S.lv, t = S.tech, T = [], pc = k => '+' + RTG.gain(k, L[k], t) + ' %';
+  const oc = (o, c) => !c ? 'toujours ouverte' : !o ? 'toujours fermée' : 'ouv. ' + f1(o) + ' s · ferm. ' + f1(c) + ' s';
+  T.push([G.pipeX, G.ceil + 26, f1(RTG.pipeReload(L.ore)) + ' s · ×' + RTG.shardsPer(L.ore) + (RTG.oreMult(L.ore) > 1 ? ' · +' + Math.round((RTG.oreMult(L.ore) - 1) * 100) + ' %' : '')]);
+  if (G.hasPiston) T.push([(G.xExt + G.xRet) / 2, G.pistonY - 26, pc('piston')]);
+  for (const b of G.belts || []) T.push([(b.x0 + b.x1) / 2, b.y - 22, pc(b.k || 'belt')]);
+  for (const q of fanList()) T.push([(q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, pc('fan')]);
+  if (G.cross) T.push([G.cross.x, G.cross.y - G.cross.r - 14, pc('cross')]);
+  if (G.portal) { const [o, c] = RTG.times('portal', L.portal, t); T.push([G.portal.ax, G.portal.ay - G.portal.r - 16, 'ouv. ' + f1(o) + ' s · ferm. ' + f1(c) + ' s']); }
+  if (G.mush) T.push([(G.mush.x0 + G.mush.x1) / 2, G.mush.y - 32, pc('mush')]);
+  if (G.lift) T.push([(G.lift.x0 + G.lift.x1) / 2, G.lift.yTop - 16, pc('lift')]);
+  if (G.trap) { const k = G.trap, [o, c] = RTG.times(k.swap ? 'swap' : k.pulse ? 'pulse' : 'trap', L.trap, t);
+    T.push([k.vertical ? k.x : (k.x0 + k.x1) / 2, (k.vertical ? k.y0 : k.y) - 16, oc(o, c)]); }
+  T.push([G.nipX, G.crushY - G.rollerR - 18, pc('crush')]);
+  return T;
+}
+function layStats(T) {                                                 // place chaque chiffre dans le puits, au plus près de son point visé
+  const boxes = machineBoxes(), out = [];
+  for (const [ax, ay, s] of T) {
+    let best = null, bd = 1e9;
+    for (const ln of [[s], s.split(s.includes(' · ') ? ' · ' : s.includes('%') ? '|' : ' ')]) {   // puits trop étroit pour une ligne : on empile les morceaux
+    if (best && bd < 45) break;                                        // une ligne trop loin de sa machine (colonne d'à côté) : on essaie empilé, plus près
+    const w = Math.max(...ln.map(q => ctx.measureText(q).width)) + 2, HH = 14 * ln.length;
+    for (let dy = -90; dy <= 90; dy += 2) for (let dx = -150; dx <= 150; dx += 3) {
+      const d = Math.hypot(dx, dy * 1.4); if (d >= bd) continue;
+      const x = ax + dx, y = ay + dy, r = [x - w / 2, y - HH / 2, x + w / 2, y + HH / 2];
+      if (layOpen(r[0] - 2, r[1] - 2, r[2] + 2, r[3] + 2) !== 1) continue;    // tout dans le puits, jamais à moitié sur un mur
+      if (boxes.some(q => hit(q, r)) || out.some(q => hit(q.r, r, 3))) continue;
+      best = { x, y, r, s, ln }; bd = d;
+    }
+    }
+    if (best) out.push(best);                                          // pas de place : on n'écrit pas plutôt que de chevaucher
+  }
+  return out;
+}
 function drawStats() {
-  const L = S.lv, t = S.tech, f = x => x.toFixed(1).replace('.', ','), m = k => '+' + Math.round((Math.pow(1.05, L[k] - 1) * Math.pow(1.05, RTG.techLv(t, 'piston')) - 1) * 100) + ' %';
-  ctx.save(); ctx.font = '900 12px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(90,45,82,.26)';
-  const w = (x, y, s) => { const h = ctx.measureText(s).width / 2 + 4; ctx.fillText(s, Math.max(G.wallL + h, Math.min(G.wallR - h, x)), y); };   // jamais coupé par un mur
-  const side = (x, y, s, right) => { const h = ctx.measureText(s).width; ctx.textAlign = right ? 'left' : 'right';   // calé contre une machine, jamais hors des murs
-    ctx.fillText(s, right ? Math.max(G.wallL + 4, Math.min(G.wallR - 4 - h, x)) : Math.max(G.wallL + 4 + h, Math.min(G.wallR - 4, x)), y); ctx.textAlign = 'center'; };
-  { const r = G.pipeX < 180;                                        // tuyau : centré sous sa sortie, jamais hors des murs (21/12)
-    w(G.pipeX, G.ceil + 26, f(RTG.pipeReload(L.ore)) + ' s · ' + RTG.shardsPer(L.ore) + ' morceaux' + (RTG.oreMult(L.ore) > 1 ? ' · +' + Math.round((RTG.oreMult(L.ore) - 1) * 100) + ' % valeur' : '')); }
-  if (G.hasPiston) w((G.xExt + G.xRet) / 2, G.pistonY - 10, m('piston'));
-  for (const b of G.belts || []) w((b.x0 + b.x1) / 2, b.y - 14, m(b.k || 'belt'));
-  for (const q of G.fans || []) w((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, m('fan'));
-  if (G.cross) w(G.cross.x, G.cross.y - G.cross.r - 10, m('cross'));
-  if (G.portal) w(G.portal.ax, G.portal.ay - G.portal.r - 12, m('portal'));
-  if (G.mush) w((G.mush.x0 + G.mush.x1) / 2, G.mush.y - 26, m('mush'));
-  if (G.lift) w((G.lift.x0 + G.lift.x1) / 2, G.lift.yTop - 12, m('lift'));
-  if (G.trap) { const k = G.trap, o = k.swap ? RTG.trapShut(L.trap, t) : k.pulse ? RTG.pulseOpen(L.trap) : RTG.trapOpen(L.trap), c = k.swap ? RTG.trapOpen(L.trap) : k.pulse ? RTG.pulseShut(L.trap, t) : RTG.trapShut(L.trap, t);
-    w(k.vertical ? k.x : (k.x0 + k.x1) / 2, (k.vertical ? k.y0 : k.y) - 12, !c ? 'toujours ouverte' : !o ? 'toujours fermée' : 'ouverte ' + f(o) + ' s · fermée ' + f(c) + ' s'); }
-  w(G.nipX, G.crushY - G.rollerR - 16, '+' + Math.round((Math.pow(1.08, L.crush - 1) - 1) * 100) + ' %');
+  const L = S.lv, t = S.tech;
+  ctx.save(); ctx.font = '900 12px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (!LAY.sat) layGrid();
+  const T = statTexts(), key = T.map(q => q[2]).join('|');
+  if (LAY.key !== key) { LAY.key = key; LAY.pos = layStats(T); }          // on ne recalcule qu'au changement d'un chiffre
+  ctx.fillStyle = 'rgba(90,45,82,.26)';
+  for (const q of LAY.pos) q.ln.forEach((l, i) => ctx.fillText(l, q.x, q.y + (i - (q.ln.length - 1) / 2) * 14));
   ctx.fillStyle = 'rgba(255,255,255,.85)';                          // robots : sur la brique sous le couloir, en clair (on ne le voyait pas derrière eux)
-  side(G.fdir < 0 ? G.furnaceX + 16 : G.furnaceX - 16, G.floorY + 15, 'robots +' + Math.round((RTG.robotSpeed(L.robot, t) / RTG.robotSpeed(1) - 1) * 100) + ' % · ' + RTG.robotCap(L.robot) + ' morceaux', G.fdir < 0);
+  const rs = 'robots +' + Math.round((RTG.robotSpeed(L.robot, t) / RTG.robotSpeed(1) - 1) * 100) + ' % · ×' + RTG.robotCap(L.robot);
+  const x = G.fdir < 0 ? G.furnaceX + 16 : G.furnaceX - 16, h = ctx.measureText(rs).width, right = G.fdir < 0;
+  ctx.textAlign = right ? 'left' : 'right';
+  ctx.fillText(rs, right ? Math.max(G.wallL + 4, Math.min(G.wallR - 36 - h, x)) : Math.max(G.wallL + 4 + h, Math.min(G.wallR - 36, x)), G.floorY + 15);
   ctx.restore();
 }
 /* Croix tournante : deux barres violettes aux bouts d'argent, moyeu doré avec une étoile. */
@@ -1119,6 +1218,7 @@ function placeLayout() {
   buttons.belt4.el.querySelector('.nm').textContent = 'Tapis 4';
   buttons.trap.el.querySelector('.nm').textContent = G.trap && G.trap.vertical ? 'Porte' : 'Trappe';
   for (const k in buttons) buttons[k].el.style.display = (G.btn && G.btn[k]) ? '' : 'none';     // un bouton n'existe que si le niveau a la machine
+  if (game.level && cavityPoly()) { layGrid(); autoButtons(); }       // placement automatique (22/12)
 }
 function setText(el, key, v) { if (last[key] !== v) { last[key] = v; el.textContent = v; } }
 function updateUi() {
