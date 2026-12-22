@@ -26,8 +26,10 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
 - Niveaux « faibles » (sans garantie de finir) : plus d'essai en dernier recours. Après 200 essais ratés, `RELAX` passe à 3 et le générateur
   ne pose plus aucun bloc spécial (`SPc` renvoie faux), ce qui rend la solvabilité bien plus facile à trouver. Vécu : le niveau 175 (interne 174)
   se rabattait sur un niveau faible avec cadenas, clé et blocs mystère. Mesure : 0 niveau faible sur 47 niveaux entre 52 et 419.
-- Tuyau : un bloc n'en sort que si la case devant la bouche est libre, si toute sa forme tient à l'entrée (contre le bord) et s'il peut
-  ensuite s'en dégager en glissant (`releasePipe`). Sinon il attend, et réessaie dès que la place se libère.
+- Tuyau (`releasePipe`) : un bloc n'en sort que si la case devant la bouche est libre et s'il peut bouger. Si sa forme tient contre le bord,
+  il sort à la bouche et doit pouvoir s'en dégager en glissant ; sinon (bord coupé, encoche) il prend la place libre la plus proche. Sinon il attend
+  et réessaie dès que la place se libère. Vécu (niveau 222) : exiger que la forme tienne toujours à la bouche bloquait le niveau (barres verticales
+  de 4 cases dans une colonne coupée) ; le tuyau retombe donc sur la place la plus proche.
 - Fin de niveau bloquée : si les derniers grains sont hors de portée des blocs restants (ex. un L de 3 cases de haut ne passe pas
   un couloir d'une case), le niveau se termine tout seul, sans pénalité d'étoiles, quand il reste au plus max(24, 3 % du sable de départ)
   grains et que rien ne bouge depuis 7 s (anneau doré dès 60 grains restants). Le générateur ne modélise pas la physique du sable, d'où ce filet.
