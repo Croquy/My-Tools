@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.0.1';
+const VERSION = '2.1.0';
 Jeu.antiZoom('button');   // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -229,9 +229,10 @@ function refresh3d() {
   nodes.forEach((n, i) => { const b = isBuilt(i); n.solid.visible = b; n.ghost.visible = !b; });
 }
 
+const cadence = Jeu.cadence();
 function loop(t) {
   requestAnimationFrame(loop);
-  if (document.hidden) return;
+  const dt = document.hidden ? 0 : cadence(t); if (!dt) return;        // 60 images/s, 30 en économie d'énergie (réglage commun aux jeux)
   resize3d();
   const pulse = 0.5 + 0.5 * Math.sin(t / 260);
   nodes.forEach((n, i) => {
@@ -241,7 +242,7 @@ function loop(t) {
     n.edge.material.opacity = can ? 0.9 : placeable(i) ? 0.55 : 0.2;
   });
   pops = pops.filter(p => { const k = Math.min(1, (t - p.t0) / 280); p.o.scale.setScalar(0.6 + 0.4 * (1 - Math.pow(1 - k, 3)) + Math.sin(k * Math.PI) * 0.12); return k < 1; });
-  controls.update();
+  controls.update(dt);
   renderer.render(scene, camera);
 }
 let lastW = 0, lastH = 0;

@@ -150,13 +150,14 @@ textarea{width:100%;height:84px;font:12px/16px monospace;color:var(--text);backg
 <div class="win" id="win" hidden><div><img id="chp" alt="" hidden style="width:96px;height:96px;border-radius:50%;border:3px solid var(--purple);display:block;margin:0 auto 6px"><p class="note" id="chn"></p><h2 id="cht"></h2><p id="chx" style="text-align:left;line-height:20px"></p><div id="chh" class="howto" hidden></div><button id="winok">Continuer</button></div></div>
 
 <script src="../icons.js"></script>
-<script src="sable-de-minuit.js?v=2.36.2"></script>
+<script src="jeu-mobile.js"></script>
+<script src="sable-de-minuit.js?v=2.37.0"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 // Vécu : pendant un déploiement GitHub, la page est arrivée sans son script de logique → écran vide sans explication.
 if (typeof SDM === 'undefined') { document.getElementById('goal').textContent = 'Le jeu n\'a pas fini de se charger : recharge la page.'; throw new Error('sable-de-minuit.js manquant'); }
-const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.36.2';
+const M = SDM, fmt = M.fmt, KEY = 'sdm-save', VERSION = '2.37.0';
 
 // ---------- Mode appli (Ref_coding snippets/mobile-app-mode.js, version courte) ----------
 function zoomFix(){const sw=Math.min(screen.width,screen.height)||0,b=document.body;b.style.zoom=matchMedia('(pointer:coarse)').matches&&sw&&innerWidth>sw*1.4?(innerWidth/sw).toFixed(3):'';const z=parseFloat(b.style.zoom)||1,W=innerWidth/z+'px',H=innerHeight/z+'px';$('app').style.height=H;document.querySelectorAll('.sheet,.win').forEach(e=>{e.style.width=W;e.style.height=H;e.style.right='auto';e.style.bottom='auto'})}
@@ -659,7 +660,7 @@ function renderSheet(){
           for(let i=0;i<6;i++){const k=((now/400+i/6)%1);cc.fillRect(cx-3+((i*37)%7),mid+k*(y-mid),1.6,1.6)}}
         cc.restore()}
       glassShine(cc,sh.id,cx,t0,mid,b0,hw,3);glassFrame(cc,sh.id,cx,t0,b0,hw)};
-    {const loop=()=>{if(!cv.isConnected)return;draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+    {const cad=Jeu.cadence(),loop=t=>{if(!cv.isConnected)return;if(cad(t))draw();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
     upd.push(()=>{const ord=S.order||S.offer;if(!ord)return;const cb=S.order?M.orderBand(S.order):-1;
       lis.forEach((li,j)=>{const done=!!S.order&&S.order.got[j]>=per-1e-9,c=ord.cols[j],left=per-(S.order?S.order.got[j]:0),miss=!done&&S.inv[c]<left-1e-9;
         li.classList.toggle('cur',j===cb);li.classList.toggle('ok',done);li.classList.toggle('miss',miss);
@@ -695,6 +696,8 @@ function renderSheet(){
     const read=[];for(let i=0;i<=S.story&&i<13;i++)read.push(i);if(S.stormSeen)read.splice(Math.min(read.length,4),0,13);
     {const g=el('<div class="grid2"></div>');for(const i of read){const b=el(`<button class="ghost"></button>`);b.textContent=(i===12?'Fin · ':i===13?'Interlude · ':`${i+1}. `)+STORY[i][0];b.onclick=()=>showChapter(i);g.append(b)}B.append(g)}
     if(S.met.length){sec('L\'équipe');const g=el('<div class="grid2"></div>');B.append(g);for(const i of [...S.met].sort((a,b)=>a-b)){const b=el(`<button class="ghost mate"><img alt="" src="img/ouvriers/o${i}.webp"><span><b>${WNAME[i]}</b><br><small>${M.STRATA[i].n}</small></span></button>`);b.onclick=()=>showWorker(i);g.append(b)}}
+    sec('Affichage');
+    {const eb=el('<button class="ghost"></button>');Jeu.boutonEco(eb);B.append(eb)}
     sec('Sauvegarde');
     help(`La partie est gardée dans ce navigateur : les mises à jour du jeu ne l'effacent pas, mais vider les données du site dans Brave, si. Garde une copie de temps en temps.`);
     const fb=el(`<div style="display:flex;gap:6px"><button style="flex:1;white-space:nowrap;padding-inline:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px"><span style="display:inline-flex;transform:translateY(2px)">${MT.icon('download-simple')}</span> Télécharger</button><button class="ghost" style="flex:1;white-space:nowrap;padding-inline:8px">Charger un fichier</button><input type="file" accept=".json,application/json" hidden></div>`);B.append(fb);
@@ -811,7 +814,7 @@ function tickUI(force){
 $('winok').onclick=()=>{$('win').hidden=true};
 
 // ---------- Boucle ----------
-let prev=performance.now();
+let prev=performance.now();const cadence=Jeu.cadence();
 function frame(t){
   requestAnimationFrame(frame); /* en premier : une erreur de dessin ne doit jamais arrêter le jeu */
   const dt=Math.min(.25,(t-prev)/1000);prev=t;
@@ -820,12 +823,11 @@ function frame(t){
   for(const s of sales)cpsAcc.push({t:Date.now(),g:s.g}); // le prix s'affiche déjà sous le sablier pendant qu'il s'écoule
   // Les rêveurs ne passent que quand le jeu est à l'écran (rien pendant l'absence).
   if(!document.hidden){const had=!!S.offer;if(M.orderStep(S,dt)==='fail'){toast(`Commande ratée : −${M.REP_LOSS} de réputation. Ton sable est revenu.`,3200);save();if(sheetKind==='craft')openSheet(lastTab);else if(sheetKind==='glass')renderSheet()}else if(!had&&S.offer&&sheetKind!=='craft')toast('Un rêveur passe commande ! Touche pour la voir.',4000,()=>openSheet('craft'))}
-  try{drawDesert(t)}catch(e){console.error(e)}try{drawGlass(t)}catch(e){console.error(e)}
+  if(cadence(t)){try{drawDesert(t)}catch(e){console.error(e)}try{drawGlass(t)}catch(e){console.error(e)}} /* dessin : 60 images/s, 30 en économie d'énergie (jeu-mobile.js) */
   if(t-lastUI>250){lastUI=t;tickUI()}
 }
 sizeCanvases();if(window.ResizeObserver){const ro=new ResizeObserver(()=>sizeCanvases());ro.observe(dc);ro.observe(gc)}catchUp();openSheet(localStorage.getItem('sdm-tab')||'dig');tickUI(true);requestAnimationFrame(frame);
 </script>
-<script src="jeu-mobile.js"></script>
 <script>
 Jeu.antiZoom('button,input,select,textarea,a,label,#inv,#toast');   // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
