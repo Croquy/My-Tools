@@ -17,7 +17,7 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
 - `sc2-ver` : quand la courbe change, mettre une nouvelle valeur pour remettre la progression des niveaux à zéro une fois (le calendrier et les niveaux créés sont gardés).
 - Couleurs : les dessins prédéfinis (abeille, soleil, herbe…) gardent leurs couleurs naturelles, y compris quand on les retrouve plus loin
   (`variant` ne fait que retourner l'image). Tout ce qui est abstrait (motifs, ornements, mandalas, vitraux, carreaux) vient de
-  `KAW`/`genPal` : pastel kawaii en cinq familles (licorne, galaxie, turquoise et cyan, rose et pourpre, fleurs), sans couleur sombre.
+  `KAW`/`genPal` : pastel kawaii en dix ambiances (licorne, galaxie, turquoise et cyan, rose et pourpre, fleurs, coucher de soleil, forêt de fées, lagon, fête foraine, aurore), sans couleur sombre.
   Pour changer l'ambiance, c'est `KAW` qu'on modifie.
 - Arc-en-ciel : ce n'est plus un bloc du générateur (supprimé du niveau 181) mais un bonus du joueur. Chaque niveau difficile réussi (≥ 4 ★,
   une fois par niveau) donne 1 création (`sc2-cred`) et 1 arc-en-ciel (`sc2-rb`). Le bouton à côté du compteur de bonus pose un bloc joker
@@ -26,12 +26,22 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
 - Niveaux « faibles » (sans garantie de finir) : plus d'essai en dernier recours. Après 200 essais ratés, `RELAX` passe à 3 et le générateur
   ne pose plus aucun bloc spécial (`SPc` renvoie faux), ce qui rend la solvabilité bien plus facile à trouver. Vécu : le niveau 175 (interne 174)
   se rabattait sur un niveau faible avec cadenas, clé et blocs mystère. Mesure : 0 niveau faible sur 47 niveaux entre 52 et 419.
-- Tuyau (`releasePipe`) : un bloc n'en sort que si la case devant la bouche est libre et s'il peut bouger. Si sa forme tient contre le bord,
-  il sort à la bouche et doit pouvoir s'en dégager en glissant ; sinon (bord coupé, encoche) il prend la place libre la plus proche. Sinon il attend
-  et réessaie dès que la place se libère. Vécu (niveau 222) : exiger que la forme tienne toujours à la bouche bloquait le niveau (barres verticales
-  de 4 cases dans une colonne coupée) ; le tuyau retombe donc sur la place la plus proche.
+- Tableaux détaillés (`jeux/sable-tableaux.js` + `jeux/img/sable/*.webp`, fabriqués par `tools/build-sable-tableaux.py`) : l'image affichée garde
+  toutes ses nuances, mais chaque grain appartient à une « famille » (5 au plus), et c'est elle que le bloc aspire. La carte des familles
+  est volontairement simple (grosses zones) : trop fine, le générateur ne trouve plus de niveau faisable. Un niveau sur trois dès le 100,
+  plus tous les niveaux difficiles (`isTab`), dans l'ordre de la liste. Ajouter une image : `docs/images-flux.md`, puis relancer le script
+  avec **toutes** les images. Sur ces niveaux le sable est plus fin (`GS` = 32 grains par case au lieu de 14 ; `GK` = facteur sur le nombre de grains),
+  et `gs` contient la vraie couleur de chaque grain (≥ `HI`) au lieu d'un numéro de nuance. Image introuvable : couleurs unies.
+- Tuyau (`pipeSpots`, `releasePipe`, `drawPipe`) : une bouche dessinée dans la marge, à gauche ou à droite, à n'importe quelle hauteur ; elle ne
+  prend aucune case. Elle montre la couleur du prochain bloc et le nombre restant. Le bloc sort dès que sa place contre le bord est libre et
+  qu'il pourra bouger ensuite. Le générateur exige que cette place soit libre au départ (vécu : niveau 241, bouche condamnée par une ficelle).
+- Blocs bicolores : si plus aucun bloc ne peut atteindre sa couleur, où qu'il aille, sauf un bicolore qui la veut en deuxième, il inverse son ordre
+  tout seul (`swapSeq`). Vécu : niveaux 115 et 301, coincés avec 10 % de sable.
+- Table des tirages (`SAUT`) : le bon essai de chaque niveau de 1 à 380, écrit dans la page, donc niveaux et vignettes calculés du premier coup.
+  Au-delà, le téléphone cherche (en arrière-plan). Refaite à chaque changement du générateur : `SAUTS=1 ESSAIS=5 node jeux/tests/outils/sable-chill-robot.js 21,22…`
+  joue les niveaux dans le vrai moteur et propose un autre tirage pour ceux qu'il ne finit pas (4 processus en parallèle, environ 25 min en tout).
 - Fin de niveau bloquée : si les derniers grains sont hors de portée des blocs restants (ex. un L de 3 cases de haut ne passe pas
-  un couloir d'une case), le niveau se termine tout seul, sans pénalité d'étoiles, quand il reste au plus max(24, 3 % du sable de départ)
+  un couloir d'une case), le niveau se termine tout seul, sans pénalité d'étoiles, quand il reste au plus 3 % du sable de départ (au moins 24)
   grains et que rien ne bouge depuis 7 s (anneau doré dès 60 grains restants). Le générateur ne modélise pas la physique du sable, d'où ce filet.
 - Dessins qui arrivent plus tard : `CANDY` (6 bonbons : sucette, bonbon, donut, sucette cœur, barbe à papa, bocal) dès le niveau 151,
   puis `SPACE` (6 dessins d'espace sur fond violet : planète à anneau, lune, étoile filante, galaxie, deux planètes, soucoupe) dès le 201.
