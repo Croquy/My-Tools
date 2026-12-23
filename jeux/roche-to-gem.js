@@ -14,7 +14,7 @@
     id: 'puits-fleuri', name: 'Le puits fleuri',
     G: {
       wallL: 16, wallR: 344, ceil: 170, shelfY: 300, ledgeX: 150, floorY: 650,
-      pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
+      pipeX: 250, pipeW: 48, spawnY: 178, ringY: 193,
       pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 225, rodX: 322,    // course courte : la tête s'arrête à 45 % de l'étagère, les roches suivantes poussent celles de devant
       crushY: 544, rollerR: 30, sawX: [48, 118], nipX: 83,   // deux scies côte à côte ; nipX : milieu, là où elles se rejoignent
       furnaceX: 232, furnaceTop: 580, entryX: 222,
@@ -38,7 +38,7 @@
     id: 'tapis-lucioles', name: 'Le tapis des lucioles',
     G: {
       wallL: 16, wallR: 344, ceil: 170, ledgeX: 212, floorY: 650,
-      pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
+      pipeX: 250, pipeW: 48, spawnY: 178, ringY: 193,
       crushY: 544, rollerR: 30, sawX: [244, 314], nipX: 279,
       furnaceX: 112, furnaceTop: 580, entryX: 122,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -62,7 +62,7 @@
     id: 'poussoir-et-tapis', name: 'Le poussoir et le tapis',
     G: {
       wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 110, ledgeX: 212, floorY: 650,
-      pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
+      pipeX: 250, pipeW: 48, spawnY: 178, ringY: 193,
       pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 207, rodX: 322,   // étagère de 110 à 344 : la tête s'arrête à 45 % de sa longueur
       crushY: 544, rollerR: 30, sawX: [244, 314], nipX: 279,
       furnaceX: 112, furnaceTop: 580, entryX: 122,
@@ -87,7 +87,7 @@
     id: 'pente-miroir', name: 'La pente',
     G: {
       wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 16, shelfR: 250, ledgeX: 148, floorY: 650,
-      pipeX: 110, pipeW: 48, spawnY: 178, ringY: 214,
+      pipeX: 110, pipeW: 48, spawnY: 178, ringY: 193,
       pdir: 1, pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 48, xExt: 153, rodX: 38,   // piston collé au mur gauche : même course (45 % de l'étagère), dans l'autre sens
       crushY: 544, rollerR: 30, sawX: [46, 116], nipX: 81,
       furnaceX: 248, furnaceTop: 580, entryX: 238,
@@ -110,7 +110,7 @@
     id: 'croix-et-piston', name: 'La croix',
     G: {
       wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 158, ledgeX: 214, floorY: 650,
-      pipeX: 250, pipeW: 48, spawnY: 178, ringY: 214,
+      pipeX: 250, pipeW: 48, spawnY: 178, ringY: 193,
       pistonY: 280, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 207, rodX: 322,
       crushY: 540, rollerR: 30, sawX: [244, 314], nipX: 279,
       furnaceX: 112, furnaceTop: 580, entryX: 122,
@@ -134,7 +134,7 @@
     id: 'croix-et-tapis', name: 'La croix et le tapis',
     G: {
       wallL: 16, wallR: 344, ceil: 170, shelfY: 300, shelfL: 16, shelfR: 202, ledgeX: 146, floorY: 650,
-      pipeX: 110, pipeW: 48, spawnY: 178, ringY: 214,
+      pipeX: 110, pipeW: 48, spawnY: 178, ringY: 193,
       crushY: 540, rollerR: 30, sawX: [46, 116], nipX: 81,
       furnaceX: 248, furnaceTop: 580, entryX: 238,
       hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
@@ -160,7 +160,7 @@
     id: 'circuit', name: 'Le circuit',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 250, shelfL: 158, shelfR: 344, ledgeX: 136, floorY: 690, rockK: .9,
-      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 184,
+      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 163,
       pistonY: 230, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 207, rodX: 322,
       crushY: 600, rollerR: 26, sawX: [46, 106], nipX: 76,
       furnaceX: 200, furnaceTop: 640, entryX: 190,       // forge longue : le couloir du bas est vide
@@ -187,7 +187,7 @@
     id: 'courant-d-air', name: "Le courant d'air",
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 172, shelfR: 344, ledgeX: 262, floorY: 690, rockK: .82, goalK: 1.6,
-      pipeX: 40, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 40, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 610, rollerR: 20, sawX: [282, 322], nipX: 302,     // les scies restent dans le couloir, sans toucher les murs
       furnaceX: 260, furnaceW: 112, furnaceTop: 640, entryX: 270,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -215,7 +215,7 @@
     id: 'grand-z', name: 'Le grand Z',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 120, shelfR: 344, ledgeX: 202, floorY: 690, rockK: .9,
-      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 184,
+      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 163,
       pistonY: 224, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 212, rodX: 322,
       crushY: 610, rollerR: 24, sawX: [268, 316], nipX: 292,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
@@ -241,7 +241,7 @@
     id: 'trappe', name: 'La trappe',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 150, shelfR: 344, ledgeX: 240, floorY: 690, rockK: .9,
-      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 184,
+      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 163,
       pistonY: 224, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 224, rodX: 322,
       crushY: 612, rollerR: 24, sawX: [268, 316], nipX: 292,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
@@ -270,7 +270,7 @@
     id: 'cheminee', name: 'La cheminée',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 270, floorY: 690, rockK: .82,
-      pipeX: 60, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 60, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 590, rollerR: 18, sawX: [289, 325], nipX: 307,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -298,7 +298,7 @@
     id: 'champignon', name: 'Le champignon',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 240, shelfL: 140, shelfR: 344, ledgeX: 230, floorY: 690, rockK: .85,
-      pipeX: 290, pipeW: 48, spawnY: 148, ringY: 184,
+      pipeX: 290, pipeW: 48, spawnY: 148, ringY: 163,
       crushY: 600, rollerR: 26, sawX: [260, 314], nipX: 287,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       belts: [{ x0: 140, x1: 344, y: 228, dir: -1, k: 'belt' }],     // toute l'étagère : vers la gauche, les roches tombent au bout dans le puits
@@ -325,7 +325,7 @@
     id: 'grand-saut', name: 'Le grand saut',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 250, shelfL: 16, shelfR: 260, ledgeX: 100, floorY: 690, rockK: .82, goalK: .65,
-      pipeX: 120, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 120, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 600, rollerR: 20, sawX: [38, 78], nipX: 58,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
@@ -354,7 +354,7 @@
     id: 'monte-charge', name: 'Le monte-charge',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 200, floorY: 690, rockK: .82, goalK: .7,
-      pipeX: 290, pipeW: 48, spawnY: 148, ringY: 184,
+      pipeX: 290, pipeW: 48, spawnY: 148, ringY: 163,
       crushY: 612, rollerR: 21, sawX: [251, 293], nipX: 272,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -385,7 +385,7 @@
     id: 'deux-chemins', name: 'Les deux chemins',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 130, floorY: 690, rockK: .82, goalK: .5,
-      pipeX: 180, pipeW: 48, spawnY: 148, ringY: 184,
+      pipeX: 180, pipeW: 48, spawnY: 148, ringY: 163,
       crushY: 612, rollerR: 21, sawX: [158, 202], nipX: 180,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: false, compact: true, shaftSide: 1, fdir: 1, homeX: 40, homeStep: 30,
@@ -415,7 +415,7 @@
     id: 'serpentin', name: 'Le serpentin',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 230, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 60, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 60, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 530, rollerR: 20, sawX: [170, 210], nipX: 190,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: -1, fdir: -1, homeX: 330, homeStep: -30,   // shaftSide -1 : zone des scies = x < 230 (pas le toboggan)
@@ -445,7 +445,7 @@
     id: 'souffle', name: 'Le souffle',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 244, shelfL: 110, shelfR: 344, ledgeX: 214, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 184,
+      pipeX: 250, pipeW: 48, spawnY: 148, ringY: 163,
       pistonY: 224, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 207, rodX: 322,
       crushY: 600, rollerR: 22, sawX: [148, 192], nipX: 170,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
@@ -475,7 +475,7 @@
     id: 'portail', name: 'Le portail',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 250, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 300, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 300, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 612, rollerR: 22, sawX: [275, 319], nipX: 297,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -501,7 +501,7 @@
     id: 'portail-souffle', name: 'Le portail soufflé',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 100, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 100, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 100, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 596, rollerR: 20, sawX: [38, 78], nipX: 58,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
@@ -526,7 +526,7 @@
     id: 'aiguillage', name: 'L\'aiguillage',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 0, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 180, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 180, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 585, rollerR: 20, sawX: [160, 200], nipX: 180,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -557,7 +557,7 @@
     id: 'fer-a-cheval', name: 'Le fer à cheval',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 260, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 42, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 42, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 590, rollerR: 20, sawX: [282, 322], nipX: 302,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -586,7 +586,7 @@
     id: 'grand-s', name: 'Le grand S',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 225, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 80, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 80, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 600, rollerR: 21, sawX: [264, 310], nipX: 287,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -616,7 +616,7 @@
     id: 'les-dents', name: 'Les dents',
     G: {
       wallL: 16, wallR: 344, ceil: 140, shelfY: 262, shelfL: 120, shelfR: 344, ledgeX: 215, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 290, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 290, pipeW: 46, spawnY: 148, ringY: 163,
       pistonY: 242, pistonH: 36, headW: 14, plateH: 74, xRet: 312, xExt: 200, rodX: 322,
       crushY: 626, rollerR: 20, sawX: [262, 306], nipX: 284,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
@@ -648,7 +648,7 @@
     id: 'manege-d-air', name: 'Le manège d\'air',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 130, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 50, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 50, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 600, rollerR: 18, sawX: [158, 192], nipX: 175,     // scies baissées (18/12) : plus de place pour les roches au-dessus
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -679,7 +679,7 @@
     id: 'ping-pong', name: 'Le ping-pong',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 140, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 90, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 90, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 612, rollerR: 22, sawX: [159, 205], nipX: 182,     // trou élargi (18/12) : scies plus grosses
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -707,7 +707,7 @@
     id: 'escalier', name: 'L\'escalier',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 176, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 40, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 40, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 612, rollerR: 20, sawX: [110, 150], nipX: 130,     // scies au plus bas (18/12) : la place va au-dessus
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: false, compact: true, shaftSide: -1, fdir: 1, homeX: 40, homeStep: 30,
@@ -731,7 +731,7 @@
     id: 'flipper', name: 'Le flipper',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 140, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 180, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 180, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 612, rollerR: 20, sawX: [160, 200], nipX: 180,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -760,7 +760,7 @@
     id: 'escalier-monte', name: 'L\'escalier qui monte',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 196, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 180, pipeW: 46, spawnY: 148, ringY: 184,
+      pipeX: 180, pipeW: 46, spawnY: 148, ringY: 163,
       crushY: 600, rollerR: 20, sawX: [216, 256], nipX: 236,
       furnaceX: 110, furnaceTop: 640, entryX: 120,
       hasPiston: false, compact: true, shaftSide: 1, fdir: -1, homeX: 330, homeStep: -30,
@@ -793,7 +793,7 @@
     id: 'ascenseur', name: 'L\'ascenseur',
     G: {
       wallL: 16, wallR: 344, ceil: 140, ledgeX: 150, floorY: 690, rockK: .82, goalK: .15,
-      pipeX: 290, pipeW: 48, spawnY: 148, ringY: 184,
+      pipeX: 290, pipeW: 48, spawnY: 148, ringY: 163,
       crushY: 604, rollerR: 20, sawX: [173, 213], nipX: 193,
       furnaceX: 250, furnaceTop: 640, entryX: 240,
       hasPiston: false, compact: true, shaftSide: 1, fdir: 1, homeX: 40, homeStep: 30,

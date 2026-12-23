@@ -676,3 +676,7 @@ Le niveau 29 garde l'ancien saut (il passait déjà bien).
 
 ## 2.39.2 : niveau 9, croix inversée
 `cross.dir` passe de -1 à 1 (demande du 22/12) : la croix tourne dans le sens où arrivent les roches.
+
+## 2.39.3 : portique x2 collé au tuyau
+Bandeau x2 juste sous la bouche du tuyau (`ringY` = `ceil` + 23), à la largeur du tuyau, sans halo, ni fleurs, ni trait de temps (le compteur du haut suffit).
+Le chiffre du tuyau est masqué pendant le bonus.
