@@ -18,6 +18,8 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 | Le Bar de Minuit | `jeux/bar-de-minuit.html` | `docs/bar-de-minuit.md` |
 | Brick Workshop (nettoyer des briques, construire des maquettes) | `jeux/brick-workshop.html` | `docs/brick-workshop.md` |
 | Roche to Gem (idle + physique : roches, broyeur, robots, gemmes) | `jeux/roche-to-gem.html` + `.js` | `docs/roche-to-gem.md`, idées de niveaux `docs/roche-to-gem-niveaux.md`, à faire `docs/roche-to-gem-a-faire.md` |
+| Bus Jam (prototype : puzzle de parking, bus-animaux) | `jeux/bus-jam.html` + `.js` | `docs/bus-jam.md` |
+| Idées de jeux à venir (feuille de route, ordre conseillé) | — | `docs/idees-jeux.md` |
 | Enfant : comportement, aventure, quiz | `enfant/` | pas encore de fiche |
 | Organisation : agenda (+ variantes), calendrier de garde, comptes, carnet, morning | `organisation/` | pas encore de fiche |
 | Projet : équipe, chiffrage | `projet/` | pas encore de fiche |
