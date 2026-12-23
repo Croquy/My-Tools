@@ -13,7 +13,7 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '2.39.2';
+const VERSION = '2.39.3';
 Jeu.antiZoom('button');                            // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -204,7 +204,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 </div>
 
 <script src="lib/matter/matter.min.js"></script>
-<script src="roche-to-gem.js?v=2.39.2"></script>
+<script src="roche-to-gem.js?v=2.39.3"></script>
 <script>
 (function () {
 'use strict';
@@ -697,7 +697,7 @@ function drawStats() {
   const T = statTexts(), key = T.map(q => q[2]).join('|');
   if (LAY.key !== key) { LAY.key = key; LAY.pos = layStats(T); }          // on ne recalcule qu'au changement d'un chiffre
   ctx.fillStyle = 'rgba(90,45,82,.26)';
-  for (const q of LAY.pos) q.ln.forEach((l, i) => ctx.fillText(l, q.x, q.y + (i - (q.ln.length - 1) / 2) * 14));
+  for (const q of LAY.pos) if (!(game.ring > 0 && q.s === T[0][2])) q.ln.forEach((l, i) => ctx.fillText(l, q.x, q.y + (i - (q.ln.length - 1) / 2) * 14));
   ctx.fillStyle = 'rgba(255,255,255,.85)';                          // robots : sur la brique sous le couloir, en clair (on ne le voyait pas derrière eux)
   const rs = 'robots +' + Math.round((RTG.robotSpeed(L.robot, t) / RTG.robotSpeed(1) - 1) * 100) + ' % · ×' + RTG.robotCap(L.robot);
   const x = G.fdir < 0 ? G.furnaceX + 16 : G.furnaceX - 16, h = ctx.measureText(rs).width, right = G.fdir < 0;
@@ -1086,20 +1086,13 @@ function drawSlime(t) {
   if (img.complete && img.naturalWidth) ctx.drawImage(img, -w / 2, -h, w, h);
   ctx.restore();
 }
-function drawRing(t) {                                                         // portique magique x2 sous la bouche du tuyau
+function drawRing(t) {                                                         // portique magique x2, collé sous la bouche du tuyau (23/12 : sans halo ni fleurs)
   if (game.ring <= 0) return;
-  const x = G.pipeX, y = G.ringY, k = Math.min(1, game.ring / 1.2), pu = .5 + .5 * Math.sin(t * 5);
+  const x = G.pipeX, y = G.ringY, k = Math.min(1, game.ring / 1.2);
   ctx.save(); ctx.globalAlpha = k;
-  const bg = ctx.createLinearGradient(x - 40, 0, x + 40, 0); bg.addColorStop(0, '#ffe08a'); bg.addColorStop(.5, '#ffb3dc'); bg.addColorStop(1, '#8ff0e2');
-  ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(x, y, 4, x, y, 52); gl.addColorStop(0, 'rgba(255,225,160,' + (.5 + .2 * pu).toFixed(2) + ')'); gl.addColorStop(1, 'rgba(255,170,220,0)');
-  ctx.fillStyle = gl; ctx.fillRect(x - 60, y - 50, 120, 100); ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = bg; rrect(x - 40, y - 9, 80, 18, 9); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
-  for (const sx of [-1, 1]) {                                                       // deux grandes fleurs aux extrémités : elles couvrent toute la hauteur du côté et débordent
-    const sway = Math.sin(t * 2 + sx) * .6, r = 9;
-    flower(ctx, x + sx * 42 + sway * .4, y + r * 1.5 + 1, r, sx < 0 ? '#ffc2dd' : '#cfeeff', '#ffd66b');
-  }
+  const bg = ctx.createLinearGradient(x - 30, 0, x + 30, 0); bg.addColorStop(0, '#ffe08a'); bg.addColorStop(.5, '#ffb3dc'); bg.addColorStop(1, '#8ff0e2');
+  ctx.fillStyle = bg; rrect(x - 30, y - 9, 60, 18, 9); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
   ctx.font = '900 15px Nunito,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = PLUM; ctx.lineJoin = 'round'; ctx.strokeText('x2', x, y + 5.5); ctx.fillStyle = '#fff'; ctx.fillText('x2', x, y + 5.5);
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; rrect(x - 40, y + 14, 80 * Math.min(1, game.ring / RTG.RING_LIFE), 3, 1.5); ctx.fill();   // temps restant
   ctx.restore();
 }
 
