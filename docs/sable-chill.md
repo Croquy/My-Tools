@@ -34,7 +34,7 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
   et `gs` contient la vraie couleur de chaque grain (≥ `HI`) au lieu d'un numéro de nuance. Image introuvable : couleurs unies.
 - Motifs calculés (`jeux/sable-motifs.js` + `jeux/img/sable/m*.webp`, fabriqués par `tools/build-sable-motifs.py`, sans génération d'image) : 40 motifs
   (mandalas, dentelles, spirales, perles, agates, écailles, kaléidoscopes, rosaces, parterres, étoiles), avec relief et filets dorés. Ils remplacent les
-  motifs abstraits à bandes (`PATS`, `ornament`, jugés moches et répétitifs) dès le 31 (`isMot`). Même moteur que les tableaux détaillés. Ajouter ou
+  motifs abstraits à bandes (`PATS`, `ornament`, jugés moches et répétitifs) dès le 9 (`isMot`). Même moteur que les tableaux détaillés. Ajouter ou
   changer un motif ou une image décale les suivants : refaire la table `SAUT`.
 - Tuyau (`pipeSpots`, `releasePipe`, `drawPipe`) : une bouche dessinée dans la marge, à gauche ou à droite, à n'importe quelle hauteur ; elle ne
   prend aucune case. Elle montre la couleur du prochain bloc et le nombre restant. Le bloc sort dès que sa place contre le bord est libre et
@@ -47,6 +47,11 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
 - Drapeau « niveau bloqué » (`#sg`, `autreVersion`) : deux tapes et le niveau est remplacé par une autre version (même dessin, autres blocs), sans perte
   d'étoile. Les versions sont les essais 1000+, 2000+… ; le choix est gardé dans `sable-gen`, donc oublié si le générateur change. Rien n'est envoyé :
   le signalement reste dans le téléphone. Grâce à lui, plus besoin de rejouer tous les niveaux au robot à chaque réglage : quelques dizaines suffisent.
+- **Niveaux changés = à refaire** (demandé le 23/12/2026) : un niveau dont le contenu change ne doit plus être marqué terminé. À chaque changement du générateur
+  ou des images : comparer avant / après avec `jeux/tests/outils/sable-chill-generateur.js`, mettre les niveaux identiques dans `PAREILS` et donner une nouvelle
+  valeur à `REFAIRE`. Au premier lancement, les autres perdent coche et étoiles (`oublier`) ; ce qui était ouvert le reste (`sc2-ouvert`), l'accueil affiche
+  « N à refaire ». Le calendrier n'est pas touché, et un niveau difficile refait ne redonne pas de création ni d'arc-en-ciel. Le drapeau fait pareil.
+  Le même outil avec l'option `sans` refait la table `SAUT` en quelques minutes ; le robot ne joue ensuite qu'un échantillon.
 - Fin de niveau bloquée : si les derniers grains sont hors de portée des blocs restants (ex. un L de 3 cases de haut ne passe pas
   un couloir d'une case), le niveau se termine tout seul, sans pénalité d'étoiles, quand il reste au plus 3 % du sable de départ (au moins 24)
   grains et que rien ne bouge depuis 7 s (anneau doré dès 60 grains restants). Le générateur ne modélise pas la physique du sable, d'où ce filet.

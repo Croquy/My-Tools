@@ -85,11 +85,11 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <link rel="icon" type="image/png" href="../icons/sable-chill-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="jeu-mobile.js"></script>
-<script src="sable-tableaux.js?v=1.4.0"></script>
-<script src="sable-motifs.js?v=1.4.0"></script>
+<script src="sable-tableaux.js?v=1.5.0"></script>
+<script src="sable-motifs.js?v=1.5.0"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 Jeu.antiZoom('button,input,select,textarea,a,label,#inv,#toast');   // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -647,7 +647,7 @@ var BEST=null,DOVR=null;function genDay(d){const id=1000000+dIdx(d);if(GC.has(id
 /* Bon tirage de chaque niveau (position = niveau interne), trouvé et joué jusqu'au bout par le robot (jeux/tests/outils/sable-chill-robot.js) :
    le téléphone n'a plus à chercher. Ne vaut que pour ce générateur : à refaire dès qu'il change (voir la fiche).
    Négatif : -(essai)-1, un niveau que le générateur ne garantissait pas mais que le robot a fini. */
-const SAUT=[0,0,1,12,0,1,-34,0,0,0,3,2,0,5,1,3,0,2,-25,0,6,2,5,0,1,2,47,2,3,0,22,0,4,0,-8,0,0,4,-9,7,-8,14,18,9,-16,3,2,0,2,-11,56,4,2,6,-27,1,0,9,-112,55,13,4,52,0,156,38,10,13,-51,29,34,4,2,6,-24,1,5,19,63,6,21,0,1,24,38,0,4,1,106,81,189,1,68,5,119,2,6,0,12,3,17,3,35,0,11,3,15,4,0,45,17,35,96,15,32,8,57,82,0,50,14,16,-50,25,0,0,7,1,58,54,1,3,16,12,61,44,121,0,11,42,40,46,2,19,78,33,-164,33,26,51,35,0,173,28,14,21,21,0,79,19,19,4,69,7,15,22,101,3,12,50,61,4,43,1,35,16,46,3,3,42,3,9,-290,84,11,0,71,7,125,84,96,43,2,13,9,23,137,89,57,19,0,82,235,0,0,0,78,1,9,53,34,13,317,21,10,5,31,6,121,55,80,15,31,0,19,55,174,55,10,80,14,45,20,71,17,31,145,6,21,41,55,14,-155,18,2,35,62,30,64,52,49,2,28,36,107,19,93,10,63,88,34,17,49,8,20,11,-231,15,81,67,19,20,-62,84,6,63,17,11,117,52,19,2,24,10,41,22,77,29,65,74,27,141,-244,33,70,2,-157,33,42,81,37,46,239,41,67,2,29,25,47,80,67,0,40,7,1,84,137,16,30,52,22,0,-281,7,2,16,131,1,83,56,110,7,-156,86,20,0,22,2,115,87,79,6,40,21,56,57,87,32,26,40,16,17,99,51,20,2,130,52,43,80,54,14,238,176,12,22,70,9,130,33,48,67,31,95,61,72,84,3,15,57];
+const SAUT=[0,0,1,12,0,1,-34,0,6,0,-3,2,13,5,0,3,2,2,7,0,2,2,17,0,0,2,1,2,1,0,22,0,4,0,-8,0,0,4,-9,7,-8,14,18,9,-16,3,2,0,2,-11,56,4,2,6,-27,1,0,9,-112,55,13,4,52,0,156,38,10,13,-51,29,34,4,2,6,-24,1,5,19,63,6,21,0,1,24,38,0,4,1,106,81,189,1,68,5,119,2,6,0,12,3,17,3,35,0,11,3,15,4,0,45,17,35,96,15,32,8,57,82,0,50,14,16,-50,25,0,0,7,1,58,54,1,3,16,12,61,44,121,0,11,42,40,46,2,19,78,33,-164,33,26,58,5,0,173,14,14,21,12,0,79,40,19,4,106,7,15,80,101,3,12,54,61,17,43,1,14,16,46,6,3,57,9,9,-290,55,11,0,36,7,125,69,96,43,22,13,9,51,137,89,84,19,0,46,235,0,0,0,78,47,9,71,26,13,317,35,10,5,1,6,121,68,80,15,17,0,19,8,174,55,6,80,14,73,20,71,32,31,145,19,21,58,37,14,-155,26,2,35,8,30,64,71,49,2,61,36,107,19,93,10,63,82,34,22,49,8,37,11,-231,0,81,52,19,20,-62,19,6,63,41,11,117,59,19,2,2,10,41,79,77,29,77,54,27,15,-244,33,13,2,-157,92,42,48,28,46,239,1,67,2,101,25,47,78,67,0,16,7,1,37,137,16,18,85,22,55,-281,7,47,16,131,28,83,47,65,7,-156,9,20,0,0,2,115,45,79,6,2,21,56,78,87,32,102,82,16,85,99,51,69,2,130,33,43,56,54,14,238,14,12,22,15,9,130,33,48,67,35,95,61,35,84,3,113,80];
 function gen0x(li,ver){if(!ver&&SAUT[li]<0){const a=-SAUT[li]-1,lv=replay(li,a,1);if(lv)return{lv,a,b:1}}BEST=null;let bA=-1;const strict=li>=50,A0=ver?ver*1000:Math.max(0,SAUT[li]||0),AM=(strict?320:70)+A0;for(let a=A0;a<AM;a++){if(a%1000===39)continue;const pb=BEST,lv=genTry(li,a);if(BEST!==pb)bA=a;if(lv)return{lv,a,b:0};if(strict?(a>=250+A0&&BEST&&BEST.s>.98):(a>=30&&BEST&&BEST.s>.9))return{lv:BEST.lv,a:bA,b:1}}if(BEST)return{lv:BEST.lv,a:bA,b:1};return{lv:genTry(li,39),a:39,b:0}}
 function gen0(li){return gen0x(li).lv}
 function replay(li,a,b){BEST=null;const lv=genTry(li,a);return b?(BEST&&BEST.lv):lv}
@@ -663,8 +663,8 @@ const tabAt=(x,y,W,H)=>{const k=Math.min(TBW/W,TBH/H),u=((x+.5-W/2)*k+TBW/2)|0,v
 const tabFn=t=>{const f=(x,y,W,H)=>tabMap(t)[tabAt(x,y,W,H)];f.tab=t.k;return f};
 // Un tableau détaillé tous les 3 niveaux dès le 100, et à chaque niveau difficile.
 const isTab=li=>TABS.length>0&&li<1e6&&(BOSS(li)||li>=99&&li%3===0),tabNo=li=>{let n=0;for(let i=0;i<li;i++)if(isTab(i))n++;return n};
-// Motifs calculés (sable-motifs.js : mandalas, spirales, agates…) : à la place des anciens motifs à bandes, dès le niveau 31.
-const isMot=li=>MOTS.length>0&&li>=30&&li<1e6&&li>=LEVELS.length&&(li-LEVELS.length)%2===0&&!isTab(li),motNo=li=>{let n=0;for(let i=0;i<li;i++)if(isMot(i))n++;return n};
+// Motifs calculés (sable-motifs.js : mandalas, spirales, agates…) : à la place des anciens motifs à bandes, dès le niveau 9.
+const isMot=li=>MOTS.length>0&&li>=8&&li<1e6&&li>=LEVELS.length&&(li-LEVELS.length)%2===0&&!isTab(li),motNo=li=>{let n=0;for(let i=30;i<li;i++)if(isMot(i))n++;return li<30?(li*3+1)%MOTS.length:n};
 const tabDe=li=>isTab(li)?TABS[tabNo(li)%TABS.length]:isMot(li)?MOTS[motNo(li)*7%MOTS.length]:null;
 function genTry(li,att0){const att=att0%1000;RELAX=att>=60?att>=120?att>=200?3:2:1:0;const R=rng(li*7919+101+att0*7777),ri=n=>Math.floor(R()*n),k=li-LEVELS.length;let C=li<3?8:7+ri(4),Rw=li<3?11:10+ri(4);if(BOSS(li)){C=8+ri(3);Rw=12+ri(2)}const TB=tabDe(li);TBE=0;if(TB){const mo=isMot(li);C=BOSS(li)?10:mo?8+ri(2):9;Rw=BOSS(li)?13:mo?11+ri(2):12;TBE=.07;RELAX=att>=16?att>=40?att>=80?3:2:1:0}
   const mkHoles0=(rects)=>{if(li<2)return[];const st=ri(5),H=[],low=Math.max(...rects.map(q=>q.r+q.h))+1;
@@ -725,7 +725,7 @@ function ask(li,day,urgent,thumb){return new Promise(res=>{{const I=INFO.get(li)
   wkCb.set(li,[res]);const I0=INFO.get(li),j={li,day:day||DAYOF.get(li)||null,h:I0&&I0.a!=null?[I0.a,I0.b]:null};if(urgent)wq.unshift(j);else wq.push(j);wNext()})}
 /* « Ce niveau est bloqué » : on en génère une autre version (même dessin, autres blocs), gardée dans le téléphone comme les autres. */
 function autreVersion(){if(INF||custom&&!custom.daily)return;const id=custom?custom.gid:li,I=INFO.get(id),ver=Math.floor(((I&&I.a)||0)/1000)+1,day=DAYOF.get(id)||null,jour=custom?custom.dd:null;
-  const fin=d=>{GC.delete(id);delete TC[id];if(!d)INFO.delete(id);if(!jour&&(custom||li!==id))return;if(jour)custom=dailyLevel(jour);load()};waitUI();
+  const fin=d=>{if(!jour&&doneSet.has(id))oublier([id]);GC.delete(id);delete TC[id];if(!d)INFO.delete(id);if(!jour&&(custom||li!==id))return;if(jour)custom=dailyLevel(jour);load()};waitUI();
   if(WK){wkCb.set(id,[...(wkCb.get(id)||[]),fin]);wq.unshift({li:id,day,h:null,ver});wNext();return}
   setTimeout(()=>{DOVR=day?seasonalPic(new Date(day[0],day[1],day[2])):null;const r=gen0x(id,ver);DOVR=null;const d={li:id,a:r.a,b:r.b,n:r.lv.n};INFO.set(id,d);keep(d);fin(d)},30)}
 /* Prépare à l'avance, sans rien bloquer : le niveau suivant, et les niveaux du jour d'aujourd'hui et de demain. */
@@ -750,9 +750,15 @@ let li=0;try{li=+localStorage.getItem('sc2-level')||0}catch(e){}
 const dKey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,dIdx=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const rdJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},wrJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let pendSw=[],lastAbs=0,bon=0,pen=0,bst=rdJ('sc2-bon',{});const bKey=()=>custom?(custom.daily?'d'+custom.daily:null):String(li);const NEED=4,sst=()=>'★'.repeat(stars())+'☆'.repeat(5-stars()),stars=()=>Math.max(0,5-pen);
-let sts=rdJ('sc2-stars',{}),cred=+rdJ('sc2-cred',0)||0,rbk=+rdJ('sc2-rb',0)||0,rbSp=0,bossOk=new Set(rdJ('sc2-boss',[]));const passed=i=>(sts[i]||0)>=NEED||(doneSet.has(i)&&!(i in sts)),maxOpen=()=>{let i=0;while(i<5000&&passed(i))i++;return i};
+let sts=rdJ('sc2-stars',{}),cred=+rdJ('sc2-cred',0)||0,rbk=+rdJ('sc2-rb',0)||0,rbSp=0,ouvert=+rdJ('sc2-ouvert',0)||0,bossOk=new Set(rdJ('sc2-boss',[]));const passed=i=>(sts[i]||0)>=NEED||(doneSet.has(i)&&!(i in sts)),maxOpen=()=>{let i=0;while(i<5000&&passed(i))i++;return Math.max(i,ouvert)};
 function bump(c=1){bon++;pen+=c;bshow()}function bshow(){rbUI();const e=$('bcnt');if(e)e.textContent=sst()+' · bonus utilisés : '+bon;if($('sk'))lockNav()}
-function lockNav(){const k=!custom&&!passed(li);$('sk').disabled=k;$('sk').title=k?'Il faut '+NEED+' ★ pour passer au suivant':''}let mine=rdJ('sc2-mine',[]),daily=new Set(rdJ('sc2-daily',[]));
+function lockNav(){const k=!custom&&!passed(li)&&li>=maxOpen();$('sk').disabled=k;$('sk').title=k?'Il faut '+NEED+' ★ pour passer au suivant':''}
+/* Un niveau dont le contenu a changé n'est plus « terminé » : il est à refaire. Ce qui était déjà ouvert reste ouvert (sc2-ouvert). */
+function oublier(l){ouvert=Math.max(ouvert,maxOpen());wrJ('sc2-ouvert',ouvert);for(const i of l){doneSet.delete(i);delete sts[i];delete bst[i]}wrJ('sc2-done',[...doneSet]);wrJ('sc2-stars',sts);wrJ('sc2-bon',bst)}
+/* À chaque fois que des niveaux changent : nouvelle valeur de REFAIRE, et dans PAREILS les niveaux internes restés identiques (outil
+   jeux/tests/outils/sable-chill-generateur.js). Au premier lancement, tous les autres redeviennent à refaire. Le calendrier n'est pas touché. */
+const REFAIRE='1.5.0',PAREILS=new Set([0,1,2,3,4,5,6,7,11,13,15,17,21,23,25,27,31,33,35,37,41,43,45,47,51,55,57,61,63,65,67,71,73,75,77,81,85,87,91,93,95,97,101,103,125,127,131,137,151,155,157,161,163,167,173,175,181,185,187,191,193,197,203,205,211,215,217,223,227,233,241,245,247,251,257,265,271,275,277,295,307,313,325,331,337,341,343,355,361,365,373]);
+let mine=rdJ('sc2-mine',[]),daily=new Set(rdJ('sc2-daily',[]));
 let doneSet=new Set((()=>{try{return JSON.parse(localStorage.getItem('sc2-done')||'[]')}catch(e){return[]}})()),keys=0,custom=null,TH={},pics,rgb,cnt,tool=null,L,R,Cc,LW,LH,floor,occ,blocks,ropes,parts,total,start,done,drag,finished,shade;
 const rnd=n=>Math.random()*n|0;
 function theme(){const t=document.documentElement.dataset.theme,d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1068,11 +1074,11 @@ function renderPager(){const mo=maxOpen(),last=Math.max(Math.floor(mo/PG),Math.f
 function renderMenu(){mq=mq.filter(e=>e[0]>=1e6);wq=wq.filter(j=>{const keepJ=j.li>=1e6||j.li===li||j.li===li+1||(j.li>=mPage*PG&&j.li<mPage*PG+PG)||(wkCb.get(j.li)||[]).length!==1;if(!keepJ)wkCb.delete(j.li);return keepJ});const mo=maxOpen(),LOCK=MT.icon('lock');const g=$('mgrid');g.textContent='';for(let i=mPage*PG;i<mPage*PG+PG;i++){const b=document.createElement('button');b.className='lv'+(doneSet.has(i)?' done':'')+(i===li&&!custom?' cur':'');if(i>mo){b.className+=' lock';b.disabled=true;const n=document.createElement('b');n.textContent=i+1;b.append(n);b.insertAdjacentHTML('beforeend',LOCK);if(BOSS(i)){b.classList.add('boss');const f=document.createElement('span');f.className='bf';f.innerHTML=MT.icon('flame');b.append(f)}g.append(b);continue}
   const n=document.createElement('b');n.textContent=i+1;const t=document.createElement('small');b.append(n,t);if(BOSS(i)){b.classList.add('boss');const f=document.createElement('span');f.className='bf';f.innerHTML=MT.icon('flame');b.append(f)}const fill=()=>{t.textContent=nameOf(i);if(doneSet.has(i)&&i in sts){const q=document.createElement('span');q.className='bq'+(sts[i]===5?' pure':'');q.textContent='★'.repeat(sts[i])+'☆'.repeat(5-sts[i]);b.append(q)}if(doneSet.has(i)){const im=new Image();im.src=thumb(i);im.alt='';im.className='th';b.prepend(im);b.classList.add('wth')}};if(thumbReady(i))fill();else{t.textContent='…';mq.push([i,fill])}b.onclick=()=>{custom=null;li=i;save();load();closeMenu()};g.append(b)}
   mq.sort((a,z)=>(a[0]>=1e6?-1:Math.abs(a[0]-li))-(z[0]>=1e6?-1:Math.abs(z[0]-li)));pumpMenu();
-  $('mstat').textContent=`${doneSet.size} terminé${doneSet.size>1?'s':''}`}
+  {let f=0;for(let i=0;i<mo;i++)if(!passed(i))f++;$('mstat').textContent=`${doneSet.size} terminé${doneSet.size>1?'s':''}${f?` · ${f} à refaire`:''}`}}
 function openMenu(){renderExtra();$('infrec').textContent=infBest?'record '+infBest:'';mPage=Math.floor((custom?maxOpen():li)/PG);renderPager();renderMenu();$('menu').hidden=false;pumpMenu();setTimeout(()=>{$('mclose').focus()},0)}
 function closeMenu(){$('menu').hidden=true;$('mn').focus()}
 $('mn').onclick=openMenu;const calShow=v=>{$('cal').hidden=!v;if(v){renderCal();pumpMenu()}$('calt').setAttribute('aria-expanded',v);if(v)mkShow(false)},mkShow=v=>{$('mk').hidden=!v;$('crt').setAttribute('aria-expanded',v);if(v)calShow(false)};$('calt').onclick=()=>calShow($('cal').hidden);$('crt').onclick=()=>mkShow($('mk').hidden);$('calb').onclick=()=>{openMenu();calShow(true);setTimeout(()=>$('calt').scrollIntoView({block:'start'}),30)};$('reset').onclick=()=>{const b=$('reset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sûr ? Touche encore : progression ET niveaux perso effacés';clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.sure;b.textContent='Tout effacer et recommencer'},4000);return}
-  try{['sc2-level','sc2-done','sc2-daily','sc2-mine','sc2-bon','sc2-stars','sc2-cred','sc2-rb','sc2-boss'].forEach(k=>localStorage.removeItem(k))}catch(e){}doneSet=new Set();bst={};sts={};daily=new Set();mine=[];cred=0;rbk=0;bossOk=new Set();custom=null;li=0;delete b.dataset.sure;b.textContent='Tout effacer et recommencer';try{save()}catch(e){}load();closeMenu()};$('mclose').onclick=closeMenu;$('mrefresh').onclick=()=>MT.refresh();$('infb').onclick=startInf;
+  try{['sc2-level','sc2-done','sc2-daily','sc2-mine','sc2-bon','sc2-stars','sc2-cred','sc2-rb','sc2-boss','sc2-ouvert'].forEach(k=>localStorage.removeItem(k))}catch(e){}doneSet=new Set();bst={};sts={};ouvert=0;daily=new Set();mine=[];cred=0;rbk=0;bossOk=new Set();custom=null;li=0;delete b.dataset.sure;b.textContent='Tout effacer et recommencer';try{save()}catch(e){}load();closeMenu()};$('mclose').onclick=closeMenu;$('mrefresh').onclick=()=>MT.refresh();$('infb').onclick=startInf;
 $('menu').onclick=e=>{if(e.target===$('menu'))closeMenu()};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden)closeMenu()});$('pv').onclick=()=>{if(custom)custom=null;else if(li>0)li--;save();load()};
 $('go').onchange=()=>{const v=Math.max(1,Math.min(maxOpen()+1,parseInt($('go').value)||1));custom=null;li=v-1;save();load();$('go').blur()};$('ovb').onclick=next;
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{if(cred<1){URL.revokeObjectURL(img.src);crUI();return}try{custom=fromImage(img,+$('nk').value);saveMine(custom);closeMenu();load()}catch(err){$('hint').textContent='Image illisible, essaie une autre.'}URL.revokeObjectURL(img.src)};
@@ -1080,6 +1086,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image
 let last=performance.now();/* Seul le dessin est limité (60 images/s, 30 en économie d'énergie) : update() aspire le sable à chaque image, le limiter ralentirait le jeu. */
 const cadence=Jeu.cadence();function loop(now){const dt=Math.min(50,now-last);last=now;if(blocks){update(dt,now);if(cadence(now))draw(now)}requestAnimationFrame(loop)}
 Jeu.boutonEco($('eco'));
+if(rdJ('sc2-refaire','')!==REFAIRE){oublier([...new Set([...doneSet,...Object.keys(sts).map(Number)])].filter(i=>!PAREILS.has(i)));wrJ('sc2-refaire',REFAIRE)}
 load();requestAnimationFrame(loop);openMenu();
 setTimeout(()=>{const t=new Date();prefetchDay(t);const m=new Date(t);m.setDate(m.getDate()+1);prefetchDay(m)},1500);
 }
