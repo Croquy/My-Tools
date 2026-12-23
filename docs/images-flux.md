@@ -72,3 +72,39 @@ on both sides, T shape, tilted 45 degrees ».
 - Rêveur (`jeux/img/reveur.webp`, rond 160 px, vignette du ciel) : « sleepy young man in his twenties in striped lavender
   pajamas and a long floppy blue nightcap with a pompom, half-closed drowsy eyes, small yawn, holding a tiny pillow »
   + style portrait des ouvriers, fond violet nuit avec étoiles.
+
+## Sable chill : tableaux détaillés (`jeux/img/sable/*.webp`, 29 images, 23/12/2026)
+
+Style commun, ajouté à la fin (6 étapes, 1024 × 1024) :
+
+```
+colored sand art painting made of fine glittering sand grains, embossed relief, rich color gradients, vivid saturated colors, big bold subject filling the frame, soft studio light, no text
+```
+
+Le sujet doit être grand, sur un fond simple, avec 4 ou 5 familles de couleurs bien séparées. Les 6 premières (papillon, renard, planète rose, licorne,
+paon, tortue des coraux) suivent le même modèle. Puis `tools/build-sable-tableaux.py <dossier> planche.png` recadre, découpe en familles et écrit
+les fichiers du jeu ; la planche montre en haut l'image, en bas les familles.
+
+- `cupcake` (Cupcake) : giant kawaii cupcake with swirled pink and lilac frosting, turquoise wrapper, red cherry, golden sprinkles, pastel mint background
+- `meduse` (Méduse) : glowing jellyfish with long tentacles, pink and violet bell, turquoise light, deep blue sea, golden bubbles
+- `dragon` (Dragon) : cute baby dragon, turquoise scales, violet wings, golden belly, orange sunset sky with pink clouds
+- `lune` (Lune endormie) : big golden crescent moon above violet clouds, pink stars, deep blue night sky, turquoise aurora
+- `colibri` (Colibri) : hummingbird with emerald and turquoise feathers drinking from a big magenta hibiscus flower, soft yellow background
+- `phenix` (Phénix) : phoenix bird with spread wings, red orange and golden feathers, deep violet night background
+- `chat` (Chat galaxie) : cute sitting cat with fur filled with a pink and violet galaxy, turquoise eyes, golden stars, indigo background
+- `poissons` (Carpes koï) : two koi fish swimming in circle, orange and white scales, turquoise water, pink lotus petals
+- `montgolfiere` (Montgolfière) : big hot air balloon with rainbow stripes, pink sunset clouds, violet mountains, turquoise lake
+- `rose` (Bouquet de roses) : bouquet of big pink, red and yellow roses with emerald leaves, lilac background
+- `champignons` (Forêt enchantée) : giant glowing red mushrooms with white dots in an enchanted forest, turquoise light, violet trees, golden fireflies
+- `sucreries` (Pays des bonbons) : candy land with giant lollipops, pink swirl candy trees, turquoise river, yellow gummy stars, lilac sky
+- `hibou` (Hibou) : colorful owl facing viewer, violet and turquoise feathers, big golden eyes, pink moon, dark blue background
+- `chateau` (Château des nuages) : fairy tale castle with pink towers and blue roofs on clouds, golden sunset, violet sky
+- `ara` (Perroquet) : scarlet macaw parrot, red yellow and blue feathers, emerald tropical leaves, pink flowers
+- `baleine` (Baleine volante) : blue whale flying among pink clouds, golden stars, violet sky, turquoise belly
+- `vitrail` (Vitrail floral) : stained glass window mandala with pink, turquoise, violet and golden petals, symmetrical
+- `tournesol` (Tournesols) : big sunflowers with golden petals, brown hearts, emerald leaves, bright turquoise sky
+- `fusee` (Fusée) : cute rocket flying past a ringed turquoise planet, red and white rocket, orange flames, violet space with golden stars
+- `flamant` (Flamant rose) : pink flamingo in turquoise water, orange sunset, emerald palm leaves, violet reflections
+- `glace` (Coupe glacée) : huge ice cream sundae with strawberry, pistachio and blueberry scoops, red cherry, golden waffle, lilac background
+- `loup` (Loup lunaire) : wolf howling, blue and violet fur, giant golden moon, pink clouds, dark blue pine trees
+- `phare` (Phare) : red and white lighthouse on emerald cliff, big turquoise waves, orange and pink sunset sky
