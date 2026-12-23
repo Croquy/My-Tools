@@ -42,3 +42,7 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
   `localStorage` (`sable-gen`, effacé tout seul quand le générateur change) et la préparation à l'avance du niveau
   suivant, du jour et du lendemain.
 - Progression en `localStorage`.
+
+## Images par seconde (23/12/2026)
+1.3.0 : dessin limité à 60 images/s, 30 avec « Économie d'énergie » (bas de l'accueil, réglage commun aux jeux, `Jeu.cadence()`). Seul `draw()` est limité : `update()` aspire le sable
+à chaque image, le limiter ralentirait l'aspiration.

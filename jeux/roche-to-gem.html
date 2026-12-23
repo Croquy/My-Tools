@@ -66,8 +66,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .upg.no .pr,.upg.no .nm{color:#5f4f70;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 .upg.no .bar{position:absolute;left:9px;right:9px;bottom:-9px;height:6px;border-radius:3px;border:2px solid #fff;box-shadow:0 2px 0 rgba(90,45,82,.35);background:linear-gradient(90deg,#ffd45a calc(var(--f,0) * 100%),rgba(255,255,255,.55) 0)}
 .upg .bar{display:none}.upg.no .bar{display:block}
-.upg.ok{background:linear-gradient(#a8f7d3 0%,#46d69c 48%,#1fb383 52%,#14946d 100%);animation:pulse 1.4s ease-in-out infinite}
+.upg.ok{background:linear-gradient(#a8f7d3 0%,#46d69c 48%,#1fb383 52%,#14946d 100%);animation:pulse 1.4s steps(10) infinite}
 .upg.max{background:linear-gradient(#ffeeb0,#ffc94d 52%,#e6a92a);filter:saturate(.8)}
+.eco .upg.ok:not(.pop){animation:none}
 .upg.pop{animation:pop .3s}
 @keyframes pulse{50%{box-shadow:0 3px 0 rgba(90,45,82,.55),0 7px 8px rgba(90,45,82,.22),inset 0 -2px 0 rgba(60,30,90,.18),0 0 16px 4px rgba(120,255,190,.9)}}
 @keyframes pop{40%{scale:.9}}
@@ -194,6 +195,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <p id="mVer"></p>
       <p>Les roches tombent, le piston les pousse, le broyeur les casse en morceaux, les robots les portent à la fonderie.</p>
       <button id="mSound">Son : activé</button>
+      <button id="mEco">Économie d'énergie : non</button>
       <button id="mLvlOpen">Rejouer un niveau</button>
       <button id="mTestOpen">Menu test (bugs)</button>
       <button class="main" id="mClose">Retour au jeu</button>
@@ -260,13 +262,12 @@ let ctx = cv.getContext('2d');
 const fx = document.getElementById('fx'), mainCtx = ctx, fxCtx = fx.getContext('2d');
 let sc = 1, bg = null;
 function fit() {
-  const z = parseFloat(document.body.style.zoom) || 1;
   const aw = Jeu.largeurUtile(), ah = Jeu.hauteurUtile();
   document.body.style.height = ah + 'px';  // 100vh × zoom cassait le mode ordinateur de Brave : on recale sur innerHeight / zoom
   sc = Math.min(aw / W, ah / H);
   wrap.style.width = W * sc + 'px'; wrap.style.height = H * sc + 'px';
   stage.style.transform = 'scale(' + sc + ')';
-  const pr = Math.min(3, (devicePixelRatio || 1) * z);
+  const pr = Jeu.nettete(3, 1.75);                                     // dessin moins fin en économie d'énergie
   cv.width = fx.width = Math.round(W * sc * pr); cv.height = fx.height = Math.round(H * sc * pr);
   buildBg();
 }
@@ -380,7 +381,7 @@ function dustSpawn(d, anywhere) {
 }
 for (let i = 0; i < 30; i++) { const d = {}; dustSpawn(d, true); dust.push(d); }
 function drawDust(t, dt) {
-  for (const d of dust) {
+  for (const d of Jeu.eco() ? dust.slice(0, 10) : dust) {
     d.x += (d.vx + Math.sin(t * .7 + d.ph) * 5) * dt; d.y += d.vy * dt;
     if (d.y < G.ceil + 4 || !inCavity(d.x, d.y)) { dustSpawn(d, false); continue; }
     const tw = .45 + .55 * Math.sin(t * d.sp + d.ph), sz = 7 + 9 * d.s * (.6 + .4 * tw);
@@ -1302,6 +1303,7 @@ $('ver').textContent = 'v' + VERSION; $('mVer').textContent = 'Version ' + VERSI
 $('bRefresh').addEventListener('click', () => MT.refresh());
 $('bSet').addEventListener('click', () => $('modal').classList.add('on'));
 const syncSound = () => { $('mSound').textContent = 'Son : ' + (sonR.val ? 'activé' : 'coupé'); };
+Jeu.boutonEco($('mEco'), fit);
 $('mSound').addEventListener('click', () => { sonR.bascule(); syncSound(); if (sonR.val) { unlockAudio(); sfxDrop(); } });
 syncSound();
 /* Rejouer un niveau déjà atteint, pour le plaisir : rien n'est gagné ni sauvegardé ; « Reprendre ma partie » recharge la vraie partie. */
@@ -1346,9 +1348,11 @@ rb.addEventListener('click', () => {
 });
 
 /* ---------- Boucle ---------- */
-let prev = performance.now(), time = 0;
+const cadence = Jeu.cadence(); let time = 0;
 function frame(now) {
-  const dt = Math.min(.25, (now - prev) / 1000); prev = now; time += dt;
+  requestAnimationFrame(frame);
+  const dt = cadence(now); if (!dt) return;                            // 60 images/s, 30 en économie d'énergie (jeu-mobile.js) ; la vitesse du jeu ne change pas
+  time += dt;
   game.step(dt);
   for (const e of game.events.splice(0)) onEvent(e);
   sparks(dt);
@@ -1362,7 +1366,6 @@ function frame(now) {
   ctx = fxCtx; ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); ctx.clearRect(0, 0, W, H);   // visiteurs devant tout
   drawSlime(time); drawVisitor(time); ctx = mainCtx;
   updateUi();
-  requestAnimationFrame(frame);
 }
 placeLayout();
 fit();

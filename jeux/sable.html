@@ -87,7 +87,7 @@ body.app .nav{margin-top:4px;gap:6px}body.app .nav .lab{display:none}body.app .n
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '1.2.4';
+const VERSION = '1.3.0';
 Jeu.antiZoom('button,input,select,textarea,a,label,#inv,#toast');   // double tap : Brave peut zoomer malgré le viewport (jeu-mobile.js)
 </script>
 <script src="../pwa.js"></script>
@@ -130,7 +130,7 @@ Jeu.antiZoom('button,input,select,textarea,a,label,#inv,#toast');   // double ta
 <h4>Niveaux difficiles</h4>
 <p>Tous les 10 niveaux, un niveau difficile (la <span class="bf"><i data-ic="flame"></i></span> flamme) : plus grand dessin, plateau plus serré, plus de blocs spéciaux. Le réussir (4 ★ minimum) te donne <b>1 création</b> : un crédit pour fabriquer un niveau avec ta propre image, et <b>1 arc-en-ciel</b> : un bloc joker que tu poses sur une case libre (bouton à côté du compteur de bonus). Il mange toutes les couleurs et ne coûte aucune étoile. Si tu recommences le niveau, il t'est rendu.</p>
 <h4>Encore plus de niveaux</h4>
-<p>Après les 6 premiers, les niveaux sont générés à l'infini, de plus en plus compliqués : blocs de 5 cases, plateaux avec des murs, plus de blocs spéciaux à la fois.</p></div><div class="row" style="margin-top:14px"><button id="reset">Tout effacer et recommencer</button></div></div></div>
+<p>Après les 6 premiers, les niveaux sont générés à l'infini, de plus en plus compliqués : blocs de 5 cases, plateaux avec des murs, plus de blocs spéciaux à la fois.</p></div><div class="row" style="margin-top:14px"><button id="eco">Économie d'énergie : non</button><button id="reset">Tout effacer et recommencer</button></div></div></div>
 <div class="bar"><i id="pg"></i></div>
 <div class="wrap" id="wrap">
   <canvas id="c" aria-label="Plateau de jeu"></canvas>
@@ -1026,7 +1026,9 @@ $('menu').onclick=e=>{if(e.target===$('menu'))closeMenu()};addEventListener('key
 $('go').onchange=()=>{const v=Math.max(1,Math.min(maxOpen()+1,parseInt($('go').value)||1));custom=null;li=v-1;save();load();$('go').blur()};$('ovb').onclick=next;
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{if(cred<1){URL.revokeObjectURL(img.src);crUI();return}try{custom=fromImage(img,+$('nk').value);saveMine(custom);closeMenu();load()}catch(err){$('hint').textContent='Image illisible, essaie une autre.'}URL.revokeObjectURL(img.src)};
   img.onerror=()=>{$('hint').textContent='Image illisible, essaie une autre.'};img.src=URL.createObjectURL(f);e.target.value=''};
-let last=performance.now();function loop(now){const dt=Math.min(50,now-last);last=now;if(blocks){update(dt,now);draw(now)}requestAnimationFrame(loop)}
+let last=performance.now();/* Seul le dessin est limité (60 images/s, 30 en économie d'énergie) : update() aspire le sable à chaque image, le limiter ralentirait le jeu. */
+const cadence=Jeu.cadence();function loop(now){const dt=Math.min(50,now-last);last=now;if(blocks){update(dt,now);if(cadence(now))draw(now)}requestAnimationFrame(loop)}
+Jeu.boutonEco($('eco'));
 load();requestAnimationFrame(loop);openMenu();
 setTimeout(()=>{const t=new Date();prefetchDay(t);const m=new Date(t);m.setDate(m.getDate()+1);prefetchDay(m)},1500);
 }
