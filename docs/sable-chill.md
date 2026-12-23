@@ -32,6 +32,10 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
   plus tous les niveaux difficiles (`isTab`), dans l'ordre de la liste. Ajouter une image : `docs/images-flux.md`, puis relancer le script
   avec **toutes** les images. Sur ces niveaux le sable est plus fin (`GS` = 32 grains par case au lieu de 14 ; `GK` = facteur sur le nombre de grains),
   et `gs` contient la vraie couleur de chaque grain (≥ `HI`) au lieu d'un numéro de nuance. Image introuvable : couleurs unies.
+- Motifs calculés (`jeux/sable-motifs.js` + `jeux/img/sable/m*.webp`, fabriqués par `tools/build-sable-motifs.py`, sans génération d'image) : 40 motifs
+  (mandalas, dentelles, spirales, perles, agates, écailles, kaléidoscopes, rosaces, parterres, étoiles), avec relief et filets dorés. Ils remplacent les
+  motifs abstraits à bandes (`PATS`, `ornament`, jugés moches et répétitifs) dès le 31 (`isMot`). Même moteur que les tableaux détaillés. Ajouter ou
+  changer un motif ou une image décale les suivants : refaire la table `SAUT`.
 - Tuyau (`pipeSpots`, `releasePipe`, `drawPipe`) : une bouche dessinée dans la marge, à gauche ou à droite, à n'importe quelle hauteur ; elle ne
   prend aucune case. Elle montre la couleur du prochain bloc et le nombre restant. Le bloc sort dès que sa place contre le bord est libre et
   qu'il pourra bouger ensuite. Le générateur exige que cette place soit libre au départ (vécu : niveau 241, bouche condamnée par une ficelle).
@@ -40,6 +44,9 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
 - Table des tirages (`SAUT`) : le bon essai de chaque niveau de 1 à 380, écrit dans la page, donc niveaux et vignettes calculés du premier coup.
   Au-delà, le téléphone cherche (en arrière-plan). Refaite à chaque changement du générateur : `SAUTS=1 ESSAIS=5 node jeux/tests/outils/sable-chill-robot.js 21,22…`
   joue les niveaux dans le vrai moteur et propose un autre tirage pour ceux qu'il ne finit pas (4 processus en parallèle, environ 25 min en tout).
+- Drapeau « niveau bloqué » (`#sg`, `autreVersion`) : deux tapes et le niveau est remplacé par une autre version (même dessin, autres blocs), sans perte
+  d'étoile. Les versions sont les essais 1000+, 2000+… ; le choix est gardé dans `sable-gen`, donc oublié si le générateur change. Rien n'est envoyé :
+  le signalement reste dans le téléphone. Grâce à lui, plus besoin de rejouer tous les niveaux au robot à chaque réglage : quelques dizaines suffisent.
 - Fin de niveau bloquée : si les derniers grains sont hors de portée des blocs restants (ex. un L de 3 cases de haut ne passe pas
   un couloir d'une case), le niveau se termine tout seul, sans pénalité d'étoiles, quand il reste au plus 3 % du sable de départ (au moins 24)
   grains et que rien ne bouge depuis 7 s (anneau doré dès 60 grains restants). Le générateur ne modélise pas la physique du sable, d'où ce filet.
