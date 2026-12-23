@@ -57,7 +57,10 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
   + garde-fou en JS dans les jeux, car Brave peut forcer le zoom : `Jeu.antiZoom()`).
 - **Briques communes des jeux : `jeux/jeu-mobile.js`** (copie du snippet `snippets/jeu-mobile.js` de `Ref_coding` : le corriger là-bas
   d'abord, puis recopier). `Jeu.antiZoom(sauf)`, `Jeu.hauteurUtile()` / `largeurUtile()` (zoom compris), `Jeu.reglage(clé, défaut)`
-  et `Jeu.reglagesSonVibration(préfixe)` (réglages mémorisés), `Jeu.vibre(motif)` (respecte le réglage), `Jeu.alea(graine)`.
+  et `Jeu.reglagesSonVibration(préfixe)` (réglages mémorisés), `Jeu.vibre(motif)` (respecte le réglage), `Jeu.alea(graine)`,
+  et l'économie d'énergie : `Jeu.cadence()` (60 images/s, 30 en éco), `Jeu.boutonEco(bouton)`, `Jeu.nettete()`, `Jeu.eco()`.
+  **Tout jeu avec une boucle d'animation passe par `Jeu.cadence()`** (sinon il dessine 120 fois par seconde sur le S23 Ultra) et a le bouton
+  « Économie d'énergie » s'il a des réglages. Le réglage est commun à tous les jeux (clé `jeuEco`).
   Tout nouveau jeu le charge (`<script src="jeu-mobile.js"></script>` avant son code) au lieu de recopier ces bouts.
 
 ## Organisation du dépôt

@@ -680,3 +680,8 @@ Le niveau 29 garde l'ancien saut (il passait déjà bien).
 ## 2.39.3 : portique x2 collé au tuyau
 Bandeau x2 juste sous la bouche du tuyau (`ringY` = `ceil` + 23), à la largeur du tuyau, sans halo, ni fleurs, ni trait de temps (le compteur du haut suffit).
 Le chiffre du tuyau est masqué pendant le bonus.
+
+## 2.40.0 : images par seconde et économie d'énergie (23/12/2026)
+- `Jeu.cadence()` (`jeu-mobile.js`) : 60 images/s pour tout le monde (avant : autant que l'écran, 120 sur le S23 Ultra). Physique inchangée (60 pas/s).
+- Réglage « Économie d'énergie » (commun à tous les jeux, non par défaut) : 30 images/s, dessin à 1,75 pixel par point au plus (3 sinon), 10 poussières
+  au lieu de 30, boutons sans pulsation. Vitesse du jeu et gains identiques.

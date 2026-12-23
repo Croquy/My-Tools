@@ -18,3 +18,14 @@ test('réglage : valeur par défaut, mémorisé, bascule ; son et vibration', ()
   sv.vibration.set(false); assert.strictEqual(mem.autreJeuVibration, '0');
   Jeu.vibre(20);                                                          // pas de navigator : ne plante pas
 });
+
+test('cadence : 60 images/s sur tous les écrans, 30 en économie d\'énergie, sans perdre de temps', () => {
+  const mesure = hz => { const c = Jeu.cadence(), al = Jeu.alea(3); let n = 0, s = 0;
+    for (let i = 1; i <= hz * 20; i++) { const dt = c(5000 + i * 1000 / hz + (al() - .5) * .6); if (dt) { n++; s += dt; } } return [n / 20, s]; };
+  for (const hz of [60, 90, 120, 144]) { const [ips, s] = mesure(hz); assert.ok(Math.abs(ips - 60) < 1, hz + ' Hz : ' + ips); assert.ok(Math.abs(s - 20) < .2, hz + ' Hz : ' + s + ' s'); }
+  const clics = [], bouton = { textContent: '', addEventListener: (e, f) => clics.push(f) }; let change = 0;
+  Jeu.boutonEco(bouton, () => change++); assert.match(bouton.textContent, /non$/);
+  clics[0](); assert.strictEqual(Jeu.eco(), true); assert.match(bouton.textContent, /oui$/); assert.strictEqual(change, 1); assert.strictEqual(mem.jeuEco, '1');
+  for (const hz of [60, 120]) { const [ips, s] = mesure(hz); assert.ok(Math.abs(ips - 30) < 1, hz + ' Hz éco : ' + ips); assert.ok(Math.abs(s - 20) < .2); }
+  clics[0](); assert.strictEqual(Jeu.eco(), false);
+});

@@ -40,3 +40,6 @@ Au premier lancement, reprise de `brickWorkshopStudioSave` (version 1.1) : pièc
 - 1.1 : POC « Studio Edition » (canvas isométrique), corrigé (verrou de fin de maquette, bac plein, recharge du jet,
   double touche pour réinitialiser, voile bleu d'Android, bouton pause retiré).
 - 2.0 : reconstruction en vraie 3D (Three.js), maquettes en volume qu'on fait tourner.
+
+## Images par seconde (23/12/2026)
+2.1.0 : rendu 3D limité à 60 images/s, 30 si « Économie d'énergie » est activée dans un autre jeu (réglage commun, `Jeu.cadence()`) ; pas de bouton ici, le jeu n'a pas d'écran de réglages.
