@@ -36,6 +36,8 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
   Les outils (agenda, etc.) n'en ont pas.
 - **Une seule session de travail à la fois sur le dépôt.** Si une autre session publie en parallèle, toujours repartir du
   `main` à jour juste avant de publier (le script le fait) ; ne jamais forcer un push.
+  Ne jamais recopier des fichiers d'une branche sur `main` (`git checkout <branche> -- …`) sans avoir d'abord fusionné `origin/main` dans cette
+  branche : le 23/12/2026, ça a écrasé Sable chill 1.3.0, publié entre-temps par une autre session. Contrôle : `git diff origin/main --stat` ne doit montrer que ses propres changements.
 - Site servi par GitHub Pages depuis `main` (pas Firebase). Chemins relatifs (le site vit sous `/My-Tools/`).
   Un déploiement Pages peut planter côté GitHub (délai dépassé) : relancer le workflow.
 
