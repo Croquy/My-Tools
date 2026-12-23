@@ -73,7 +73,7 @@ on both sides, T shape, tilted 45 degrees ».
   pajamas and a long floppy blue nightcap with a pompom, half-closed drowsy eyes, small yawn, holding a tiny pillow »
   + style portrait des ouvriers, fond violet nuit avec étoiles.
 
-## Sable chill : tableaux détaillés (`jeux/img/sable/*.webp`, 29 images, 23/12/2026)
+## Sable chill : tableaux détaillés (`jeux/img/sable/*.webp`, 47 images, 23/12/2026)
 
 Style commun, ajouté à la fin (6 étapes, 1024 × 1024) :
 
@@ -108,3 +108,21 @@ les fichiers du jeu ; la planche montre en haut l'image, en bas les familles.
 - `glace` (Coupe glacée) : huge ice cream sundae with strawberry, pistachio and blueberry scoops, red cherry, golden waffle, lilac background
 - `loup` (Loup lunaire) : wolf howling, blue and violet fur, giant golden moon, pink clouds, dark blue pine trees
 - `phare` (Phare) : red and white lighthouse on emerald cliff, big turquoise waves, orange and pink sunset sky
+- `licornebebe` (Bébé licorne) : cute baby unicorn sitting in a flower meadow, white fur, pink and turquoise mane, golden horn, soft lilac sky
+- `nebuleuse` (Nébuleuse) : swirling pink and violet nebula with turquoise clouds and golden stars, deep blue space
+- `cerisier` (Cerisier en fleurs) : pink cherry blossom branch with big flowers, turquoise sky, golden sun
+- `panda` (Panda gourmand) : cute panda eating bamboo, black and white fur, emerald bamboo forest, pink sky
+- `licornevol` (Licorne ailée) : winged unicorn flying in front of a rainbow, white body, violet and pink wings, golden horn, turquoise sky
+- `spiralegal` (Galaxie spirale) : giant spiral galaxy with bright golden core, pink and violet arms, dark blue space, turquoise stars
+- `orchidee` (Orchidées) : big violet and pink orchid flowers with golden hearts, emerald leaves, pale turquoise background
+- `dauphin` (Dauphin) : blue dolphin jumping over turquoise waves, pink and orange sunset sky, golden sun
+- `licornenuit` (Licorne des étoiles) : unicorn standing under a big golden moon, midnight blue starry sky, glowing pink and violet mane
+- `planetes` (Bal des planètes) : several colorful planets, pink ringed planet, turquoise planet, golden planet, violet starry space
+- `pivoine` (Pivoine) : one giant pink peony flower with layered petals, golden heart, emerald leaves, deep violet background
+- `lapin` (Lapin fleuri) : cute white rabbit among pink tulips, green grass, turquoise sky
+- `hippocampe` (Hippocampe) : orange and pink seahorse, violet corals, turquoise deep sea, golden bubbles
+- `bouquetlune` (Fleurs de lune) : glowing blue and violet flowers under a golden crescent moon, dark blue night, emerald leaves
+- `tigre` (Tigre) : majestic orange tiger face with black stripes, emerald jungle leaves, pink flowers
+- `cygne` (Cygne) : white swan on a violet lake, pink water lilies, turquoise reflections, golden light
+- `koala` (Koala) : cute grey koala hugging a branch, emerald leaves, pink sky, golden sun
+- `chouettebb` (Petite chouette) : cute baby owl with turquoise and pink feathers, big golden eyes, violet night, blossoming branch
