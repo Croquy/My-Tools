@@ -9,7 +9,7 @@ Page : `jeux/sable.html` · appli installable : `jeux/sable-chill.webmanifest`.
 - Un nouveau type de bloc ou de mécanisme tous les 20 niveaux environ ; la notice les liste dans l'ordre d'apparition.
 - Courbe de difficulté du générateur (`LVR`, `pentoP`, `emptyF`, `mkHoles`, `SPc`/`XC` dans `build`/`genTry`) : blocs de 5 cases à partir
   du niveau 51 (de plus en plus nombreux), formes miroir dès le 31, remplissage qui monte, plateaux avec escaliers, encoches, îlots (dès 121)
-  et sorties d'aspiration réduites (dès 161), plus de blocs spéciaux à la fois. Après 60 essais ratés, `RELAX` allège (sans îlots, moins de
+  plus de blocs spéciaux à la fois (les murs sous le tableau, « sorties d'aspiration réduites », ont été retirés le 23/12 : des trous contre le tableau, jugés absurdes). Après 60 essais ratés, `RELAX` allège (sans îlots, moins de
   pentominos) pour toujours finir par un niveau jouable ; `gen0x` refuse les niveaux « faibles » au-delà du 50 (jusqu'à 320 essais).
   Les niveaux du jour gardent un réglage moyen (`LVR` = 120).
 - Un niveau difficile (flamme) tous les 10 niveaux (`BOSS`) : dessin plus grand, plateau plus serré, plus de blocs spéciaux. Le réussir
