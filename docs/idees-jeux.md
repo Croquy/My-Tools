@@ -24,6 +24,8 @@ Mis à jour le 23/12/2026 : Bus Jam est lancé (prototype, `docs/bus-jam.md`), l
 À faire dans l'ordre, car ils partagent le moteur du Sable chill (grille, pièces, couches de dépendance). Vérifier dans `docs/sable-chill.md` ce qui est vraiment réutilisable avant de promettre « 70 % ».
 1. **Knit & Unravel** : libérer des bobines coincées dans l'ordre exact des fils superposés.
 2. **Layer Peel** : retirer des plaques superposées, une plaque ne sort que si rien ne la recouvre et si sa voie de sortie est libre.
+3. **Les fauteuils du bus** (idée de l'utilisatrice, ajoutée le 23/12/2026) : placer les passagers dans un bus aux fauteuils de couleur, chacun sur un fauteuil de la sienne.
+   Geste à confirmer avec elle avant de coder ; piste : faire glisser les fauteuils pour ouvrir un chemin depuis la porte. Les animaux de Bus Jam (`docs/bus-jam.md`) pourraient resservir.
 - Idée de fond : générer les niveaux par code (un niveau est valide s'il est soluble), pas à la main.
 
 ### Moon Cleaner (nettoyage spatial)
@@ -47,7 +49,7 @@ Mis à jour le 23/12/2026 : Bus Jam est lancé (prototype, `docs/bus-jam.md`), l
 - **Énigmes de rangement façon « A Little to the Left »** : l'établi du bricoleur, les tiroirs de curiosités (règle cachée à deviner).
 - **Diorama magnétique** et **Cartes postales animées** : décors à composer ; faibles en boucle de jeu, peut-être des modes d'un autre jeu plutôt que des jeux.
 
-## Les 12 idées après fusion des doublons
+## Les idées après fusion des doublons
 
 | # | Idée | Famille | Coût de code | Coût d'art | Réutilise l'existant |
 |---|---|---|---|---|---|
@@ -63,6 +65,7 @@ Mis à jour le 23/12/2026 : Bus Jam est lancé (prototype, `docs/bus-jam.md`), l
 | 10 | Restauration (pièces, reliques) | nettoyage | moyen | élevé | non |
 | 11 | Bento / Pipe & Potion / Pâtisserie | précision | moyen | moyen | non |
 | 12 | Énigmes de rangement | logique | moyen | moyen | non |
+| 13 | Les fauteuils du bus | puzzle grille | faible | faible | animaux de Bus Jam |
 
 ## Checklist technique d'un nouveau jeu
 
