@@ -16,7 +16,8 @@ const { chromium, devices } = require('playwright');
     await p.touchscreen.tap(q[0], q[1]);
   };
   await tape(-1); await p.waitForTimeout(1300); await photo('1-plongee'); await libre(); await p.waitForTimeout(200); await photo('2-aide'); await p.evaluate(() => ferme());
-  for (let n = 0; n < 3; n++) {
+  const N = await p.evaluate(() => T.DECORS.length);
+  for (let n = 0; n < N; n++) {
     await libre(); const d = await p.evaluate(() => [S.tour, S.n, S.faits.length]); if (d.join() !== [1, n, 0].join()) rate('mauvais décor : ' + d);
     await p.waitForTimeout(300); await photo('3-decor' + n);
     if (n === 0) {                                                      // timbre verrouillé, objet pas encore demandé, indices, puis la page est rechargée : tout doit être retrouvé
@@ -34,6 +35,6 @@ const { chromium, devices } = require('playwright');
     await p.waitForTimeout(1300); await p.evaluate(() => { cam = chez(); sale = true; }); await p.waitForTimeout(100); await photo('7-timbre' + n);
     await tape(-1); for (const t of [500, 500, 500]) { await p.waitForTimeout(t); if (n === 0) await photo('8-plonge-' + Date.now() % 100000); }
   }
-  await libre(); const f = await p.evaluate(() => [S.tour, S.n, S.timbres]); console.log('fin', f.join()); if (f.join() !== '2,0,3') rate('le tour ne boucle pas');
+  await libre(); const f = await p.evaluate(() => [S.tour, S.n, S.timbres]); console.log('fin', f.join()); if (f.join() !== '2,0,' + N) rate('le tour ne boucle pas');
   await p.waitForTimeout(300); await photo('9-tour2'); await b.close(); console.log(err ? err + ' erreur(s)' : 'Tout va bien'); process.exit(err ? 1 : 0);
 })();
