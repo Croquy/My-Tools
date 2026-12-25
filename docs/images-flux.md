@@ -127,6 +127,19 @@ les fichiers du jeu ; la planche montre en haut l'image, en bas les familles.
 - `koala` (Koala) : cute grey koala hugging a branch, emerald leaves, pink sky, golden sun
 - `chouettebb` (Petite chouette) : cute baby owl with turquoise and pink feathers, big golden eyes, violet night, blossoming branch
 
+## Timbres cachés (`jeux/img/timbres/`, 8 images, 25/12/2026)
+
+Préparées par `tools/build-timbres-caches.py` (détourage, planche des objets, fausse signature et fausse marque effacées).
+
+Décors, style ajouté à la fin : `highly detailed storybook illustration, dense hidden object game scene, many small details everywhere, cluttered, wide view, rich soft colors, gouache texture, no text, no people`
+
+- `serre` : victorian greenhouse overflowing with exotic plants, flower pots, shelves, watering cans, vines, tiled floor, wooden crates, pink and emerald and turquoise light
+- `recif` : coral reef garden under the sea around a sunken wooden ship, colorful corals, anemones, shells, small fish, seaweed, treasure chests, turquoise and pink and violet light
+- `biblio` : magical library at night, tall crooked bookshelves full of books, ladders, armchairs, rugs, lanterns, plants, round window with moon, violet and blue and warm pink light
+
+Objets sur fond blanc : la planche découpée marche (piste 1 plus bas), mais Flux mélange les objets entre eux dès qu'on en demande beaucoup (parapluie-gland, champignon-plume).
+Compter 3 objets bons par planche de 4, et 5 ou 6 par planche de 9. Style : `separate small objects, wide empty space between them, plain pure white background, storybook gouache illustration, highly detailed, soft colors, no text, no shadow`.
+
 ## Alternatives et sources d'images (décidé le 14/12/2026)
 
 Le quota Flux (une quinzaine d'images par jour) ne suffit pas pour un jeu qui demande beaucoup d'images. Les moteurs (Unity, Godot) ne règlent rien : ils ne fournissent pas d'images, et réécrire les jeux serait lourd (export web de plusieurs dizaines de Mo, flux GitHub Pages cassé). On reste en HTML/JS.
