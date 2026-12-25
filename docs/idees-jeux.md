@@ -40,6 +40,14 @@ Mis à jour le 23/12/2026 : Bus Jam est lancé (prototype, `docs/bus-jam.md`), l
 - **Boucle** : coller les meubles sur leurs silhouettes, dans un ordre logique de superposition (tapis avant table, table avant lampe).
 - Très dépendant de l'art isométrique : à faire après que l'Atelier d'étiquettes ait réglé la mécanique de collage (réutilisable).
 
+### Les timbres cachés (idée de l'utilisatrice, ajoutée le 25/12/2026)
+- **Boucle** : un timbre à l'écran → la vue zoome dedans et l'image du timbre devient le décor → on y cherche des objets cachés → le dernier objet à trouver est un nouveau timbre → la vue zoome dedans : niveau suivant.
+- **Pourquoi ça accroche** : l'enchaînement sans menu ni écran de fin, chaque image étant cachée dans la précédente.
+- **Point de vigilance, l'art** : tout le jeu tient dans les images, et il faut savoir exactement où est chaque objet. Piste : un décor (Flux ou dessiné) sur lequel le code pose des objets détourés, plutôt que des objets déjà fondus dans l'image. Les positions sont alors connues et peuvent changer d'une partie à l'autre.
+- **Autres points à régler** : la netteté pendant le zoom (l'image du timbre suivant doit être chargée d'avance), des objets assez gros pour le doigt sur 384 px de large (ou un décor qu'on déplace), et une aide quand on est bloqué. Pas de minuteur.
+- **MVP** : 3 timbres enchaînés, 5 objets à trouver chacun, le timbre suivant n'apparaissant qu'une fois les 5 trouvés.
+- **À confirmer avec elle** : l'apparition du timbre (seulement à la fin, ou visible dès le début), et ce qui se passe après le dernier (album de timbres, ou boucle vers le premier).
+
 ### Plus tard
 - **Harvest & Pack** : récolte massive + tapis de tri, proche du Moon Cleaner côté mécanique ; à faire seulement si Moon Cleaner plaît.
 - **Restauration de pièces / de reliques** : nettoyage avec le bon outil selon la matière ; musée à revenus passifs.
@@ -66,6 +74,7 @@ Mis à jour le 23/12/2026 : Bus Jam est lancé (prototype, `docs/bus-jam.md`), l
 | 11 | Bento / Pipe & Potion / Pâtisserie | précision | moyen | moyen | non |
 | 12 | Énigmes de rangement | logique | moyen | moyen | non |
 | 13 | Les fauteuils du bus | puzzle grille | faible | faible | animaux de Bus Jam |
+| 14 | Les timbres cachés | objets cachés | faible | élevé | non |
 
 ## Checklist technique d'un nouveau jeu
 
