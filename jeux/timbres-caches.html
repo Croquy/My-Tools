@@ -13,10 +13,10 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 Jeu.antiZoom('button');
 </script>
-<script src="timbres-caches.js?v=0.1.0"></script>
+<script src="timbres-caches.js?v=0.2.0"></script>
 <script src="../pwa.js"></script>
 <style>
 /* Timbres cachés (prototype). Décors, cachettes et tirage : timbres-caches.js. Fiche : docs/timbres-caches.md. */
@@ -34,8 +34,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vue canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .liste{height:74px;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .obj{position:relative;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--mid);transition:background .3s,border-color .3s}
-.obj span{width:46px;height:46px;background:url(img/timbres/objets.webp) 0 0/600% 300%;transition:opacity .3s}
+.obj span{width:46px;height:46px;background:url(img/timbres/objets.webp) 0 0/800% 800%;transition:opacity .3s}
 .obj svg{position:absolute;right:3px;top:3px;width:17px;height:17px;color:var(--mint);opacity:0;transition:opacity .3s}
+.obj.vide{opacity:.25}.obj.neuf span{animation:neuf .35s}@keyframes neuf{from{transform:scale(.3);opacity:0}}
+.jauge{height:4px;border-radius:2px;background:var(--surface);overflow:hidden}.jauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#bd93f9,#ff9ecb);transition:width .4s}
 .obj.ok{background:#253352;border-color:rgba(155,232,180,.4)}.obj.ok span{opacity:.35}.obj.ok svg{opacity:1}
 .mot{height:74px;border-radius:13px;background:var(--surface);border:1px dashed var(--pink);display:flex;align-items:center;justify-content:center;gap:12px;padding:0 12px;line-height:1.3}
 .mot canvas{flex:none;width:42px;height:48px}
@@ -64,6 +66,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button class="ib" id="bReg" aria-label="Réglages"><i data-ic="gear-six"></i></button>
   </div>
   <div class="vue" id="vue"><canvas id="cv"></canvas><div class="toast" id="toast" role="status"></div></div>
+  <div class="jauge"><i id="jauge"></i></div>
   <div id="zone"></div>
   <div class="bas">
     <button id="bVue"><i data-ic="image"></i>Dézoomer</button>
@@ -78,10 +81,13 @@ const T = window.Timbres, $ = id => document.getElementById(id), cv = $('cv'), c
 const borne = (v, a, b) => Math.max(a, Math.min(b, v)), doux = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 /* ---------- Sauvegarde ---------- */
-let S = { v: 1, tour: 1, n: 0, faits: [], timbres: 0, vus: {} };        // n : décor en cours ; faits : objets trouvés ; timbres : timbres traversés
+let S = { v: 2, tour: 1, n: 0, faits: [], timbres: 0, vus: {} };        // n : décor en cours ; faits : objets trouvés, dans l'ordre ; timbres : timbres traversés
 try {
   const s = JSON.parse(localStorage.getItem('timbresCaches'));
-  if (s && s.v === 1 && T.DECORS[s.n] && s.tour > 0 && Array.isArray(s.faits)) { S = Object.assign(S, s); S.faits = [...new Set(s.faits)].filter(i => i >= 0 && i < T.PAR_IMAGE); }
+  if (s && T.DECORS[s.n] && s.tour > 0 && Array.isArray(s.faits)) {
+    if (s.v === 2) { S = Object.assign(S, s); S.faits = [...new Set(s.faits)].filter(i => i >= 0 && i < T.PAR_IMAGE); }
+    else Object.assign(S, { tour: s.tour, n: s.n, timbres: s.timbres || 0 });   // 0.1 : le contenu des images a changé, le décor en cours est à refaire
+  }
 } catch (e) {}
 function save() { try { localStorage.setItem('timbresCaches', JSON.stringify(S)); } catch (e) {} }
 if (localStorage.getItem('timbresCachesVibration') === null) Jeu.reglage('timbresCachesVibration', false).set(false);   // Élise joue sans vibration
@@ -95,10 +101,18 @@ const pas = (a, b, x) => { x = borne((x - a) / (b - a), 0, 1); return x * x * (3
 
 /* Un objet fondu dans le décor : il prend un peu la couleur et la lumière du coin où il est caché, avec une ombre dessous s'il est
  * posé, ou les feuilles claires du décor qui repassent devant lui s'il est glissé dans le feuillage. */
+const CASE = 176, COL = 8, atlas = o => [o % COL * CASE, Math.floor(o / COL) * CASE], surPlanche = o => `${o % COL * 100 / (COL - 1)}% ${Math.floor(o / COL) * 100 / 7}%`;
+/* Bas du dessin dans sa case, de 0 à 1 : sert à poser l'objet pile sur le sol. */
+const PIED = {}, petit = toile(CASE, CASE), pg = petit.getContext('2d', { willReadFrequently: true });
+function pied(objets, o) {
+  if (PIED[o]) return PIED[o]; pg.clearRect(0, 0, CASE, CASE); pg.drawImage(objets, ...atlas(o), CASE, CASE, 0, 0, CASE, CASE);
+  const a = pg.getImageData(0, 0, CASE, CASE).data; let i = a.length - 1; while (i > 3 && a[i] < 90) i -= 4;
+  return PIED[o] = Math.ceil(i / 4 / CASE) / CASE;
+}
 function fondu(objets, decor, q) {
-  const N = 176, k = N / (q.t * 1.3), c = toile(N, N), g = c.getContext('2d', { willReadFrequently: true }), f = toile(N, N), h = f.getContext('2d', { willReadFrequently: true }), d = q.t * k;
-  h.drawImage(decor, q.x - q.t * .65, q.y - q.t * .65, q.t * 1.3, q.t * 1.3, 0, 0, N, N);
-  g.translate(N / 2, N / 2); g.rotate(q.r); g.drawImage(objets, q.o % 6 * 160, Math.floor(q.o / 6) * 160, 160, 160, -d / 2, -d / 2, d, d); g.setTransform(1, 0, 0, 1, 0, 0);
+  const E = decor.width / C, N = 232, k = N / (q.t * 1.3), c = toile(N, N), g = c.getContext('2d', { willReadFrequently: true }), f = toile(N, N), h = f.getContext('2d', { willReadFrequently: true }), d = q.t * k;
+  h.drawImage(decor, (q.x - q.t * .65) * E, (q.y - q.t * .65) * E, q.t * 1.3 * E, q.t * 1.3 * E, 0, 0, N, N);
+  g.translate(N / 2, N / 2); g.rotate(q.r); g.drawImage(objets, ...atlas(q.o), CASE, CASE, -d / 2, -d / 2, d, d); g.setTransform(1, 0, 0, 1, 0, 0);
   const A = g.getImageData(0, 0, N, N), a = A.data, b = h.getImageData(0, 0, N, N).data, m = [0, 0, 0];
   for (let i = 0; i < b.length; i += 4) for (let j = 0; j < 3; j++) m[j] += b[i + j];
   for (let j = 0; j < 3; j++) m[j] /= b.length / 4;
@@ -116,12 +130,12 @@ function fondu(objets, decor, q) {
     }
   }
   g.putImageData(A, 0, 0); g.globalCompositeOperation = 'destination-over';
-  if (q.pose === 'p') { g.filter = 'blur(5px)'; g.fillStyle = 'rgba(8,6,24,.5)'; g.beginPath(); g.ellipse(N / 2 + 5, N * .83, d * .36, d * .09, 0, 0, TAU); g.fill(); g.filter = 'none'; }
+  if (q.pose === 'p') { g.filter = 'blur(5px)'; g.fillStyle = 'rgba(8,6,24,.5)'; g.beginPath(); g.ellipse(N / 2 + 6, N / 2 + d * (pied(objets, q.o) - .5) - d * .03, d * .34, d * .08, 0, 0, TAU); g.fill(); g.filter = 'none'; }
   return c;
 }
 /* Papier du timbre : carré blanc cassé aux bords dentelés, 20 % plus haut que large pour ressembler à un vrai. L'image va dedans (côté .8). */
 const PAPIER = (() => {
-  const c = toile(400, 460), g = c.getContext('2d'); g.fillStyle = '#f6efe2'; g.fillRect(8, 8, 384, 444);
+  const c = toile(1000, 1150), g = c.getContext('2d'); g.scale(2.5, 2.5); g.fillStyle = '#f6efe2'; g.fillRect(8, 8, 384, 444);
   g.globalCompositeOperation = 'destination-out'; g.beginPath();
   for (let i = 0; i <= 12; i++) for (const y of [8, 452]) { g.moveTo(8 + i * 32 + 9, y); g.arc(8 + i * 32, y, 9, 0, TAU); }
   for (let i = 1; i < 14; i++) for (const x of [8, 392]) { g.moveTo(x + 9, 8 + i * 444 / 14); g.arc(x, 8 + i * 444 / 14, 9, 0, TAU); }
@@ -132,9 +146,17 @@ const PAPIER = (() => {
 const DEDANS = .82;                                                    // côté de l'image / largeur du timbre
 
 /* Scène : un décor, ses objets fondus et son timbre. La scène « enveloppe » (accueil) n'a que le timbre à toucher. */
-function teinte(decor, t) { const c = toile(1, 1), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(decor, t.x - t.t / 2, t.y - t.t / 2, t.t, t.t, 0, 0, 1, 1); return 'rgb(' + g.getImageData(0, 0, 1, 1).data.slice(0, 3).join(',') + ')'; }
-function scene(decor, objets, n, tirage) { tirage.timbre.teinte = teinte(decor, tirage.timbre); return { n, decor, objets: tirage.objets.map(q => Object.assign({ im: fondu(objets, decor, q) }, q)), timbre: tirage.timbre, faits: [] }; }
-async function charge(tour, n) { const [d, o] = await Promise.all([image(T.DECORS[n].cle), image('objets')]); return scene(d, o, n, T.tirage(tour, n)); }
+function teinte(decor, t) { const E = decor.width / C; const c = toile(1, 1), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(decor, (t.x - t.t / 2) * E, (t.y - t.t / 2) * E, t.t * E, t.t * E, 0, 0, 1, 1); return 'rgb(' + g.getImageData(0, 0, 1, 1).data.slice(0, 3).join(',') + ')'; }
+/* `apercu` : le décor du timbre suivant, montré dans le timbre en attendant que la vraie scène suivante soit prête. */
+async function charge(tour, n) {
+  const [decor, objets, apres] = await Promise.all([image(T.DECORS[n].cle), image('objets'), image(T.DECORS[(n + 1) % T.DECORS.length].cle)]), t = T.tirage(tour, n), s = { n, decor, objets: [], timbre: t.timbre, faits: [], apercu: { n: -2, decor: apres, objets: [], faits: [] } };
+  t.timbre.teinte = teinte(decor, t.timbre);
+  for (const q of t.objets) {
+    if (q.pose === 'p') q.y -= (pied(objets, q.o) - .5) * q.t;
+    s.objets.push(Object.assign({ im: fondu(objets, decor, q) }, q)); if (s.objets.length % 3 === 0) await new Promise(r => setTimeout(r));   // par petits paquets : l'image en cours reste fluide
+  }
+  return s;
+}
 function enveloppe() {
   const c = toile(C, C), g = c.getContext('2d'), R = T.alea(5), f = g.createRadialGradient(512, 430, 80, 512, 512, 760);
   f.addColorStop(0, '#3d2f6b'); f.addColorStop(1, '#17122b'); g.fillStyle = f; g.fillRect(0, 0, C, C);
@@ -153,7 +175,7 @@ const G = { w: 1, h: 1, k: 1 };
 let A = null, B = null, cam = { x: 512, y: 512, s: 1, r: 0 }, anim = null, sale = true, anneaux = [], indice = null, occupe = true;
 const s0 = () => Math.max(G.w, G.h) / C;                              // l'image remplit toujours la vue, sans bord vide
 const chez = () => ({ x: 512, y: 512, s: s0(), r: 0 });
-function cale(c) { c.s = borne(c.s, s0(), s0() * 5); const u = G.w / 2 / c.s, v = G.h / 2 / c.s; c.x = borne(c.x, u, C - u); c.y = borne(c.y, v, C - v); return c; }
+function cale(c) { c.s = borne(c.s, s0(), s0() * 6); const u = G.w / 2 / c.s, v = G.h / 2 / c.s; c.x = borne(c.x, u, C - u); c.y = borne(c.y, v, C - v); return c; }
 function mesure() {
   const v = $('vue'), z0 = G.w > 1 ? cam.s / s0() : 1; document.body.style.height = Jeu.hauteurUtile() + 'px';
   G.w = v.clientWidth || 1; G.h = v.clientHeight || 1; G.k = Jeu.nettete(3, 1.75); cv.width = Math.round(G.w * G.k); cv.height = Math.round(G.h * G.k);
@@ -162,16 +184,16 @@ function mesure() {
 function repere(g, t) { g.translate(t.x, t.y); g.rotate(t.r); }
 function dessineTimbre(g, t, dans, ombre) {
   g.save(); repere(g, t); const l = t.t, h = l * 460 / 400, d = l * DEDANS / C;
-  if (ombre) { g.shadowColor = 'rgba(8,6,24,.55)'; g.shadowBlur = 8 * G.k; g.shadowOffsetY = 3 * G.k; }
+  if (ombre) { const e = Math.min(1, l * cam.s / 60); g.shadowColor = 'rgba(8,6,24,.6)'; g.shadowBlur = 8 * G.k * e; g.shadowOffsetY = 2 * G.k * e; }
   g.drawImage(PAPIER, -l / 2, -l * .5 + l * .01, l, h); g.shadowColor = 'transparent';
   g.scale(d, d); g.translate(-512, -512); if (dans) dessineScene(g, dans, true); else { g.fillStyle = '#3d2f6b'; g.fillRect(0, 0, C, C); } g.restore();
-  const v = t.teinte ? .34 * (1 - pas(1.5, 7, cam.s / s0())) : 0;     // de loin, le timbre prend la couleur du coin ; elle s'efface en plongeant
+  const v = t.teinte ? .42 * (1 - pas(1.5, 7, cam.s / s0())) : 0;     // de loin, le timbre prend la couleur du coin ; elle s'efface en plongeant
   if (v > 0) { g.save(); repere(g, t); g.globalAlpha *= v; g.fillStyle = t.teinte; g.fillRect(-l * .47, -l * .47, l * .94, h * .94); g.restore(); }
 }
 function dessineScene(g, s, dedans) {
   g.drawImage(s.decor, 0, 0, C, C);
   s.objets.forEach((q, i) => { if (s.faits.includes(i)) return; const d = q.t * 1.3; g.drawImage(q.im, q.x - d / 2, q.y - d / 2, d, d); });
-  if (!dedans && (s.n < 0 || s.faits.length === s.objets.length)) dessineTimbre(g, s.timbre, B, true);
+  if (s.timbre) dessineTimbre(g, s.timbre, dedans ? s.apercu : B || s.apercu, true);
 }
 function dessine() {
   const k = G.k; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#17122b'; ctx.fillRect(0, 0, cv.width, cv.height); if (!A) return;
@@ -205,26 +227,32 @@ function boucle(t) { requestAnimationFrame(boucle); const dt = cadence(t); if (!
 /* ---------- Partie ---------- */
 const suivant = () => S.n + 1 < T.DECORS.length ? [S.tour, S.n + 1] : [S.tour + 1, 0];
 const complet = () => S.faits.length === T.PAR_IMAGE;
-function entete() { const D = T.DECORS[S.n]; $('titre').textContent = D.nom; $('lieu').textContent = 'Timbre ' + (S.n + 1) + ' sur ' + T.DECORS.length + (S.tour > 1 ? ', tour ' + S.tour : ''); }
+function entete() { const D = T.DECORS[S.n]; $('titre').textContent = D.nom; $('lieu').textContent = 'Timbre ' + (S.n + 1) + ' sur ' + T.DECORS.length + (S.tour > 1 ? ', tour ' + S.tour : '') + ' : ' + S.faits.length + ' sur ' + T.PAR_IMAGE; $('jauge').style.width = S.faits.length / T.PAR_IMAGE * 100 + '%'; }
 function plateau() {
   const z = $('zone'), jeu = A && A.n >= 0; $('bInd').disabled = $('bVue').disabled = !jeu;
   if (!jeu) { z.innerHTML = '<div class="mot">Touche le timbre pour plonger dedans</div>'; return; }
   if (complet()) {
-    z.innerHTML = '<div class="mot"><canvas width="126" height="144"></canvas><span>Tout y est. Un timbre vient de se glisser dans l\'image : trouve-le.</span></div>';
+    z.innerHTML = '<div class="mot"><canvas width="126" height="144"></canvas><span>Tout y est ! Le petit timbre du décor s\'ouvre enfin : retrouve-le et touche-le.</span></div>';
     const g = z.querySelector('canvas').getContext('2d'); g.drawImage(PAPIER, 0, 0, 126, 144); g.fillStyle = '#3d2f6b'; g.fillRect(12, 13, 102, 102); g.fillStyle = '#ff9ecb'; g.font = '700 70px Quicksand,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('?', 63, 90); return;
   }
-  z.innerHTML = '<div class="liste">' + A.objets.map((q, i) => `<div class="obj${S.faits.includes(i) ? ' ok' : ''}"><span style="background-position:${q.o % 6 * 20}% ${Math.floor(q.o / 6) * 50}%"></span>${T.OBJETS[q.o]}${MT.icon('check-circle')}</div>`).join('') + '</div>';
+  z.innerHTML = '<div class="liste">' + T.cases(S.faits).map(() => '<div class="obj"></div>').join('') + '</div>'; T.cases(S.faits).forEach((i, k) => remplit(k, i));
+}
+function remplit(k, i, neuf) {
+  const d = document.querySelectorAll('.obj')[k]; if (!d) return; const q = A.objets[i]; d.className = 'obj' + (q ? neuf ? ' neuf' : '' : ' vide');
+  d.innerHTML = q ? `<span style="background-position:${surPlanche(q.o)}"></span>${T.OBJETS[q.o]}${MT.icon('check-circle')}` : MT.icon('check');
 }
 let tMot = 0;
 function dit(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tMot); tMot = setTimeout(() => t.classList.remove('on'), ms || 2200); }
 function trouve(i) {
-  const q = A.objets[i]; S.faits.push(i); A.faits = S.faits.slice(); save(); indice = null; anneaux.push({ x: q.x, y: q.y, t: 0, bon: true }); sale = true; Jeu.vibre(12);
-  const cases = document.querySelectorAll('.obj'), r = cv.getBoundingClientRect(), z = r.width / G.w, d = cases[i].firstElementChild.getBoundingClientRect(), t = q.t * cam.s;
-  const x = r.left / z + G.w / 2 + (q.x - cam.x) * cam.s, y = r.top / z + G.h / 2 + (q.y - cam.y) * cam.s, x2 = (d.left + d.width / 2) / z, y2 = (d.top + d.height / 2) / z;
-  const e = document.createElement('div'); e.className = 'vol'; e.style.cssText = `width:${t}px;height:${t}px;margin:${-t / 2}px;background:url(img/timbres/objets.webp) ${q.o % 6 * 20}% ${Math.floor(q.o / 6) * 50}%/600% 300%`; document.body.appendChild(e);
-  const n = S.tour + '-' + S.n;
-  e.animate([{ transform: `translate(${x}px,${y}px) rotate(${q.r}rad)` }, { transform: `translate(${x}px,${y - 12}px) scale(1.5)`, offset: .35, easing: 'ease-in' }, { transform: `translate(${x2}px,${y2}px) scale(${46 / t})` }], { duration: 750, easing: 'ease-out' }).onfinish = () => {
-    e.remove(); if (n !== S.tour + '-' + S.n) return; cases[i].classList.add('ok'); if (complet()) setTimeout(() => { if (n === S.tour + '-' + S.n) plateau(); }, 350); };
+  const q = A.objets[i], k = T.cases(S.faits).indexOf(i), place = S.tour + '-' + S.n, ici = () => place === S.tour + '-' + S.n;
+  S.faits.push(i); A.faits = S.faits.slice(); save(); entete(); indice = null; anneaux.push({ x: q.x, y: q.y, t: 0, bon: true }); sale = true; Jeu.vibre(12);
+  const c = document.querySelectorAll('.obj')[k], r = cv.getBoundingClientRect(), z = r.width / G.w, d = c.getBoundingClientRect(), t = q.t * cam.s;
+  const x = r.left / z + G.w / 2 + (q.x - cam.x) * cam.s, y = r.top / z + G.h / 2 + (q.y - cam.y) * cam.s, x2 = (d.left + d.width / 2) / z, y2 = d.top / z + 30;
+  const e = document.createElement('div'); e.className = 'vol'; e.style.cssText = `width:${t}px;height:${t}px;margin:${-t / 2}px;background:url(img/timbres/objets.webp) ${surPlanche(q.o)}/800% 800%`; document.body.appendChild(e);
+  e.animate([{ transform: `translate(${x}px,${y}px) rotate(${q.r}rad)` }, { transform: `translate(${x}px,${y - 12}px) scale(1.5)`, offset: .35, easing: 'ease-in' }, { transform: `translate(${x2}px,${y2}px) scale(${46 / t})` }], { duration: 650, easing: 'ease-out' }).onfinish = () => {
+    e.remove(); if (!ici()) return; c.className = 'obj ok';
+    setTimeout(() => { if (!ici()) return; if (complet()) plateau(); else remplit(k, T.cases(S.faits)[k], true); }, 300);   // la case passe à l'objet suivant
+  };
 }
 /* Plongée : la caméra finit exactement sur la vue de départ de la scène du timbre, si bien que le changement de scène ne se voit pas. */
 function plonge(fin) {
@@ -243,17 +271,21 @@ function touche(x, y) {
   const m = 24 / cam.s, t = A.timbre, surTimbre = Math.abs(t.x - x) < Math.max(t.t * .55, m) && Math.abs(t.y - y) < Math.max(t.t * .65, m);
   if (A.n < 0) { if (surTimbre && B) plonge(() => { entete(); plateau(); occupe = false; prepare(); if (!S.vus.aide) aide(); }); return; }
   if (complet()) { if (surTimbre) return timbreTouche(); }
-  else { const i = T.touche(A.objets, S.faits, x, y, m); if (i >= 0) return trouve(i); }
+  else {
+    const liste = T.cases(S.faits), autres = A.objets.map((_, i) => i).filter(i => !liste.includes(i)), i = T.touche(A.objets, autres, x, y, m); if (i >= 0) return trouve(i);
+    if (T.touche(A.objets, S.faits, x, y, 0) >= 0) dit('Bien vu, mais pas encore demandé. Retiens l\'endroit');
+    else if (surTimbre) dit('Ce timbre reste fermé tant qu\'il manque des objets. Encore ' + (T.PAR_IMAGE - S.faits.length));
+  }
   anneaux.push({ x, y, t: 0 }); sale = true;
 }
 /* Indice : d'abord une zone large, puis, si on redemande pour le même objet, l'endroit exact. */
 let dernier = '';
 function donneIndice() {
   if (occupe || anim || A.n < 0) return;
-  const i = complet() ? -1 : A.objets.findIndex((_, j) => !S.faits.includes(j)), q = i < 0 ? A.timbre : A.objets[i], cle = S.tour + '-' + S.n + '-' + i, exact = dernier === cle;
-  dernier = cle; const R = T.alea(q.x * 31 + q.y), w = R() * TAU, d = exact ? 0 : 75, x = borne(q.x + Math.cos(w) * d, 60, C - 60), y = borne(q.y + Math.sin(w) * d, 60, C - 60);
+  const i = complet() ? -1 : T.cases(S.faits).find(j => j >= 0), q = i < 0 ? A.timbre : A.objets[i], cle = S.tour + '-' + S.n + '-' + i, exact = dernier === cle;
+  dernier = cle; const R = T.alea(q.x * 31 + q.y), w = R() * TAU, d = exact ? 0 : 60, x = borne(q.x + Math.cos(w) * d, 60, C - 60), y = borne(q.y + Math.sin(w) * d, 60, C - 60);
   dit(i < 0 ? 'Le timbre est par ici' : T.OBJETS[q.o] + (exact ? ' : juste là' : ' : quelque part par ici'));
-  voyage(cale({ x, y, s: s0() * (exact ? 2.4 : 1.4), r: 0 }), .7); indice = { x, y, R: exact ? 58 : 150, t: 0, fin: exact ? 4 : 5 };
+  voyage(cale({ x, y, s: s0() * (exact ? 3 : 1.8), r: 0 }), .7); indice = { x, y, R: exact ? 42 : 120, t: 0, fin: exact ? 4 : 5 };
 }
 
 /* ---------- Doigts : toucher, glisser, pincer ---------- */
@@ -271,7 +303,7 @@ cv.addEventListener('pointermove', e => {
   if (geste.clic && Math.hypot(p.x - geste.x, p.y - geste.y) > 10) { geste.clic = false; saisie(); }
   if (geste.clic || occupe || anim) return;
   const d = [...doigts.values()], c = d.length > 1 ? { x: (d[0].x + d[1].x) / 2, y: (d[0].y + d[1].y) / 2 } : p;
-  if (d.length > 1) cam.s = borne(geste.s * Math.hypot(d[0].x - d[1].x, d[0].y - d[1].y) / geste.e, s0(), s0() * 5);
+  if (d.length > 1) cam.s = borne(geste.s * Math.hypot(d[0].x - d[1].x, d[0].y - d[1].y) / geste.e, s0(), s0() * 6);
   cam.x = geste.m.x - (c.x - G.w / 2) / cam.s; cam.y = geste.m.y - (c.y - G.h / 2) / cam.s; cale(cam); sale = true;
 });
 function leve(e) {
@@ -280,7 +312,7 @@ function leve(e) {
   if (doigts.size) saisie();
 }
 cv.addEventListener('pointerup', leve); cv.addEventListener('pointercancel', leve);
-cv.addEventListener('wheel', e => { e.preventDefault(); if (occupe || anim) return; const p = point(e), m = monde(p); cam.s = borne(cam.s * Math.exp(-e.deltaY * .0015), s0(), s0() * 5); cam.x = m.x - (p.x - G.w / 2) / cam.s; cam.y = m.y - (p.y - G.h / 2) / cam.s; cale(cam); sale = true; }, { passive: false });
+cv.addEventListener('wheel', e => { e.preventDefault(); if (occupe || anim) return; const p = point(e), m = monde(p); cam.s = borne(cam.s * Math.exp(-e.deltaY * .0015), s0(), s0() * 6); cam.x = m.x - (p.x - G.w / 2) / cam.s; cam.y = m.y - (p.y - G.h / 2) / cam.s; cale(cam); sale = true; }, { passive: false });
 
 /* ---------- Fenêtres ---------- */
 function ouvre(h) { $('pan').innerHTML = `<button class="croix" aria-label="Fermer">${MT.icon('x')}</button>` + h; $('voile').classList.add('on'); $('pan').querySelector('.croix').onclick = ferme; }
@@ -288,7 +320,7 @@ function ferme() { $('voile').classList.remove('on'); }
 $('voile').addEventListener('click', e => { if (e.target === $('voile')) ferme(); });
 function aide() {
   S.vus.aide = 1; save();
-  ouvre('<h2>Comment jouer</h2><p>Trouve dans l\'image les six objets du bas, et touche-les. Écarte deux doigts pour zoomer, glisse pour te déplacer : l\'image dépasse de l\'écran.</p><p>Quand tout est trouvé, un timbre se glisse dans le décor. Touche-le, et tu plonges dans l\'image suivante.</p><p>Pas de chrono, pas de pénalité. Un premier indice donne la zone, un deuxième l\'endroit exact.</p><button class="gros" id="ok">C\'est parti</button>');
+  ouvre('<h2>Comment jouer</h2><p>Trente objets sont cachés dans chaque image. Trouve les six du bas : chaque objet trouvé laisse sa place au suivant.</p><p>Écarte deux doigts pour zoomer, glisse pour te déplacer.</p><p>Le timbre suivant est déjà là, tout petit, quelque part dans le décor. Il s\'ouvre quand tu as tout trouvé.</p><p>Pas de chrono. Un premier indice donne la zone, un deuxième l\'endroit exact.</p><button class="gros" id="ok">C\'est parti</button>');
   $('ok').onclick = ferme;
 }
 $('bAide').onclick = aide;

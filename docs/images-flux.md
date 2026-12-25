@@ -127,7 +127,7 @@ les fichiers du jeu ; la planche montre en haut l'image, en bas les familles.
 - `koala` (Koala) : cute grey koala hugging a branch, emerald leaves, pink sky, golden sun
 - `chouettebb` (Petite chouette) : cute baby owl with turquoise and pink feathers, big golden eyes, violet night, blossoming branch
 
-## Timbres cachés (`jeux/img/timbres/`, 8 images, 25/12/2026)
+## Timbres cachés (`jeux/img/timbres/`, 15 images, 25/12/2026)
 
 Préparées par `tools/build-timbres-caches.py` (détourage, planche des objets, fausse signature et fausse marque effacées).
 
@@ -139,6 +139,12 @@ Décors, style ajouté à la fin : `highly detailed storybook illustration, dens
 
 Objets sur fond blanc : la planche découpée marche (piste 1 plus bas), mais Flux mélange les objets entre eux dès qu'on en demande beaucoup (parapluie-gland, champignon-plume).
 Compter 3 objets bons par planche de 4, et 5 ou 6 par planche de 9. Style : `separate small objects, wide empty space between them, plain pure white background, storybook gouache illustration, highly detailed, soft colors, no text, no shadow`.
+
+Planches de la 0.2 (`o6` à `o12`, 9 objets demandés par planche, 6 à 8 utilisables) : fraise, toupie, cactus… ; champignon, cloche, bateau… ; dé, foulard, grenouille… ; ballon, guitare, cadenas… ; cerises, locomotive, poupée russe… ;
+réveil, ancre, casquette… ; étoile de mer, robot, trèfle… Même style, avec `nine separate small objects arranged in a 3 by 3 grid, each object alone`. Choisir des objets sans rapport entre eux n'empêche pas les mélanges (un renard à pattes d'oiseau).
+
+**Décors plus nets que Flux** : agrandis 4 fois avec Real-ESRGAN (`RealESRGAN_x4plus_anime_6B.pth`, téléchargé depuis les releases GitHub de xinntao, chargé en Python par `spandrel` et `torch` version processeur : une minute par image),
+réduits à 2048 px, puis mélangés à 80 % avec un agrandissement simple pour garder le grain. Fichiers `<décor>-net.png`. Ça ne coûte rien au quota Flux.
 
 ## Alternatives et sources d'images (décidé le 14/12/2026)
 
