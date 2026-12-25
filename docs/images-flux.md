@@ -6,7 +6,7 @@ Ce fichier garde les consignes exactes, pour qu'une nouvelle image ait le même 
 
 ## Quota
 
-- Offre gratuite : 10 000 « neurons » par jour. En pratique, une quinzaine d'images (16 le 14/12/2026 avant le refus).
+- Offre gratuite : 10 000 « neurons » par jour. En pratique, une quinzaine d'images (16 le 14/12/2026 avant le refus), parfois plus : 21 le 25/12/2026 sans aucun refus.
 - L'API ne dit pas ce qu'il reste : compter les images générées et le dire à l'utilisateur.
 - Quand le quota est épuisé, l'erreur est un HTTP 429. Il revient le lendemain.
 - Le filtre de Cloudflare refuse parfois un texte qu'il croit « NSFW » (âge, silhouette…) : reformuler sans ces mots.
@@ -127,7 +127,7 @@ les fichiers du jeu ; la planche montre en haut l'image, en bas les familles.
 - `koala` (Koala) : cute grey koala hugging a branch, emerald leaves, pink sky, golden sun
 - `chouettebb` (Petite chouette) : cute baby owl with turquoise and pink feathers, big golden eyes, violet night, blossoming branch
 
-## Timbres cachés (`jeux/img/timbres/`, 15 images, 25/12/2026)
+## Timbres cachés (`jeux/img/timbres/`, 21 images, 25/12/2026)
 
 Préparées par `tools/build-timbres-caches.py` (détourage, planche des objets, fausse signature et fausse marque effacées).
 
@@ -136,12 +136,19 @@ Décors, style ajouté à la fin : `highly detailed storybook illustration, dens
 - `serre` : victorian greenhouse overflowing with exotic plants, flower pots, shelves, watering cans, vines, tiled floor, wooden crates, pink and emerald and turquoise light
 - `recif` : coral reef garden under the sea around a sunken wooden ship, colorful corals, anemones, shells, small fish, seaweed, treasure chests, turquoise and pink and violet light
 - `biblio` : magical library at night, tall crooked bookshelves full of books, ladders, armchairs, rugs, lanterns, plants, round window with moon, violet and blue and warm pink light
+- `bonbons` : whimsical candy shop interior, tall shelves full of glass jars of colorful sweets, giant lollipops, cakes on stands, wooden counter, macarons, pink and mint and lilac pastel light, checkered floor
+- `foret` : enchanted forest village at dusk, mushroom houses with round doors and small lit windows, giant twisted trees, wooden bridges, glowing flowers, ferns, small stream with stones, turquoise and violet and pink light
+- `grenier` : cozy attic full of old toys, wooden beams, rocking horse, open trunks, stacked suitcases, dollhouse, shelves, patchwork quilts, big round window with snowy night, blue and rose and warm lamp light
+- `observatoire` : astronomer observatory in a tower among the stars, giant brass telescope, celestial globes, shelves of scrolls and books, star maps, spiral staircase, big open dome showing violet galaxy and planets, deep blue and pink light
+
+Flux ajoute souvent de fausses signatures ou du faux texte malgré `no text` : zones à effacer dans `TEXTES` du script.
 
 Objets sur fond blanc : la planche découpée marche (piste 1 plus bas), mais Flux mélange les objets entre eux dès qu'on en demande beaucoup (parapluie-gland, champignon-plume).
 Compter 3 objets bons par planche de 4, et 5 ou 6 par planche de 9. Style : `separate small objects, wide empty space between them, plain pure white background, storybook gouache illustration, highly detailed, soft colors, no text, no shadow`.
 
 Planches de la 0.2 (`o6` à `o12`, 9 objets demandés par planche, 6 à 8 utilisables) : fraise, toupie, cactus… ; champignon, cloche, bateau… ; dé, foulard, grenouille… ; ballon, guitare, cadenas… ; cerises, locomotive, poupée russe… ;
 réveil, ancre, casquette… ; étoile de mer, robot, trèfle… Même style, avec `nine separate small objects arranged in a 3 by 3 grid, each object alone`. Choisir des objets sans rapport entre eux n'empêche pas les mélanges (un renard à pattes d'oiseau).
+Planches de la 0.3 (`o13`, `o14`) : 14 objets gardés (pièce d'échecs, cerf-volant, bonhomme de neige, sous-marin, hérisson, hibou…).
 
 **Décors plus nets que Flux** : agrandis 4 fois avec Real-ESRGAN (`RealESRGAN_x4plus_anime_6B.pth`, téléchargé depuis les releases GitHub de xinntao, chargé en Python par `spandrel` et `torch` version processeur : une minute par image),
 réduits à 2048 px, puis mélangés à 80 % avec un agrandissement simple pour garder le grain. Fichiers `<décor>-net.png`. Ça ne coûte rien au quota Flux.

@@ -13,10 +13,10 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 Jeu.antiZoom('button');
 </script>
-<script src="timbres-caches.js?v=0.2.0"></script>
+<script src="timbres-caches.js?v=0.3.0"></script>
 <script src="../pwa.js"></script>
 <style>
 /* Timbres cachés (prototype). Décors, cachettes et tirage : timbres-caches.js. Fiche : docs/timbres-caches.md. */
@@ -33,8 +33,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vue{flex:1;min-height:0;position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
 .vue canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .liste{height:74px;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-.obj{position:relative;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--mid);transition:background .3s,border-color .3s}
-.obj span{width:46px;height:46px;background:url(img/timbres/objets.webp) 0 0/800% 800%;transition:opacity .3s}
+.obj{position:relative;border-radius:13px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;letter-spacing:-.25px;color:var(--mid);transition:background .3s,border-color .3s}
+.obj span{width:46px;height:46px;background:url(img/timbres/objets.webp) 0 0/800% 1000%;transition:opacity .3s}
 .obj svg{position:absolute;right:3px;top:3px;width:17px;height:17px;color:var(--mint);opacity:0;transition:opacity .3s}
 .obj.vide{opacity:.25}.obj.neuf span{animation:neuf .35s}@keyframes neuf{from{transform:scale(.3);opacity:0}}
 .jauge{height:4px;border-radius:2px;background:var(--surface);overflow:hidden}.jauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,#bd93f9,#ff9ecb);transition:width .4s}
@@ -101,7 +101,7 @@ const pas = (a, b, x) => { x = borne((x - a) / (b - a), 0, 1); return x * x * (3
 
 /* Un objet fondu dans le décor : il prend un peu la couleur et la lumière du coin où il est caché, avec une ombre dessous s'il est
  * posé, ou les feuilles claires du décor qui repassent devant lui s'il est glissé dans le feuillage. */
-const CASE = 176, COL = 8, atlas = o => [o % COL * CASE, Math.floor(o / COL) * CASE], surPlanche = o => `${o % COL * 100 / (COL - 1)}% ${Math.floor(o / COL) * 100 / 7}%`;
+const CASE = 176, COL = 8, atlas = o => [o % COL * CASE, Math.floor(o / COL) * CASE], surPlanche = o => `${o % COL * 100 / (COL - 1)}% ${Math.floor(o / COL) * 100 / 9}%`;
 /* Bas du dessin dans sa case, de 0 à 1 : sert à poser l'objet pile sur le sol. */
 const PIED = {}, petit = toile(CASE, CASE), pg = petit.getContext('2d', { willReadFrequently: true });
 function pied(objets, o) {
@@ -248,7 +248,7 @@ function trouve(i) {
   S.faits.push(i); A.faits = S.faits.slice(); save(); entete(); indice = null; anneaux.push({ x: q.x, y: q.y, t: 0, bon: true }); sale = true; Jeu.vibre(12);
   const c = document.querySelectorAll('.obj')[k], r = cv.getBoundingClientRect(), z = r.width / G.w, d = c.getBoundingClientRect(), t = q.t * cam.s;
   const x = r.left / z + G.w / 2 + (q.x - cam.x) * cam.s, y = r.top / z + G.h / 2 + (q.y - cam.y) * cam.s, x2 = (d.left + d.width / 2) / z, y2 = d.top / z + 30;
-  const e = document.createElement('div'); e.className = 'vol'; e.style.cssText = `width:${t}px;height:${t}px;margin:${-t / 2}px;background:url(img/timbres/objets.webp) ${surPlanche(q.o)}/800% 800%`; document.body.appendChild(e);
+  const e = document.createElement('div'); e.className = 'vol'; e.style.cssText = `width:${t}px;height:${t}px;margin:${-t / 2}px;background:url(img/timbres/objets.webp) ${surPlanche(q.o)}/800% 1000%`; document.body.appendChild(e);
   e.animate([{ transform: `translate(${x}px,${y}px) rotate(${q.r}rad)` }, { transform: `translate(${x}px,${y - 12}px) scale(1.5)`, offset: .35, easing: 'ease-in' }, { transform: `translate(${x2}px,${y2}px) scale(${46 / t})` }], { duration: 650, easing: 'ease-out' }).onfinish = () => {
     e.remove(); if (!ici()) return; c.className = 'obj ok';
     setTimeout(() => { if (!ici()) return; if (complet()) plateau(); else remplit(k, T.cases(S.faits)[k], true); }, 300);   // la case passe à l'objet suivant
@@ -259,7 +259,10 @@ function plonge(fin) {
   const t = A.timbre, k = t.t * DEDANS / C, h = chez(); occupe = true; indice = null;
   voyage({ x: t.x, y: t.y, s: h.s / k, r: -t.r }, 2.4, () => { A = B; B = null; cam = h; sale = true; fin(); });
 }
-async function prepare() { const [t, n] = suivant(), s = S.tour + '-' + S.n; try { const p = await charge(t, n); if (s === S.tour + '-' + S.n) { B = p; sale = true; } } catch (e) { panne(); } }
+async function prepare() {
+  const [t, n] = suivant(), s = S.tour + '-' + S.n, N = T.DECORS.length, utiles = ['objets', S.n, n, (n + 1) % N].map(i => i === 'objets' ? i : T.DECORS[i].cle);
+  for (const c in IMG) if (!utiles.includes(c)) delete IMG[c];          // 16 Mo par décor une fois décodé : on ne garde que ceux qui servent
+  try { const p = await charge(t, n); if (s === S.tour + '-' + S.n) { B = p; sale = true; } } catch (e) { panne(); } }
 function timbreTouche() {
   if (!B) return dit('Le timbre se prépare, une seconde');
   const boucleFinie = S.n + 1 === T.DECORS.length; Jeu.vibre([10, 40, 20]);
