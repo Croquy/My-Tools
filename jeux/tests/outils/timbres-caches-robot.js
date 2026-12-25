@@ -19,12 +19,18 @@ const { chromium, devices } = require('playwright');
   for (let n = 0; n < 3; n++) {
     await libre(); const d = await p.evaluate(() => [S.tour, S.n, S.faits.length]); if (d.join() !== [1, n, 0].join()) rate('mauvais décor : ' + d);
     await p.waitForTimeout(300); await photo('3-decor' + n);
-    if (n === 0) {                                                      // un indice, un objet au doigt, puis la page est rechargée : tout doit être retrouvé
-      await p.click('#bInd'); await p.waitForTimeout(1200); await photo('4-indice'); await libre(); await p.click('#bInd'); await p.waitForTimeout(1200); await photo('5-exact'); await p.click('#bVue'); await libre();
-      await tape(0); await p.waitForTimeout(250); await photo('6-trouve'); await p.waitForTimeout(900); await p.reload(); await libre(); await tape(-1); await p.waitForTimeout(400); await libre();
+    if (n === 0) {                                                      // timbre verrouillé, objet pas encore demandé, indices, puis la page est rechargée : tout doit être retrouvé
+      await tape(-1); await p.waitForTimeout(200); await photo('4-verrou'); if (await p.evaluate(() => occupe || !!anim)) rate('le timbre s\'ouvre trop tôt');
+      await tape(20); if (await p.evaluate(() => S.faits.length)) rate('un objet pas encore demandé a été pris');
+      await p.evaluate(() => { cam = chez(); sale = true; }); await p.click('#bInd'); await p.waitForTimeout(1200); await photo('4-indice'); await libre(); await p.click('#bInd'); await p.waitForTimeout(1200); await photo('5-exact'); await p.click('#bVue'); await libre();
+      await tape(0); await p.waitForTimeout(250); await photo('6-trouve'); await p.waitForTimeout(1200); await photo('6-suivant'); await p.reload(); await libre(); await tape(-1); await p.waitForTimeout(400); await libre();
       if (await p.evaluate(() => S.faits.join()) !== '0') rate('objet trouvé perdu au rechargement');
     }
-    for (let i = n ? 0 : 1; i < 6; i++) { await tape(i); if (!await p.evaluate(i => S.faits.includes(i), i)) rate('objet ' + i + ' du décor ' + n + ' non pris'); await p.waitForTimeout(150); }
+    for (;;) {
+      const c = await p.evaluate(() => T.cases(S.faits).filter(i => i >= 0)); if (!c.length) break; const i = c[c.length >> 1];
+      await tape(i); if (!await p.evaluate(i => S.faits.includes(i), i)) { rate('objet ' + i + ' du décor ' + n + ' non pris'); break; } await p.waitForTimeout(60);
+    }
+    if (await p.evaluate(() => S.faits.length) !== 30) rate('il manque des objets');
     await p.waitForTimeout(1300); await p.evaluate(() => { cam = chez(); sale = true; }); await p.waitForTimeout(100); await photo('7-timbre' + n);
     await tape(-1); for (const t of [500, 500, 500]) { await p.waitForTimeout(t); if (n === 0) await photo('8-plonge-' + Date.now() % 100000); }
   }

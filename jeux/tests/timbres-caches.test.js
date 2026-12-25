@@ -5,16 +5,22 @@ const loin = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 test('les cachettes sont dans l\'image et ne se marchent pas dessus', () => {
   for (const D of T.DECORS) {
-    D.caches.concat(D.timbres).forEach(([x, y, t]) => assert.ok(x >= 20 && x <= T.COTE - 20 && y >= 20 && y <= T.COTE - 20 && t >= 40, D.cle + ' ' + x + ',' + y));
-    D.caches.forEach((a, i) => D.caches.slice(i + 1).forEach(b => assert.ok(loin(a, b) > (a[2] + b[2]) * .5, D.cle + ' : ' + a + ' et ' + b)));
+    const c = D.caches.map(q => [q[0], T.milieu(q), q[2]]);
+    c.forEach(([x, y, t]) => assert.ok(x >= 15 && x <= T.COTE - 15 && y >= 15 && y <= T.COTE - 15 && t >= 26, D.cle + ' ' + x + ',' + y));
+    c.forEach((a, i) => c.slice(i + 1).forEach(b => assert.ok(loin(a, b) > (a[2] + b[2]) * .55, D.cle + ' : ' + a + ' et ' + b)));
   }
 });
-test('200 tours : 6 objets différents par image, aucun en double dans le tour, tirage stable', () => {
-  for (let tour = 1; tour <= 200; tour++) {
-    const vus = new Set();
-    T.DECORS.forEach((D, n) => { const q = T.tirage(tour, n); assert.deepStrictEqual(q, T.tirage(tour, n)); assert.strictEqual(q.objets.length, 6); q.objets.forEach(o => vus.add(o.o)); assert.ok(q.timbre.t); });
-    assert.strictEqual(vus.size, 18, 'tour ' + tour);
-  }
+test('200 tours : 30 objets différents par image, tirage stable, rien sur le timbre, presque rien en commun avec l\'image suivante', () => {
+  for (let tour = 1; tour <= 200; tour++) T.DECORS.forEach((D, n) => {
+    const q = T.tirage(tour, n), o = new Set(q.objets.map(x => x.o)); assert.deepStrictEqual(q, T.tirage(tour, n)); assert.strictEqual(o.size, 30);
+    q.objets.forEach(x => assert.ok(x.x && x.t && Math.hypot(x.x - q.timbre.x, (x.pose === 'p' ? x.y - x.t / 2 : x.y) - q.timbre.y) > q.timbre.t * .8));
+    if (n < 2) assert.ok(T.tirage(tour, n + 1).objets.filter(x => o.has(x.o)).length <= 0);
+  });
+});
+test('la liste montre 6 objets, chaque trouvé laisse sa case au suivant, et tout finit par sortir', () => {
+  assert.deepStrictEqual(T.cases([]), [0, 1, 2, 3, 4, 5]); assert.deepStrictEqual(T.cases([2]), [0, 1, 6, 3, 4, 5]); assert.deepStrictEqual(T.cases([2, 6, 0]), [8, 1, 7, 3, 4, 5]);
+  const R = T.alea(4), f = []; while (f.length < 30) { const c = T.cases(f).filter(i => i >= 0); assert.strictEqual(c.length, Math.min(6, 30 - f.length)); f.push(c[Math.floor(R() * c.length)]); }
+  assert.strictEqual(new Set(f).size, 30); assert.deepStrictEqual(T.cases(f), Array(6).fill(-1));
 });
 test('toutes les cachettes et tous les emplacements de timbre finissent par servir', () => {
   T.DECORS.forEach((D, n) => { const c = new Set(), t = new Set(); for (let tour = 1; tour <= 200; tour++) { const q = T.tirage(tour, n); q.objets.forEach(o => c.add(o.x + ',' + o.y)); t.add(q.timbre.x); } assert.strictEqual(c.size, D.caches.length); assert.strictEqual(t.size, D.timbres.length); });
