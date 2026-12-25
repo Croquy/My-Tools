@@ -12,6 +12,7 @@ La 0.2 : « c'est super », 3 ou 4 niveaux de plus demandés. Fait en 0.3 (4 dé
 - Les 30 objets sont tous dans l'image dès le début. En toucher un qui n'est pas encore dans la liste ne compte pas, le jeu dit de retenir l'endroit.
 - 7 décors qui bouclent, dans l'ordre : serre, récif, bibliothèque, confiserie, village des champignons, grenier aux jouets, observatoire. Le septième timbre ramène au premier, au tour suivant, avec d'autres objets et d'autres cachettes.
 - Un doigt pour glisser, deux pour zoomer (jusqu'à 6 fois). L'image carrée dépasse de l'écran sur les côtés : il faut se déplacer pour tout voir.
+- Chaque timbre porte le nom court (`court`) et le numéro du décor vers lequel il mène (avant la 0.3.1 : « MINUIT 3 » partout, pris pour le numéro du niveau).
 - Pas de chrono, pas de pénalité pour un toucher à côté. Indice illimité : une zone large, puis l'endroit exact si on redemande.
 
 ## Comment c'est fait

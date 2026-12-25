@@ -13,10 +13,10 @@
 <script src="jeu-mobile.js"></script>
 <script>
 /* Version du jeu : tools/publier.sh la monte à chaque publication et vérifie qu'elle est bien en ligne. */
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 Jeu.antiZoom('button');
 </script>
-<script src="timbres-caches.js?v=0.3.0"></script>
+<script src="timbres-caches.js?v=0.3.1"></script>
 <script src="../pwa.js"></script>
 <style>
 /* Timbres cachés (prototype). Décors, cachettes et tirage : timbres-caches.js. Fiche : docs/timbres-caches.md. */
@@ -139,10 +139,14 @@ const PAPIER = (() => {
   g.globalCompositeOperation = 'destination-out'; g.beginPath();
   for (let i = 0; i <= 12; i++) for (const y of [8, 452]) { g.moveTo(8 + i * 32 + 9, y); g.arc(8 + i * 32, y, 9, 0, TAU); }
   for (let i = 1; i < 14; i++) for (const x of [8, 392]) { g.moveTo(x + 9, 8 + i * 444 / 14); g.arc(x, 8 + i * 444 / 14, 9, 0, TAU); }
-  g.fill(); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#7b6aa6'; g.font = '700 38px Quicksand,system-ui,sans-serif'; g.textBaseline = 'middle';
-  g.fillText('MINUIT', 38, 411); g.textAlign = 'right'; g.fillText('3', 362, 411);
+  g.fill(); g.globalCompositeOperation = 'source-over';
   return c;
 })();
+/* Nom et numéro du décor vers lequel mène le timbre, écrits par-dessus le papier (repère : 400 de large, comme lui). */
+function legende(g, n) {
+  g.fillStyle = '#7b6aa6'; g.font = '700 36px Quicksand,system-ui,sans-serif'; g.textBaseline = 'middle';
+  g.textAlign = 'left'; g.fillText(T.DECORS[n].court, 38, 411, 280); g.textAlign = 'right'; g.fillText(n + 1, 362, 411);
+}
 const DEDANS = .82;                                                    // côté de l'image / largeur du timbre
 
 /* Scène : un décor, ses objets fondus et son timbre. La scène « enveloppe » (accueil) n'a que le timbre à toucher. */
@@ -150,7 +154,7 @@ function teinte(decor, t) { const E = decor.width / C; const c = toile(1, 1), g 
 /* `apercu` : le décor du timbre suivant, montré dans le timbre en attendant que la vraie scène suivante soit prête. */
 async function charge(tour, n) {
   const [decor, objets, apres] = await Promise.all([image(T.DECORS[n].cle), image('objets'), image(T.DECORS[(n + 1) % T.DECORS.length].cle)]), t = T.tirage(tour, n), s = { n, decor, objets: [], timbre: t.timbre, faits: [], apercu: { n: -2, decor: apres, objets: [], faits: [] } };
-  t.timbre.teinte = teinte(decor, t.timbre);
+  t.timbre.teinte = teinte(decor, t.timbre); t.timbre.n = (n + 1) % T.DECORS.length;
   for (const q of t.objets) {
     if (q.pose === 'p') q.y -= (pied(objets, q.o) - .5) * q.t;
     s.objets.push(Object.assign({ im: fondu(objets, decor, q) }, q)); if (s.objets.length % 3 === 0) await new Promise(r => setTimeout(r));   // par petits paquets : l'image en cours reste fluide
@@ -167,7 +171,7 @@ function enveloppe() {
   g.strokeStyle = 'rgba(90,70,145,.5)'; g.lineWidth = 4; g.lineCap = 'round';
   for (let i = 0; i < 5; i++) { g.beginPath(); for (let x = -285; x <= -150; x += 5) g.lineTo(x, -230 + i * 20 + Math.sin(x / 16) * 6); g.stroke(); }
   for (const r of [62, 48]) { g.beginPath(); g.arc(215, 165, r, 0, TAU); g.stroke(); }
-  return { n: -1, decor: c, objets: [], timbre: { x: 512, y: 470, t: 290, r: .04 }, faits: [] };
+  return { n: -1, decor: c, objets: [], timbre: { x: 512, y: 470, t: 290, r: .04, n: S.n }, faits: [] };
 }
 
 /* ---------- Caméra et dessin ---------- */
@@ -186,6 +190,7 @@ function dessineTimbre(g, t, dans, ombre) {
   g.save(); repere(g, t); const l = t.t, h = l * 460 / 400, d = l * DEDANS / C;
   if (ombre) { const e = Math.min(1, l * cam.s / 60); g.shadowColor = 'rgba(8,6,24,.6)'; g.shadowBlur = 8 * G.k * e; g.shadowOffsetY = 2 * G.k * e; }
   g.drawImage(PAPIER, -l / 2, -l * .5 + l * .01, l, h); g.shadowColor = 'transparent';
+  if (l * cam.s > 24) { g.save(); g.translate(-l / 2, -l * .49); g.scale(l / 400, l / 400); legende(g, t.n); g.restore(); }
   g.scale(d, d); g.translate(-512, -512); if (dans) dessineScene(g, dans, true); else { g.fillStyle = '#3d2f6b'; g.fillRect(0, 0, C, C); } g.restore();
   const v = t.teinte ? .42 * (1 - pas(1.5, 7, cam.s / s0())) : 0;     // de loin, le timbre prend la couleur du coin ; elle s'efface en plongeant
   if (v > 0) { g.save(); repere(g, t); g.globalAlpha *= v; g.fillStyle = t.teinte; g.fillRect(-l * .47, -l * .47, l * .94, h * .94); g.restore(); }
