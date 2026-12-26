@@ -1,9 +1,10 @@
 // Service worker de My Tools : réseau d'abord, cache en secours (hors ligne).
-const CACHE = 'mytools-v3'; // v3 : on revalide toujours auprès du serveur (sinon le cache HTTP de 10 min sert une vieille version)
+const CACHE = 'mytools-v4'; // depuis v3 : on revalide toujours auprès du serveur (sinon le cache HTTP de 10 min sert une vieille version)
+// croquy.github.io héberge aussi Crogame (les jeux) : les caches sont communs à tout le domaine, donc on n'efface que les nôtres.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('mytools-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim())
 ));
 self.addEventListener('fetch', e => {
