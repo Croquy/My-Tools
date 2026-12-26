@@ -21,12 +21,10 @@ Ce CLAUDE.md l'emporte en cas de désaccord. Le mode appli mobile est décrit l�
 | Organisation : agenda (+ variantes), calendrier de garde, comptes, carnet, morning | `organisation/` | pas encore de fiche |
 | Projet : équipe, chiffrage | `projet/` | pas encore de fiche |
 
-
 Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs/<outil>.md`) et l'ajouter ici.
 
 ## Publier
-- L'utilisateur autorise le merge direct sur `main` : **publier sans attendre sa validation**
-  (décidé le 16/12/2026).
+- L'utilisateur autorise le merge direct sur `main` : **publier sans attendre sa validation** (décidé le 16/12/2026).
 - Utiliser **`tools/publier.sh "Titre" [page] [patch|minor|major]`** : il monte la `VERSION` de la page (et les `?v=` de
   ses scripts), lance les tests, fait branche + pull request + fusion, attend le déploiement et vérifie la page en ligne.
   Mode d'emploi en tête du script. Mettre l'attribution de la session dans `PUBLIER_PIED`.

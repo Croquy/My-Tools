@@ -2,7 +2,7 @@
 # Publie les changements en cours du dépôt sur main (le site GitHub Pages se met à jour tout seul).
 #
 # Usage :  tools/publier.sh "Titre du changement" [page] [patch|minor|major|aucune]
-#   page    : la page modifiée, ex. jeux/sable-de-minuit.html (facultatif)
+#   page    : la page modifiée, ex. organisation/agenda.html (facultatif)
 #             Si elle contient  const VERSION = 'x.y.z'  (ou  VERSION = 'x.y.z'), le numéro monte
 #             (patch par défaut) et les  ?v=x.y.z  de ses scripts suivent, pour que les téléphones
 #             ne gardent pas l'ancien code en cache. Après le déploiement, le script vérifie la version en ligne.
