@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-/* Génère ../icons.js, la bibliothèque d'icônes commune (Phosphor Icons, variante « duotone », licence MIT).
+/* Génère ../icons.js, la bibliothèque d'icônes commune (Phosphor Icons, variante « regular », licence MIT).
  *
  * Pour ajouter une icône : ajouter son nom dans LISTE ci-dessous (noms sur https://phosphoricons.com),
  * puis relancer :   npm i --no-save @phosphor-icons/core && node tools/build-icons.js
+ * Variante « regular » (trait seul, intérieur transparent), pas « duotone » : son aplat à 20 % fait un fond gris dans les icônes.
  * Ne jamais dessiner une icône à la main dans une page : on la prend ici (MT.icon('nom') ou <i data-ic="nom"></i>).
  */
 const fs = require('fs'), path = require('path');
@@ -15,15 +16,15 @@ const LISTE = [
   'sparkle', 'smiley', 'smiley-meh', 'smiley-sad', 'pause', 'play', 'drop',
   'baby', 'brain', 'map-trifold', 'folders', 'users-three', 'wrench', 'laptop', 'arrow-left', 'arrow-right', 'arrow-u-up-left', 'flame',
 ];
-const dir = process.env.PHOSPHOR_DIR || path.join(process.cwd(), 'node_modules/@phosphor-icons/core/assets/duotone');
+const dir = process.env.PHOSPHOR_DIR || path.join(process.cwd(), 'node_modules/@phosphor-icons/core/assets/regular');
 const P = {};
 for (const n of LISTE) {
-  const f = path.join(dir, n + '-duotone.svg');
+  const f = path.join(dir, n + '.svg');
   if (!fs.existsSync(f)) { console.error('Icône introuvable : ' + n); process.exit(1); }
   const svg = fs.readFileSync(f, 'utf8').trim();
   P[n] = svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
 }
-const out = `/* Bibliothèque d'icônes commune — Phosphor Icons (duotone), licence MIT : https://phosphoricons.com
+const out = `/* Bibliothèque d'icônes commune — Phosphor Icons (regular), licence MIT : https://phosphoricons.com
  * FICHIER GÉNÉRÉ par tools/build-icons.js : ne pas modifier à la main (voir ce script pour ajouter une icône).
  *
  * Usage : <i data-ic="arrow-clockwise"></i>  (rempli au chargement, ou MT.fillIcons() après avoir ajouté du HTML)
