@@ -59,7 +59,7 @@ Quand on crée ou change beaucoup un outil sans fiche, lui en écrire une (`docs
 
 ## Règles communes des pages
 - Toute page garde `viewport-fit=cover` dans sa balise viewport (sinon l'appli installée affiche des bandes sur Android).
-- Icônes : une seule bibliothèque, `icons.js` (Phosphor duotone, MIT), chargée avec `<script src="../icons.js"></script>` ;
+- Icônes : une seule bibliothèque, `icons.js` (Phosphor regular, MIT : trait seul, intérieur transparent, jamais duotone), chargée avec `<script src="../icons.js"></script>` ;
   `<i data-ic="arrow-clockwise"></i>` (ou `MT.icon('lock')` en JS, puis `MT.fillIcons()` après avoir ajouté du HTML).
   Jamais de caractère texte (↻, ✕…) ni d'emoji à la place d'une icône. Icône manquante : l'ajouter dans
   `tools/build-icons.js` et relancer le script (`icons.js` est généré).
